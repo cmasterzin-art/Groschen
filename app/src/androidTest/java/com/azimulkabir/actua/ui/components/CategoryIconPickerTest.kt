@@ -75,36 +75,25 @@ class CategoryIconPickerTest {
 
     private fun text(res: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(res)
 
-    @Test fun nonSupportersBrowseLucideIconsButAreSentToSupport() {
-        var selected: String? = "unchanged"
-        var supportOpened = 0
-        compose.setContent {
-            MaterialTheme {
-                EmojiIconPicker(
-                    currentEmoji = null, onDismiss = {}, onSelect = { selected = it },
-                    isSupporter = false, onOpenSupport = { supportOpened++ },
-                )
-            }
-        }
-        compose.onNodeWithText(text(R.string.category_icon_lucide)).performClick()
-        compose.onNodeWithText(text(R.string.settings_supporter_extras_marker)).assertExists()
-        val supporter = text(R.string.settings_supporter_extras_marker)
-        compose.onNodeWithTag(LUCIDE_PICKER_GRID_TAG).performScrollToKey("piggy-bank")
-        compose.onNodeWithContentDescription("piggy-bank, $supporter").performClick()
-        compose.runOnIdle {
-            assertEquals(1, supportOpened)
-            assertEquals("unchanged", selected)
-        }
-    }
-
-    @Test fun supportersSearchAndChooseALucideIcon() {
+    @Test fun everyoneChoosesALucideIconWithoutALock() {
         var selected: String? = null
         compose.setContent {
             MaterialTheme {
-                EmojiIconPicker(
-                    currentEmoji = null, onDismiss = {}, onSelect = { selected = it },
-                    isSupporter = true, onOpenSupport = { error("supporters are never sent to Support") },
-                )
+                EmojiIconPicker(currentEmoji = null, onDismiss = {}, onSelect = { selected = it })
+            }
+        }
+        compose.onNodeWithText(text(R.string.category_icon_lucide)).performClick()
+        compose.onNodeWithText(text(R.string.settings_supporter_extras_marker)).assertDoesNotExist()
+        compose.onNodeWithTag(LUCIDE_PICKER_GRID_TAG).performScrollToKey("piggy-bank")
+        compose.onNodeWithContentDescription("piggy-bank").performClick()
+        compose.runOnIdle { assertEquals("lucide:piggy-bank", selected) }
+    }
+
+    @Test fun searchAndChooseALucideIcon() {
+        var selected: String? = null
+        compose.setContent {
+            MaterialTheme {
+                EmojiIconPicker(currentEmoji = null, onDismiss = {}, onSelect = { selected = it })
             }
         }
         compose.onNodeWithText(text(R.string.category_icon_lucide)).performClick()
@@ -116,7 +105,7 @@ class CategoryIconPickerTest {
     @Test fun aChosenLucideIconOpensOnTheLucideTab() {
         compose.setContent {
             MaterialTheme {
-                EmojiIconPicker(currentEmoji = "lucide:wallet", onDismiss = {}, onSelect = {}, isSupporter = true)
+                EmojiIconPicker(currentEmoji = "lucide:wallet", onDismiss = {}, onSelect = {})
             }
         }
         compose.onNodeWithText(text(R.string.category_icon_search)).assertExists()

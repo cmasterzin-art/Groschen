@@ -9,7 +9,6 @@
     <string name="settings_page_privacy">隐私</string>
     <string name="settings_page_holidays">假日</string>
     <string name="settings_page_category_colors">类别状态颜色</string>
-    <string name="settings_page_support">支持 Groschen</string>
     <string name="settings_page_about">关于</string>
     <string name="settings_page_diagnostics">诊断</string>
     <string name="settings_open_settings">设置</string>
@@ -50,9 +49,6 @@
     <string name="settings_display_description">货币、日期、数字、外观和起始页</string>
     <string name="settings_privacy_description">余额以及可选的基于位置的收款人控制</string>
     <string name="settings_section_support">支持者</string>
-    <string name="settings_support_actua">支持 Groschen</string>
-    <string name="settings_support_thank_you">您是 Groschen 支持者——谢谢！</string>
-    <string name="settings_support_description">Groschen 免费且开源。您可以一次性或按月成为支持者。</string>
     <string name="settings_section_about">关于</string>
     <string name="settings_about_actua">关于 Groschen</string>
     <string name="settings_about_actua_description">版本、项目信息、致谢和许可</string>
@@ -285,14 +281,7 @@
 
 
     <!-- Support Actua. -->
-    <string name="settings_support_intro">Groschen 免费且开源。如果您觉得它有用，可以支持它的持续开发。</string>
-    <string name="settings_supporter_badge">Groschen 支持者</string>
-    <string name="settings_supporter_thanks">感谢您支持 Groschen！</string>
-    <string name="settings_supporter_description">一次性的感谢，可获得永久的支持者徽章。</string>
-    <string name="settings_support_free">预算功能始终免费。支持者还可在“管理”→“外观”→“支持者专属”中获得外观类的额外内容，例如应用图标、强调色主题、小组件样式和庆祝效果。</string>
-    <string name="settings_support_play_only">支持者购买通过 Google Play 进行。请从 Google Play 安装 Groschen 以成为支持者。</string>
-    <string name="settings_support_open_play">打开 Google Play</string>
-    <string name="settings_supporter_extras_section">支持者专属</string>
+    <string name="settings_supporter_extras_section">额外功能</string>
     <string name="settings_supporter_extras_description">应用图标、强调色、小组件样式、问候语和庆祝效果</string>
     <string name="settings_supporter_extras_marker">支持者</string>
     <string name="settings_app_icon">应用图标</string>
@@ -354,45 +343,15 @@
     <string name="settings_celebrations_description">当“待预算”降为零或您完成对账时，会短暂撒出彩纸。关闭动画时将跳过。</string>
     <string name="settings_accent_note">选择强调色会关闭 Material You。紫罗兰和 Material You 对所有人免费；其他颜色供 Groschen 支持者使用。</string>
     <string name="settings_accent_material_you">Material You（设备）</string>
-    <string name="settings_support_options_section">支持方式</string>
-    <string name="settings_support_monthly_title">按月支持者</string>
-    <string name="settings_support_monthly_price">%1$s / 月</string>
-    <string name="settings_support_monthly_description">每月支持持续开发。可随时在 Google Play 中取消。</string>
-    <string name="settings_support_monthly_active">按月支持者——谢谢！</string>
-    <string name="settings_support_manage_subscription">管理订阅</string>
-    <string name="settings_support_manage_subscription_description">在 Google Play 中更改或取消。</string>
-    <string name="settings_support_tiers_note">随心付费：每个 Groschen 支持者价格都获得相同的徽章。</string>
-    <string name="settings_support_purchase_thanks">谢谢！您的支持让 Groschen 得以持续。</string>
-    <string name="settings_support_prompt_title">喜欢 Groschen 吗？</string>
-    <string name="settings_support_prompt_body">Groschen 免费且开源，由独立开发者打造。如果它能帮您做预算，您可以一次性或按月支持其开发。无论如何，所有功能都保持免费。</string>
-    <string name="settings_support_prompt_see_options">查看选项</string>
-    <string name="settings_support_prompt_not_now">暂不</string>
-    <string name="settings_rating_prompt_title">Groschen 对您有用吗？</string>
-    <string name="settings_rating_prompt_body">如果有用，在 Google Play 上快速评分可以帮助其他人发现它。只需片刻。</string>
-    <string name="settings_rating_prompt_yes">是的，去评分</string>
-    <string name="settings_rating_prompt_no">不太有用</string>
-    <string name="settings_whats_new_title">Groschen %1$s 新功能</string>
-    <string name="settings_whats_new_dismiss">知道了</string>
 
     <!-- About page. -->
     <string name="settings_about_summary">Actual Budget 的原生 Android 客户端\n版本 %1$s</string>
     <string name="settings_section_project">项目</string>
     <string name="settings_actua_github">GitHub 上的 Actua</string>
-    <string name="settings_website">网站</string>
-    <string name="settings_developer_website">开发者网站</string>
-    <string name="settings_faq">常见问题</string>
-    <string name="settings_faq_description">有关 Groschen 的常见问题解答</string>
-    <string name="settings_join_discord">加入 Discord</string>
-    <string name="settings_join_discord_description">讨论 Groschen、测试测试版并协助开发</string>
-    <string name="settings_rate_actua">为 Groschen 评分</string>
-    <string name="settings_rate_actua_description">在 Google Play 上为 Groschen 评分</string>
+    <string name="settings_groschen_github">GitHub 上的 Groschen</string>
+    <string name="settings_actua_credit_description">Groschen 是 Azimul Kabir 所著 Actua 的修改版分支，采用 GPL-3.0 许可。</string>
     <string name="settings_independent_project">独立的社区项目</string>
     <string name="settings_independent_project_description">Groschen 直接连接到您自托管的 Actual 服务器，并将预算数据保留在本地以便离线使用。它与 Actual Budget 团队无关联，也未获其认可。</string>
-    <string name="settings_contact">联系</string>
-    <string name="settings_privacy_policy">隐私政策</string>
-    <string name="settings_privacy_policy_description">Groschen 存储、同步哪些数据，以及绝不收集哪些数据</string>
-    <string name="settings_terms_of_service">服务条款</string>
-    <string name="settings_terms_of_service_description">使用 Groschen 以及“支持 Groschen”购买的条款</string>
     <string name="settings_diagnostics">诊断</string>
     <string name="settings_diagnostics_description">复制、保存或通过电子邮件发送近期应用活动的报告，以排查问题</string>
     <string name="settings_section_credits">致谢</string>
@@ -419,15 +378,11 @@
     <string name="diagnostics_export_report">导出报告</string>
     <string name="diagnostics_report_saved">报告已保存。</string>
     <string name="diagnostics_report_save_failed">无法保存报告。</string>
-    <string name="diagnostics_email_report">通过电子邮件发送给 Groschen</string>
-    <string name="diagnostics_no_email_app">未找到电子邮件应用。请改为复制或导出报告。</string>
     <string name="diagnostics_clear">清除诊断</string>
     <string name="diagnostics_cleared">诊断已清除。</string>
     <string name="diagnostics_recent_events">最近事件 (%1$d)</string>
     <string name="diagnostics_no_events">暂无事件。使用应用时会出现事件。</string>
     <string name="diagnostics_clipboard_label">Groschen 诊断</string>
-    <string name="diagnostics_email_subject">Groschen 诊断报告</string>
-    <string name="diagnostics_email_chooser">通过电子邮件发送诊断</string>
     <string name="settings_greeting">问候语</string>
     <string name="settings_greeting_description">每天在起始页和主页上显示一次友好的问候，附带几项关于您预算的计数。绝不显示金额。</string>
     <string name="settings_greeting_nickname">昵称</string>

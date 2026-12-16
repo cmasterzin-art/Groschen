@@ -222,7 +222,7 @@ private fun WidgetConfigurationScreen(
         },
         bottomBar = {
             Button(shape = actuaButtonShape(), 
-                onClick = { onSave(selected, rowStyle, look.takeIf { lookAvailable && widgetLookIsSupporter(context) }) },
+                onClick = { onSave(selected, rowStyle, look.takeIf { lookAvailable }) },
                 enabled = selected.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
             ) { Text(stringResource(R.string.widget_add)) }
@@ -294,7 +294,7 @@ private fun WidgetConfigurationScreen(
                         if (lookAvailable) {
                             item(key = "widget_look") {
                                 Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                                    WidgetLookSection(widgetLookIsSupporter(context), look, onLookChange = { look = it })
+                                    WidgetLookSection(look, onLookChange = { look = it })
                                 }
                             }
                         }

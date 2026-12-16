@@ -27,7 +27,6 @@
     <string name="category_icon_use_emoji">Usar emoji</string>
     <string name="category_icon_lucide">Lucide</string>
     <string name="category_icon_search">Pesquisar ícones</string>
-    <string name="category_icon_lucide_locked">Um extra para apoiadores. Veja todos; apoiadores podem escolher um.</string>
     <string name="category_icon_no_results">Nenhum ícone corresponde</string>
     <string name="budget_flat_table">Grupos de ponta a ponta</string>
     <string name="budget_flat_table_description">Desenha cada grupo plano, de borda a borda, com cantos arredondados apenas nas extremidades. Somente na visualização em tabela.</string>

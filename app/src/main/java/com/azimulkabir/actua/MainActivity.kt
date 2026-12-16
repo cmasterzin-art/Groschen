@@ -1,11 +1,8 @@
 package com.azimulkabir.actua
 
-import com.azimulkabir.actua.billing.refreshSupporterPerksIfDue
-import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.bank.BankAuthReturn
 import com.azimulkabir.actua.data.navigation.DeepLink
 import com.azimulkabir.actua.data.preferences.AppIcons
-import com.azimulkabir.actua.billing.registerSupporterExtras
 import com.azimulkabir.actua.data.preferences.ScreenPrivacyPreferences
 import com.azimulkabir.actua.data.importing.SharedStatementIntent
 import com.azimulkabir.actua.ui.lock.AppLock
@@ -95,9 +92,9 @@ class MainActivity : AppCompatActivity() {
             ActuaTheme(
                 appearance = appearance,
                 dynamicColor = useDynamicColor,
-                accent = if (supporterPerksAvailable()) accent else AccentPalette.Violet,
-                customAccent = if (supporterPerksAvailable()) customAccent else null,
-                catppuccin = if (supporterPerksAvailable()) catppuccin else null,
+                accent = accent,
+                customAccent = customAccent,
+                catppuccin = catppuccin,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {
                     CompositionLocalProvider(
@@ -126,8 +123,6 @@ class MainActivity : AppCompatActivity() {
         // selected SQLite budget. They maintain background work only, so never make the first
         // Compose frame wait for them. The app-open sync in AppNavigation refreshes reminders
         // again after it has incorporated server changes.
-        registerSupporterExtras(applicationContext)
-        if (savedInstanceState == null) lifecycleScope.launch { refreshSupporterPerksIfDue(applicationContext) }
         lifecycleScope.launch(Dispatchers.IO) {
             ActualSyncScheduler.schedulePeriodic(applicationContext)
             CreditCardDueNotificationScheduler.refresh(applicationContext)
@@ -157,7 +152,7 @@ class MainActivity : AppCompatActivity() {
         if (!isChangingConfigurations) AppLock.onBackground()
         if (!isChangingConfigurations) ActualSyncScheduler.scheduleLocalBackup(this)
         // Switching the launcher icon closes the app, so a chosen icon is applied only as it leaves.
-        if (!isChangingConfigurations && supporterPerksAvailable()) AppIcons(this).applyPending()
+        if (!isChangingConfigurations) AppIcons(this).applyPending()
     }
 
     private fun refreshAppLock() {
@@ -194,7 +189,6 @@ class MainActivity : AppCompatActivity() {
      * away instead of the default one (the theme sets it again once Compose is running).
      */
     private fun applyCatppuccinWindowBackground() {
-        if (!supporterPerksAvailable()) return
         val display = DisplayPreferences(this)
         val theme = display.catppuccinTheme() ?: return
         val dark = when (display.appearance) {

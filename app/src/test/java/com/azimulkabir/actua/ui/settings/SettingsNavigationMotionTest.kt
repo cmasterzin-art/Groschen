@@ -15,27 +15,24 @@ class SettingsNavigationMotionTest {
         )
         for (page in pages) {
             assertTrue(isForwardSettingsNavigation(SettingsPage.Manage, page))
-            assertEquals(SettingsPage.Manage, settingsParent(page, SettingsPage.Manage))
+            assertEquals(SettingsPage.Manage, settingsParent(page))
             assertFalse(isForwardSettingsNavigation(page, SettingsPage.Manage))
         }
     }
 
     @Test
-    fun appearancePickersReturnToAppearanceAndSupportReturnsToItsCaller() {
+    fun appearancePickersReturnToAppearance() {
         val pages = listOf(
             SettingsPage.AppIconPicker, SettingsPage.AccentPicker,
             SettingsPage.WidgetStylePicker,
         )
         for (page in pages) {
             assertTrue(isForwardSettingsNavigation(SettingsPage.Display, page))
-            assertEquals(SettingsPage.Display, settingsParent(page, SettingsPage.Manage))
+            assertEquals(SettingsPage.Display, settingsParent(page))
             assertFalse(isForwardSettingsNavigation(page, SettingsPage.Display))
-            assertTrue(isForwardSettingsNavigation(page, SettingsPage.Support))
-            assertEquals(page, settingsParent(SettingsPage.Support, page))
-            assertFalse(isForwardSettingsNavigation(SettingsPage.Support, page))
         }
-        assertEquals(SettingsPage.Dates, settingsParent(SettingsPage.Holidays, SettingsPage.Manage))
-        assertEquals(SettingsPage.About, settingsParent(SettingsPage.Diagnostics, SettingsPage.Manage))
+        assertEquals(SettingsPage.Dates, settingsParent(SettingsPage.Holidays))
+        assertEquals(SettingsPage.About, settingsParent(SettingsPage.Diagnostics))
     }
 
     @Test
@@ -44,7 +41,7 @@ class SettingsNavigationMotionTest {
         assertEquals(SettingsPage.Display, SettingsPage.SupporterExtras.restoredDestination())
         assertEquals(SettingsPage.Display, SettingsPage.HomeStartup.restoredDestination())
         assertEquals(SettingsPage.Display, SettingsPage.CategoryColors.restoredDestination())
-        assertEquals(SettingsPage.Manage, settingsParent(SettingsPage.Support, SettingsPage.General))
-        assertEquals(SettingsPage.Display, settingsParent(SettingsPage.Support, SettingsPage.SupporterExtras))
+        assertEquals(SettingsPage.Manage, settingsParent(SettingsPage.General))
+        assertEquals(SettingsPage.Manage, settingsParent(SettingsPage.SupporterExtras))
     }
 }

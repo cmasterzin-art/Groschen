@@ -84,17 +84,14 @@ private sealed interface AccentChoice {
 }
 
 /**
- * The Accent color page (Settings → Display, and Settings → Supporter extras). Material You (Android 12+) and
- * Violet, Actua's own colors, are free for everyone; the other palettes are Supporter extras, and
- * a non-supporter who taps one is sent to the Support page. Choosing a palette turns Material You
- * off, and a pick applies right away because the app theme follows these settings.
+ * The Accent color page (Settings → Display). Material You (Android 12+) and every palette are available.
+ * Choosing a palette turns Material You off, and a pick applies right away because the app theme follows
+ * these settings.
  */
 @Composable
 internal fun AccentSettings(
-    isSupporter: Boolean,
     useDynamicColor: Boolean,
     onUseDynamicColorChange: (Boolean) -> Unit,
-    onOpenSupport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -120,7 +117,6 @@ internal fun AccentSettings(
                             if (materialYouAvailable) materialYouScheme(context, dark) else MaterialTheme.colorScheme
                         is AccentChoice.Palette -> choice.accent.colorScheme(dark, customColor ?: CustomAccent.DEFAULT_SEED)
                     }
-                    val locked = choice is AccentChoice.Palette && choice.accent != AccentPalette.Violet && !isSupporter
                     val selected = when (choice) {
                         AccentChoice.MaterialYou -> useDynamicColor
                         is AccentChoice.Palette -> !useDynamicColor && !catppuccinOn && choice.accent == accent
@@ -134,11 +130,9 @@ internal fun AccentSettings(
                         ),
                         scheme = scheme,
                         selected = selected,
-                        locked = locked,
                         modifier = Modifier.weight(1f),
                         onClick = {
                             when {
-                                locked -> onOpenSupport()
                                 choice == AccentChoice.MaterialYou -> {
                                     catppuccinOn = false
                                     preferences.catppuccinEnabled = false
@@ -168,7 +162,7 @@ internal fun AccentSettings(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Spacing.xs),
         )
-        if (isSupporter && accent == AccentPalette.Custom && !useDynamicColor && !catppuccinOn) {
+        if (accent == AccentPalette.Custom && !useDynamicColor && !catppuccinOn) {
             CustomAccentSection(
                 color = customColor ?: CustomAccent.DEFAULT_SEED,
                 onColorChange = {
@@ -178,7 +172,6 @@ internal fun AccentSettings(
             )
         }
         CatppuccinSection(
-            isSupporter = isSupporter,
             enabled = catppuccinOn,
             onEnabledChange = { on ->
                 catppuccinOn = on
@@ -187,7 +180,6 @@ internal fun AccentSettings(
                 if (on && useDynamicColor) onUseDynamicColorChange(false)
             },
             preferences = preferences,
-            onOpenSupport = onOpenSupport,
         )
     }
 }
@@ -277,16 +269,14 @@ private fun PickerSlider(label: String, value: Float, range: ClosedFloatingPoint
 
 /**
  * The Catppuccin group of the Accent color page: a switch, the dark flavor and one of the 14 accents, with a credit
- * line. A non-supporter sees the group marked "Supporter" and is sent to the Support page when they tap it.
+ * line.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CatppuccinSection(
-    isSupporter: Boolean,
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     preferences: DisplayPreferences,
-    onOpenSupport: () -> Unit,
 ) {
     var darkFlavor by remember { mutableStateOf(preferences.catppuccinDarkFlavor) }
     var accent by remember { mutableStateOf(preferences.catppuccinAccent) }
@@ -303,8 +293,8 @@ private fun CatppuccinSection(
                 Row(
                     Modifier.fillMaxWidth()
                         .toggleable(
-                            value = enabled && isSupporter, role = Role.Switch,
-                            onValueChange = { if (isSupporter) onEnabledChange(it) else onOpenSupport() },
+                            value = enabled, role = Role.Switch,
+                            onValueChange = onEnabledChange,
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -317,17 +307,8 @@ private fun CatppuccinSection(
                         )
                     }
                     Spacer(Modifier.width(Spacing.md))
-                    if (isSupporter) {
-                        Switch(checked = enabled, onCheckedChange = null)
-                    } else {
-                        Text(
-                            stringResource(R.string.settings_supporter_extras_marker),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
+                    Switch(checked = enabled, onCheckedChange = null)
                 }
-                // A non-supporter sees the same flavors and accents, none selected; a tap opens the Support page.
                 run {
                     Text(stringResource(R.string.settings_catppuccin_dark_flavor), style = MaterialTheme.typography.labelLarge)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -336,15 +317,11 @@ private fun CatppuccinSection(
                             FlavorTile(
                                 label = flavor.displayName,
                                 swatches = listOf(colors.base, colors.surface1, colors.accents.getValue(accent)),
-                                selected = isSupporter && flavor == darkFlavor,
+                                selected = flavor == darkFlavor,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                if (isSupporter) {
-                                    darkFlavor = flavor
-                                    preferences.catppuccinDarkFlavor = flavor
-                                } else {
-                                    onOpenSupport()
-                                }
+                                darkFlavor = flavor
+                                preferences.catppuccinDarkFlavor = flavor
                             }
                         }
                     }
@@ -361,14 +338,10 @@ private fun CatppuccinSection(
                             AccentDot(
                                 color = palette.accents.getValue(option),
                                 label = option.displayName,
-                                selected = isSupporter && option == accent,
+                                selected = option == accent,
                             ) {
-                                if (isSupporter) {
-                                    accent = option
-                                    preferences.catppuccinAccent = option
-                                } else {
-                                    onOpenSupport()
-                                }
+                                accent = option
+                                preferences.catppuccinAccent = option
                             }
                         }
                     }
@@ -430,7 +403,6 @@ private fun AccentTile(
     label: String,
     scheme: ColorScheme,
     selected: Boolean,
-    locked: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -455,13 +427,6 @@ private fun AccentTile(
                     Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 }
                 Text(label, style = MaterialTheme.typography.bodyLarge)
-            }
-            if (locked) {
-                Text(
-                    stringResource(R.string.settings_supporter_extras_marker),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
             }
         }
     }

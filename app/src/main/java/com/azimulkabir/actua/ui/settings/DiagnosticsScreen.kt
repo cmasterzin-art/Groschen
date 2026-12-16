@@ -1,7 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -18,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -62,11 +60,8 @@ fun DiagnosticsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val reportSaved = stringResource(R.string.diagnostics_report_saved)
     val reportSaveFailed = stringResource(R.string.diagnostics_report_save_failed)
     val reportCopied = stringResource(R.string.diagnostics_report_copied)
-    val noEmailApp = stringResource(R.string.diagnostics_no_email_app)
     val diagnosticsCleared = stringResource(R.string.diagnostics_cleared)
     val clipboardLabel = stringResource(R.string.diagnostics_clipboard_label)
-    val emailSubject = stringResource(R.string.diagnostics_email_subject)
-    val emailChooserTitle = stringResource(R.string.diagnostics_email_chooser)
 
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -103,15 +98,6 @@ fun DiagnosticsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     ActuaFormRow(icon = Icons.Outlined.SaveAlt, label = stringResource(R.string.diagnostics_export_report), value = null, onClick = {
                         export.launch(DiagnosticsReport.fileName())
                     })
-                    ActuaCardDivider()
-                    ActuaFormRow(
-                        icon = Icons.Outlined.Email, label = stringResource(R.string.diagnostics_email_report),
-                        value = null, caption = DiagnosticsReport.SUPPORT_EMAIL,
-                        onClick = {
-                            message = if (emailReport(context, emailSubject, emailChooserTitle, report())) null
-                                else noEmailApp
-                        },
-                    )
                     ActuaCardDivider()
                     ActuaFormRow(
                         icon = Icons.Outlined.DeleteOutline, label = stringResource(R.string.diagnostics_clear), value = null,
@@ -159,20 +145,3 @@ private fun copyToClipboard(context: Context, label: String, text: String) {
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
 }
 
-/** Opens the user's email app addressed to Actua with the report as the body. False when none is installed. */
-private fun emailReport(context: Context, subject: String, chooserTitle: String, text: String): Boolean {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_EMAIL, arrayOf(DiagnosticsReport.SUPPORT_EMAIL))
-        putExtra(Intent.EXTRA_SUBJECT, subject)
-        putExtra(Intent.EXTRA_TEXT, text)
-        // Only email apps: they handle mailto:, and the selector keeps chat apps out of the chooser.
-        selector = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
-    }
-    return try {
-        context.startActivity(Intent.createChooser(send, chooserTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
-}

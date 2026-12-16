@@ -9,7 +9,6 @@
     <string name="settings_page_privacy">Конфиденциальность</string>
     <string name="settings_page_holidays">Праздники</string>
     <string name="settings_page_category_colors">Цвета состояния категорий</string>
-    <string name="settings_page_support">Поддержать Groschen</string>
     <string name="settings_page_about">О приложении</string>
     <string name="settings_page_diagnostics">Диагностика</string>
     <string name="settings_open_settings">Настройки</string>
@@ -50,9 +49,6 @@
     <string name="settings_display_description">Валюта, дата, числа, оформление и начальная страница</string>
     <string name="settings_privacy_description">Остатки и необязательные настройки получателей с учётом местоположения</string>
     <string name="settings_section_support">Сторонники</string>
-    <string name="settings_support_actua">Поддержать Groschen</string>
-    <string name="settings_support_thank_you">Вы поддерживаете Groschen — спасибо!</string>
-    <string name="settings_support_description">Groschen бесплатна и имеет открытый исходный код. Станьте сторонником, разово или ежемесячно.</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_about_actua">Об Groschen</string>
     <string name="settings_about_actua_description">Версия, сведения о проекте, благодарности и лицензия</string>
@@ -285,14 +281,7 @@
 
 
     <!-- Support Actua. -->
-    <string name="settings_support_intro">Groschen бесплатна и имеет открытый исходный код. Если она вам полезна, вы можете поддержать её дальнейшую разработку.</string>
-    <string name="settings_supporter_badge">Сторонник Groschen</string>
-    <string name="settings_supporter_thanks">Спасибо, что поддерживаете Groschen!</string>
-    <string name="settings_supporter_description">Разовая благодарность, которая даёт постоянный значок сторонника.</string>
-    <string name="settings_support_free">Ведение бюджета всегда остаётся бесплатным. Сторонники также получают косметические дополнения в разделе «Управление» → «Оформление» → «Дополнения для сторонников»: значки приложения, акцентные темы, стили виджетов и праздничные эффекты.</string>
-    <string name="settings_support_play_only">Покупки для сторонников совершаются через Google Play. Установите Groschen из Google Play, чтобы стать сторонником.</string>
-    <string name="settings_support_open_play">Открыть Google Play</string>
-    <string name="settings_supporter_extras_section">Дополнения для сторонников</string>
+    <string name="settings_supporter_extras_section">Дополнительно</string>
     <string name="settings_supporter_extras_description">Значок приложения, акцентный цвет, стиль виджетов, приветствие и праздничные эффекты</string>
     <string name="settings_supporter_extras_marker">Для сторонников</string>
     <string name="settings_app_icon">Значок приложения</string>
@@ -354,45 +343,15 @@
     <string name="settings_celebrations_description">Короткий всплеск конфетти, когда «Готово к распределению» достигает нуля или вы завершаете сверку. Пропускается, если анимации отключены.</string>
     <string name="settings_accent_note">Выбор акцентного цвета отключает Material You. Фиолетовый и Material You доступны всем; остальные цвета — для сторонников Groschen.</string>
     <string name="settings_accent_material_you">Material You (устройство)</string>
-    <string name="settings_support_options_section">Способы поддержки</string>
-    <string name="settings_support_monthly_title">Ежемесячный сторонник</string>
-    <string name="settings_support_monthly_price">%1$s / месяц</string>
-    <string name="settings_support_monthly_description">Поддерживайте разработку каждый месяц. Отменить можно в любой момент в Google Play.</string>
-    <string name="settings_support_monthly_active">Ежемесячный сторонник — спасибо!</string>
-    <string name="settings_support_manage_subscription">Управление подпиской</string>
-    <string name="settings_support_manage_subscription_description">Измените или отмените её в Google Play.</string>
-    <string name="settings_support_tiers_note">Платите, сколько хотите: любая цена поддержки Groschen даёт один и тот же значок.</string>
-    <string name="settings_support_purchase_thanks">Спасибо! Ваша поддержка помогает Groschen жить.</string>
-    <string name="settings_support_prompt_title">Нравится Groschen?</string>
-    <string name="settings_support_prompt_body">Groschen бесплатна и имеет открытый исходный код, её создаёт независимый разработчик. Если она помогает вам вести бюджет, вы можете поддержать разработку разово или ежемесячно. Все функции в любом случае остаются бесплатными.</string>
-    <string name="settings_support_prompt_see_options">Посмотреть варианты</string>
-    <string name="settings_support_prompt_not_now">Не сейчас</string>
-    <string name="settings_rating_prompt_title">Полезна ли вам Groschen?</string>
-    <string name="settings_rating_prompt_body">Если да, быстрая оценка в Google Play поможет другим людям найти её. Это займёт всего минуту.</string>
-    <string name="settings_rating_prompt_yes">Да, оценить</string>
-    <string name="settings_rating_prompt_no">Не совсем</string>
-    <string name="settings_whats_new_title">Что нового в Groschen %1$s</string>
-    <string name="settings_whats_new_dismiss">Понятно</string>
 
     <!-- About page. -->
     <string name="settings_about_summary">Нативный клиент Android для Actual Budget\nВерсия %1$s</string>
     <string name="settings_section_project">Проект</string>
     <string name="settings_actua_github">Actua на GitHub</string>
-    <string name="settings_website">Сайт</string>
-    <string name="settings_developer_website">Сайт разработчика</string>
-    <string name="settings_faq">Вопросы и ответы</string>
-    <string name="settings_faq_description">Ответы на частые вопросы об Groschen</string>
-    <string name="settings_join_discord">Присоединиться к Discord</string>
-    <string name="settings_join_discord_description">Обсуждайте Groschen, тестируйте бета-сборки и помогайте с разработкой</string>
-    <string name="settings_rate_actua">Оценить Groschen</string>
-    <string name="settings_rate_actua_description">Оцените Groschen в Google Play</string>
+    <string name="settings_groschen_github">Groschen на GitHub</string>
+    <string name="settings_actua_credit_description">Groschen — изменённый форк Actua от Azimul Kabir, распространяется по лицензии GPL-3.0.</string>
     <string name="settings_independent_project">Независимый проект сообщества</string>
     <string name="settings_independent_project_description">Groschen подключается напрямую к вашему собственному серверу Actual и сохраняет данные бюджета доступными офлайн. Она не связана с командой Actual Budget и не одобрена ею.</string>
-    <string name="settings_contact">Контакты</string>
-    <string name="settings_privacy_policy">Политика конфиденциальности</string>
-    <string name="settings_privacy_policy_description">Какие данные Groschen хранит, синхронизирует и никогда не собирает</string>
-    <string name="settings_terms_of_service">Условия использования</string>
-    <string name="settings_terms_of_service_description">Условия использования Groschen и покупок для поддержки Groschen</string>
     <string name="settings_diagnostics">Диагностика</string>
     <string name="settings_diagnostics_description">Скопируйте, сохраните или отправьте по почте отчёт о недавней активности приложения для поиска проблем</string>
     <string name="settings_section_credits">Благодарности</string>
@@ -419,15 +378,11 @@
     <string name="diagnostics_export_report">Экспортировать отчёт</string>
     <string name="diagnostics_report_saved">Отчёт сохранён.</string>
     <string name="diagnostics_report_save_failed">Не удалось сохранить отчёт.</string>
-    <string name="diagnostics_email_report">Отправить в Groschen</string>
-    <string name="diagnostics_no_email_app">Почтовое приложение не найдено. Скопируйте или экспортируйте отчёт.</string>
     <string name="diagnostics_clear">Очистить диагностику</string>
     <string name="diagnostics_cleared">Диагностика очищена.</string>
     <string name="diagnostics_recent_events">Недавние события (%1$d)</string>
     <string name="diagnostics_no_events">Событий пока нет. Они появятся по мере использования приложения.</string>
     <string name="diagnostics_clipboard_label">Диагностика Groschen</string>
-    <string name="diagnostics_email_subject">Отчёт диагностики Groschen</string>
-    <string name="diagnostics_email_chooser">Отправить диагностику</string>
     <string name="settings_greeting">Приветствие</string>
     <string name="settings_greeting_description">Дружеское приветствие с несколькими цифрами о вашем бюджете — раз в день на начальной странице и на главном экране. Суммы никогда не показываются.</string>
     <string name="settings_greeting_nickname">Псевдоним</string>

@@ -36,16 +36,14 @@ class CelebrationPolicyTest {
     }
 
     @Test
-    fun playsOnlyForASupporterWithTheToggleOnAndAnimationsEnabled() {
-        assertTrue(CelebrationPolicy.shouldPlay(available = true, isSupporter = true, enabled = true, animationScale = 1f))
-        assertTrue(CelebrationPolicy.shouldPlay(available = true, isSupporter = true, enabled = true, animationScale = 0.5f))
+    fun playsForEveryoneWithTheToggleOnAndAnimationsEnabled() {
+        assertTrue(CelebrationPolicy.shouldPlay(enabled = true, animationScale = 1f))
+        assertTrue(CelebrationPolicy.shouldPlay(enabled = true, animationScale = 0.5f))
     }
 
     @Test
     fun staysQuietWhenAnyConditionFails() {
-        assertFalse("not available", CelebrationPolicy.shouldPlay(false, true, true, 1f))
-        assertFalse("not a supporter", CelebrationPolicy.shouldPlay(true, false, true, 1f))
-        assertFalse("toggle off", CelebrationPolicy.shouldPlay(true, true, false, 1f))
-        assertFalse("animations off", CelebrationPolicy.shouldPlay(true, true, true, 0f))
+        assertFalse("toggle off", CelebrationPolicy.shouldPlay(false, 1f))
+        assertFalse("animations off", CelebrationPolicy.shouldPlay(true, 0f))
     }
 }

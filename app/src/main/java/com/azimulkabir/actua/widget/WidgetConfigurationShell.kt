@@ -2,7 +2,6 @@ package com.azimulkabir.actua.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.ui.lock.AppLockActivity
@@ -20,9 +19,9 @@ internal fun WidgetConfigurationTheme(context: Context, content: @Composable () 
     ActuaTheme(
         appearance = display.appearance,
         dynamicColor = display.useDynamicColor,
-        accent = if (supporterPerksAvailable()) display.accent else AccentPalette.Violet,
-        customAccent = if (supporterPerksAvailable()) display.customAccentColor else null,
-        catppuccin = if (supporterPerksAvailable()) display.catppuccinTheme() else null,
+        accent = display.accent,
+        customAccent = display.customAccentColor,
+        catppuccin = display.catppuccinTheme(),
     ) {
         AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock, content = content)
     }

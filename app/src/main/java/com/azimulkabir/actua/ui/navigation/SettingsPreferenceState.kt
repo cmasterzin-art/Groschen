@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 
@@ -42,7 +41,6 @@ internal class SettingsPreferenceState(
     val showReportSummary: MutableState<Boolean>,
     val defaultAccount: MutableState<String?>,
     val budgetDisplay: MutableState<BudgetDisplayOptions>,
-    val openSupportPage: MutableState<Boolean>,
 )
 
 @Composable
@@ -86,5 +84,4 @@ internal fun rememberSettingsPreferenceState(
         showReportSummary = remember { mutableStateOf(displayPreferences.showReportSummary) },
         defaultAccount = remember { mutableStateOf(displayPreferences.defaultAccount) },
         budgetDisplay = remember { mutableStateOf(displayPreferences.budgetDisplayOptions) },
-        openSupportPage = rememberSaveable { mutableStateOf(false) },
     )

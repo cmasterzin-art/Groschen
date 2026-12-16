@@ -1,6 +1,5 @@
 package com.azimulkabir.actua.ui.navigation
 
-import com.azimulkabir.actua.data.preferences.shownFor
 import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.AppIcon
 import android.Manifest
@@ -147,9 +146,6 @@ import com.azimulkabir.actua.ui.budget.CategoryBudgetAction
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.azimulkabir.actua.ui.settings.SettingsScreen
-import com.azimulkabir.actua.ui.settings.RatingPrompt
-import com.azimulkabir.actua.ui.settings.SupportPrompt
-import com.azimulkabir.actua.ui.settings.WhatsNewPrompt
 import com.azimulkabir.actua.ui.settings.ConnectionScreen
 import com.azimulkabir.actua.ui.settings.CreditCardsScreen
 import com.azimulkabir.actua.ui.settings.LoansScreen
@@ -241,8 +237,6 @@ import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.preferences.LocationPreferences
 import com.azimulkabir.actua.data.preferences.IconPreferences
-import com.azimulkabir.actua.billing.supporterPerksAvailable
-import com.azimulkabir.actua.data.preferences.SupporterPerks
 import com.azimulkabir.actua.data.preferences.displayedIconToken
 import com.azimulkabir.actua.ui.components.lucideIconNames
 import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
@@ -724,7 +718,6 @@ fun AppNavigation(
         }
     }
     // Set by the support prompt's "See options"; Settings opens its Support page and clears it.
-    var openSupportPage by settingsPreferenceState.openSupportPage
     // Set by an groschen://tag/<name> link; Settings opens that tag's transactions and clears it.
     var openTagRequest by rememberSaveable { mutableStateOf<String?>(null) }
     fun openCapturedReview(fromImport: Boolean = false) {
@@ -831,34 +824,20 @@ fun AppNavigation(
     var budgetView by settingsPreferenceState.budgetView
     var budgetDisplay by settingsPreferenceState.budgetDisplay
     val iconPreferences = remember(context) { IconPreferences(context) }
-    // Lucide icons are a Supporter extra. Re-read on navigation so a purchase or lapse shows without a restart;
-    // a lapsed supporter's stored choices stay and show again when the status returns.
-    val iconSupporter = remember(dataVersion, destination, detail) {
-        supporterPerksAvailable() && SupporterPerks(context).isSupporter
-    }
-    // The Budget menu button shows the launcher icon the user chose; re-read on navigation, like the supporter state.
-    val budgetAppIcon = remember(destination, detail, iconSupporter) {
-        if (supporterPerksAvailable()) AppIcons(context).current().shownFor(iconSupporter) else AppIcon.Default
-    }
-    val openSupportFromIcons: () -> Unit = {
-        tabSwitchJob?.cancel()
-        openSupportPage = true
-        selectedTab = MainDestination.Manage
-        destination = MainDestination.Manage
-        detail = DetailDestination.Main
-    }
+    // The Budget menu button shows the launcher icon the user chose; re-read on navigation.
+    val budgetAppIcon = remember(destination, detail) { AppIcons(context).current() }
     var categoryIconKeys by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(iconPreferences::categories).orEmpty())
     }
-    val categoryEmojis = remember(activeBudgetId, rootLists.budgetId, categoryChoices, categoryIconKeys, iconSupporter) {
+    val categoryEmojis = remember(activeBudgetId, rootLists.budgetId, categoryChoices, categoryIconKeys) {
         if (rootLists.budgetId != activeBudgetId || categoryIconKeys.isEmpty()) emptyMap()
         else categoryChoices.choices.mapNotNull { category ->
             // The live category snapshot filters out deleted entries without discarding
             // preferences during a temporary read failure or a budget switch.
-            displayedIconToken(categoryIconKeys[category.id], iconSupporter, lucideIconNames)?.let { category.id to it }
+            displayedIconToken(categoryIconKeys[category.id], lucideIconNames)?.let { category.id to it }
         }.toMap()
     }
-    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, iconPreferences, budgetDisplay.showCategoryIcons, iconSupporter) {
+    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, iconPreferences, budgetDisplay.showCategoryIcons) {
         activeBudgetId?.let { budgetId ->
             CategoryIconEditor(
                 emojis = categoryEmojis,
@@ -867,8 +846,6 @@ fun AppNavigation(
                     categoryIconKeys = iconPreferences.categories(budgetId)
                 },
                 showIcons = budgetDisplay.showCategoryIcons,
-                isSupporter = iconSupporter,
-                openSupport = openSupportFromIcons,
             )
         }
     }
@@ -897,13 +874,13 @@ fun AppNavigation(
     var accountIconKeys by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(iconPreferences::accounts).orEmpty())
     }
-    val accountEmojis = remember(activeBudgetId, rootLists.budgetId, accounts, accountIconKeys, iconSupporter) {
+    val accountEmojis = remember(activeBudgetId, rootLists.budgetId, accounts, accountIconKeys) {
         if (rootLists.budgetId != activeBudgetId || accountIconKeys.isEmpty()) emptyMap()
         else accounts.filterNot { it.closed }.mapNotNull { account ->
-            displayedIconToken(accountIconKeys[account.id], iconSupporter, lucideIconNames)?.let { account.id to it }
+            displayedIconToken(accountIconKeys[account.id], lucideIconNames)?.let { account.id to it }
         }.toMap()
     }
-    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, iconPreferences, iconSupporter) {
+    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, iconPreferences) {
         activeBudgetId?.takeIf { it == rootLists.budgetId }?.let { budgetId ->
             AccountIconEditor(
                 budgetId = budgetId,
@@ -912,8 +889,6 @@ fun AppNavigation(
                     iconPreferences.setAccount(budgetId, id, key)
                     accountIconKeys = iconPreferences.accounts(budgetId)
                 },
-                isSupporter = iconSupporter,
-                openSupport = openSupportFromIcons,
             )
         }
     }
@@ -1840,25 +1815,6 @@ fun AppNavigation(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-    WhatsNewPrompt(
-        canShow = repository.isUsingActualBudget && detail == DetailDestination.Main &&
-            unopenedBudgetDialog == null && !budgetReplacementInProgress,
-    )
-    SupportPrompt(
-        canShow = repository.isUsingActualBudget && detail == DetailDestination.Main &&
-            unopenedBudgetDialog == null && !budgetReplacementInProgress,
-        onOpenSupport = {
-            tabSwitchJob?.cancel()
-            openSupportPage = true
-            selectedTab = MainDestination.Manage
-            destination = MainDestination.Manage
-            detail = DetailDestination.Main
-        },
-    )
-    RatingPrompt(
-        canShow = repository.isUsingActualBudget && detail == DetailDestination.Main &&
-            unopenedBudgetDialog == null && !budgetReplacementInProgress,
-    )
     unopenedBudgetDialog?.let { budget ->
         UnopenedBudgetRecoveryDialog(
             budget = budget,
@@ -3122,11 +3078,10 @@ fun AppNavigation(
                 onSortAccounts = sortAccounts,
             )
             DetailDestination.CustomizeHome -> CustomizeHomeScreen(
-                isSupporter = greeting.supporter,
-                layout = HomeLayoutPlanner.restrict(homeLayout, HomeLayoutPlanner.offered(greeting.supporter)),
+                layout = HomeLayoutPlanner.restrict(homeLayout, HomeLayoutPlanner.offered(true)),
                 onBack = { detail = DetailDestination.Main },
                 onLayoutChange = { edited ->
-                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, HomeLayoutPlanner.offered(greeting.supporter))
+                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, HomeLayoutPlanner.offered(true))
                     homePreferences.save(updated)
                     homeLayout = updated
                 },
@@ -3931,8 +3886,6 @@ fun AppNavigation(
                     showCurrentBalanceSummary = showCurrentBalanceSummary,
                     onShowCurrentBalanceSummaryChange = settingsShowCurrentBalanceSummaryChange,
                     returnToRootRequest = rootRequests[MainDestination.Manage] ?: 0,
-                    openSupportPage = openSupportPage,
-                    onSupportPageOpened = { openSupportPage = false },
                     openTagRequest = openTagRequest,
                     onTagRequestHandled = { openTagRequest = null },
                 ) }

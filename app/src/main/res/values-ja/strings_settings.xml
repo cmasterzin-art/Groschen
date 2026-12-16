@@ -9,7 +9,6 @@
     <string name="settings_page_privacy">プライバシー</string>
     <string name="settings_page_holidays">祝日</string>
     <string name="settings_page_category_colors">カテゴリのステータス色</string>
-    <string name="settings_page_support">Actuaを応援</string>
     <string name="settings_page_about">情報</string>
     <string name="settings_page_diagnostics">診断</string>
     <string name="settings_open_settings">設定</string>
@@ -50,9 +49,6 @@
     <string name="settings_display_description">通貨、日付、数値、外観、開始ページ</string>
     <string name="settings_privacy_description">残高と、位置情報を使う支払先の任意の設定</string>
     <string name="settings_section_support">サポーター</string>
-    <string name="settings_support_actua">Actuaを応援</string>
-    <string name="settings_support_thank_you">あなたはActuaのサポーターです — ありがとうございます！</string>
-    <string name="settings_support_description">Actuaは無料のオープンソースです。1回限り、または毎月のサポーターになれます。</string>
     <string name="settings_section_about">情報</string>
     <string name="settings_about_actua">Actuaについて</string>
     <string name="settings_about_actua_description">バージョン、プロジェクト情報、クレジット、ライセンス</string>
@@ -285,14 +281,7 @@
 
 
     <!-- Support Actua. -->
-    <string name="settings_support_intro">Actuaは無料のオープンソースです。役に立つと感じたら、今後の開発を応援できます。</string>
-    <string name="settings_supporter_badge">Actuaサポーター</string>
-    <string name="settings_supporter_thanks">Actuaを応援していただきありがとうございます！</string>
-    <string name="settings_supporter_description">1回限りのお礼として、サポーターバッジが永続的に付与されます。</string>
-    <string name="settings_support_free">予算管理は常に無料です。サポーターには、管理 → 外観 → サポーター特典で、アプリアイコン、アクセントテーマ、ウィジェットスタイル、お祝い演出などの見た目の特典もあります。</string>
-    <string name="settings_support_play_only">サポーターの購入は Google Play で行います。サポーターになるには、Google Play から Groschen をインストールしてください。</string>
-    <string name="settings_support_open_play">Google Play を開く</string>
-    <string name="settings_supporter_extras_section">サポーター特典</string>
+    <string name="settings_supporter_extras_section">エクストラ</string>
     <string name="settings_supporter_extras_description">アプリアイコン、アクセントカラー、ウィジェットスタイル、あいさつ、お祝い演出</string>
     <string name="settings_supporter_extras_marker">サポーター</string>
     <string name="settings_app_icon">アプリアイコン</string>
@@ -354,45 +343,15 @@
     <string name="settings_celebrations_description">「未割り当て」がゼロになったとき、または照合を終えたときに、短い紙吹雪が舞います。アニメーションがオフの場合は表示されません。</string>
     <string name="settings_accent_note">アクセントカラーを選ぶとMaterial Youはオフになります。バイオレットとMaterial Youは誰でも無料で使え、それ以外の色はActuaサポーター向けです。</string>
     <string name="settings_accent_material_you">Material You（デバイス）</string>
-    <string name="settings_support_options_section">応援の方法</string>
-    <string name="settings_support_monthly_title">毎月のサポーター</string>
-    <string name="settings_support_monthly_price">%1$s / 月</string>
-    <string name="settings_support_monthly_description">毎月、継続的な開発を応援します。Google Playでいつでもキャンセルできます。</string>
-    <string name="settings_support_monthly_active">毎月のサポーター — ありがとうございます！</string>
-    <string name="settings_support_manage_subscription">定期購入を管理</string>
-    <string name="settings_support_manage_subscription_description">Google Playで変更またはキャンセルできます。</string>
-    <string name="settings_support_tiers_note">金額は自由です。どのActuaサポーターの金額でも同じバッジが付与されます。</string>
-    <string name="settings_support_purchase_thanks">ありがとうございます！あなたの応援がActuaを支えます。</string>
-    <string name="settings_support_prompt_title">Actuaを気に入っていただけましたか？</string>
-    <string name="settings_support_prompt_body">Actuaは、独立した開発者が作る無料のオープンソースです。予算管理の役に立っているなら、1回限りまたは毎月で開発を応援できます。どちらの場合も、すべての機能は無料のままです。</string>
-    <string name="settings_support_prompt_see_options">オプションを見る</string>
-    <string name="settings_support_prompt_not_now">今はしない</string>
-    <string name="settings_rating_prompt_title">Actuaはお役に立っていますか？</string>
-    <string name="settings_rating_prompt_body">役に立っているなら、Google Playで簡単に評価していただくと、ほかの人が見つけやすくなります。ほんの少しの時間で済みます。</string>
-    <string name="settings_rating_prompt_yes">はい、評価する</string>
-    <string name="settings_rating_prompt_no">あまりそう思わない</string>
-    <string name="settings_whats_new_title">Groschen %1$s の新機能</string>
-    <string name="settings_whats_new_dismiss">OK</string>
 
     <!-- About page. -->
     <string name="settings_about_summary">Actual Budget向けネイティブAndroidクライアント\nバージョン %1$s</string>
     <string name="settings_section_project">プロジェクト</string>
     <string name="settings_actua_github">GitHubのActua</string>
-    <string name="settings_website">ウェブサイト</string>
-    <string name="settings_developer_website">開発者のウェブサイト</string>
-    <string name="settings_faq">よくある質問</string>
-    <string name="settings_faq_description">Actuaについてのよくある質問への回答</string>
-    <string name="settings_join_discord">Discordに参加</string>
-    <string name="settings_join_discord_description">Actuaについて話し合い、ベータ版を試し、開発に協力しましょう</string>
-    <string name="settings_rate_actua">Actuaを評価</string>
-    <string name="settings_rate_actua_description">Google PlayでActuaを評価します</string>
+    <string name="settings_groschen_github">GitHubのGroschen</string>
+    <string name="settings_actua_credit_description">Groschen は Azimul Kabir による Actua を改変したフォークで、GPL-3.0 で提供されています。</string>
     <string name="settings_independent_project">独立したコミュニティプロジェクト</string>
     <string name="settings_independent_project_description">Actuaはセルフホストのご自身のActualサーバーに直接接続し、予算データをローカルに保持してオフラインでも使えるようにします。Actual Budgetチームとは提携しておらず、承認も受けていません。</string>
-    <string name="settings_contact">お問い合わせ</string>
-    <string name="settings_privacy_policy">プライバシーポリシー</string>
-    <string name="settings_privacy_policy_description">Actuaが保存・同期するデータと、決して収集しないデータ</string>
-    <string name="settings_terms_of_service">利用規約</string>
-    <string name="settings_terms_of_service_description">Actuaの利用と、Actuaを応援する購入に関する規約</string>
     <string name="settings_diagnostics">診断</string>
     <string name="settings_diagnostics_description">問題を調べるため、最近のアプリの動作のレポートをコピー、保存、またはメール送信します</string>
     <string name="settings_section_credits">クレジット</string>
@@ -419,15 +378,11 @@
     <string name="diagnostics_export_report">レポートをエクスポート</string>
     <string name="diagnostics_report_saved">レポートを保存しました。</string>
     <string name="diagnostics_report_save_failed">レポートを保存できませんでした。</string>
-    <string name="diagnostics_email_report">Actuaにメールで送信</string>
-    <string name="diagnostics_no_email_app">メールアプリが見つかりません。代わりにレポートをコピーまたはエクスポートしてください。</string>
     <string name="diagnostics_clear">診断をクリア</string>
     <string name="diagnostics_cleared">診断をクリアしました。</string>
     <string name="diagnostics_recent_events">最近のイベント (%1$d)</string>
     <string name="diagnostics_no_events">イベントはまだありません。アプリを使うと表示されます。</string>
     <string name="diagnostics_clipboard_label">Actuaの診断</string>
-    <string name="diagnostics_email_subject">Actuaの診断レポート</string>
-    <string name="diagnostics_email_chooser">診断をメールで送信</string>
     <string name="settings_greeting">あいさつ</string>
     <string name="settings_greeting_description">家計管理に関するいくつかの件数を添えたあいさつを、開始ページとホームで1日に1回表示します。金額は表示しません。</string>
     <string name="settings_greeting_nickname">ニックネーム</string>

@@ -153,9 +153,6 @@ dependencies {
     // WebDAV backups need PROPFIND, MKCOL and MOVE, which HttpURLConnection rejects.
     implementation(libs.okhttp)
     implementation(libs.re2j)
-    // Removed in Part 1, task 4 (billing and in-app review go away with their code).
-    implementation(libs.android.billing.ktx)
-    implementation(libs.play.review.ktx)
     // On-device receipt text recognition (bundled models for Latin, Chinese, Japanese, Korean and Devanagari
     // scripts; nothing is sent anywhere).
     implementation(libs.mlkit.text.recognition)

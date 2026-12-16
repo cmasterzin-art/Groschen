@@ -3,7 +3,6 @@ package com.azimulkabir.actua.widget
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.app.Activity
 import android.appwidget.AppWidgetManager
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -33,12 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
-import com.azimulkabir.actua.billing.supporterPerksAvailable
-import com.azimulkabir.actua.data.preferences.SupporterPerks
 import com.azimulkabir.actua.ui.settings.WidgetLookSection
-
-/** Whether this user can change a widget's look: a supporter on a build with supporter extras. */
-internal fun widgetLookIsSupporter(context: Context): Boolean = supporterPerksAvailable() && SupporterPerks(context).isSupporter
 
 /**
  * The setup screen of the widgets that have nothing else to set up (Budget snapshot, Transaction, Spending trend,
@@ -73,7 +67,7 @@ class WidgetLookActivity : WidgetConfigurationBaseActivity() {
     }
 
     private fun save(look: WidgetLookOverride) {
-        if (widgetLookIsSupporter(this)) WidgetLookPreferences(this).save(widgetId, look)
+        WidgetLookPreferences(this).save(widgetId, look)
         WidgetUpdater.requestAll(this)
         finish()
     }
@@ -84,7 +78,6 @@ class WidgetLookActivity : WidgetConfigurationBaseActivity() {
 private fun WidgetLookScreen(widgetId: Int, onCancel: () -> Unit, onSave: (WidgetLookOverride) -> Unit) {
     val context = LocalContext.current
     var look by remember(widgetId) { mutableStateOf(WidgetLookPreferences(context).override(widgetId)) }
-    val isSupporter = remember { widgetLookIsSupporter(context) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -103,7 +96,7 @@ private fun WidgetLookScreen(widgetId: Int, onCancel: () -> Unit, onSave: (Widge
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
-            WidgetLookSection(isSupporter, look, onLookChange = { look = it })
+            WidgetLookSection(look, onLookChange = { look = it })
         }
     }
 }

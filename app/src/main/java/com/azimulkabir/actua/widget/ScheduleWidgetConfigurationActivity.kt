@@ -103,7 +103,7 @@ private fun ScheduleWidgetConfigurationScreen(widgetId: Int, onCancel: () -> Uni
         },
         bottomBar = {
             Button(shape = actuaButtonShape(), 
-                onClick = { onSave(selected, look.takeIf { lookAvailable && widgetLookIsSupporter(context) }) },
+                onClick = { onSave(selected, look.takeIf { lookAvailable }) },
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
             ) { Text(stringResource(R.string.widget_add)) }
         },
@@ -128,7 +128,7 @@ private fun ScheduleWidgetConfigurationScreen(widgetId: Int, onCancel: () -> Uni
           }
             if (lookAvailable) {
                 androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 12.dp))
-                WidgetLookSection(widgetLookIsSupporter(context), look, onLookChange = { look = it })
+                WidgetLookSection(look, onLookChange = { look = it })
             }
         }
     }

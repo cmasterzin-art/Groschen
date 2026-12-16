@@ -24,14 +24,13 @@ private const val LUCIDE_TOKEN_PREFIX = "$LUCIDE_ICON_SOURCE:"
 
 /**
  * What a stored icon key shows on this device: the emoji itself, `lucide:<name>` for a bundled Lucide
- * icon, or null for nothing. Lucide icons are a Supporter extra, so they show only while [isSupporter];
- * a lapsed supporter's stored choice is kept and shows again once the status returns.
+ * icon, or null for nothing. A Lucide name a later icon set drops shows nothing.
  */
-internal fun displayedIconToken(key: String?, isSupporter: Boolean, lucideNames: Set<String>): String? {
+internal fun displayedIconToken(key: String?, lucideNames: Set<String>): String? {
     val icon = key?.let(CategoryIcon::parse) ?: return null
     return when (icon.source) {
         EMOJI_ICON_SOURCE -> icon.value
-        LUCIDE_ICON_SOURCE -> icon.takeIf { isSupporter && it.value in lucideNames }?.toString()
+        LUCIDE_ICON_SOURCE -> icon.takeIf { it.value in lucideNames }?.toString()
         else -> null
     }
 }

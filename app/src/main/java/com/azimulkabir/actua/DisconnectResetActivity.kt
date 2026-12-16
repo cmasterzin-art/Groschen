@@ -22,7 +22,6 @@ import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.security.DisconnectResetManager
 import com.azimulkabir.actua.data.sync.ActualSyncRunner
 import com.azimulkabir.actua.data.sync.SyncRunResult
-import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.ui.lock.AppLockActivity
 import com.azimulkabir.actua.ui.lock.AppLockGate
@@ -55,9 +54,9 @@ class DisconnectResetActivity : AppLockActivity() {
             ActuaTheme(
                 appearance = DisplayPreferences(this).appearance,
                 dynamicColor = DisplayPreferences(this).useDynamicColor,
-                accent = if (supporterPerksAvailable()) DisplayPreferences(this).accent else AccentPalette.Violet,
-                customAccent = if (supporterPerksAvailable()) DisplayPreferences(this).customAccentColor else null,
-                catppuccin = if (supporterPerksAvailable()) DisplayPreferences(this).catppuccinTheme() else null,
+                accent = DisplayPreferences(this).accent,
+                customAccent = DisplayPreferences(this).customAccentColor,
+                catppuccin = DisplayPreferences(this).catppuccinTheme(),
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {
                     when (stage) {

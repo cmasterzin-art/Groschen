@@ -3,9 +3,8 @@ package com.azimulkabir.actua.data.diagnostics
 import android.os.Build
 import com.azimulkabir.actua.BuildConfig
 
-/** The text a user copies, saves or emails with a bug report: app/device versions and the event log. */
+/** The text a user copies or saves with a bug report: app/device versions and the event log. */
 object DiagnosticsReport {
-    const val SUPPORT_EMAIL = "actua@azimulkabir.com"
 
     fun build(
         events: List<DiagnosticsLog.Event> = DiagnosticsLog.events(),

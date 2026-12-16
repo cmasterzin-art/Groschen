@@ -27,7 +27,6 @@
     <string name="category_icon_use_emoji">Использовать эмодзи</string>
     <string name="category_icon_lucide">Lucide</string>
     <string name="category_icon_search">Поиск значков</string>
-    <string name="category_icon_lucide_locked">Дополнение для поддерживающих. Смотреть могут все, выбрать — только поддерживающие.</string>
     <string name="category_icon_no_results">Нет подходящих значков</string>
     <string name="budget_flat_table">Группы от края до края</string>
     <string name="budget_flat_table_description">Рисует каждую группу плоской, от края до края, со скруглёнными углами только на концах. Только в виде таблицы.</string>

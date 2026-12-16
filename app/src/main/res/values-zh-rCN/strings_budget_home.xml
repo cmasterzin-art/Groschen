@@ -27,7 +27,6 @@
     <string name="category_icon_use_emoji">使用表情符号</string>
     <string name="category_icon_lucide">Lucide</string>
     <string name="category_icon_search">搜索图标</string>
-    <string name="category_icon_lucide_locked">支持者专属。所有人都可浏览，支持者可以选用。</string>
     <string name="category_icon_no_results">没有匹配的图标</string>
     <string name="budget_flat_table">通栏分组</string>
     <string name="budget_flat_table_description">将每个分组平铺到屏幕两侧边缘，仅在两端保留圆角。仅适用于表格视图。</string>

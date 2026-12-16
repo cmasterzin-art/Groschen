@@ -27,7 +27,6 @@
     <string name="category_icon_use_emoji">Usa emoji</string>
     <string name="category_icon_lucide">Lucide</string>
     <string name="category_icon_search">Cerca icone</string>
-    <string name="category_icon_lucide_locked">Un extra per i Supporter. Puoi sfogliarle tutte; i Supporter possono sceglierne una.</string>
     <string name="category_icon_no_results">Nessuna icona corrisponde</string>
     <string name="budget_flat_table">Gruppi a tutto schermo</string>
     <string name="budget_flat_table_description">Mostra ogni gruppo piatto da bordo a bordo, con angoli arrotondati solo alle estremità. Solo vista tabella.</string>

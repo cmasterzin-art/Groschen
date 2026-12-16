@@ -18,6 +18,8 @@ concurrency:
 jobs:
   build-test-apk:
     name: Build signed test APK
+    # Disabled in Groschen: it re-signs with the upstream ACTUA_RELEASE_* secrets, which this repository does not have.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -68,7 +70,7 @@ jobs:
           PY
 
       - name: Build test APK without signing secrets
-        run: ./gradlew --no-daemon --stacktrace assemblePlaystoreRelease
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: Prepare persistent Actua signing key
         env:
@@ -96,9 +98,9 @@ jobs:
           SHORT_SHA="$(git rev-parse --short=8 HEAD)"
           ARTIFACT="Actua-Test-${SAFE_REF}-${SHORT_SHA}-run${GITHUB_RUN_NUMBER}"
           echo "name=$ARTIFACT" >> "$GITHUB_OUTPUT"
-          cp "app/build/outputs/apk/playstore/release/app-playstore-release.apk" "$RUNNER_TEMP/$ARTIFACT.apk"
+          cp "app/build/outputs/apk/release/app-release.apk" "$RUNNER_TEMP/$ARTIFACT.apk"
           # R8 renames classes in the release build; this file turns a tester's crash stack trace back into source names.
-          cp "app/build/outputs/mapping/playstoreRelease/mapping.txt" "$ARTIFACT-mapping.txt"
+          cp "app/build/outputs/mapping/release/mapping.txt" "$ARTIFACT-mapping.txt"
 
       - name: Re-sign test APK with persistent Actua key
         env:

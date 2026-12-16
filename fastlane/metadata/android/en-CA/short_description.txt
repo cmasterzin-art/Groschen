@@ -1,1 +1,0 @@
-Unofficial native Android client for Actual Budget. Plan and manage your money.

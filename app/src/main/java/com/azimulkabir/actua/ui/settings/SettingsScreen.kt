@@ -88,15 +88,8 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.BuildConfig
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.KeypadLayout
-import com.azimulkabir.actua.review.appReviewAvailable
-import com.azimulkabir.actua.review.launchAppReview
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.MonthStartRule
-import com.azimulkabir.actua.billing.SupportOption
-import com.azimulkabir.actua.billing.SupportProduct
-import com.azimulkabir.actua.billing.SupportProductKind
-import com.azimulkabir.actua.billing.SupportPurchaseState
-import com.azimulkabir.actua.billing.createSupportBillingManager
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
@@ -104,7 +97,6 @@ import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.EffectiveDisplayFormats
 import com.azimulkabir.actua.data.preferences.LocationPreferences
 import com.azimulkabir.actua.data.preferences.ScreenPrivacyPreferences
-import com.azimulkabir.actua.data.preferences.SupporterPerks
 import com.azimulkabir.actua.ui.home.GreetingCard
 import com.azimulkabir.actua.ui.home.GreetingFigure
 import com.azimulkabir.actua.ui.home.GreetingNickname
@@ -145,8 +137,6 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     Privacy(R.string.settings_page_privacy_security, 1),
     Dates(R.string.settings_page_dates, 1),
     Holidays(R.string.settings_page_holidays, 3),
-    // Deeper than the pickers that link to it, so opening it from one slides forward and Back slides back.
-    Support(R.string.settings_page_support, 4),
     SupporterExtras(R.string.settings_supporter_extras_section, 2),
     AppIconPicker(R.string.settings_app_icon, 3),
     AccentPicker(R.string.settings_accent_color, 3),
@@ -164,9 +154,8 @@ internal fun SettingsPage.restoredDestination(): SettingsPage = when (this) {
     else -> this
 }
 
-internal fun settingsParent(page: SettingsPage, supportReturn: SettingsPage): SettingsPage =
+internal fun settingsParent(page: SettingsPage): SettingsPage =
     when (page.restoredDestination()) {
-        SettingsPage.Support -> supportReturn.restoredDestination()
         SettingsPage.Holidays -> SettingsPage.Dates
         SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
         SettingsPage.Diagnostics -> SettingsPage.About
@@ -257,9 +246,6 @@ fun SettingsScreen(
     showCurrentBalanceSummary: Boolean = true,
     onShowCurrentBalanceSummaryChange: (Boolean) -> Unit = {},
     returnToRootRequest: Int = 0,
-    /** True asks Settings to open its Support page (e.g. from the support prompt); [onSupportPageOpened] clears it. */
-    openSupportPage: Boolean = false,
-    onSupportPageOpened: () -> Unit = {},
     /** A tag name from an `groschen://tag/<name>` link: Settings opens that tag's transactions, then calls [onTagRequestHandled]. */
     openTagRequest: String? = null,
     onTagRequestHandled: () -> Unit = {},
@@ -268,18 +254,6 @@ fun SettingsScreen(
     val balanceImpactPreferences = remember { DisplayPreferences(context) }
     var showBalanceImpact by remember { mutableStateOf(balanceImpactPreferences.showBalanceImpact) }
     val uriHandler = LocalUriHandler.current
-    val ratingScope = rememberCoroutineScope()
-    // The manager reports isAvailable only once Play answers, so the Support row stays hidden until then.
-    val supportBillingManager = remember { createSupportBillingManager(context) }
-    val supportPurchaseState by supportBillingManager.state.collectAsState()
-    DisposableEffect(supportBillingManager) {
-        supportBillingManager.start()
-        onDispose { supportBillingManager.stop() }
-    }
-    val supporterPerks = remember { SupporterPerks(context) }
-    LaunchedEffect(supportPurchaseState.purchasesRestored, supportPurchaseState.isSupporter) {
-        supporterPerks.record(supportPurchaseState)
-    }
     val locationPreferences = remember { LocationPreferences(context) }
     val screenPrivacyPreferences = remember { ScreenPrivacyPreferences(context) }
     var hideInRecents by remember { mutableStateOf(screenPrivacyPreferences.hideInRecents) }
@@ -380,53 +354,19 @@ fun SettingsScreen(
     }
 
     var page by rememberSaveable { mutableStateOf(SettingsPage.Manage) }
-    var supportReturn by rememberSaveable { mutableStateOf(SettingsPage.Manage) }
-    var appearanceFromSupport by rememberSaveable { mutableStateOf(false) }
     val destination = page.restoredDestination()
-    LaunchedEffect(destination) {
-        if (destination != SettingsPage.Support) supportBillingManager.dismissThanks()
-    }
     val scrollStates = SettingsPage.entries.associateWith { entry ->
         androidx.compose.runtime.key(entry.name) { rememberScrollState() }
     }
     fun navigateBack() {
-        page = when {
-            destination == SettingsPage.Display && appearanceFromSupport -> {
-                appearanceFromSupport = false
-                SettingsPage.Support
-            }
-            else -> settingsParent(destination, supportReturn)
-        }
-    }
-    fun openSupport() {
-        if (appearanceFromSupport) {
-            appearanceFromSupport = false
-        } else {
-            supportReturn = destination
-        }
-        page = SettingsPage.Support
-    }
-    fun openAppearanceFromSupport() {
-        appearanceFromSupport = supportReturn.restoredDestination() == SettingsPage.Manage
-        page = SettingsPage.Display
-    }
-    LaunchedEffect(openSupportPage) {
-        if (openSupportPage) {
-            supportBillingManager.start()
-            supportReturn = SettingsPage.Manage
-            appearanceFromSupport = false
-            page = SettingsPage.Support
-            onSupportPageOpened()
-        }
+        page = settingsParent(destination)
     }
     LaunchedEffect(openTagRequest) {
         if (openTagRequest != null) {
-            appearanceFromSupport = false
             page = SettingsPage.Tags
         }
     }
     RootRequestEffect(returnToRootRequest) {
-        appearanceFromSupport = false
         if (destination != SettingsPage.Manage) page = SettingsPage.Manage
         else scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
     }
@@ -642,15 +582,6 @@ fun SettingsScreen(
                         )
                     }
                     SettingsGroup(stringResource(R.string.settings_manage_about_support)) {
-                        if (supportPurchaseState.isAvailable) {
-                            SettingsRow(
-                                stringResource(R.string.settings_support_actua),
-                                stringResource(supporterDescriptionRes(supportPurchaseState)),
-                                true,
-                                Icons.Outlined.FavoriteBorder,
-                            ) { openSupport() }
-                            SettingsDivider()
-                        }
                         SettingsRow(
                             stringResource(R.string.settings_about_actua),
                             stringResource(R.string.settings_about_actua_description),
@@ -1088,12 +1019,7 @@ fun SettingsScreen(
                             onShowNotesChange,
                         )
                     }
-                    // Trust Play once it has answered; until then use the last confirmed status.
-                    val isSupporter =
-                        if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter
                     SupporterExtras(
-                        isSupporter = isSupporter,
-                        onOpenSupport = ::openSupport,
                         onOpenAppIcon = { page = SettingsPage.AppIconPicker },
                         onOpenWidgetStyle = { page = SettingsPage.WidgetStylePicker },
                     )
@@ -1211,66 +1137,19 @@ fun SettingsScreen(
                     }
                 }
                 SettingsPage.Holidays -> HolidaysSettings(holidays, onHolidaysChange)
-                SettingsPage.AppIconPicker -> AppIconSettings(
-                    isSupporter = if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter,
-                    onOpenSupport = ::openSupport,
-                )
-                SettingsPage.WidgetStylePicker -> WidgetStyleSettings(
-                    isSupporter = if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter,
-                    onOpenSupport = ::openSupport,
-                )
+                SettingsPage.AppIconPicker -> AppIconSettings()
+                SettingsPage.WidgetStylePicker -> WidgetStyleSettings()
                 SettingsPage.AccentPicker -> AccentSettings(
-                    isSupporter = if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter,
                     useDynamicColor = useDynamicColor,
                     onUseDynamicColorChange = onUseDynamicColorChange,
-                    onOpenSupport = ::openSupport,
-                )
-                SettingsPage.Support -> SupportSettings(
-                    state = supportPurchaseState,
-                    greetingFigures = greetingFigures,
-                    greetingVisible = greetingVisible,
-                    greetingNickname = greetingNickname,
-                    onPurchase = { product -> (context as? Activity)?.let { supportBillingManager.launchPurchase(it, product) } },
-                    onManageSubscription = {
-                        uriHandler.openUri(
-                            "https://play.google.com/store/account/subscriptions?sku=" +
-                                "${SupportProduct.MonthlySupporter.productId}&package=${context.packageName}",
-                        )
-                    },
-                    onOpenAppearance = ::openAppearanceFromSupport,
-                    onOpenGooglePlay = {
-                        uriHandler.openUri("https://play.google.com/store/apps/details?id=${context.packageName}")
-                    },
                 )
                 SettingsPage.About -> {
                     SettingsGroup {
                         AboutRow(stringResource(R.string.app_name), stringResource(R.string.settings_about_summary, BuildConfig.VERSION_NAME))
                     }
                     SettingsGroup(stringResource(R.string.settings_section_project)) {
-                        AboutRow(stringResource(R.string.settings_actua_github), stringResource(R.string.settings_actua_github_url)) {
-                            uriHandler.openUri("https://github.com/azimul-kabir/actua")
-                        }
-                        SettingsDivider()
-                        AboutRow(stringResource(R.string.settings_website), stringResource(R.string.settings_website_url)) {
-                            uriHandler.openUri("https://actua.azimulkabir.com")
-                        }
-                        SettingsDivider()
-                        AboutRow(stringResource(R.string.settings_developer_website), stringResource(R.string.settings_developer_website_url)) {
-                            uriHandler.openUri("https://www.azimulkabir.com")
-                        }
-                        SettingsDivider()
-                        AboutRow(stringResource(R.string.settings_faq), stringResource(R.string.settings_faq_description)) {
-                            uriHandler.openUri("https://actua.azimulkabir.com#faq")
-                        }
-                        SettingsDivider()
-                        AboutRow(stringResource(R.string.settings_join_discord), stringResource(R.string.settings_join_discord_description)) {
-                            uriHandler.openUri("https://discord.gg/FhedEyP97f")
-                        }
-                        if (appReviewAvailable(context)) {
-                            SettingsDivider()
-                            AboutRow(stringResource(R.string.settings_rate_actua), stringResource(R.string.settings_rate_actua_description)) {
-                                (context as? Activity)?.let { activity -> ratingScope.launch { launchAppReview(activity) } }
-                            }
+                        AboutRow(stringResource(R.string.settings_groschen_github), stringResource(R.string.settings_groschen_github_url)) {
+                            uriHandler.openUri("https://github.com/cmasterzin-art/groschen")
                         }
                         SettingsDivider()
                         AboutRow(
@@ -1278,23 +1157,15 @@ fun SettingsScreen(
                             stringResource(R.string.settings_independent_project_description),
                         )
                         SettingsDivider()
-                        AboutRow(stringResource(R.string.settings_contact), stringResource(R.string.settings_contact_url)) {
-                            uriHandler.openUri("mailto:actua@azimulkabir.com")
-                        }
-                        SettingsDivider()
-                        AboutRow(stringResource(R.string.settings_privacy_policy), stringResource(R.string.settings_privacy_policy_description)) {
-                            uriHandler.openUri("https://actua.azimulkabir.com/privacy")
-                        }
-                        SettingsDivider()
-                        AboutRow(stringResource(R.string.settings_terms_of_service), stringResource(R.string.settings_terms_of_service_description)) {
-                            uriHandler.openUri("https://actua.azimulkabir.com/terms")
-                        }
-                        SettingsDivider()
                         AboutRow(stringResource(R.string.settings_diagnostics), stringResource(R.string.settings_diagnostics_description)) {
                             page = SettingsPage.Diagnostics
                         }
                     }
                     SettingsGroup(stringResource(R.string.settings_section_credits)) {
+                        AboutRow(stringResource(R.string.settings_actua_github), stringResource(R.string.settings_actua_credit_description)) {
+                            uriHandler.openUri("https://github.com/azimul-kabir/actua")
+                        }
+                        SettingsDivider()
                         AboutRow(
                             stringResource(R.string.settings_actuali_ios),
                             stringResource(R.string.settings_actuali_ios_description),
@@ -1466,95 +1337,10 @@ private fun startPageLabel(value: String): String =
     mainDestinationLabelRes(value)?.let { stringResource(it) } ?: value
 
 /**
- * The Support Actua page: what the user already supports with, then every option Play offers.
- * Nothing here unlocks features; prices come from Play, localized for the user's country.
- */
-@Composable
-private fun SupportSettings(
-    state: SupportPurchaseState,
-    greetingFigures: List<GreetingFigure>,
-    greetingVisible: Boolean,
-    greetingNickname: String,
-    onPurchase: (SupportProduct) -> Unit,
-    onManageSubscription: () -> Unit,
-    onOpenGooglePlay: () -> Unit,
-    onOpenAppearance: () -> Unit,
-) {
-    SettingsNote(stringResource(R.string.settings_support_intro))
-    if (showGooglePlayOnlyNote(state)) {
-        SettingsNote(stringResource(R.string.settings_support_play_only))
-        Button(shape = actuaButtonShape(), 
-            onClick = onOpenGooglePlay,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-        ) {
-            Text(stringResource(R.string.settings_support_open_play))
-        }
-    }
-    if (state.isSupporter || state.showThanks) {
-        SettingsGroup {
-            ActuaFormRow(
-                icon = Icons.Outlined.FavoriteBorder,
-                label = stringResource(R.string.settings_supporter_badge),
-                value = null,
-                caption = when {
-                    state.showThanks -> stringResource(R.string.settings_support_purchase_thanks)
-                    state.isSubscribed -> stringResource(R.string.settings_support_monthly_active)
-                    else -> stringResource(R.string.settings_supporter_thanks)
-                },
-            )
-            if (state.isSubscribed) {
-                SettingsDivider()
-                ActuaFormRow(
-                    icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                    label = stringResource(R.string.settings_support_manage_subscription),
-                    value = null,
-                    caption = stringResource(R.string.settings_support_manage_subscription_description),
-                    onClick = onManageSubscription,
-                )
-            }
-        }
-        // The supporter's own page shows the greeting whatever the Greeting toggle says.
-        if (state.isSupporter && greetingVisible) GreetingCard(greetingFigures, greetingNickname, Modifier.padding(top = Spacing.md))
-    }
-    val offered = state.offeredOptions
-    if (offered.isNotEmpty()) {
-        SettingsGroup(stringResource(R.string.settings_support_options_section)) {
-            offered.forEachIndexed { index, option ->
-                if (index > 0) SettingsDivider()
-                SupportOptionRow(
-                    option = option,
-                    isProcessing = state.processingProduct == option.product,
-                    enabled = !state.isProcessing,
-                    onClick = { onPurchase(option.product) },
-                )
-            }
-        }
-    }
-    if (offered.any { it.product.kind == SupportProductKind.Permanent }) {
-        SettingsNote(stringResource(R.string.settings_support_tiers_note))
-    }
-    SettingsNote(stringResource(R.string.settings_support_free))
-    SettingsGroup {
-        SettingsRow(
-            stringResource(R.string.settings_appearance),
-            stringResource(R.string.settings_appearance_description),
-            true,
-            Icons.Outlined.Palette,
-            onClick = onOpenAppearance,
-        )
-    }
-}
-
-/** Shown only once Play has answered that it can't sell here, so it never flashes while the options load. */
-internal fun showGooglePlayOnlyNote(state: SupportPurchaseState): Boolean = state.playUnavailable && !state.isSupporter
-
-/**
  * Home screen appearance and Supporter controls.
  */
 @Composable
 internal fun SupporterExtras(
-    isSupporter: Boolean,
-    onOpenSupport: () -> Unit,
     onOpenAppIcon: () -> Unit,
     onOpenWidgetStyle: () -> Unit,
 ) {
@@ -1571,65 +1357,42 @@ internal fun SupporterExtras(
         SupporterExtraRow(
             icon = Icons.Outlined.Widgets,
             label = stringResource(R.string.settings_widget_style),
-            current = if (isSupporter) stringResource(widgetStyleLabelRes(remember { DisplayPreferences(context).widgetStyle })) else null,
+            current = stringResource(widgetStyleLabelRes(remember { DisplayPreferences(context).widgetStyle })),
             onOpen = onOpenWidgetStyle,
         )
     }
     SettingsGroup(stringResource(R.string.settings_supporter_extras_section)) {
-        if (isSupporter) {
-            var greeting by remember { mutableStateOf(DisplayPreferences(context).greetingEnabled) }
-            SettingsToggle(
-                stringResource(R.string.settings_greeting),
-                stringResource(R.string.settings_greeting_description),
-                greeting,
-            ) {
-                greeting = it
-                DisplayPreferences(context).greetingEnabled = it
-            }
-            SettingsDivider()
-            var nickname by remember { mutableStateOf(DisplayPreferences(context).greetingNickname) }
-            OutlinedTextField(
-                value = nickname,
-                onValueChange = {
-                    nickname = it.take(GreetingNickname.MAX_NICKNAME_LENGTH)
-                    DisplayPreferences(context).greetingNickname = nickname
-                },
-                label = { Text(stringResource(R.string.settings_greeting_nickname)) },
-                supportingText = { Text(stringResource(R.string.settings_greeting_nickname_description)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-            )
-            SettingsDivider()
-            var celebrations by remember { mutableStateOf(DisplayPreferences(context).celebrationsEnabled) }
-            SettingsToggle(
-                stringResource(R.string.settings_celebrations),
-                stringResource(R.string.settings_celebrations_description),
-                celebrations,
-            ) {
-                celebrations = it
-                DisplayPreferences(context).celebrationsEnabled = it
-            }
-        } else {
-            SupporterExtraRow(
-                icon = Icons.Outlined.Lock,
-                label = stringResource(R.string.settings_greeting),
-                current = null,
-                onOpen = onOpenSupport,
-            )
-            SettingsDivider()
-            SupporterExtraRow(
-                icon = Icons.Outlined.Lock,
-                label = stringResource(R.string.settings_greeting_nickname),
-                current = null,
-                onOpen = onOpenSupport,
-            )
-            SettingsDivider()
-            ActuaFormRow(
-                icon = Icons.Outlined.Lock,
-                label = stringResource(R.string.settings_celebrations),
-                value = stringResource(R.string.settings_supporter_extras_marker),
-                onClick = onOpenSupport,
-            )
+        var greeting by remember { mutableStateOf(DisplayPreferences(context).greetingEnabled) }
+        SettingsToggle(
+            stringResource(R.string.settings_greeting),
+            stringResource(R.string.settings_greeting_description),
+            greeting,
+        ) {
+            greeting = it
+            DisplayPreferences(context).greetingEnabled = it
+        }
+        SettingsDivider()
+        var nickname by remember { mutableStateOf(DisplayPreferences(context).greetingNickname) }
+        OutlinedTextField(
+            value = nickname,
+            onValueChange = {
+                nickname = it.take(GreetingNickname.MAX_NICKNAME_LENGTH)
+                DisplayPreferences(context).greetingNickname = nickname
+            },
+            label = { Text(stringResource(R.string.settings_greeting_nickname)) },
+            supportingText = { Text(stringResource(R.string.settings_greeting_nickname_description)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        )
+        SettingsDivider()
+        var celebrations by remember { mutableStateOf(DisplayPreferences(context).celebrationsEnabled) }
+        SettingsToggle(
+            stringResource(R.string.settings_celebrations),
+            stringResource(R.string.settings_celebrations_description),
+            celebrations,
+        ) {
+            celebrations = it
+            DisplayPreferences(context).celebrationsEnabled = it
         }
     }
 }
@@ -1652,52 +1415,14 @@ private fun AccentColorRow(useDynamicColor: Boolean, onOpen: () -> Unit) {
     )
 }
 
-/** One supporter extra: its current choice for a supporter, or the "Supporter" marker that leads to the Support page. */
+/** One appearance extra with its current choice. */
 @Composable
-private fun SupporterExtraRow(icon: ImageVector, label: String, current: String?, onOpen: () -> Unit) {
-    ActuaFormRow(
-        icon = if (current == null) Icons.Outlined.Lock else icon,
-        label = label,
-        value = current ?: stringResource(R.string.settings_supporter_extras_marker),
-        onClick = onOpen,
-    )
-}
-
-@Composable
-private fun SupportOptionRow(option: SupportOption, isProcessing: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val (icon, labelRes, captionRes) = when (option.product) {
-        SupportProduct.MonthlySupporter -> Triple(
-            Icons.Outlined.Autorenew,
-            R.string.settings_support_monthly_title,
-            R.string.settings_support_monthly_description,
-        )
-        // Every price is the same badge: only the cheapest row explains it, the note below covers the rest.
-        SupportProduct.SupporterBadge -> Triple(
-            Icons.Outlined.FavoriteBorder,
-            R.string.settings_supporter_badge,
-            R.string.settings_supporter_description,
-        )
-        SupportProduct.SupporterTier2,
-        SupportProduct.SupporterTier3,
-        SupportProduct.SupporterTier4,
-        -> Triple(Icons.Outlined.FavoriteBorder, R.string.settings_supporter_badge, null)
-    }
-    // A subscription price ("BDT 125.00 / month") is too long to sit beside the title without
-    // squeezing the description, so it gets its own line under the title instead.
-    val isSubscription = option.product.kind == SupportProductKind.Subscription
+private fun SupporterExtraRow(icon: ImageVector, label: String, current: String, onOpen: () -> Unit) {
     ActuaFormRow(
         icon = icon,
-        label = stringResource(labelRes),
-        value = if (isSubscription) stringResource(R.string.settings_support_monthly_price, option.priceLabel) else null,
-        caption = captionRes?.let { stringResource(it) },
-        supportingValue = if (isSubscription) null else option.priceLabel,
-        enabled = enabled,
-        trailing = if (isProcessing) {
-            { CircularProgressIndicator(Modifier.padding(start = Spacing.sm).size(18.dp), strokeWidth = 2.dp) }
-        } else {
-            null
-        },
-        onClick = onClick,
+        label = label,
+        value = current,
+        onClick = onOpen,
     )
 }
 
@@ -1862,8 +1587,3 @@ private fun AboutRow(title: String, detail: String, onClick: (() -> Unit)? = nul
     )
 }
 
-@StringRes
-internal fun supporterDescriptionRes(state: SupportPurchaseState): Int = when {
-    state.isSupporter -> R.string.settings_support_thank_you
-    else -> R.string.settings_support_description
-}

@@ -27,7 +27,6 @@
     <string name="category_icon_use_emoji">絵文字を使用</string>
     <string name="category_icon_lucide">Lucide</string>
     <string name="category_icon_search">アイコンを検索</string>
-    <string name="category_icon_lucide_locked">サポーター特典です。誰でも閲覧でき、サポーターは選択できます。</string>
     <string name="category_icon_no_results">一致するアイコンはありません</string>
     <string name="budget_flat_table">端から端までのグループ</string>
     <string name="budget_flat_table_description">各グループを端から端まで平らに表示し、角丸は両端のみにします。テーブル表示のみ。</string>

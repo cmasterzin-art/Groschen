@@ -181,7 +181,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none${{ matrix.api_level == 28 && ' -no-snapshot-load' || '' }}
           # AGP doesn't provide a flavor-aggregating task for connected tests, so this names
           # the app's one flavor explicitly.
-          script: ./gradlew --no-daemon --stacktrace connectedPlaystoreInstrumentedAndroidTest
+          script: ./gradlew --no-daemon --stacktrace connectedInstrumentedAndroidTest
 
       - name: Upload compatibility test reports
         if: ${{ always() }}

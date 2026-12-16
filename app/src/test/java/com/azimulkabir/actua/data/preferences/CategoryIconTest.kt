@@ -24,20 +24,17 @@ class CategoryIconTest {
     }
 
     @Test fun emojiKeysShowForEveryone() {
-        assertEquals("🍕", displayedIconToken("emoji:🍕", isSupporter = false, lucideNames = emptySet()))
-        assertEquals("🍕", displayedIconToken("emoji:🍕", isSupporter = true, lucideNames = emptySet()))
-        assertNull(displayedIconToken(null, isSupporter = true, lucideNames = setOf("pizza")))
-        assertNull(displayedIconToken("🍕", isSupporter = true, lucideNames = setOf("pizza")))
-        assertNull(displayedIconToken("material:pizza", isSupporter = true, lucideNames = setOf("pizza")))
+        assertEquals("🍕", displayedIconToken("emoji:🍕", lucideNames = emptySet()))
+        assertNull(displayedIconToken(null, lucideNames = setOf("pizza")))
+        assertNull(displayedIconToken("🍕", lucideNames = setOf("pizza")))
+        assertNull(displayedIconToken("material:pizza", lucideNames = setOf("pizza")))
     }
 
-    @Test fun lucideKeysShowOnlyForSupportersAndKnownNames() {
+    @Test fun lucideKeysShowForEveryoneWhenTheNameIsKnown() {
         val names = setOf("pizza", "wallet")
-        assertEquals("lucide:pizza", displayedIconToken("lucide:pizza", isSupporter = true, lucideNames = names))
-        // A lapsed supporter's stored key stays stored but shows nothing until the status returns.
-        assertNull(displayedIconToken("lucide:pizza", isSupporter = false, lucideNames = names))
+        assertEquals("lucide:pizza", displayedIconToken("lucide:pizza", lucideNames = names))
         // A name a later icon set drops falls back to no icon instead of failing.
-        assertNull(displayedIconToken("lucide:rocket", isSupporter = true, lucideNames = names))
+        assertNull(displayedIconToken("lucide:rocket", lucideNames = names))
     }
 
     @Test fun lucideNamesComeOnlyFromLucideTokens() {

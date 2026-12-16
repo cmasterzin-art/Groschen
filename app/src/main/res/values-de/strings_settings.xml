@@ -9,7 +9,6 @@
     <string name="settings_page_privacy">Datenschutz</string>
     <string name="settings_page_holidays">Feiertage</string>
     <string name="settings_page_category_colors">Statusfarben der Kategorien</string>
-    <string name="settings_page_support">Groschen unterstützen</string>
     <string name="settings_page_about">Info</string>
     <string name="settings_page_diagnostics">Diagnose</string>
     <string name="settings_open_settings">Einstellungen</string>
@@ -50,9 +49,6 @@
     <string name="settings_display_description">Währung, Datum, Zahlen, Darstellung und Startseite</string>
     <string name="settings_privacy_description">Salden und optionale standortbezogene Zahlungsempfänger-Einstellungen</string>
     <string name="settings_section_support">Unterstützer</string>
-    <string name="settings_support_actua">Groschen unterstützen</string>
-    <string name="settings_support_thank_you">Du bist Groschen-Unterstützer – danke!</string>
-    <string name="settings_support_description">Groschen ist kostenlos und Open Source. Werde Unterstützer, einmalig oder monatlich.</string>
     <string name="settings_section_about">Info</string>
     <string name="settings_about_actua">Über Groschen</string>
     <string name="settings_about_actua_description">Version, Projektinformationen, Danksagungen und Lizenz</string>
@@ -285,14 +281,7 @@
 
 
     <!-- Support Actua. -->
-    <string name="settings_support_intro">Groschen ist kostenlos und Open Source. Wenn du es nützlich findest, kannst du die weitere Entwicklung unterstützen.</string>
-    <string name="settings_supporter_badge">Groschen-Unterstützer</string>
-    <string name="settings_supporter_thanks">Danke, dass du Groschen unterstützt!</string>
-    <string name="settings_supporter_description">Ein einmaliges Dankeschön, das dir ein dauerhaftes Unterstützer-Abzeichen gibt.</string>
-    <string name="settings_support_free">Das Budgetieren bleibt immer kostenlos. Unterstützer erhalten außerdem kosmetische Extras unter Verwalten → Erscheinungsbild → Unterstützer-Extras, etwa App-Symbole, Akzentdesigns, Widget-Stile und Feiereffekte.</string>
-    <string name="settings_support_play_only">Unterstützer-Käufe laufen über Google Play. Installiere Groschen aus Google Play, um Unterstützer zu werden.</string>
-    <string name="settings_support_open_play">Google Play öffnen</string>
-    <string name="settings_supporter_extras_section">Unterstützer-Extras</string>
+    <string name="settings_supporter_extras_section">Extras</string>
     <string name="settings_supporter_extras_description">App-Symbol, Akzentfarbe, Widget-Stil, Begrüßung und Feiereffekte</string>
     <string name="settings_supporter_extras_marker">Unterstützer</string>
     <string name="settings_app_icon">App-Symbol</string>
@@ -354,45 +343,15 @@
     <string name="settings_celebrations_description">Ein kurzer Konfettiregen, wenn „Zu budgetieren“ null erreicht oder du einen Kontoabgleich abschließt. Entfällt, wenn Animationen ausgeschaltet sind.</string>
     <string name="settings_accent_note">Die Wahl einer Akzentfarbe schaltet Material You aus. Violett und Material You sind für alle kostenlos; die anderen Farben sind für Groschen-Unterstützer.</string>
     <string name="settings_accent_material_you">Material You (Gerät)</string>
-    <string name="settings_support_options_section">Möglichkeiten zur Unterstützung</string>
-    <string name="settings_support_monthly_title">Monatlicher Unterstützer</string>
-    <string name="settings_support_monthly_price">%1$s / Monat</string>
-    <string name="settings_support_monthly_description">Unterstütze die laufende Entwicklung jeden Monat. Jederzeit in Google Play kündbar.</string>
-    <string name="settings_support_monthly_active">Monatlicher Unterstützer – danke!</string>
-    <string name="settings_support_manage_subscription">Abo verwalten</string>
-    <string name="settings_support_manage_subscription_description">Ändere oder kündige es in Google Play.</string>
-    <string name="settings_support_tiers_note">Zahle, was du möchtest: Jeder Groschen-Unterstützer-Preis gibt dasselbe Abzeichen.</string>
-    <string name="settings_support_purchase_thanks">Danke! Deine Unterstützung hält Groschen am Laufen.</string>
-    <string name="settings_support_prompt_title">Gefällt dir Groschen?</string>
-    <string name="settings_support_prompt_body">Groschen ist kostenlos und Open Source, entwickelt von einem unabhängigen Entwickler. Wenn es dir beim Budgetieren hilft, kannst du die Entwicklung einmalig oder monatlich unterstützen. Alle Funktionen bleiben in beiden Fällen kostenlos.</string>
-    <string name="settings_support_prompt_see_options">Optionen ansehen</string>
-    <string name="settings_support_prompt_not_now">Jetzt nicht</string>
-    <string name="settings_rating_prompt_title">Ist Groschen nützlich für dich?</string>
-    <string name="settings_rating_prompt_body">Wenn ja, hilft eine kurze Bewertung bei Google Play anderen, es zu finden. Es dauert nur einen Moment.</string>
-    <string name="settings_rating_prompt_yes">Ja, bewerten</string>
-    <string name="settings_rating_prompt_no">Eher nicht</string>
-    <string name="settings_whats_new_title">Neu in Groschen %1$s</string>
-    <string name="settings_whats_new_dismiss">Verstanden</string>
 
     <!-- About page. -->
     <string name="settings_about_summary">Native Android-App für Actual Budget\nVersion %1$s</string>
     <string name="settings_section_project">Projekt</string>
     <string name="settings_actua_github">Actua auf GitHub</string>
-    <string name="settings_website">Website</string>
-    <string name="settings_developer_website">Website des Entwicklers</string>
-    <string name="settings_faq">FAQ</string>
-    <string name="settings_faq_description">Antworten auf häufige Fragen zu Groschen</string>
-    <string name="settings_join_discord">Discord beitreten</string>
-    <string name="settings_join_discord_description">Diskutiere über Groschen, teste Beta-Versionen und hilf bei der Entwicklung</string>
-    <string name="settings_rate_actua">Groschen bewerten</string>
-    <string name="settings_rate_actua_description">Bewerte Groschen bei Google Play</string>
+    <string name="settings_groschen_github">Groschen auf GitHub</string>
+    <string name="settings_actua_credit_description">Groschen ist ein veränderter Fork von Actua von Azimul Kabir, lizenziert unter GPL-3.0.</string>
     <string name="settings_independent_project">Unabhängiges Community-Projekt</string>
     <string name="settings_independent_project_description">Groschen verbindet sich direkt mit deinem selbst gehosteten Actual-Server und hält Budgetdaten lokal offline verfügbar. Es ist weder mit dem Actual-Budget-Team verbunden noch von ihm unterstützt.</string>
-    <string name="settings_contact">Kontakt</string>
-    <string name="settings_privacy_policy">Datenschutzerklärung</string>
-    <string name="settings_privacy_policy_description">Welche Daten Groschen speichert, synchronisiert und nie erhebt</string>
-    <string name="settings_terms_of_service">Nutzungsbedingungen</string>
-    <string name="settings_terms_of_service_description">Bedingungen für die Nutzung von Groschen und für Käufe zur Unterstützung von Groschen</string>
     <string name="settings_diagnostics">Diagnose</string>
     <string name="settings_diagnostics_description">Einen Bericht über die letzte App-Aktivität kopieren, speichern oder per E-Mail senden, um Probleme zu beheben</string>
     <string name="settings_section_credits">Danksagungen</string>
@@ -419,15 +378,11 @@
     <string name="diagnostics_export_report">Bericht exportieren</string>
     <string name="diagnostics_report_saved">Bericht gespeichert.</string>
     <string name="diagnostics_report_save_failed">Der Bericht konnte nicht gespeichert werden.</string>
-    <string name="diagnostics_email_report">Per E-Mail an Groschen senden</string>
-    <string name="diagnostics_no_email_app">Keine E-Mail-App gefunden. Kopiere oder exportiere den Bericht stattdessen.</string>
     <string name="diagnostics_clear">Diagnose löschen</string>
     <string name="diagnostics_cleared">Diagnose gelöscht.</string>
     <string name="diagnostics_recent_events">Letzte Ereignisse (%1$d)</string>
     <string name="diagnostics_no_events">Noch keine Ereignisse. Sie erscheinen, während du die App nutzt.</string>
     <string name="diagnostics_clipboard_label">Groschen-Diagnose</string>
-    <string name="diagnostics_email_subject">Groschen-Diagnosebericht</string>
-    <string name="diagnostics_email_chooser">Diagnose per E-Mail senden</string>
     <string name="settings_greeting">Begrüßung</string>
     <string name="settings_greeting_description">Ein freundliches Hallo mit ein paar Zahlen zu deinem Budgetieren, einmal täglich auf deiner Startseite und im Start. Zeigt nie Beträge an.</string>
     <string name="settings_greeting_nickname">Spitzname</string>

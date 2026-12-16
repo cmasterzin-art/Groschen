@@ -40,19 +40,15 @@ data class WidgetLookOverride(val style: WidgetStyle? = null, val radius: Widget
 }
 
 /**
- * The look that is drawn. Only a supporter on a build with supporter extras gets anything but [WidgetLook.Default],
- * whether or not the reset has run, the same way [effectiveWidgetStyle] gates the style. [override] is the widget's own
+ * The look that is drawn. [override] is the widget's own
  * look on top of the [global] one. Before Android 12 ([tintAvailable] false) a widget can't be tinted, so the styles
  * that need it fall back to Default and the radius and opacity stay as they were.
  */
 internal fun effectiveWidgetLook(
-    perksAvailable: Boolean,
-    isSupporter: Boolean,
     global: WidgetLook,
     override: WidgetLookOverride?,
     tintAvailable: Boolean,
 ): WidgetLook {
-    if (!perksAvailable || !isSupporter) return WidgetLook.Default
     val style = override?.style ?: global.style
     if (!tintAvailable) return WidgetLook(if (style.needsAndroid12) WidgetStyle.Default else style, WidgetCornerRadius.System, WidgetLook.FULL_OPACITY)
     val opacity = (override?.opacity ?: global.opacity).coerceIn(WidgetLook.LOWEST_OPACITY, WidgetLook.FULL_OPACITY)

@@ -74,52 +74,15 @@ class AppIconsTest {
     }
 
     @Test
-    fun resettingRestoresTheDefaultIconOnceApplied() {
+    fun choosingTheDefaultRestoresItOnceApplied() {
         val components = FakeComponents(AppIcon.Light)
         val icons = AppIcons(components)
 
-        icons.resetToDefault()
+        icons.choose(AppIcon.Default)
         assertEquals(AppIcon.Default, icons.current())
         icons.applyPending()
 
         assertEquals(listOf(AppIcon.Default to true, AppIcon.Light to false), components.changes)
-    }
-
-    @Test
-    fun losingSupporterStatusRestoresTheDefaultIcon() {
-        val components = FakeComponents(AppIcon.Dark)
-        val icons = AppIcons(components)
-        SupporterPerks.clearRegistrations()
-        SupporterPerks.register(AppIcons.RESET_ID) { icons.resetToDefault() }
-        val perks = SupporterPerks(object : SupporterPerksStore {
-            override var isSupporter = true
-            override var lastCheckedAt = 0L
-        })
-
-        perks.record(isSupporter = false)
-        icons.applyPending()
-
-        assertEquals(AppIcon.Default, icons.current())
-        assertTrue(components.enabled.getValue(AppIcon.Default))
-        SupporterPerks.clearRegistrations()
-    }
-
-    @Test
-    fun onlyTheDefaultAndClassicIconsAreFreeForANonSupporter() {
-        val free = setOf(AppIcon.Default, AppIcon.Classic)
-        free.forEach { assertFalse(it.lockedFor(isSupporter = false)) }
-        AppIcon.entries.filter { it !in free }.forEach { assertTrue(it.lockedFor(isSupporter = false)) }
-    }
-
-    @Test
-    fun losingSupporterStatusKeepsTheFreeClassicIcon() {
-        val components = FakeComponents(AppIcon.Classic)
-        val icons = AppIcons(components)
-
-        icons.resetToDefault()
-
-        assertEquals(AppIcon.Classic, icons.current())
-        assertFalse(icons.hasPending)
     }
 
     @Test
@@ -130,25 +93,12 @@ class AppIconsTest {
     }
 
     @Test
-    fun noIconIsLockedForASupporter() {
-        AppIcon.entries.forEach { assertFalse(it.lockedFor(isSupporter = true)) }
-    }
-
-    @Test
     fun theToolbarGlyphFollowsTheIconFamily() {
         AppIcon.entries.forEach { icon ->
             val expected = if (icon.classic) com.azimulkabir.actua.R.drawable.actua_launcher_classic_monochrome
                 else com.azimulkabir.actua.R.drawable.actua_launcher_monochrome
             assertEquals(icon.name, expected, icon.monochromeRes)
         }
-    }
-
-    @Test
-    fun aLockedChoiceShowsTheDefaultIconAndAFreeOrSupporterChoiceShowsItself() {
-        assertEquals(AppIcon.Default, AppIcon.Ocean.shownFor(isSupporter = false))
-        assertEquals(AppIcon.Ocean, AppIcon.Ocean.shownFor(isSupporter = true))
-        assertEquals(AppIcon.Classic, AppIcon.Classic.shownFor(isSupporter = false))
-        assertEquals(AppIcon.Default, AppIcon.Default.shownFor(isSupporter = true))
     }
 
     @Test
@@ -166,5 +116,18 @@ class AppIconsTest {
                 assertTrue("$flavor ${icon.name} has a themed icon layer", "<monochrome" in adaptive)
             }
         }
+    }
+
+    @Test
+    fun everyIconIsSelectableWithoutSupport() {
+        val chosen = AppIcon.entries.filter { it != AppIcon.Default }
+        chosen.forEach { icon ->
+            val components = FakeComponents(AppIcon.Default)
+            val icons = AppIcons(components)
+            icons.choose(icon)
+            icons.applyPending()
+            assertEquals(icon, icons.current())
+        }
+        assertTrue(Class.forName("com.azimulkabir.actua.data.preferences.AppIconKt").declaredMethods.none { it.name == "lockedFor" || it.name == "shownFor" })
     }
 }

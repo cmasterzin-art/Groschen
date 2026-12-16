@@ -92,19 +92,16 @@ internal fun availableWidgetStyles(): List<WidgetStyle> =
 
 /**
  * The Widget style page (Settings → Display → Supporter extras): a preview of every style with the
- * chosen one marked. A tap restyles all home-screen widgets straight away. A non-supporter, who can reach
- * this page again from a restored screen after support lapsed, sees every style but Default marked
- * "Supporter", and a tap on one opens the Support page.
+ * chosen one marked. A tap restyles all home-screen widgets straight away.
  */
 @Composable
-internal fun WidgetStyleSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, modifier: Modifier = Modifier) {
+internal fun WidgetStyleSettings(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val preferences = remember { DisplayPreferences(context) }
     var chosen by remember { mutableStateOf(preferences.widgetStyle) }
     var radius by remember { mutableStateOf(preferences.widgetCornerRadius) }
     var opacity by remember { mutableStateOf(preferences.widgetOpacity) }
-    // A widget is only drawn in a chosen style for a supporter, so that is also what a non-supporter sees marked.
-    val selected = if (isSupporter) chosen else WidgetStyle.Default
+    val selected = chosen
     val styles = availableWidgetStyles()
     Column(
         modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
@@ -118,20 +115,14 @@ internal fun WidgetStyleSettings(isSupporter: Boolean, onOpenSupport: () -> Unit
             styles.chunked(2).forEach { rowStyles ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     rowStyles.forEach { style ->
-                        val locked = !isSupporter && style != WidgetStyle.Default
                         WidgetStyleTile(
                             style = style,
                             selected = style == selected,
-                            locked = locked,
                             modifier = Modifier.weight(1f),
                             onClick = {
-                                if (locked) {
-                                    onOpenSupport()
-                                } else {
-                                    chosen = style
-                                    preferences.widgetStyle = style
-                                    WidgetUpdater.requestAll(context)
-                                }
+                                chosen = style
+                                preferences.widgetStyle = style
+                                WidgetUpdater.requestAll(context)
                             },
                         )
                     }
@@ -149,10 +140,8 @@ internal fun WidgetStyleSettings(isSupporter: Boolean, onOpenSupport: () -> Unit
             ActuaGroupLabel(stringResource(R.string.settings_widget_all_widgets))
             WidgetShapeControls(
                 style = selected,
-                radius = if (isSupporter) radius else WidgetCornerRadius.System,
-                opacity = if (isSupporter) opacity else WidgetLook.FULL_OPACITY,
-                locked = !isSupporter,
-                onLocked = onOpenSupport,
+                radius = radius,
+                opacity = opacity,
                 onRadiusChange = {
                     radius = it
                     preferences.widgetCornerRadius = it
@@ -171,34 +160,30 @@ internal fun WidgetStyleSettings(isSupporter: Boolean, onOpenSupport: () -> Unit
 /**
  * Corner radius and background opacity, for all widgets or one. The opacity slider stops at the lowest value that keeps
  * [style]'s text readable on any wallpaper. Both apply to a styled look only, so with Default they are shown disabled.
- * [locked] shows them marked "Supporter", and a tap calls [onLocked].
  */
 @Composable
 internal fun WidgetShapeControls(
     style: WidgetStyle,
     radius: WidgetCornerRadius,
     opacity: Int,
-    locked: Boolean,
-    onLocked: () -> Unit,
     onRadiusChange: (WidgetCornerRadius) -> Unit,
     onOpacityChange: (Int) -> Unit,
     onOpacityChangeFinished: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val enabled = !locked && style != WidgetStyle.Default
+    val enabled = style != WidgetStyle.Default
     val night = isSystemInDarkTheme()
     val floor = remember(style, night) { if (style == WidgetStyle.Default) WidgetLook.LOWEST_OPACITY else WidgetStyles.minimumOpacity(context, style) }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.settings_widget_radius), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            if (locked) SupporterMarker()
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             WidgetCornerRadius.entries.forEachIndexed { index, option ->
                 SegmentedButton(
                     selected = option == radius,
-                    onClick = { if (locked) onLocked() else onRadiusChange(option) },
-                    enabled = locked || enabled,
+                    onClick = { onRadiusChange(option) },
+                    enabled = enabled,
                     shape = SegmentedButtonDefaults.itemShape(index, WidgetCornerRadius.entries.size),
                     label = { Text(stringResource(widgetRadiusLabelRes(option)), maxLines = 1) },
                 )
@@ -215,7 +200,7 @@ internal fun WidgetShapeControls(
         }
         val opacityLabel = stringResource(R.string.settings_widget_opacity)
         val steps = ((WidgetLook.FULL_OPACITY - floor) / WidgetLook.OPACITY_STEP - 1).coerceAtLeast(0)
-        Box(Modifier.fillMaxWidth().then(if (locked) Modifier.clickable(role = Role.Button, onClick = onLocked) else Modifier)) {
+        Box(Modifier.fillMaxWidth()) {
             Slider(
                 value = shown.toFloat(),
                 onValueChange = { onOpacityChange(it.roundToInt()) },
@@ -234,22 +219,13 @@ internal fun WidgetShapeControls(
     }
 }
 
-@Composable
-private fun SupporterMarker() {
-    Text(
-        stringResource(R.string.settings_supporter_extras_marker),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-    )
-}
-
 /**
  * One widget's own look, on its setup screen: a live preview, its style (or the one for all widgets), its corner radius
- * and opacity. Android 12+ only. A non-supporter sees it marked "Supporter" and can't change it.
+ * and opacity. Android 12+ only.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WidgetLookSection(isSupporter: Boolean, look: WidgetLookOverride, onLookChange: (WidgetLookOverride) -> Unit) {
+internal fun WidgetLookSection(look: WidgetLookOverride, onLookChange: (WidgetLookOverride) -> Unit) {
     val context = LocalContext.current
     val preferences = remember { DisplayPreferences(context) }
     val global = remember { WidgetLook(preferences.widgetStyle, preferences.widgetCornerRadius, preferences.widgetOpacity) }
@@ -259,22 +235,19 @@ internal fun WidgetLookSection(isSupporter: Boolean, look: WidgetLookOverride, o
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ActuaGroupLabel(stringResource(R.string.widget_look_title), modifier = Modifier.weight(1f))
-            if (!isSupporter) SupporterMarker()
         }
-        WidgetPreview(if (isSupporter) style else WidgetStyle.Default, radius, opacity, height = 96.dp)
+        WidgetPreview(style, radius, opacity, height = 96.dp)
         val same = stringResource(R.string.widget_look_same)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             FilterChip(
                 selected = look.style == null,
-                onClick = { if (isSupporter) onLookChange(look.copy(style = null)) },
-                enabled = isSupporter,
+                onClick = { onLookChange(look.copy(style = null)) },
                 label = { Text(same) },
             )
             availableWidgetStyles().forEach { option ->
                 FilterChip(
                     selected = look.style == option,
-                    onClick = { if (isSupporter) onLookChange(look.copy(style = option)) },
-                    enabled = isSupporter,
+                    onClick = { onLookChange(look.copy(style = option)) },
                     label = { Text(stringResource(widgetStyleLabelRes(option))) },
                 )
             }
@@ -283,19 +256,17 @@ internal fun WidgetLookSection(isSupporter: Boolean, look: WidgetLookOverride, o
             style = style,
             radius = radius,
             opacity = opacity,
-            locked = !isSupporter,
-            onLocked = {},
             onRadiusChange = { onLookChange(look.copy(radius = it)) },
             onOpacityChange = { onLookChange(look.copy(opacity = it)) },
         )
-        if (!look.isEmpty && isSupporter) {
+        if (!look.isEmpty) {
             TextButton(onClick = { onLookChange(WidgetLookOverride()) }) { Text(stringResource(R.string.widget_look_reset)) }
         }
     }
 }
 
 @Composable
-private fun WidgetStyleTile(style: WidgetStyle, selected: Boolean, locked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun WidgetStyleTile(style: WidgetStyle, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = layoutAwareShape(24.dp),
@@ -313,13 +284,6 @@ private fun WidgetStyleTile(style: WidgetStyle, selected: Boolean, locked: Boole
                     Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 }
                 Text(stringResource(widgetStyleLabelRes(style)), style = MaterialTheme.typography.bodyLarge)
-            }
-            if (locked) {
-                Text(
-                    stringResource(R.string.settings_supporter_extras_marker),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
             }
         }
     }

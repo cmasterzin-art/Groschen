@@ -12,7 +12,7 @@ import org.junit.Test
 class SettingsProviderImportStateTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun support_request_survives_recreation_but_provider_and_import_requests_remain_transient() {
+    @Test fun provider_and_import_requests_remain_transient() {
         val preferences = DisplayPreferences(InstrumentationRegistry.getInstrumentation().targetContext)
         lateinit var settings: SettingsPreferenceState
         lateinit var providers: BankSyncProviderState
@@ -26,7 +26,6 @@ class SettingsProviderImportStateTest {
         compose.runOnIdle {
             assertEquals(preferences.privacyMode, settings.privacyMode.value)
             assertEquals(preferences.dateFormat, settings.dateFormat.value)
-            settings.openSupportPage.value = true
             providers.goCardlessRequisitionId.value = "synthetic-requisition"
             providers.akahuDiscovery.value = DiscoveryState.Loading
             imports.sharedImportText.value = "synthetic import"
@@ -35,7 +34,6 @@ class SettingsProviderImportStateTest {
         }
         restoration.emulateSavedInstanceStateRestore()
         compose.runOnIdle {
-            assertTrue(settings.openSupportPage.value)
             assertNull(providers.goCardlessRequisitionId.value)
             assertEquals(DiscoveryState.Idle, providers.akahuDiscovery.value)
             assertNull(imports.sharedImportText.value)

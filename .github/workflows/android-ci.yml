@@ -72,10 +72,10 @@ jobs:
       - name: Build debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
       - name: Run JVM regression tests
-        # The app has one product flavor (playstore), so the flavored task names are used.
-        run: ./gradlew --no-daemon --stacktrace testPlaystoreInstrumentedUnitTest
+        # The app has no product flavors (Groschen), so the plain task names are used.
+        run: ./gradlew --no-daemon --stacktrace testInstrumentedUnitTest
       - name: Run Android lint
-        run: ./gradlew --no-daemon --stacktrace lintPlaystoreDebug
+        run: ./gradlew --no-daemon --stacktrace lintDebug
       - name: Upload test and lint reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v7

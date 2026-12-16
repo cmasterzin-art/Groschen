@@ -54,12 +54,6 @@ enum class AppIcon(
 val AppIcon.monochromeRes: Int
     get() = if (classic) R.drawable.actua_launcher_classic_monochrome else R.drawable.actua_launcher_monochrome
 
-/** Only the default and Classic icons are free; the others are Supporter extras. */
-fun AppIcon.lockedFor(isSupporter: Boolean): Boolean = !isSupporter && this != AppIcon.Default && this != AppIcon.Classic
-
-/** The icon the launcher shows for this choice: a locked Supporter icon falls back to [AppIcon.Default]. */
-fun AppIcon.shownFor(isSupporter: Boolean): AppIcon = if (lockedFor(isSupporter)) AppIcon.Default else this
-
 private const val NAMESPACE = "com.azimulkabir.actua"
 private const val PENDING = "pending"
 
@@ -119,10 +113,6 @@ class AppIcons(private val components: AppIconComponents) {
         components.pending = if (icon == enabledIcon()) null else icon
     }
 
-    /** Called when support lapses: falls back to Default unless the chosen icon is free for everyone. */
-    fun resetToDefault() {
-        if (current().lockedFor(isSupporter = false)) choose(AppIcon.Default)
-    }
 
     /**
      * Makes the chosen icon the launcher icon. The new alias is enabled before the old ones are
@@ -133,9 +123,5 @@ class AppIcons(private val components: AppIconComponents) {
         components.pending = null
         if (!components.isEnabled(icon)) components.setEnabled(icon, true)
         AppIcon.entries.filter { it != icon && components.isEnabled(it) }.forEach { components.setEnabled(it, false) }
-    }
-
-    companion object {
-        const val RESET_ID = "app_icon"
     }
 }

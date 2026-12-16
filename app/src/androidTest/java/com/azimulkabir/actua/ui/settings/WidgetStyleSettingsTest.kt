@@ -42,7 +42,7 @@ class WidgetStyleSettingsTest {
     }
 
     @Test fun tilesAreOneRadioGroupAnnouncedByStyleNameAndSelection() {
-        compose.setContent { MaterialTheme { WidgetStyleSettings(isSupporter = true, onOpenSupport = {}) } }
+        compose.setContent { MaterialTheme { WidgetStyleSettings() } }
         val styles = availableWidgetStyles().size
 
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup) and hasTestTag(WIDGET_STYLE_TILES_TAG))
@@ -52,29 +52,21 @@ class WidgetStyleSettingsTest {
     }
 
     @Test fun previewSampleTextIsDecorationLeftOutOfTheAccessibilityTree() {
-        compose.setContent { MaterialTheme { WidgetStyleSettings(isSupporter = true, onOpenSupport = {}) } }
+        compose.setContent { MaterialTheme { WidgetStyleSettings() } }
 
         compose.onAllNodesWithText("\$1,240.00").assertCountEquals(0)
         compose.onAllNodesWithText("Budget").assertCountEquals(0)
     }
 
-    @Test fun aNonSupporterSeesDefaultSelectedAndEveryOtherStyleOpensSupport() {
+    @Test fun aStoredStyleStaysSelectedAndEveryStyleCanBeChosen() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        preferences.widgetStyle = WidgetStyle.SolidDark // left over from before support lapsed
-        var supportOpened = 0
-        compose.setContent { MaterialTheme { WidgetStyleSettings(isSupporter = false, onOpenSupport = { supportOpened++ }) } }
-        val styles = availableWidgetStyles().size
+        preferences.widgetStyle = WidgetStyle.SolidDark
+        compose.setContent { MaterialTheme { WidgetStyleSettings() } }
 
         compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true) and inTiles).assertCountEquals(1)
-        compose.onNode(
-            SemanticsMatcher.expectValue(SemanticsProperties.Selected, true) and hasText(context.getString(R.string.settings_widget_style_default)),
-        ).assertExists()
-        compose.onAllNodes(hasText(context.getString(R.string.settings_supporter_extras_marker)) and inTiles).assertCountEquals(styles - 1)
+        compose.onAllNodes(hasText(context.getString(R.string.settings_supporter_extras_marker)) and inTiles).assertCountEquals(0)
 
         compose.onNodeWithText(context.getString(R.string.settings_widget_style_translucent)).performClick()
-        compose.runOnIdle {
-            assertEquals("a locked style opens the Support page", 1, supportOpened)
-            assertEquals("and is not chosen", WidgetStyle.SolidDark, preferences.widgetStyle)
-        }
+        compose.runOnIdle { assertEquals(WidgetStyle.Translucent, preferences.widgetStyle) }
     }
 }

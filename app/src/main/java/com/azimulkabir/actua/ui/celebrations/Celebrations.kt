@@ -25,9 +25,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
-import com.azimulkabir.actua.data.preferences.SupporterPerks
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
 import kotlin.math.PI
@@ -63,8 +61,6 @@ fun CelebrationHost(content: @Composable () -> Unit) {
 }
 
 private fun shouldPlay(context: Context): Boolean = CelebrationPolicy.shouldPlay(
-    available = supporterPerksAvailable(),
-    isSupporter = SupporterPerks(context).isSupporter,
     enabled = DisplayPreferences(context).celebrationsEnabled,
     animationScale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f),
 )

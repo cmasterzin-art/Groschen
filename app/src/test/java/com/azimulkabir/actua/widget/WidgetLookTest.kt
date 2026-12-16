@@ -10,15 +10,13 @@ import java.io.File
 class WidgetLookTest {
     private val styled = WidgetLook(WidgetStyle.Midnight, WidgetCornerRadius.Large, 80)
 
-    private fun look(perks: Boolean = true, supporter: Boolean = true, override: WidgetLookOverride? = null, tint: Boolean = true) =
-        effectiveWidgetLook(perksAvailable = perks, isSupporter = supporter, global = styled, override = override, tintAvailable = tint)
+    private fun look(override: WidgetLookOverride? = null, tint: Boolean = true) =
+        effectiveWidgetLook(global = styled, override = override, tintAvailable = tint)
 
     @Test
-    fun onlyASupporterGetsAnythingButTheDefaultLook() {
+    fun everyoneGetsTheChosenLook() {
         assertEquals(styled, look())
-        assertEquals(WidgetLook.Default, look(supporter = false))
-        assertEquals(WidgetLook.Default, look(perks = false))
-        assertEquals(WidgetLook.Default, look(supporter = false, override = WidgetLookOverride(WidgetStyle.Outline, WidgetCornerRadius.Small, 60)))
+        assertEquals(WidgetLook(WidgetStyle.Outline, WidgetCornerRadius.Small, 60), look(override = WidgetLookOverride(WidgetStyle.Outline, WidgetCornerRadius.Small, 60)))
     }
 
     @Test

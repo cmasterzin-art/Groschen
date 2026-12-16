@@ -10,7 +10,7 @@ object CelebrationPolicy {
     fun readyToBudgetReachedZero(previousMonth: String?, previous: Long?, month: String, current: Long?): Boolean =
         previousMonth == month && previous != null && previous != 0L && current == 0L
 
-    /** Whether to actually play: a supporter on the Play build who left Celebrations on, with animations enabled. */
-    fun shouldPlay(available: Boolean, isSupporter: Boolean, enabled: Boolean, animationScale: Float): Boolean =
-        available && isSupporter && enabled && animationScale > 0f
+    /** Whether to actually play: Celebrations left on, with animations enabled. */
+    fun shouldPlay(enabled: Boolean, animationScale: Float): Boolean =
+        enabled && animationScale > 0f
 }

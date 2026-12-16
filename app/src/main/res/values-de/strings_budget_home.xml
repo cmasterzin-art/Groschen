@@ -27,7 +27,6 @@
     <string name="category_icon_use_emoji">Emoji verwenden</string>
     <string name="category_icon_lucide">Lucide</string>
     <string name="category_icon_search">Symbole suchen</string>
-    <string name="category_icon_lucide_locked">Ein Supporter-Extra. Alle können sie ansehen, Supporter können eines auswählen.</string>
     <string name="category_icon_no_results">Keine passenden Symbole</string>
     <string name="budget_flat_table">Gruppen randlos</string>
     <string name="budget_flat_table_description">Zeigt jede Gruppe flach von Rand zu Rand, mit abgerundeten Ecken nur an den Enden. Nur Tabellenansicht.</string>

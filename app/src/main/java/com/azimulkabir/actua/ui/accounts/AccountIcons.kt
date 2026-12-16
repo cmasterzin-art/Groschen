@@ -31,8 +31,6 @@ internal class AccountIconEditor(
     val budgetId: String,
     val emojis: Map<String, String>,
     val set: (accountId: String, key: String?) -> Unit,
-    val isSupporter: Boolean = false,
-    val openSupport: () -> Unit = {},
 )
 
 internal val LocalAccountIconEditor = compositionLocalOf<AccountIconEditor?> { null }
@@ -102,8 +100,6 @@ internal fun EditAccountIconSheet(accountId: String, onDismiss: () -> Unit) {
         currentEmoji = editor.emojis[accountId],
         onDismiss = onDismiss,
         onSelect = { key -> editor.set(accountId, key); onDismiss() },
-        isSupporter = editor.isSupporter,
-        onOpenSupport = { onDismiss(); editor.openSupport() },
         title = R.string.account_icon,
         resetTab = R.string.settings_app_icon_default,
         resetAction = R.string.reset_to_default,

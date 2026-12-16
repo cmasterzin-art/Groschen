@@ -14,9 +14,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.core.content.ContextCompat
 import com.azimulkabir.actua.ui.theme.CatppuccinStatusColors
 import com.azimulkabir.actua.R
-import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
-import com.azimulkabir.actua.data.preferences.SupporterPerks
 
 /** Applies the chosen [WidgetStyle] to a widget's [RemoteViews]. Views a layout doesn't have are skipped by RemoteViews. */
 internal object WidgetStyles {
@@ -80,12 +78,10 @@ internal object WidgetStyles {
         )
     }
 
-    /** The look [widgetId] is drawn in: its own on top of the one for all widgets, for a supporter only. */
+    /** The look [widgetId] is drawn in: its own on top of the one for all widgets. */
     internal fun activeLook(context: Context, widgetId: Int): WidgetLook {
         val preferences = DisplayPreferences(context)
         return effectiveWidgetLook(
-            perksAvailable = supporterPerksAvailable(),
-            isSupporter = SupporterPerks(context).isSupporter,
             global = WidgetLook(preferences.widgetStyle, preferences.widgetCornerRadius, preferences.widgetOpacity),
             override = if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) null else WidgetLookPreferences(context).override(widgetId),
             tintAvailable = accentTintedAvailable(),
@@ -331,17 +327,12 @@ internal object WidgetStyles {
 }
 
 /**
- * The widget style that is drawn: the [stored] choice only for a supporter on the Play build, and not
- * Accent-tinted where it cannot be tinted. The cached supporter status is what gates it, so a stored style
- * of someone who is not (or no longer) a supporter is never drawn, whether or not its reset has run.
+ * The widget style that is drawn: the [stored] choice, except Accent-tinted where it cannot be tinted.
  */
 internal fun effectiveWidgetStyle(
-    perksAvailable: Boolean,
-    isSupporter: Boolean,
     stored: WidgetStyle,
     accentTintedAvailable: Boolean,
 ): WidgetStyle = when {
-    !perksAvailable || !isSupporter -> WidgetStyle.Default
     stored == WidgetStyle.AccentTinted && !accentTintedAvailable -> WidgetStyle.Default
     else -> stored
 }

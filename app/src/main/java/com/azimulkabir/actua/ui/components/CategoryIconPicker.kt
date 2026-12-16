@@ -60,8 +60,6 @@ internal class CategoryIconEditor(
     val emojis: Map<String, String>,
     val set: (categoryId: String, key: String?) -> Unit,
     val showIcons: Boolean = false,
-    val isSupporter: Boolean = false,
-    val openSupport: () -> Unit = {},
 )
 
 internal val LocalCategoryIconEditor = compositionLocalOf<CategoryIconEditor?> { null }
@@ -76,8 +74,6 @@ internal fun EditCategoryIconSheet(categoryId: String, onDismiss: () -> Unit) {
             editor.set(categoryId, key)
             onDismiss()
         },
-        isSupporter = editor.isSupporter,
-        onOpenSupport = { onDismiss(); editor.openSupport() },
     )
 }
 
@@ -93,8 +89,7 @@ private val curatedEmoji = listOf(
 private enum class IconPickerTab { Emoji, Lucide, None }
 
 /**
- * The device-local icon picker: an emoji, a bundled Lucide icon, or none. Everyone can browse the
- * Lucide tab; only a supporter can choose from it, and a tap from anyone else calls [onOpenSupport].
+ * The device-local icon picker: an emoji, a bundled Lucide icon, or none.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,8 +100,6 @@ internal fun EmojiIconPicker(
     @StringRes title: Int = R.string.category_icon,
     @StringRes resetTab: Int = R.string.category_icon_none,
     @StringRes resetAction: Int = R.string.category_icon_remove,
-    isSupporter: Boolean = false,
-    onOpenSupport: () -> Unit = {},
 ) {
     val currentLucide = lucideIconName(currentEmoji)
     var tab by rememberSaveable { mutableStateOf(if (currentLucide != null) IconPickerTab.Lucide else IconPickerTab.Emoji) }
@@ -120,7 +113,7 @@ internal fun EmojiIconPicker(
             }
             when (tab) {
                 IconPickerTab.Emoji -> EmojiTab(currentEmoji.takeIf { currentLucide == null }, onSelect)
-                IconPickerTab.Lucide -> LucideTab(currentLucide, isSupporter, onSelect, onOpenSupport)
+                IconPickerTab.Lucide -> LucideTab(currentLucide, onSelect)
                 IconPickerTab.None -> TextButton(onClick = { onSelect(null) }) { Text(stringResource(resetAction)) }
             }
         }
@@ -169,10 +162,9 @@ private fun EmojiTab(currentEmoji: String?, onSelect: (String?) -> Unit) {
 internal const val LUCIDE_PICKER_GRID_TAG = "lucide-picker-grid"
 
 @Composable
-private fun LucideTab(current: String?, isSupporter: Boolean, onSelect: (String?) -> Unit, onOpenSupport: () -> Unit) {
+private fun LucideTab(current: String?, onSelect: (String?) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val icons = remember(query) { filterLucideIcons(lucideIcons, query) { it.name to it.keywords } }
-    val lockedLabel = stringResource(R.string.settings_supporter_extras_marker)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(52.dp),
         modifier = Modifier.fillMaxWidth().imePadding().testTag(LUCIDE_PICKER_GRID_TAG),
@@ -180,21 +172,6 @@ private fun LucideTab(current: String?, isSupporter: Boolean, onSelect: (String?
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
-                if (!isSupporter) {
-                    Row(Modifier.padding(top = Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            lockedLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(Modifier.width(Spacing.sm))
-                        Text(
-                            stringResource(R.string.category_icon_lucide_locked),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -211,22 +188,18 @@ private fun LucideTab(current: String?, isSupporter: Boolean, onSelect: (String?
         }
         items(icons, key = { it.name }) { icon ->
             val selected = icon.name == current
-            val description = if (isSupporter) icon.name else "${icon.name}, $lockedLabel"
             Box(
                 Modifier
                     .heightIn(min = 52.dp)
                     .clip(layoutAwareShape(12.dp))
                     .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .clickable(role = Role.Button) {
-                        if (isSupporter) onSelect(CategoryIcon(LUCIDE_ICON_SOURCE, icon.name).toString()) else onOpenSupport()
+                        onSelect(CategoryIcon(LUCIDE_ICON_SOURCE, icon.name).toString())
                     }
-                    .semantics { contentDescription = description; this.selected = selected },
+                    .semantics { contentDescription = icon.name; this.selected = selected },
                 contentAlignment = Alignment.Center,
             ) {
-                LucideIconGlyph(
-                    icon, 26.dp,
-                    tint = if (isSupporter) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                LucideIconGlyph(icon, 26.dp, tint = Color.Unspecified)
             }
         }
     }

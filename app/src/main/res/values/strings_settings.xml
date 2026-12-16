@@ -9,7 +9,6 @@
     <string name="settings_page_privacy">Privacy</string>
     <string name="settings_page_holidays">Holidays</string>
     <string name="settings_page_category_colors">Category status colors</string>
-    <string name="settings_page_support">Support Groschen</string>
     <string name="settings_page_about">About</string>
     <string name="settings_page_diagnostics">Diagnostics</string>
     <string name="settings_open_settings">Settings</string>
@@ -50,9 +49,6 @@
     <string name="settings_display_description">Currency, date, numbers, appearance and start page</string>
     <string name="settings_privacy_description">Balances and optional location-aware payee controls</string>
     <string name="settings_section_support">Supporters</string>
-    <string name="settings_support_actua">Support Groschen</string>
-    <string name="settings_support_thank_you">You\'re an Groschen Supporter — thank you!</string>
-    <string name="settings_support_description">Groschen is free and open source. Become a supporter, once or monthly.</string>
     <string name="settings_section_about">About</string>
     <string name="settings_about_actua">About Groschen</string>
     <string name="settings_about_actua_description">Version, project information, credits and license</string>
@@ -285,14 +281,7 @@
 
 
     <!-- Support Actua. -->
-    <string name="settings_support_intro">Groschen is free and open source. If you find it useful, you can support its continued development.</string>
-    <string name="settings_supporter_badge">Groschen Supporter</string>
-    <string name="settings_supporter_thanks">Thank you for supporting Groschen!</string>
-    <string name="settings_supporter_description">A one-time thank-you that gives you a permanent Supporter badge.</string>
-    <string name="settings_support_free">Budgeting always stays free. Supporters also get cosmetic extras in Manage → Appearance → Supporter extras, such as app icons, accent themes, widget styles and celebrations.</string>
-    <string name="settings_support_play_only">Supporter purchases are made through Google Play. Install Groschen from Google Play to become a supporter.</string>
-    <string name="settings_support_open_play">Open Google Play</string>
-    <string name="settings_supporter_extras_section">Supporter extras</string>
+    <string name="settings_supporter_extras_section">Extras</string>
     <string name="settings_supporter_extras_description">App icon, accent color, widget style, greeting and celebrations</string>
     <string name="settings_supporter_extras_marker">Supporter</string>
     <string name="settings_app_icon">App icon</string>
@@ -354,49 +343,16 @@
     <string name="settings_celebrations_description">A short confetti burst when Ready to budget reaches zero or you finish a reconciliation. Skipped when animations are off.</string>
     <string name="settings_accent_note">Choosing an accent color turns Material You off. Violet and Material You are free for everyone; the other colors are for Groschen Supporters.</string>
     <string name="settings_accent_material_you">Material You (device)</string>
-    <string name="settings_support_options_section">Ways to support</string>
-    <string name="settings_support_monthly_title">Monthly supporter</string>
-    <string name="settings_support_monthly_price">%1$s / month</string>
-    <string name="settings_support_monthly_description">Support ongoing development every month. Cancel anytime in Google Play.</string>
-    <string name="settings_support_monthly_active">Monthly supporter — thank you!</string>
-    <string name="settings_support_manage_subscription">Manage subscription</string>
-    <string name="settings_support_manage_subscription_description">Change or cancel it in Google Play.</string>
-    <string name="settings_support_tiers_note">Pay what you like: every Groschen Supporter price gives the same badge.</string>
-    <string name="settings_support_purchase_thanks">Thank you! Your support keeps Groschen going.</string>
-    <string name="settings_support_prompt_title">Enjoying Groschen?</string>
-    <string name="settings_support_prompt_body">Groschen is free and open source, built by an independent developer. If it helps you budget, you can support its development once or monthly. All features stay free either way.</string>
-    <string name="settings_support_prompt_see_options">See options</string>
-    <string name="settings_support_prompt_not_now">Not now</string>
-    <string name="settings_rating_prompt_title">Is Groschen useful to you?</string>
-    <string name="settings_rating_prompt_body">If it is, a quick rating on Google Play helps other people find it. It only takes a moment.</string>
-    <string name="settings_rating_prompt_yes">Yes, rate it</string>
-    <string name="settings_rating_prompt_no">Not really</string>
-    <string name="settings_whats_new_title">What\'s new in Groschen %1$s</string>
-    <string name="settings_whats_new_dismiss">Got it</string>
 
     <!-- About page. -->
     <string name="settings_about_summary">Native Android client for Actual Budget\nVersion %1$s</string>
     <string name="settings_section_project">Project</string>
     <string name="settings_actua_github">Actua on GitHub</string>
-    <string name="settings_actua_github_url" translatable="false">github.com/azimul-kabir/actua</string>
-    <string name="settings_website">Website</string>
-    <string name="settings_website_url" translatable="false">actua.azimulkabir.com</string>
-    <string name="settings_developer_website">Developer website</string>
-    <string name="settings_developer_website_url" translatable="false">www.azimulkabir.com</string>
-    <string name="settings_faq">FAQ</string>
-    <string name="settings_faq_description">Answers to common questions about Groschen</string>
-    <string name="settings_join_discord">Join Discord</string>
-    <string name="settings_join_discord_description">Discuss Groschen, test beta builds and help with development</string>
-    <string name="settings_rate_actua">Rate Groschen</string>
-    <string name="settings_rate_actua_description">Rate Groschen on Google Play</string>
+    <string name="settings_groschen_github">Groschen on GitHub</string>
+    <string name="settings_actua_credit_description">Groschen is a modified fork of Actua by Azimul Kabir, licensed under GPL-3.0.</string>
+    <string name="settings_groschen_github_url" translatable="false">github.com/cmasterzin-art/groschen</string>
     <string name="settings_independent_project">Independent community project</string>
     <string name="settings_independent_project_description">Groschen connects directly to your self-hosted Actual server and keeps budget data locally available offline. It is not affiliated with or endorsed by the Actual Budget team.</string>
-    <string name="settings_contact">Contact</string>
-    <string name="settings_contact_url" translatable="false">actua@azimulkabir.com</string>
-    <string name="settings_privacy_policy">Privacy Policy</string>
-    <string name="settings_privacy_policy_description">What data Groschen stores, syncs and never collects</string>
-    <string name="settings_terms_of_service">Terms of Service</string>
-    <string name="settings_terms_of_service_description">Terms for using Groschen and for Support Groschen purchases</string>
     <string name="settings_diagnostics">Diagnostics</string>
     <string name="settings_diagnostics_description">Copy, save or email a report of recent app activity to troubleshoot problems</string>
     <string name="settings_section_credits">Credits</string>
@@ -423,15 +379,11 @@
     <string name="diagnostics_export_report">Export report</string>
     <string name="diagnostics_report_saved">Report saved.</string>
     <string name="diagnostics_report_save_failed">Could not save the report.</string>
-    <string name="diagnostics_email_report">Email to Groschen</string>
-    <string name="diagnostics_no_email_app">No email app found. Copy or export the report instead.</string>
     <string name="diagnostics_clear">Clear diagnostics</string>
     <string name="diagnostics_cleared">Diagnostics cleared.</string>
     <string name="diagnostics_recent_events">Recent events (%1$d)</string>
     <string name="diagnostics_no_events">No events yet. They appear as you use the app.</string>
     <string name="diagnostics_clipboard_label">Groschen diagnostics</string>
-    <string name="diagnostics_email_subject">Groschen diagnostics report</string>
-    <string name="diagnostics_email_chooser">Email diagnostics</string>
     <string name="settings_greeting">Greeting</string>
     <string name="settings_greeting_description">A friendly hello with a few counts about your budgeting, once a day on your start page and on Home. Never shows amounts.</string>
     <string name="settings_greeting_nickname">Nickname</string>
