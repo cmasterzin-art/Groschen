@@ -92,6 +92,40 @@ class BudgetFileManagerLiveFilesTest {
         }
     }
 
+    @Test fun newLocalBudgetIsTracking() {
+        val budget = files.createBudget("Casa ${UUID.randomUUID()}")
+        try {
+            assertEquals(ActualBudgetDatabase.BUDGET_TYPE_TRACKING, storedBudgetType(budget.id))
+        } finally {
+            runCatching { files.deleteBudget(budget.id) }
+        }
+    }
+
+    @Test fun restoredBudgetKeepsItsType() {
+        // An envelope budget from elsewhere: Actual stores no budgetType row for one.
+        val source = files.createBudget("Envelopes ${UUID.randomUUID()}")
+        val target = files.createBudget("Target ${UUID.randomUUID()}")
+        try {
+            SQLiteDatabase.openDatabase(files.databaseFile(source.id).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                it.execSQL("DELETE FROM preferences WHERE id = 'budgetType'")
+            }
+            val archive = BackupService(context, files).makeBackup(source.id)
+            archive.inputStream().use { files.importBudget(it, targetBudgetId = target.id) }
+            assertEquals(ActualBudgetDatabase.BUDGET_TYPE_ENVELOPE, storedBudgetType(target.id))
+        } finally {
+            runCatching { files.deleteBudget(source.id) }
+            runCatching { files.deleteBudget(target.id) }
+        }
+    }
+
+    /** The budget type as [ActualBudgetDatabase.fetchBudgetType] reads it: tracking only for a stored tracking row. */
+    private fun storedBudgetType(budgetId: String): String =
+        SQLiteDatabase.openDatabase(files.databaseFile(budgetId).path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            val value = db.rawQuery("SELECT value FROM preferences WHERE id = 'budgetType'", null)
+                .use { if (it.moveToFirst()) it.getString(0) else null }
+            if (value == "tracking") ActualBudgetDatabase.BUDGET_TYPE_TRACKING else ActualBudgetDatabase.BUDGET_TYPE_ENVELOPE
+        }
+
     /** Swap leftovers that must never remain next to the live files. */
     private fun leftovers(directory: File): List<String> = directory.list().orEmpty()
         .filter { it.startsWith(".previous-") }

@@ -381,6 +381,8 @@ fun BudgetScreen(
     /** Changes the device-local Hide income group switch; null leaves it out of Display options. */
     onHideIncomeGroupChange: ((Boolean) -> Unit)? = null,
 ) {
+    // Tracking budgets (no "To Budget") read the budgeted column as a spending limit.
+    CompositionLocalProvider(LocalTrackingBudget provides (overview.toBudgetCents == null)) {
     // A supporter extra: confetti when Ready to budget reaches exactly zero from a non-zero amount in
     // the same month. The first value seen after this screen opens only sets the baseline.
     val celebrate = LocalCelebrate.current
@@ -474,7 +476,7 @@ fun BudgetScreen(
     }
     if (editingOrder && categoryOrderContent != null) {
         categoryOrderContent { editingOrder = false }
-        return
+        return@CompositionLocalProvider
     }
 
     // The requested category is a key (its id, or a name from a state saved before keys), so a name that repeats
@@ -1303,6 +1305,7 @@ fun BudgetScreen(
             },
         )
     }
+    }
 }
 
 /** Width of each side of the Budget toolbar, so the month selector stays centred between them. */
@@ -1903,10 +1906,10 @@ private fun PlanBudgetGroupHeader(
             if (showTotals) {
                 // Budgeted only fits beside Balance on wider screens at normal font sizes.
                 if (collapsed && !compactHeader) {
-                    AmountColumn(stringResource(R.string.budget_budgeted), assigned, Modifier.widthIn(min = 92.dp), hideDecimalPlaces)
+                    AmountColumn(stringResource(budgetLabels().budgeted), assigned, Modifier.widthIn(min = 92.dp), hideDecimalPlaces)
                 }
                 AmountColumn(
-                    stringResource(R.string.budget_balance),
+                    stringResource(budgetLabels().balance),
                     available,
                     Modifier.widthIn(min = 92.dp),
                     hideDecimalPlaces,
@@ -2017,7 +2020,7 @@ private fun PlanBudgetCategoryRow(
                     Modifier.weight(1f).testTag("planBudgetedTarget"), rowInteraction = rowInteraction) {
                     PlanAmountLine(lineTop, Modifier.padding(start = Spacing.lg)) {
                     Text(
-                        stringResource(R.string.budget_budgeted_amount, formatMoneyCents(category.assignedCents, hideDecimalPlaces)),
+                        stringResource(budgetLabels().budgetedAmount, formatMoneyCents(category.assignedCents, hideDecimalPlaces)),
                         style = detailStyle, fontWeight = FontWeight.Medium, color = detailColor,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -2217,7 +2220,7 @@ private fun BudgetOverviewRow(
             }
             val amountCells = @Composable { cell: (Int) -> Modifier ->
                 val colors = MaterialTheme.colorScheme
-                OverviewCell(stringResource(R.string.budget_budgeted), cell(0), Alignment.End) {
+                OverviewCell(stringResource(budgetLabels().budgeted), cell(0), Alignment.End) {
                     TableAmountText(budgeted, FontWeight.SemiBold, colors.onSurface, Modifier.padding(start = TableAmountGap))
                 }
                 if (showSpent) {
@@ -2225,7 +2228,7 @@ private fun BudgetOverviewRow(
                         TableAmountText(spent, FontWeight.SemiBold, colors.onSurface, Modifier.padding(start = TableAmountGap))
                     }
                 }
-                OverviewCell(stringResource(R.string.budget_balance), cell(2), Alignment.End) {
+                OverviewCell(stringResource(budgetLabels().balance), cell(2), Alignment.End) {
                     OverviewPill(
                         balance, overview.availableCents, showFill = LocalShowBalancePills.current,
                         modifier = Modifier.offset(x = OverviewPillPadding),
@@ -2419,7 +2422,7 @@ private fun BudgetTableColumnLabels(
             ColumnLabel(stringResource(R.string.budget_category), style)
         }
         Box(Modifier.width(layout.budgeted).padding(start = TableAmountGap), contentAlignment = Alignment.CenterEnd) {
-            ColumnLabel(stringResource(R.string.budget_budgeted), style)
+            ColumnLabel(stringResource(budgetLabels().budgeted), style)
         }
         if (showSpent) {
             Box(Modifier.width(layout.spent).padding(start = TableAmountGap), contentAlignment = Alignment.CenterEnd) {
@@ -2427,7 +2430,7 @@ private fun BudgetTableColumnLabels(
             }
         }
         Box(Modifier.width(layout.balance).padding(start = TableAmountGap), contentAlignment = Alignment.CenterEnd) {
-            ColumnLabel(stringResource(R.string.budget_balance), style)
+            ColumnLabel(stringResource(budgetLabels().balance), style)
         }
     }
 }
@@ -2738,9 +2741,9 @@ private fun BudgetGroupHeader(
                     BudgetGroupName(group, collapsed, Modifier.fillMaxWidth())
                     StackedTableAmounts {
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.weight(1f), hideDecimalPlaces)
+                            AmountColumn(stringResource(budgetLabels().budgeted), budgeted, Modifier.weight(1f), hideDecimalPlaces)
                             if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.weight(1f), hideDecimalPlaces, muted = spent == 0L)
-                            AmountColumn(stringResource(R.string.budget_balance), balance, Modifier.weight(1f), hideDecimalPlaces, balance = true)
+                            AmountColumn(stringResource(budgetLabels().balance), balance, Modifier.weight(1f), hideDecimalPlaces, balance = true)
                         }
                     }
                 }
@@ -2750,17 +2753,17 @@ private fun BudgetGroupHeader(
             run {
                 // Reserve the height of the Plan balance stack, keeping all visible table totals centered.
                 AmountColumn(
-                    stringResource(R.string.budget_balance), balance,
+                    stringResource(budgetLabels().balance), balance,
                     Modifier.width(layout.balance).alpha(0f).clearAndSetSemantics {},
                     hideDecimalPlaces, balance = true,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BudgetGroupName(group, collapsed, Modifier.weight(1f).padding(end = 4.dp), maxLines = if (flat) 1 else 2)
-                AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = false)
+                AmountColumn(stringResource(budgetLabels().budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = false)
                 if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = false)
                 AmountColumn(
-                    stringResource(R.string.budget_balance), balance, Modifier.width(layout.balance), hideDecimalPlaces,
+                    stringResource(budgetLabels().balance), balance, Modifier.width(layout.balance), hideDecimalPlaces,
                     balance = true, showLabel = false,
                 )
             }
@@ -2975,9 +2978,12 @@ internal fun CategoryProgressBar(
     scheduleFunding: List<BudgetScheduleFunding>,
     modifier: Modifier = Modifier,
 ) {
-    val fraction = category.progressFraction(scheduleFunding)
+    // Tracking budgets: spent over the month's limit, in the error color once the limit is passed.
+    val limitFraction = if (LocalTrackingBudget.current && !category.usesGoalProgress) trackingLimitFraction(category) else null
+    val fraction = limitFraction?.coerceIn(0f, 1f) ?: category.progressFraction(scheduleFunding)
     val colors = MaterialTheme.colorScheme
-    val color = categoryStatusColor(category.progressBarState(scheduleFunding))
+    val color = if (limitFraction != null && limitFraction > 1f) colors.error
+        else categoryStatusColor(category.progressBarState(scheduleFunding))
     val percent = kotlin.math.round(fraction * 100).toInt()
     val description = if (category.usesGoalProgress) {
         stringResource(R.string.budget_progress_goal, percent)
@@ -3112,7 +3118,7 @@ private fun EditBudgetAmountSheet(
             )
             ActuaHeroAmount(
                 amount = formatMoneyCents(enteredAmount, false),
-                caption = if (moveMode) stringResource(R.string.budget_amount) else stringResource(R.string.budget_budgeted),
+                caption = if (moveMode) stringResource(R.string.budget_amount) else stringResource(budgetLabels().budgeted),
                 captionColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 size = ActuaHeroSize.Medium,
                 amountTrailing = {
@@ -3825,7 +3831,7 @@ private fun CategoryDetailsScreen(
                     ) {
                         ActuaHeroAmount(
                             amount = formatMoneyCents(category.balanceCents, hideDecimalPlaces),
-                            caption = stringResource(R.string.budget_balance),
+                            caption = stringResource(budgetLabels().balance),
                             amountColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             captionColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
                             size = ActuaHeroSize.Medium,
@@ -3835,7 +3841,7 @@ private fun CategoryDetailsScreen(
                                 Modifier.fillMaxWidth().height(5.dp))
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            SummaryValue(stringResource(R.string.budget_budgeted), category.assignedCents, hideDecimalPlaces, Modifier.weight(1f))
+                            SummaryValue(stringResource(budgetLabels().budgeted), category.assignedCents, hideDecimalPlaces, Modifier.weight(1f))
                             SummaryValue(stringResource(R.string.budget_spent), -category.spentCents, hideDecimalPlaces, Modifier.weight(1f))
                         }
                     }

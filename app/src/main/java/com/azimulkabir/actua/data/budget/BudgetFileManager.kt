@@ -78,7 +78,8 @@ class BudgetFileManager(context: Context) {
         val directory = budgetDirectory(id)
         try {
             check(directory.mkdirs()) { "Unable to create budget directory" }
-            BlankBudgetFactory.create(databaseFile(id))
+            // Groschen: budgets created here start in tracking mode. Imported ones keep their type.
+            BlankBudgetFactory.create(databaseFile(id), ActualBudgetDatabase.BUDGET_TYPE_TRACKING)
             metadataFile(id).writeText(JSONObject().put("id", id).put("budgetName", name).toString())
             return BudgetMetadata.fromJson(JSONObject(metadataFile(id).readText()))
         } catch (error: Exception) {

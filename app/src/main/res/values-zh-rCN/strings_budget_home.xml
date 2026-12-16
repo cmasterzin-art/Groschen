@@ -79,6 +79,9 @@
     <string name="budget_balance">余额</string>
     <string name="budget_received_amount">已收到 %1$s</string>
     <string name="budget_budgeted_amount">已预算 %1$s</string>
+    <string name="budget_limit">限额</string>
+    <string name="budget_remaining">剩余</string>
+    <string name="budget_limit_amount">限额 %1$s</string>
     <string name="budget_spent_amount">已花费 %1$s</string>
 
     <!-- Progress-bar states (BudgetProgressState) and their semantic descriptions. -->

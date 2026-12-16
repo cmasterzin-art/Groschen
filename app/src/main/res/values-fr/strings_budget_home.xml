@@ -79,6 +79,9 @@
     <string name="budget_balance">Solde</string>
     <string name="budget_received_amount">Reçu %1$s</string>
     <string name="budget_budgeted_amount">Budgété %1$s</string>
+    <string name="budget_limit">Limite</string>
+    <string name="budget_remaining">Restant</string>
+    <string name="budget_limit_amount">Limite %1$s</string>
     <string name="budget_spent_amount">Dépensé %1$s</string>
 
     <!-- Progress-bar states (BudgetProgressState) and their semantic descriptions. -->

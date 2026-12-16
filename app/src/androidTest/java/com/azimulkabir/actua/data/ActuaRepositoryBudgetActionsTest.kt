@@ -301,6 +301,8 @@ class ActuaRepositoryBudgetActionsTest {
         val db = Db(path)
         try {
             SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { sql ->
+                // An envelope budget as Actual stores one (no budgetType row); Groschen's new budgets are tracking.
+                sql.execSQL("DELETE FROM preferences WHERE id = 'budgetType'")
                 sql.execSQL("UPDATE categories SET tombstone = 1")
                 sql.execSQL("UPDATE category_groups SET tombstone = 1")
                 sql.execSQL("INSERT INTO accounts (id, name, offbudget, closed, tombstone, sort_order, type) VALUES ('checking', 'Checking', 0, 0, 0, 1, 'checking')")

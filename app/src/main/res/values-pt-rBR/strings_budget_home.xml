@@ -79,6 +79,9 @@
     <string name="budget_balance">Saldo</string>
     <string name="budget_received_amount">Recebido %1$s</string>
     <string name="budget_budgeted_amount">Orçado %1$s</string>
+    <string name="budget_limit">Limite</string>
+    <string name="budget_remaining">Restante</string>
+    <string name="budget_limit_amount">Limite %1$s</string>
     <string name="budget_spent_amount">Gasto %1$s</string>
 
     <!-- Progress-bar states (BudgetProgressState) and their semantic descriptions. -->

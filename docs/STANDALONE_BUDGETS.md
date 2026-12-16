@@ -82,7 +82,7 @@ When launching Actua without an active budget:
 1. The **No Budget** screen displays two main options:
    - **Connect to Actual**: For users connecting to a self-hosted server.
    - **Use without a server**: Directly creates or imports an on-device budget.
-2. Tap **Create local budget**, enter a name (e.g., "Personal Budget"), and Actua provisions a clean budget initialized with standard starter categories (Income, Bills, Food, General) and default dashboard cards.
+2. Tap **Create local budget**, enter a name (e.g., "Personal Budget"), and Actua provisions a clean budget initialized with standard starter categories (Income, Bills, Food, General) and default dashboard cards. In Groschen a new budget starts in tracking mode (each category's budgeted amount reads as a monthly spending limit); an imported or restored budget keeps its own type.
 3. Alternatively, tap **Import backup archive** to select a `.zip` archive exported from Actual Budget or an Actua backup.
 
 ### Management in Connection & Data

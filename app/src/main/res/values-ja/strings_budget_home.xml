@@ -79,6 +79,9 @@
     <string name="budget_balance">残高</string>
     <string name="budget_received_amount">受取 %1$s</string>
     <string name="budget_budgeted_amount">割り当て %1$s</string>
+    <string name="budget_limit">上限</string>
+    <string name="budget_remaining">残り</string>
+    <string name="budget_limit_amount">上限 %1$s</string>
     <string name="budget_spent_amount">支出 %1$s</string>
 
     <!-- Progress-bar states (BudgetProgressState) and their semantic descriptions. -->

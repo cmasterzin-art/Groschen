@@ -6,7 +6,11 @@ import java.util.UUID
 
 /** Builds the same empty Actual schema and starter categories as Actuali's bundled template. */
 internal object BlankBudgetFactory {
-    fun create(destination: File) {
+    /**
+     * [budgetType] null leaves the preference out, which Actual reads as an envelope budget. A
+     * value is stored as the synced `budgetType` preference row, the way [seedDashboard] seeds rows.
+     */
+    fun create(destination: File, budgetType: String? = null) {
         destination.delete()
         val database = SQLiteDatabase.openOrCreateDatabase(destination, null)
         try {
@@ -15,6 +19,9 @@ internal object BlankBudgetFactory {
             MIGRATIONS.forEach { database.execSQL("INSERT INTO __migrations__ (id) VALUES (?)", arrayOf(it)) }
             STARTER_DATA.forEach(database::execSQL)
             seedDashboard(database)
+            if (budgetType != null) {
+                database.execSQL("INSERT INTO preferences (id, value) VALUES ('budgetType', ?)", arrayOf(budgetType))
+            }
             database.setTransactionSuccessful()
         } finally {
             if (database.inTransaction()) database.endTransaction()

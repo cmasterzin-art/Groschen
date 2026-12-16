@@ -79,6 +79,9 @@
     <string name="budget_balance">Остаток</string>
     <string name="budget_received_amount">Получено: %1$s</string>
     <string name="budget_budgeted_amount">Запланировано: %1$s</string>
+    <string name="budget_limit">Лимит</string>
+    <string name="budget_remaining">Осталось</string>
+    <string name="budget_limit_amount">Лимит %1$s</string>
     <string name="budget_spent_amount">Потрачено: %1$s</string>
 
     <!-- Progress-bar states (BudgetProgressState) and their semantic descriptions. -->
