@@ -24,7 +24,7 @@ class GoogleDrivePreferences(context: Context) {
         get() = preferences.getString("last_backup_error", null)
         set(value) = preferences.edit().putString("last_backup_error", value).apply()
 
-    fun getEffectiveClientId(): String = customClientId ?: GoogleDriveConfig.DEFAULT_CLIENT_ID
+    fun getEffectiveClientId(): String? = GoogleDriveConfig.effectiveClientId(customClientId)
 
     fun clear() {
         preferences.edit().clear().apply()

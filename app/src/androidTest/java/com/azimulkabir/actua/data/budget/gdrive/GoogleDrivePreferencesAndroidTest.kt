@@ -23,19 +23,19 @@ class GoogleDrivePreferencesAndroidTest {
     }
 
     @Test
-    fun effectiveClientIdDefaultsToConfigDefault() {
+    fun effectiveClientIdIsNullWithoutCustomClient() {
         assertNull(prefs.customClientId)
-        assertEquals(GoogleDriveConfig.DEFAULT_CLIENT_ID, prefs.getEffectiveClientId())
+        assertNull(prefs.getEffectiveClientId())
     }
 
     @Test
-    fun customClientIdOverridesDefault() {
+    fun customClientIdIsTheOnlyClient() {
         prefs.customClientId = "custom-id.apps.googleusercontent.com"
         assertEquals("custom-id.apps.googleusercontent.com", prefs.customClientId)
         assertEquals("custom-id.apps.googleusercontent.com", prefs.getEffectiveClientId())
 
         prefs.customClientId = null
         assertNull(prefs.customClientId)
-        assertEquals(GoogleDriveConfig.DEFAULT_CLIENT_ID, prefs.getEffectiveClientId())
+        assertNull(prefs.getEffectiveClientId())
     }
 }

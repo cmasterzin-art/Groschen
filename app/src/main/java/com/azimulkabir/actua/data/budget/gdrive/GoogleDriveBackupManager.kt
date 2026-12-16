@@ -53,7 +53,7 @@ class GoogleDriveBackupManager(
         if (tokens.isExpired) {
             val refreshToken = tokens.refreshToken ?: throw GoogleDriveException.Unauthorized
             val refreshed = authClient.refreshAccessToken(
-                clientId = preferences.getEffectiveClientId(),
+                clientId = preferences.getEffectiveClientId() ?: throw GoogleDriveException.Unauthorized,
                 refreshToken = refreshToken,
             )
             tokenStore.saveTokens(

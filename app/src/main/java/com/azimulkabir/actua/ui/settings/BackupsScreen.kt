@@ -382,7 +382,7 @@ fun BackupsScreen(
                         value = clientIdInput,
                         onValueChange = { clientIdInput = it },
                         label = { Text(stringResource(R.string.client_id_label)) },
-                        placeholder = { Text(GoogleDriveConfig.DEFAULT_CLIENT_ID) },
+                        placeholder = { Text("…apps.googleusercontent.com") },
                         singleLine = false,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -603,6 +603,13 @@ fun BackupsScreen(
                                 } else stringResource(R.string.disconnected),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            if (!driveManager.isConnected() && driveManager.preferences.getEffectiveClientId() == null) {
+                                Text(
+                                    stringResource(R.string.backup_gdrive_needs_client_id),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             if (driveManager.isConnected() && driveManager.preferences.lastSuccessfulBackupMillis > 0) {
                                 Text(
                                     stringResource(
@@ -616,7 +623,7 @@ fun BackupsScreen(
                         }
                         if (!driveManager.isConnected()) {
                             TextButton(
-                                enabled = !busy && !authState.isAuthenticating,
+                                enabled = !busy && !authState.isAuthenticating && driveManager.preferences.getEffectiveClientId() != null,
                                 onClick = { GoogleDriveAuthManager.startAuthorization(context) },
                             ) {
                                 if (authState.isAuthenticating) CircularProgressIndicator(Modifier.padding(end = 4.dp))

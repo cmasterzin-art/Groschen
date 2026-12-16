@@ -44,7 +44,10 @@ object GoogleDriveAuthManager {
         if (!customClientId.isNullOrBlank()) {
             prefs.customClientId = customClientId.trim()
         }
-        val clientId = prefs.getEffectiveClientId()
+        val clientId = prefs.getEffectiveClientId() ?: run {
+            _authState.value = _authState.value.copy(isAuthenticating = false, error = MISSING_CLIENT_ID)
+            return false
+        }
         val verifier = GoogleDriveConfig.generateCodeVerifier()
         val challenge = GoogleDriveConfig.generateCodeChallenge(verifier)
         val state = UUID.randomUUID().toString()
@@ -109,6 +112,12 @@ object GoogleDriveAuthManager {
             return
         }
 
+        if (clientId == null) {
+            GoogleDrivePreferences(context).lastBackupError = MISSING_CLIENT_ID
+            _authState.value = _authState.value.copy(isAuthenticating = false, error = MISSING_CLIENT_ID)
+            return
+        }
+
         if (code.isNullOrBlank() || verifier == null) {
             val message = "Missing authorization code or verifier."
             GoogleDrivePreferences(context).lastBackupError = message
@@ -160,4 +169,7 @@ object GoogleDriveAuthManager {
             }
         }
     }
+
+    /** Shown when Drive is used without the user's own OAuth client ID (Groschen ships none). */
+    private const val MISSING_CLIENT_ID = "Google Drive needs your own OAuth client ID. Add it under Custom client ID."
 }

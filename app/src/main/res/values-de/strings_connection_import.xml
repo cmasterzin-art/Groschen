@@ -249,10 +249,7 @@
     <string name="custom_client_id">Benutzerdefinierte Client-ID</string>
     <string name="default_client_id">Standard-Client-ID</string>
     <string name="oauth_client_id_title">Google-OAuth-Client-ID</string>
-    <string name="oauth_client_id_description">Groschen verbindet sich über Google Drive OAuth 2.0 PKCE. Lasse das Feld leer, um die Standard-Client-ID von Groschen zu verwenden.</string>
     <string name="client_id_label">Client-ID</string>
-    <string name="reset_to_default_client_id">Auf Standard-Google-OAuth-Client-ID zurückgesetzt.</string>
-    <string name="using_default_client_id">Standard-Google-OAuth-Client-ID wird verwendet.</string>
     <string name="custom_client_id_saved">Benutzerdefinierte Google-OAuth-Client-ID gespeichert.</string>
     <string name="encryption_password_label">Verschlüsselungspasswort</string>
     <string name="encryption_protected">Geschützt (AES-256-GCM)</string>
@@ -504,4 +501,8 @@
     <string name="openid_sign_in_channel_name">Anmeldung</string>
     <string name="openid_sign_in_channel_description">Wird angezeigt, während Groschen darauf wartet, dass du die Anmeldung bei deinem Server im Browser abschließt.</string>
     <string name="openid_sign_in_notification_title">Warte auf Anmeldung</string>
+    <string name="oauth_client_id_description">Groschen verbindet sich über OAuth 2.0 PKCE mit Google Drive und nutzt dafür deine eigene OAuth-Client-ID aus Google Cloud. Ohne sie sind Google-Drive-Backups nicht verfügbar.</string>
+    <string name="reset_to_default_client_id">Eigene Client-ID entfernt. Google-Drive-Backups sind erst wieder verfügbar, wenn du eine hinzufügst.</string>
+    <string name="using_default_client_id">Keine Client-ID gespeichert. Google-Drive-Backups sind erst verfügbar, wenn du eine hinzufügst.</string>
+    <string name="backup_gdrive_needs_client_id">Um Google Drive zu nutzen, trage deine OAuth-Client-ID unter „Eigene Client-ID“ ein.</string>
 </resources>

@@ -249,10 +249,7 @@
     <string name="custom_client_id">Свой идентификатор клиента</string>
     <string name="default_client_id">Идентификатор клиента по умолчанию</string>
     <string name="oauth_client_id_title">Идентификатор клиента Google OAuth</string>
-    <string name="oauth_client_id_description">Groschen подключается через Google Drive OAuth 2.0 PKCE. Оставьте поле пустым, чтобы использовать идентификатор клиента Groschen по умолчанию.</string>
     <string name="client_id_label">Идентификатор клиента</string>
-    <string name="reset_to_default_client_id">Сброшено на идентификатор клиента Google OAuth по умолчанию.</string>
-    <string name="using_default_client_id">Используется идентификатор клиента Google OAuth по умолчанию.</string>
     <string name="custom_client_id_saved">Свой идентификатор клиента Google OAuth сохранён.</string>
     <string name="encryption_password_label">Пароль шифрования</string>
     <string name="encryption_protected">Защищено (AES-256-GCM)</string>
@@ -528,4 +525,8 @@
     <string name="openid_sign_in_channel_name">Вход</string>
     <string name="openid_sign_in_channel_description">Показывается, пока Groschen ждёт завершения входа на сервер в браузере.</string>
     <string name="openid_sign_in_notification_title">Ожидание входа</string>
+    <string name="oauth_client_id_description">Groschen подключается к Google Диску через OAuth 2.0 PKCE с вашим собственным идентификатором клиента OAuth из Google Cloud. Без него резервное копирование в Google Диск недоступно.</string>
+    <string name="reset_to_default_client_id">Свой идентификатор клиента удалён. Резервное копирование в Google Диск недоступно, пока вы не добавите новый.</string>
+    <string name="using_default_client_id">Идентификатор клиента не сохранён. Резервное копирование в Google Диск недоступно, пока вы его не добавите.</string>
+    <string name="backup_gdrive_needs_client_id">Чтобы использовать Google Диск, укажите свой идентификатор клиента OAuth в разделе «Свой идентификатор клиента».</string>
 </resources>

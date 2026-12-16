@@ -249,10 +249,7 @@
     <string name="custom_client_id">カスタムクライアントID</string>
     <string name="default_client_id">デフォルトのクライアントID</string>
     <string name="oauth_client_id_title">Google OAuthクライアントID</string>
-    <string name="oauth_client_id_description">ActuaはGoogleドライブのOAuth 2.0 PKCE経由で接続します。空欄のままにするとActuaのデフォルトのクライアントIDを使います。</string>
     <string name="client_id_label">クライアントID</string>
-    <string name="reset_to_default_client_id">デフォルトのGoogle OAuthクライアントIDに戻しました。</string>
-    <string name="using_default_client_id">デフォルトのGoogle OAuthクライアントIDを使用しています。</string>
     <string name="custom_client_id_saved">カスタムGoogle OAuthクライアントIDを保存しました。</string>
     <string name="encryption_password_label">暗号化パスワード</string>
     <string name="encryption_protected">保護済み (AES-256-GCM)</string>
@@ -492,4 +489,8 @@
     <string name="openid_sign_in_channel_name">サインイン</string>
     <string name="openid_sign_in_channel_description">ブラウザでサーバーへのサインインが完了するまで、Actuaが待機している間に表示されます。</string>
     <string name="openid_sign_in_notification_title">サインインを待っています</string>
+    <string name="oauth_client_id_description">Groschen は、Google Cloud で作成したご自身の OAuth クライアント ID を使い、OAuth 2.0 PKCE で Google ドライブに接続します。ID がない場合、Google ドライブへのバックアップは使えません。</string>
+    <string name="reset_to_default_client_id">カスタム クライアント ID を削除しました。ID を追加するまで Google ドライブへのバックアップは使えません。</string>
+    <string name="using_default_client_id">クライアント ID が保存されていません。ID を追加するまで Google ドライブへのバックアップは使えません。</string>
+    <string name="backup_gdrive_needs_client_id">Google ドライブを使うには、カスタム クライアント ID に OAuth クライアント ID を入力してください。</string>
 </resources>

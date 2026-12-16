@@ -249,10 +249,7 @@
     <string name="custom_client_id">ID client personnalisé</string>
     <string name="default_client_id">ID client par défaut</string>
     <string name="oauth_client_id_title">ID client OAuth Google</string>
-    <string name="oauth_client_id_description">Groschen se connecte via Google Drive OAuth 2.0 PKCE. Laissez vide pour utiliser l’ID client par défaut d’Groschen.</string>
     <string name="client_id_label">ID client</string>
-    <string name="reset_to_default_client_id">Retour à l’ID client OAuth Google par défaut.</string>
-    <string name="using_default_client_id">Utilisation de l’ID client OAuth Google par défaut.</string>
     <string name="custom_client_id_saved">ID client OAuth Google personnalisé enregistré.</string>
     <string name="encryption_password_label">Mot de passe de chiffrement</string>
     <string name="encryption_protected">Protégée (AES-256-GCM)</string>
@@ -516,4 +513,8 @@
     <string name="openid_sign_in_channel_name">Connexion</string>
     <string name="openid_sign_in_channel_description">Affichée pendant qu’Groschen attend que vous terminiez la connexion à votre serveur dans le navigateur.</string>
     <string name="openid_sign_in_notification_title">En attente de la connexion</string>
+    <string name="oauth_client_id_description">Groschen se connecte à Google Drive via OAuth 2.0 PKCE avec votre propre ID client OAuth créé dans Google Cloud. Sans lui, les sauvegardes Google Drive sont indisponibles.</string>
+    <string name="reset_to_default_client_id">ID client personnalisé supprimé. Les sauvegardes Google Drive restent indisponibles tant que vous n’en ajoutez pas.</string>
+    <string name="using_default_client_id">Aucun ID client enregistré. Les sauvegardes Google Drive restent indisponibles tant que vous n’en ajoutez pas.</string>
+    <string name="backup_gdrive_needs_client_id">Pour utiliser Google Drive, ajoutez votre ID client OAuth dans ID client personnalisé.</string>
 </resources>

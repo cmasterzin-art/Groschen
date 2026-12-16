@@ -3,6 +3,7 @@ package com.azimulkabir.actua.data.budget.gdrive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.URI
@@ -68,8 +69,21 @@ class GoogleDriveConfigTest {
     }
 
     @Test
-    fun defaultClientIdIsConfigured() {
-        assertEquals("244721694764-git0bjlcnf2hjvk153dmketdao10nqqn.apps.googleusercontent.com", GoogleDriveConfig.DEFAULT_CLIENT_ID)
-        assertTrue(GoogleDriveConfig.DEFAULT_CLIENT_ID.endsWith(".apps.googleusercontent.com"))
+    fun noDefaultClientId() {
+        assertTrue(GoogleDriveConfig::class.java.declaredFields.none { it.name == "DEFAULT_CLIENT_ID" })
+        assertNull(GoogleDriveConfig.effectiveClientId(null))
+        assertNull(GoogleDriveConfig.effectiveClientId(""))
+        assertNull(GoogleDriveConfig.effectiveClientId("   "))
+    }
+
+    @Test
+    fun customClientIdIsTrimmed() {
+        assertEquals("mine.apps.googleusercontent.com", GoogleDriveConfig.effectiveClientId("  mine.apps.googleusercontent.com \n"))
+    }
+
+    @Test
+    fun redirectUsesGroschenScheme() {
+        assertEquals("io.github.cmasterzinart.groschen:/oauth2redirect", GoogleDriveConfig.REDIRECT_URI)
+        assertEquals("Groschen Backups", GoogleDriveConfig.DEFAULT_ROOT_FOLDER_NAME)
     }
 }

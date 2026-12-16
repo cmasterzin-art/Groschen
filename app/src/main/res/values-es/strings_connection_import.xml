@@ -249,10 +249,7 @@
     <string name="custom_client_id">ID de cliente personalizado</string>
     <string name="default_client_id">ID de cliente predeterminado</string>
     <string name="oauth_client_id_title">ID de cliente OAuth de Google</string>
-    <string name="oauth_client_id_description">Groschen se conecta mediante OAuth 2.0 PKCE de Google Drive. Déjalo en blanco para utilizar el ID de cliente predeterminado de Groschen.</string>
     <string name="client_id_label">ID de cliente</string>
-    <string name="reset_to_default_client_id">Restablecer el ID de cliente OAuth de Google predeterminado.</string>
-    <string name="using_default_client_id">Se utiliza el ID de cliente OAuth de Google predeterminado.</string>
     <string name="custom_client_id_saved">Se guardó el ID de cliente OAuth de Google personalizado.</string>
     <string name="encryption_password_label">Contraseña de cifrado</string>
     <string name="encryption_protected">Protegido (AES-256-GCM)</string>
@@ -516,4 +513,8 @@
     <string name="openid_sign_in_channel_name">Inicio de sesión</string>
     <string name="openid_sign_in_channel_description">Se muestra mientras Groschen espera a que termines de iniciar sesión en tu servidor desde el navegador.</string>
     <string name="openid_sign_in_notification_title">Esperando el inicio de sesión</string>
+    <string name="oauth_client_id_description">Groschen se conecta a Google Drive mediante OAuth 2.0 PKCE con tu propio ID de cliente OAuth de Google Cloud. Sin él, las copias en Google Drive no están disponibles.</string>
+    <string name="reset_to_default_client_id">ID de cliente personalizado eliminado. Las copias en Google Drive no estarán disponibles hasta que añadas uno.</string>
+    <string name="using_default_client_id">No hay ningún ID de cliente guardado. Las copias en Google Drive no estarán disponibles hasta que añadas uno.</string>
+    <string name="backup_gdrive_needs_client_id">Para usar Google Drive, añade tu ID de cliente OAuth en ID de cliente personalizado.</string>
 </resources>

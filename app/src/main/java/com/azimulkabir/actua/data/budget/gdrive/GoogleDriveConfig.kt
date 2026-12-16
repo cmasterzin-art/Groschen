@@ -8,7 +8,7 @@ import java.util.Base64
 
 object GoogleDriveConfig {
     /**
-     * Least-privilege Drive scope: permits access only to files and folders created or opened by Actua.
+     * Least-privilege Drive scope: permits access only to files and folders created or opened by Groschen.
      * Does not request full drive access (which would require CASA Tier 2 third-party security audits).
      */
     const val SCOPE_DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
@@ -24,9 +24,14 @@ object GoogleDriveConfig {
     const val MIME_TYPE_ZIP = "application/zip"
     const val MIME_TYPE_ENCRYPTED_BACKUP = "application/octet-stream"
 
-    const val DEFAULT_ROOT_FOLDER_NAME = "Actua Backups"
-    const val REDIRECT_URI = "com.azimulkabir.actua:/oauth2redirect"
-    const val DEFAULT_CLIENT_ID = "244721694764-git0bjlcnf2hjvk153dmketdao10nqqn.apps.googleusercontent.com"
+    const val DEFAULT_ROOT_FOLDER_NAME = "Groschen Backups"
+    const val REDIRECT_URI = "io.github.cmasterzinart.groschen:/oauth2redirect"
+
+    /**
+     * Groschen ships no OAuth client of its own: a Google client is bound to one app's package and signing
+     * key, so Drive backups need the user's own client ID. Returns null when none is set.
+     */
+    fun effectiveClientId(custom: String?): String? = custom?.trim()?.takeIf(String::isNotEmpty)
 
     /**
      * PKCE helper: generates a cryptographically random code_verifier (43-128 chars URL-safe).

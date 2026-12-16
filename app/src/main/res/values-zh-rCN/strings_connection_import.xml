@@ -249,10 +249,7 @@
     <string name="custom_client_id">自定义客户端 ID</string>
     <string name="default_client_id">默认客户端 ID</string>
     <string name="oauth_client_id_title">Google OAuth 客户端 ID</string>
-    <string name="oauth_client_id_description">Groschen 通过 Google Drive OAuth 2.0 PKCE 连接。留空则使用 Groschen 的默认客户端 ID。</string>
     <string name="client_id_label">客户端 ID</string>
-    <string name="reset_to_default_client_id">已重置为默认的 Google OAuth 客户端 ID。</string>
-    <string name="using_default_client_id">正在使用默认的 Google OAuth 客户端 ID。</string>
     <string name="custom_client_id_saved">已保存自定义 Google OAuth 客户端 ID。</string>
     <string name="encryption_password_label">加密密码</string>
     <string name="encryption_protected">受保护 (AES-256-GCM)</string>
@@ -492,4 +489,8 @@
     <string name="openid_sign_in_channel_name">登录</string>
     <string name="openid_sign_in_channel_description">在 Groschen 等待您在浏览器中完成服务器登录时显示。</string>
     <string name="openid_sign_in_notification_title">正在等待登录</string>
+    <string name="oauth_client_id_description">Groschen 使用你在 Google Cloud 中创建的 OAuth 客户端 ID，通过 OAuth 2.0 PKCE 连接 Google 云端硬盘。没有客户端 ID 时，无法备份到 Google 云端硬盘。</string>
+    <string name="reset_to_default_client_id">已移除自定义客户端 ID。添加新的客户端 ID 之前，无法备份到 Google 云端硬盘。</string>
+    <string name="using_default_client_id">尚未保存客户端 ID。添加客户端 ID 之前，无法备份到 Google 云端硬盘。</string>
+    <string name="backup_gdrive_needs_client_id">要使用 Google 云端硬盘，请在自定义客户端 ID 中填写你的 OAuth 客户端 ID。</string>
 </resources>
