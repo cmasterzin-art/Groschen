@@ -10,6 +10,7 @@
     <exclude domain="sharedpref" path="trusted_server_certificates.xml" />
     <exclude domain="sharedpref" path="client_certificate.xml" />
     <exclude domain="sharedpref" path="actua_gdrive_auth.xml" />
+    <exclude domain="sharedpref" path="groschen_pluggy.xml" />
     <exclude domain="sharedpref" path="gdrive_backup_encryption.xml" />
     <exclude domain="sharedpref" path="webdav_backup.xml" />
     <!-- Holds a folder permission that only exists on this device. -->
