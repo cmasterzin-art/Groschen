@@ -108,9 +108,9 @@
     <string name="transaction_make_one_time_schedule_confirm">Créer l’échéancier</string>
     <string name="transactions_export_csv_filename">Opérations %1$s.csv</string>
     <string name="transactions_export_shown_csv">Exporter les opérations affichées au format CSV</string>
-    <string name="transactions_export_shown_csv_filename">Opérations Actua.csv</string>
+    <string name="transactions_export_shown_csv_filename">Opérations Groschen.csv</string>
     <string name="search_export_csv">Exporter toutes les opérations correspondantes au format CSV</string>
-    <string name="search_export_csv_filename">Résultats de recherche Actua.csv</string>
+    <string name="search_export_csv_filename">Résultats de recherche Groschen.csv</string>
     <string name="transactions_reconcile">Rapprocher</string>
     <string name="transactions_hide_reconciled">Masquer les opérations rapprochées</string>
     <string name="transactions_show_balance_summary">Afficher le résumé du solde actuel</string>
@@ -222,7 +222,7 @@
     <string name="reconcile_create_adjustment">Créer une opération d’ajustement</string>
     <string name="reconcile_difference_explanation">L’écart n’est pas dû à une opération non pointée. Vous pouvez créer un ajustement après avoir vérifié votre relevé bancaire.</string>
     <string name="reconcile_create_adjustment_question">Créer une opération d’ajustement ?</string>
-    <string name="reconcile_adjustment_message">Actua ajoutera une opération pointée et sans catégorie de %1$s afin que les soldes correspondent.</string>
+    <string name="reconcile_adjustment_message">Groschen ajoutera une opération pointée et sans catégorie de %1$s afin que les soldes correspondent.</string>
     <string name="reconcile_create_adjustment_action">Créer l’ajustement</string>
 
     <string name="location_nearby">À proximité</string>
@@ -234,8 +234,8 @@
     <string name="location_permission_not_granted_choose">L’accès à la position n’a pas été autorisé. Vous pouvez toujours choisir un bénéficiaire normalement.</string>
     <string name="location_permission_not_granted_search">L’accès à la position n’a pas été autorisé. Vous pouvez toujours effectuer une recherche normale.</string>
     <string name="location_use_question">Utiliser votre position ?</string>
-    <string name="location_explanation_save">Actua utilise ponctuellement votre position au premier plan pour trouver des bénéficiaires enregistrés à proximité ou enregistrer le lieu de ce bénéficiaire dans votre budget Actual. Votre position n’est ni suivie en arrière-plan ni envoyée à un autre service.</string>
-    <string name="location_explanation_find">Actua utilise ponctuellement votre position au premier plan pour trouver des bénéficiaires à proximité enregistrés dans votre budget Actual. Votre position n’est ni suivie en arrière-plan ni envoyée à un autre service.</string>
+    <string name="location_explanation_save">Groschen utilise ponctuellement votre position au premier plan pour trouver des bénéficiaires enregistrés à proximité ou enregistrer le lieu de ce bénéficiaire dans votre budget Actual. Votre position n’est ni suivie en arrière-plan ni envoyée à un autre service.</string>
+    <string name="location_explanation_find">Groschen utilise ponctuellement votre position au premier plan pour trouver des bénéficiaires à proximité enregistrés dans votre budget Actual. Votre position n’est ni suivie en arrière-plan ni envoyée à un autre service.</string>
     <string name="location_find_failed">Impossible de déterminer les bénéficiaires à proximité. Vous pouvez toujours effectuer une recherche normale.</string>
     <string name="location_find_payees">Trouver les bénéficiaires à proximité</string>
     <string name="location_refresh_payees">Actualiser les bénéficiaires à proximité</string>
@@ -285,7 +285,7 @@
     <string name="scan_receipt_reading">Lecture du reçu…</string>
     <string name="scan_receipt_no_text">Aucun texte trouvé sur cette image. Saisissez l’opération à la main.</string>
     <string name="scan_receipt_no_total">Aucun total trouvé. Saisissez le montant à la main.</string>
-    <string name="scan_shared_image_unavailable">Cette version d’Actua ne peut pas lire les images. Saisissez la transaction à la main.</string>
+    <string name="scan_shared_image_unavailable">Cette version d’Groschen ne peut pas lire les images. Saisissez la transaction à la main.</string>
     <string name="receipt_account_matched">Compte d’après la capture : %1$s. Vérifiez-le avant d’enregistrer.</string>
     <string name="receipt_account_no_match">Aucun compte ne correspond à « %1$s ». Vérifiez le compte avant d’enregistrer.</string>
     <string name="receipt_account_several_accounts">Plusieurs comptes correspondent à « %1$s ». Vérifiez le compte avant d’enregistrer.</string>
@@ -293,7 +293,7 @@
     <string name="receipt_account_notice_dismiss">Fermer</string>
     <string name="receipt_mappings_title">Comptes de paiement</string>
     <string name="receipt_mappings_settings_description">Choisir le compte quand une capture de paiement indique une banque, une carte ou un payeur</string>
-    <string name="receipt_mappings_intro">Quand le payeur et le moyen de paiement d’une capture contiennent tous les mots d’une correspondance, Actua propose son compte. La première correspondance qui convient l’emporte. Sinon, Actua cherche la banque, le portefeuille ou les chiffres de la carte dans les noms de vos comptes. Les correspondances restent sur cet appareil.</string>
+    <string name="receipt_mappings_intro">Quand le payeur et le moyen de paiement d’une capture contiennent tous les mots d’une correspondance, Groschen propose son compte. La première correspondance qui convient l’emporte. Sinon, Groschen cherche la banque, le portefeuille ou les chiffres de la carte dans les noms de vos comptes. Les correspondances restent sur cet appareil.</string>
     <string name="receipt_mappings_empty">Aucune correspondance pour l’instant.</string>
     <string name="receipt_mapping_add">Ajouter une correspondance</string>
     <string name="receipt_mapping_edit">Modifier la correspondance</string>
@@ -336,18 +336,18 @@
     <string name="receipt_photo_remove_message">La photo est supprimée de ce téléphone. L’opération n’est pas modifiée.</string>
     <string name="receipt_photo_keep_caption_folder">Enregistrée dans votre dossier de photos de reçus (%1$s). Le verrouillage de l’application ne la protège pas.</string>
     <string name="receipt_photo_in_folder_caption">Dans votre dossier de photos de reçus. Le verrouillage de l’application ne la protège pas.</string>
-    <string name="receipt_photo_folder_note">Conservée dans le dossier de photos de reçus que vous avez choisi, en dehors d’Actua. Actua ne la synchronise ni ne la sauvegarde, mais tout ce qui synchronise ce dossier peut le faire, et le verrouillage de l’application ne la protège pas.</string>
+    <string name="receipt_photo_folder_note">Conservée dans le dossier de photos de reçus que vous avez choisi, en dehors d’Groschen. Groschen ne la synchronise ni ne la sauvegarde, mais tout ce qui synchronise ce dossier peut le faire, et le verrouillage de l’application ne la protège pas.</string>
     <string name="receipt_photo_folder_unavailable_kept_private">Le dossier de photos de reçus n’est pas disponible : la photo a donc été conservée dans le stockage privé de ce téléphone.</string>
     <string name="receipt_photo_not_kept">Impossible de conserver la photo du reçu.</string>
     <string name="receipt_folder_group">Photos de reçus</string>
     <string name="receipt_folder_title">Dossier des photos de reçus</string>
-    <string name="receipt_folder_private_caption">Les photos que vous conservez avec un reçu scanné restent dans le stockage privé d’Actua sur ce téléphone. Choisissez un dossier pour y conserver plutôt les nouvelles.</string>
+    <string name="receipt_folder_private_caption">Les photos que vous conservez avec un reçu scanné restent dans le stockage privé d’Groschen sur ce téléphone. Choisissez un dossier pour y conserver plutôt les nouvelles.</string>
     <string name="receipt_folder_chosen_caption">Les nouvelles photos vont dans ce dossier. Les photos déjà conservées restent où elles sont.</string>
     <string name="receipt_folder_unavailable_caption">Ce dossier n’est pas disponible (supprimé, démonté ou plus autorisé). Les nouvelles photos sont conservées dans le stockage privé jusqu’à ce que vous choisissiez à nouveau un dossier.</string>
     <string name="receipt_folder_use_private">Utiliser le stockage privé</string>
     <string name="receipt_folder_dialog_title">Choisir un dossier de photos de reçus</string>
-    <string name="receipt_folder_dialog_message">Les photos de ce dossier sont en dehors d’Actua. Le verrouillage de l’application ne les protège pas, les autres applications ayant accès au dossier peuvent les voir, et une application qui synchronise le dossier, comme Nextcloud, les copiera. Actua inclut les photos accessibles dans les sauvegardes WebDAV chiffrées lorsqu’elles sont configurées.</string>
-    <string name="receipt_folder_dialog_existing">Les photos déjà conservées restent où elles sont et ne sont pas déplacées. Si vous revenez plus tard au stockage privé, les photos restées dans le dossier ne sont plus affichées dans Actua.</string>
+    <string name="receipt_folder_dialog_message">Les photos de ce dossier sont en dehors d’Groschen. Le verrouillage de l’application ne les protège pas, les autres applications ayant accès au dossier peuvent les voir, et une application qui synchronise le dossier, comme Nextcloud, les copiera. Groschen inclut les photos accessibles dans les sauvegardes WebDAV chiffrées lorsqu’elles sont configurées.</string>
+    <string name="receipt_folder_dialog_existing">Les photos déjà conservées restent où elles sont et ne sont pas déplacées. Si vous revenez plus tard au stockage privé, les photos restées dans le dossier ne sont plus affichées dans Groschen.</string>
     <string name="receipt_folder_choose">Choisir un dossier</string>
     <string name="amount_clear_description">Effacer le montant</string>
     <string name="amount_undo_description">Annuler l’effacement</string>

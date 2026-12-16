@@ -183,7 +183,7 @@
     <!-- Schedule editor. -->
     <string name="fs_edit_schedule_title">编辑计划</string>
     <string name="fs_save">保存</string>
-    <string name="fs_unreadable_repeat">此计划使用了 Actua 无法读取的重复模式。请在 Actual 中编辑，以免替换该模式。</string>
+    <string name="fs_unreadable_repeat">此计划使用了 Groschen 无法读取的重复模式。请在 Actual 中编辑，以免替换该模式。</string>
     <string name="fs_custom_rule_preserved">在 Actual 中创建的额外规则条件将被保留。</string>
     <string name="fs_schedule_name">计划名称</string>
     <string name="fs_payee_optional">收款人（可选）</string>
@@ -208,7 +208,7 @@
     <string name="fs_none">无</string>
     <string name="fs_choose_account">选择账户</string>
     <string name="fs_automatically_add_transaction">自动添加交易</string>
-    <string name="fs_automatically_add_description">在 Actua 于计划日期当天或之后同步时创建。</string>
+    <string name="fs_automatically_add_description">在 Groschen 于计划日期当天或之后同步时创建。</string>
     <string name="fs_upcoming_window">即将到期窗口</string>
     <string name="fs_linked_transactions">已关联的交易</string>
     <string name="fs_no_linked_transactions">还没有关联的交易。</string>
@@ -462,11 +462,11 @@
     <string name="fs_bank_sync_on_open">打开应用时同步银行</string>
     <string name="fs_bank_sync_on_open_desc">打开应用时下载新的银行交易，每个账户最多每 30 分钟一次。</string>
     <string name="fs_bank_sync_providers">服务商</string>
-    <string name="fs_pluggyai_note">Pluggy.ai（拉丁美洲）。输入您的 Pluggy 客户端 ID 和密钥，以及已连接银行的项目 ID，以逗号分隔。服务器会存储这些信息；Actua 不保存任何内容。</string>
+    <string name="fs_pluggyai_note">Pluggy.ai（拉丁美洲）。输入您的 Pluggy 客户端 ID 和密钥，以及已连接银行的项目 ID，以逗号分隔。服务器会存储这些信息；Groschen 不保存任何内容。</string>
     <string name="fs_pluggyai_client_id">客户端 ID</string>
     <string name="fs_pluggyai_client_secret">客户端密钥</string>
     <string name="fs_pluggyai_item_ids">项目 ID（以逗号分隔）</string>
-    <string name="fs_akahu_note">Akahu（新西兰）。输入您在 my.akahu.nz 获取的 Akahu 用户令牌和应用令牌。服务器会存储这些信息；Actua 不保存任何内容。</string>
+    <string name="fs_akahu_note">Akahu（新西兰）。输入您在 my.akahu.nz 获取的 Akahu 用户令牌和应用令牌。服务器会存储这些信息；Groschen 不保存任何内容。</string>
     <string name="fs_akahu_user_token">用户令牌</string>
     <string name="fs_akahu_app_token">应用令牌</string>
     <string name="fs_sync_settings">同步设置</string>

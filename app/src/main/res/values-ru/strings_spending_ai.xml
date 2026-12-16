@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spending_ai_title">Объяснить изменение расходов</string>
-    <string name="spending_ai_disclosure">Actua отправит в %1$s указанные ниже итоги и суммы по категориям. Названия категорий и сведения о транзакциях останутся на этом устройстве.</string>
+    <string name="spending_ai_disclosure">Groschen отправит в %1$s указанные ниже итоги и суммы по категориям. Названия категорий и сведения о транзакциях останутся на этом устройстве.</string>
     <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
     <string name="spending_ai_amounts_header">Суммы по категориям в %1$s · Выбранный период / Сравнение / Изменение</string>
     <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>

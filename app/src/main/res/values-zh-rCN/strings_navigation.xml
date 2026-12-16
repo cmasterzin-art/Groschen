@@ -172,7 +172,7 @@
     <string name="navigation_restore_from_google_drive">从 Google 云端硬盘恢复</string>
     <string name="navigation_gdrive_restore_failed">无法从 Google 云端硬盘恢复备份。</string>
     <string name="navigation_loading_backups">正在加载备份…</string>
-    <string name="navigation_no_gdrive_backups">在您的 Google 云端硬盘中未找到 Actua 备份。</string>
+    <string name="navigation_no_gdrive_backups">在您的 Google 云端硬盘中未找到 Groschen 备份。</string>
     <string name="navigation_encrypted_suffix"> • 已加密</string>
     <string name="navigation_enter_backup_password">输入备份密码</string>
     <string name="navigation_backup_password_message">此备份受客户端 AES-256-GCM 保护。请输入您的备份密码或恢复密钥以恢复它。</string>
@@ -198,7 +198,7 @@
     <string name="navigation_unopened_budget_banner">无法打开“%1$s”。它保存在此设备上。点按查看选项。</string>
     <string name="navigation_unopened_budget_title">无法打开“%1$s”</string>
     <string name="navigation_unopened_budget_message">此预算、其本地备份以及所有未同步的更改都保存在此设备上。该问题可能是暂时的，例如正在同步或设备存储空间不足。</string>
-    <string name="navigation_unopened_budget_unsynced_unknown">Actua 无法判断此预算是否有尚未同步到服务器的更改。</string>
+    <string name="navigation_unopened_budget_unsynced_unknown">Groschen 无法判断此预算是否有尚未同步到服务器的更改。</string>
     <string name="navigation_unopened_budget_local_only">此预算仅存在于此设备上。</string>
     <string name="navigation_unopened_budget_try_again">重试</string>
     <string name="navigation_unopened_budget_redownload">从服务器重新下载</string>
@@ -207,7 +207,7 @@
     <string name="navigation_unopened_budget_not_now">暂不</string>
     <string name="navigation_unopened_budget_cancel">取消</string>
     <string name="navigation_unopened_budget_redownload_title">重新下载“%1$s”？</string>
-    <string name="navigation_unopened_budget_redownload_message">这会用服务器上的副本替换此设备上的副本。Actua 会先备份此副本，如果备份失败则不会更改任何内容。未同步的更改不会出现在新副本中，但会保留在该备份里。</string>
+    <string name="navigation_unopened_budget_redownload_message">这会用服务器上的副本替换此设备上的副本。Groschen 会先备份此副本，如果备份失败则不会更改任何内容。未同步的更改不会出现在新副本中，但会保留在该备份里。</string>
     <string name="navigation_unopened_budget_redownload_confirm">重新下载</string>
     <string name="navigation_unopened_budget_redownload_done">已重新下载“%1$s”。之前的副本在其备份中。</string>
     <string name="navigation_unopened_budget_redownload_failed">无法重新下载此预算。未更改任何内容。</string>

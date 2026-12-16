@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capture_patterns_title">取り込みルール</string>
-    <string name="capture_patterns_help">有効な項目が得られる最初の一致ルールを使用します。該当するルールがなければ、Actua の標準パーサーを使用します。</string>
+    <string name="capture_patterns_help">有効な項目が得られる最初の一致ルールを使用します。該当するルールがなければ、Groschen の標準パーサーを使用します。</string>
     <string name="capture_pattern_add">ルールを追加</string>
     <string name="capture_pattern_edit">ルールを編集</string>
     <string name="capture_pattern_name">ルール名</string>

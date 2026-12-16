@@ -173,7 +173,7 @@
     <string name="navigation_restore_from_google_drive">Restore from Google Drive</string>
     <string name="navigation_gdrive_restore_failed">Could not restore backup from Google Drive.</string>
     <string name="navigation_loading_backups">Loading backups…</string>
-    <string name="navigation_no_gdrive_backups">No Actua backups were found in your Google Drive.</string>
+    <string name="navigation_no_gdrive_backups">No Groschen backups were found in your Google Drive.</string>
     <string name="navigation_encrypted_suffix"> • Encrypted</string>
     <string name="navigation_enter_backup_password">Enter backup password</string>
     <string name="navigation_backup_password_message">This backup is protected with client-side AES-256-GCM. Enter your backup password or recovery key to restore it.</string>
@@ -200,7 +200,7 @@
     <string name="navigation_unopened_budget_banner">Couldn’t open “%1$s”. It’s kept on this device. Tap for options.</string>
     <string name="navigation_unopened_budget_title">Couldn’t open “%1$s”</string>
     <string name="navigation_unopened_budget_message">This budget, its local backups and any unsynced changes are kept on this device. The problem can be temporary, for example while a sync is running or the device is low on storage.</string>
-    <string name="navigation_unopened_budget_unsynced_unknown">Actua can’t tell whether this budget has changes that haven’t synced to the server.</string>
+    <string name="navigation_unopened_budget_unsynced_unknown">Groschen can’t tell whether this budget has changes that haven’t synced to the server.</string>
     <string name="navigation_unopened_budget_local_only">This budget is only on this device.</string>
     <string name="navigation_unopened_budget_try_again">Try again</string>
     <string name="navigation_unopened_budget_redownload">Re-download from server</string>
@@ -209,7 +209,7 @@
     <string name="navigation_unopened_budget_not_now">Not now</string>
     <string name="navigation_unopened_budget_cancel">Cancel</string>
     <string name="navigation_unopened_budget_redownload_title">Re-download “%1$s”?</string>
-    <string name="navigation_unopened_budget_redownload_message">This replaces the copy on this device with the server’s. Actua backs up this copy first and changes nothing if the backup fails. Unsynced changes won’t be in the new copy, but stay in that backup.</string>
+    <string name="navigation_unopened_budget_redownload_message">This replaces the copy on this device with the server’s. Groschen backs up this copy first and changes nothing if the backup fails. Unsynced changes won’t be in the new copy, but stay in that backup.</string>
     <string name="navigation_unopened_budget_redownload_confirm">Re-download</string>
     <string name="navigation_unopened_budget_redownload_done">Re-downloaded “%1$s”. The previous copy is in its backups.</string>
     <string name="navigation_unopened_budget_redownload_failed">Couldn’t re-download this budget. Nothing was changed.</string>

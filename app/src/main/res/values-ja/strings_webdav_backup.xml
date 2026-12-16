@@ -23,7 +23,7 @@
     <string name="webdav_error_missing_credentials">ユーザー名とアプリパスワードを入力してください。</string>
     <string name="webdav_error_invalid_url">https://で始まる完全なWebDAVアドレスを入力してください。</string>
     <string name="webdav_error_insecure_http">このアドレスは暗号化されないHTTPを使っています。https://を使うか、ネットワークを信頼できる場合は「暗号化されないHTTPを許可」をオンにしてください。</string>
-    <string name="webdav_error_invalid_folder">バックアップフォルダには、Actua Backupsのような単純なパスのみ指定できます。</string>
+    <string name="webdav_error_invalid_folder">バックアップフォルダには、Groschen Backupsのような単純なパスのみ指定できます。</string>
     <string name="webdav_error_unauthorized">サーバーがユーザー名またはアプリパスワードを拒否したか、このアカウントではそのフォルダを使えない可能性があります。</string>
     <string name="webdav_error_not_found">サーバーがアドレスまたはフォルダを見つけられませんでした。アドレスを確認してください。</string>
     <string name="webdav_error_storage_full">サーバーにバックアップの空き容量がありません。空き容量を増やして、もう一度お試しください。</string>
@@ -47,6 +47,6 @@
     <string name="webdav_restore_no_backups">WebDAVフォルダにActuaのバックアップが見つかりませんでした。</string>
     <string name="webdav_restore_change_connection">接続を変更</string>
     <string name="webdav_restore_done">WebDAVから%1$sを復元しました。</string>
-    <string name="webdav_error_local_network_denied">自宅のネットワーク上のサーバーに接続するには、Actuaに「付近のデバイス」の権限が必要です。Androidの設定 → アプリ → Actua → 権限で許可してから、もう一度お試しください。</string>
+    <string name="webdav_error_local_network_denied">自宅のネットワーク上のサーバーに接続するには、Actuaに「付近のデバイス」の権限が必要です。Androidの設定 → アプリ → Groschen → 権限で許可してから、もう一度お試しください。</string>
     <string name="webdav_error_device_storage_full">バックアップまたは復元に必要な空き容量がこのデバイスにありません。ストレージの空き容量を増やして、もう一度お試しください。</string>
 </resources>

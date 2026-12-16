@@ -108,9 +108,9 @@
     <string name="transaction_make_one_time_schedule_confirm">Criar agendamento</string>
     <string name="transactions_export_csv_filename">Transações de %1$s.csv</string>
     <string name="transactions_export_shown_csv">Exportar transações exibidas para CSV</string>
-    <string name="transactions_export_shown_csv_filename">Transações do Actua.csv</string>
+    <string name="transactions_export_shown_csv_filename">Transações do Groschen.csv</string>
     <string name="search_export_csv">Exportar todas as transações correspondentes para CSV</string>
-    <string name="search_export_csv_filename">Resultados da busca do Actua.csv</string>
+    <string name="search_export_csv_filename">Resultados da busca do Groschen.csv</string>
     <string name="transactions_reconcile">Reconciliar</string>
     <string name="transactions_hide_reconciled">Ocultar transações reconciliadas</string>
     <string name="transactions_show_balance_summary">Mostrar resumo do saldo atual</string>
@@ -222,7 +222,7 @@
     <string name="reconcile_create_adjustment">Criar transação de ajuste</string>
     <string name="reconcile_difference_explanation">A diferença não é causada por uma transação não confirmada. Você pode criar um ajuste depois de verificar o seu extrato bancário.</string>
     <string name="reconcile_create_adjustment_question">Criar transação de ajuste?</string>
-    <string name="reconcile_adjustment_message">O Actua adicionará uma transação confirmada e sem categoria de %1$s para que os saldos correspondam.</string>
+    <string name="reconcile_adjustment_message">O Groschen adicionará uma transação confirmada e sem categoria de %1$s para que os saldos correspondam.</string>
     <string name="reconcile_create_adjustment_action">Criar ajuste</string>
 
     <string name="location_nearby">Proximidades</string>
@@ -234,8 +234,8 @@
     <string name="location_permission_not_granted_choose">A permissão de localização não foi concedida. Você ainda pode escolher um beneficiário normalmente.</string>
     <string name="location_permission_not_granted_search">A permissão de localização não foi concedida. Você ainda pode buscar normalmente.</string>
     <string name="location_use_question">Usar a sua localização?</string>
-    <string name="location_explanation_save">O Actua usa uma localização em primeiro plano, uma única vez, para encontrar beneficiários salvos próximos ou salvar o local deste beneficiário dentro do seu orçamento do Actual. Ele não rastreia a localização em segundo plano nem a envia para outro serviço.</string>
-    <string name="location_explanation_find">O Actua usa uma localização em primeiro plano, uma única vez, para encontrar beneficiários salvos próximos dentro do seu orçamento do Actual. Ele não rastreia a localização em segundo plano nem a envia para outro serviço.</string>
+    <string name="location_explanation_save">O Groschen usa uma localização em primeiro plano, uma única vez, para encontrar beneficiários salvos próximos ou salvar o local deste beneficiário dentro do seu orçamento do Actual. Ele não rastreia a localização em segundo plano nem a envia para outro serviço.</string>
+    <string name="location_explanation_find">O Groschen usa uma localização em primeiro plano, uma única vez, para encontrar beneficiários salvos próximos dentro do seu orçamento do Actual. Ele não rastreia a localização em segundo plano nem a envia para outro serviço.</string>
     <string name="location_find_failed">Não foi possível determinar beneficiários próximos. Você ainda pode buscar normalmente.</string>
     <string name="location_find_payees">Encontrar beneficiários próximos</string>
     <string name="location_refresh_payees">Atualizar beneficiários próximos</string>
@@ -285,7 +285,7 @@
     <string name="scan_receipt_reading">Lendo o recibo…</string>
     <string name="scan_receipt_no_text">Nenhum texto encontrado nessa imagem. Digite a transação.</string>
     <string name="scan_receipt_no_total">Nenhum total encontrado. Digite o valor.</string>
-    <string name="scan_shared_image_unavailable">Esta versão do Actua não consegue ler imagens. Insira a transação manualmente.</string>
+    <string name="scan_shared_image_unavailable">Esta versão do Groschen não consegue ler imagens. Insira a transação manualmente.</string>
     <string name="receipt_account_matched">Conta pela captura de tela: %1$s. Confira antes de salvar.</string>
     <string name="receipt_account_no_match">Nenhuma conta corresponde a “%1$s”. Confira a conta antes de salvar.</string>
     <string name="receipt_account_several_accounts">Várias contas correspondem a “%1$s”. Confira a conta antes de salvar.</string>
@@ -293,7 +293,7 @@
     <string name="receipt_account_notice_dismiss">Fechar</string>
     <string name="receipt_mappings_title">Contas de pagamento</string>
     <string name="receipt_mappings_settings_description">Escolha a conta quando uma captura de pagamento mostrar um banco, cartão ou pagador</string>
-    <string name="receipt_mappings_intro">Quando o pagador e a forma de pagamento de uma captura contêm todas as palavras de um mapeamento, o Actua sugere a conta dele. Vale o primeiro mapeamento que corresponder. Sem correspondência, o Actua procura o banco, a carteira ou os dígitos do cartão nos nomes das contas. Os mapeamentos ficam neste dispositivo.</string>
+    <string name="receipt_mappings_intro">Quando o pagador e a forma de pagamento de uma captura contêm todas as palavras de um mapeamento, o Groschen sugere a conta dele. Vale o primeiro mapeamento que corresponder. Sem correspondência, o Groschen procura o banco, a carteira ou os dígitos do cartão nos nomes das contas. Os mapeamentos ficam neste dispositivo.</string>
     <string name="receipt_mappings_empty">Nenhum mapeamento ainda.</string>
     <string name="receipt_mapping_add">Adicionar mapeamento</string>
     <string name="receipt_mapping_edit">Editar mapeamento</string>
@@ -336,18 +336,18 @@
     <string name="receipt_photo_remove_message">A foto é apagada deste telefone. A transação não é alterada.</string>
     <string name="receipt_photo_keep_caption_folder">Salva na sua pasta de fotos de recibos (%1$s). O bloqueio do app não a protege.</string>
     <string name="receipt_photo_in_folder_caption">Na sua pasta de fotos de recibos. O bloqueio do app não a protege.</string>
-    <string name="receipt_photo_folder_note">Guardada na pasta de fotos de recibos que você escolheu, fora do Actua. O Actua não a sincroniza nem inclui em backups, mas qualquer app que sincronize essa pasta pode fazê-lo, e o bloqueio do app não a protege.</string>
+    <string name="receipt_photo_folder_note">Guardada na pasta de fotos de recibos que você escolheu, fora do Groschen. O Groschen não a sincroniza nem inclui em backups, mas qualquer app que sincronize essa pasta pode fazê-lo, e o bloqueio do app não a protege.</string>
     <string name="receipt_photo_folder_unavailable_kept_private">A pasta de fotos de recibos não está disponível, então a foto foi guardada no armazenamento privado deste telefone.</string>
     <string name="receipt_photo_not_kept">Não foi possível guardar a foto do recibo.</string>
     <string name="receipt_folder_group">Fotos de recibos</string>
     <string name="receipt_folder_title">Pasta de fotos de recibos</string>
-    <string name="receipt_folder_private_caption">As fotos que você guarda com um recibo escaneado ficam no armazenamento privado do Actua neste telefone. Escolha uma pasta para guardar as novas nela.</string>
+    <string name="receipt_folder_private_caption">As fotos que você guarda com um recibo escaneado ficam no armazenamento privado do Groschen neste telefone. Escolha uma pasta para guardar as novas nela.</string>
     <string name="receipt_folder_chosen_caption">As novas fotos vão para esta pasta. As fotos já guardadas continuam onde estão.</string>
     <string name="receipt_folder_unavailable_caption">Esta pasta não está disponível (removida, desmontada ou sem permissão). As novas fotos ficam no armazenamento privado até você escolher uma pasta de novo.</string>
     <string name="receipt_folder_use_private">Usar armazenamento privado</string>
     <string name="receipt_folder_dialog_title">Escolher uma pasta de fotos de recibos</string>
-    <string name="receipt_folder_dialog_message">As fotos nesta pasta ficam fora do Actua. O bloqueio do app não as protege, outros apps com acesso podem vê-las e um app como o Nextcloud pode copiá-las. O Actua inclui fotos acessíveis nos backups WebDAV criptografados quando configurados.</string>
-    <string name="receipt_folder_dialog_existing">As fotos que você já guardou continuam onde estão e não são movidas. Se você voltar ao armazenamento privado depois, as fotos deixadas na pasta deixam de aparecer no Actua.</string>
+    <string name="receipt_folder_dialog_message">As fotos nesta pasta ficam fora do Groschen. O bloqueio do app não as protege, outros apps com acesso podem vê-las e um app como o Nextcloud pode copiá-las. O Groschen inclui fotos acessíveis nos backups WebDAV criptografados quando configurados.</string>
+    <string name="receipt_folder_dialog_existing">As fotos que você já guardou continuam onde estão e não são movidas. Se você voltar ao armazenamento privado depois, as fotos deixadas na pasta deixam de aparecer no Groschen.</string>
     <string name="receipt_folder_choose">Escolher pasta</string>
     <string name="amount_clear_description">Limpar valor</string>
     <string name="amount_undo_description">Desfazer limpeza</string>

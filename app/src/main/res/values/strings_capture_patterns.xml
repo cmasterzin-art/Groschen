@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="capture_patterns_title">Capture patterns</string>
-    <string name="capture_patterns_help">The first matching pattern with valid fields wins. Otherwise Actua uses the built-in parser.</string>
+    <string name="capture_patterns_help">The first matching pattern with valid fields wins. Otherwise Groschen uses the built-in parser.</string>
     <string name="capture_pattern_add">Add pattern</string>
     <string name="capture_pattern_edit">Edit pattern</string>
     <string name="capture_pattern_name">Pattern name</string>

@@ -275,7 +275,7 @@
     <string name="scan_receipt_reading">レシートを読み取り中…</string>
     <string name="scan_receipt_no_text">その画像にテキストが見つかりません。取引を手入力してください。</string>
     <string name="scan_receipt_no_total">合計が見つかりません。金額を手入力してください。</string>
-    <string name="scan_shared_image_unavailable">このバージョンの Actua は画像を読み取れません。取引を手動で入力してください。</string>
+    <string name="scan_shared_image_unavailable">このバージョンの Groschen は画像を読み取れません。取引を手動で入力してください。</string>
     <string name="receipt_account_matched">スクリーンショットから口座を選びました: %1$s。保存前に確認してください。</string>
     <string name="receipt_account_no_match">「%1$s」に一致する口座がありません。保存前に口座を確認してください。</string>
     <string name="receipt_account_several_accounts">「%1$s」に一致する口座が複数あります。保存前に口座を確認してください。</string>
@@ -283,7 +283,7 @@
     <string name="receipt_account_notice_dismiss">閉じる</string>
     <string name="receipt_mappings_title">支払い口座</string>
     <string name="receipt_mappings_settings_description">支払いのスクリーンショットに銀行、カード、支払者が表示されたときの口座を選びます</string>
-    <string name="receipt_mappings_intro">支払いのスクリーンショットの支払者と支払方法に対応付けの語がすべて含まれていると、Actua はその口座を提案します。最初に一致した対応付けが優先されます。一致しない場合は、口座名から銀行、ウォレット、カード番号を探します。対応付けはこの端末に保存されます。</string>
+    <string name="receipt_mappings_intro">支払いのスクリーンショットの支払者と支払方法に対応付けの語がすべて含まれていると、Groschen はその口座を提案します。最初に一致した対応付けが優先されます。一致しない場合は、口座名から銀行、ウォレット、カード番号を探します。対応付けはこの端末に保存されます。</string>
     <string name="receipt_mappings_empty">対応付けはまだありません。</string>
     <string name="receipt_mapping_add">対応付けを追加</string>
     <string name="receipt_mapping_edit">対応付けを編集</string>

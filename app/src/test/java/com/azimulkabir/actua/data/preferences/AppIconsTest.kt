@@ -153,7 +153,7 @@ class AppIconsTest {
 
     @Test
     fun everyIconHasAMatchingLauncherAliasInTheManifest() {
-        for (flavor in listOf("playstore")) {
+        for (flavor in listOf("main")) {
             val manifest = listOf(java.io.File("src/$flavor/AndroidManifest.xml"), java.io.File("app/src/$flavor/AndroidManifest.xml"))
                 .first { it.exists() }.readText()
             val aliases = Regex("""<activity-alias\b[^>]*?android:name="\.(Launcher\w+)"[^>]*?android:icon="@mipmap/(\w+)"""")

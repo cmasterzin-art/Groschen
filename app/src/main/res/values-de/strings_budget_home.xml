@@ -3,7 +3,7 @@
     <!-- Shared cross-screen strings, keyed as upstream PR #424 names them. -->
     <string name="common_cancel">Abbrechen</string>
     <string name="common_none">Keine</string>
-    <string name="common_search_actua">Actua durchsuchen</string>
+    <string name="common_search_actua">Groschen durchsuchen</string>
 
     <!-- Budget toolbar, month picker and display options. -->
     <string name="budget_choose_month">Monat wählen</string>
@@ -255,7 +255,7 @@
     <string name="budget_targets_current">Alle unterstützten Ziele sind bereits aktuell.</string>
     <string name="budget_net_change">Nettoänderung</string>
     <string name="budget_group_goal">%1$s · Ziel</string>
-    <string name="budget_unsupported_automations">Nicht angewendet, weil diese Kategorien Automatisierungstypen verwenden, die Actua noch nicht sicher auswerten kann: %1$s.</string>
+    <string name="budget_unsupported_automations">Nicht angewendet, weil diese Kategorien Automatisierungstypen verwenden, die Groschen noch nicht sicher auswerten kann: %1$s.</string>
     <string name="budget_passed_targets">Übersprungen, weil diese Kategorien nur ein Zieldatum haben, das schon vorbei ist. Entferne oder aktualisiere das Ziel: %1$s.</string>
     <string name="budget_average_weeks_on">Durchschnitt der letzten %1$d Wochen, für jeden %2$s</string>
     <string name="budget_available_funds_limited">Verfügbare Mittel begrenzt: %1$s. Automatisierungen mit höherer Priorität wurden zuerst finanziert.</string>

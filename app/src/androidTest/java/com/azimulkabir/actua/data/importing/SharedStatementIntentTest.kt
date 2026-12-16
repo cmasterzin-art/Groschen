@@ -52,7 +52,7 @@ class SharedStatementIntentTest {
     fun onlyContentUrisAreAccepted() {
         val file = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("file:///sdcard/statement.ofx"), "application/x-ofx")
         val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/statement.ofx"))
-        val oidc = Intent(Intent.ACTION_VIEW, Uri.parse("actua://oidc-complete"))
+        val oidc = Intent(Intent.ACTION_VIEW, Uri.parse("groschen://oidc-complete"))
 
         assertNull(SharedStatementIntent.fileUri(file))
         assertNull(SharedStatementIntent.fileUri(web))

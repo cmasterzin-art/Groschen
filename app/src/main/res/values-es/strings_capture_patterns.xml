@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capture_patterns_title">Reglas de captura</string>
-    <string name="capture_patterns_help">Se utiliza la primera regla que coincide y cuyos campos son válidos. Si ninguna coincide, Actua usa el analizador integrado.</string>
+    <string name="capture_patterns_help">Se utiliza la primera regla que coincide y cuyos campos son válidos. Si ninguna coincide, Groschen usa el analizador integrado.</string>
     <string name="capture_pattern_add">Añadir regla</string>
     <string name="capture_pattern_edit">Editar regla</string>
     <string name="capture_pattern_name">Nombre de la regla</string>

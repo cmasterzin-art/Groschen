@@ -2,7 +2,7 @@
 <resources>
     <string name="receipt_ai_title">ИИ-ассистент</string>
     <string name="receipt_ai_settings_description">Используйте свой ключ API или совместимый локальный сервер</string>
-    <string name="receipt_ai_settings_summary">Перед каждым запросом Actua показывает, что будет отправлено. Поставщик может взимать плату за использование API. При проверке отправляется только пример запроса.</string>
+    <string name="receipt_ai_settings_summary">Перед каждым запросом Groschen показывает, что будет отправлено. Поставщик может взимать плату за использование API. При проверке отправляется только пример запроса.</string>
     <string name="receipt_ai_active">ИИ включён</string>
     <string name="receipt_ai_inactive">ИИ выключен</string>
     <string name="receipt_ai_base_url">Базовый URL API</string>

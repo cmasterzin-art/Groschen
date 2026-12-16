@@ -106,9 +106,9 @@
     <string name="transaction_make_one_time_schedule_confirm">创建计划</string>
     <string name="transactions_export_csv_filename">%1$s 交易.csv</string>
     <string name="transactions_export_shown_csv">将显示的交易导出为 CSV</string>
-    <string name="transactions_export_shown_csv_filename">Actua 交易.csv</string>
+    <string name="transactions_export_shown_csv_filename">Groschen 交易.csv</string>
     <string name="search_export_csv">将所有匹配的交易导出为 CSV</string>
-    <string name="search_export_csv_filename">Actua 搜索结果.csv</string>
+    <string name="search_export_csv_filename">Groschen 搜索结果.csv</string>
     <string name="transactions_reconcile">对账</string>
     <string name="transactions_hide_reconciled">隐藏已对账的交易</string>
     <string name="transactions_show_balance_summary">显示当前余额摘要</string>
@@ -212,7 +212,7 @@
     <string name="reconcile_create_adjustment">创建调整交易</string>
     <string name="reconcile_difference_explanation">该差额并非由未清算交易引起。核对银行对账单后，您可以创建调整。</string>
     <string name="reconcile_create_adjustment_question">创建调整交易？</string>
-    <string name="reconcile_adjustment_message">Actua 将添加一笔金额为 %1$s 的已清算、未分类交易，使余额一致。</string>
+    <string name="reconcile_adjustment_message">Groschen 将添加一笔金额为 %1$s 的已清算、未分类交易，使余额一致。</string>
     <string name="reconcile_create_adjustment_action">创建调整</string>
 
     <string name="location_nearby">附近</string>
@@ -224,8 +224,8 @@
     <string name="location_permission_not_granted_choose">未授予位置权限。您仍可以按常规方式选择收款人。</string>
     <string name="location_permission_not_granted_search">未授予位置权限。您仍可以正常搜索。</string>
     <string name="location_use_question">使用您的位置？</string>
-    <string name="location_explanation_save">Actua 使用一次性的前台定位来查找附近已保存的收款人，或在您的 Actual 预算中保存此收款人的位置。它不会在后台跟踪位置，也不会将其发送给其他服务。</string>
-    <string name="location_explanation_find">Actua 使用一次性的前台定位来查找保存在您 Actual 预算中的附近收款人。它不会在后台跟踪位置，也不会将其发送给其他服务。</string>
+    <string name="location_explanation_save">Groschen 使用一次性的前台定位来查找附近已保存的收款人，或在您的 Actual 预算中保存此收款人的位置。它不会在后台跟踪位置，也不会将其发送给其他服务。</string>
+    <string name="location_explanation_find">Groschen 使用一次性的前台定位来查找保存在您 Actual 预算中的附近收款人。它不会在后台跟踪位置，也不会将其发送给其他服务。</string>
     <string name="location_find_failed">无法确定附近的收款人。您仍可以正常搜索。</string>
     <string name="location_find_payees">查找附近的收款人</string>
     <string name="location_refresh_payees">刷新附近的收款人</string>
@@ -275,7 +275,7 @@
     <string name="scan_receipt_reading">正在识别收据…</string>
     <string name="scan_receipt_no_text">该图片中未找到文字。请手动输入交易。</string>
     <string name="scan_receipt_no_total">未找到合计金额。请手动输入金额。</string>
-    <string name="scan_shared_image_unavailable">此版本的 Actua 无法读取图片。请手动输入交易。</string>
+    <string name="scan_shared_image_unavailable">此版本的 Groschen 无法读取图片。请手动输入交易。</string>
     <string name="receipt_account_matched">已根据截图选择账户：%1$s。保存前请检查。</string>
     <string name="receipt_account_no_match">没有账户与“%1$s”匹配。保存前请检查账户。</string>
     <string name="receipt_account_several_accounts">有多个账户与“%1$s”匹配。保存前请检查账户。</string>
@@ -283,7 +283,7 @@
     <string name="receipt_account_notice_dismiss">关闭</string>
     <string name="receipt_mappings_title">付款账户</string>
     <string name="receipt_mappings_settings_description">付款截图显示银行、银行卡或付款方时选择账户</string>
-    <string name="receipt_mappings_intro">如果付款截图的付款方和支付方式包含某条对应规则的所有字词，Actua 会建议该规则的账户。第一条匹配的规则优先。没有匹配时，Actua 会在账户名称中查找银行、钱包或卡号尾号。对应规则只保存在此设备上。</string>
+    <string name="receipt_mappings_intro">如果付款截图的付款方和支付方式包含某条对应规则的所有字词，Groschen 会建议该规则的账户。第一条匹配的规则优先。没有匹配时，Groschen 会在账户名称中查找银行、钱包或卡号尾号。对应规则只保存在此设备上。</string>
     <string name="receipt_mappings_empty">还没有对应规则。</string>
     <string name="receipt_mapping_add">添加对应规则</string>
     <string name="receipt_mapping_edit">编辑对应规则</string>
@@ -324,18 +324,18 @@
     <string name="receipt_photo_remove_message">照片将从此手机删除。交易不会更改。</string>
     <string name="receipt_photo_keep_caption_folder">已保存到您的收据照片文件夹 (%1$s)。应用锁不会保护它。</string>
     <string name="receipt_photo_in_folder_caption">在您的收据照片文件夹中。应用锁不会保护它。</string>
-    <string name="receipt_photo_folder_note">保存在您选择的收据照片文件夹中，位于 Actua 之外。Actua 不会同步或备份它，但任何同步该文件夹的应用可能会这样做，且应用锁不会保护它。</string>
+    <string name="receipt_photo_folder_note">保存在您选择的收据照片文件夹中，位于 Groschen 之外。Groschen 不会同步或备份它，但任何同步该文件夹的应用可能会这样做，且应用锁不会保护它。</string>
     <string name="receipt_photo_folder_unavailable_kept_private">收据照片文件夹不可用，因此照片已保存在此手机的专用存储中。</string>
     <string name="receipt_photo_not_kept">无法保留收据照片。</string>
     <string name="receipt_folder_group">收据照片</string>
     <string name="receipt_folder_title">收据照片文件夹</string>
-    <string name="receipt_folder_private_caption">您随扫描的收据保留的照片会保存在此手机上 Actua 的专用存储中。选择一个文件夹，即可改为将新照片保存在那里。</string>
+    <string name="receipt_folder_private_caption">您随扫描的收据保留的照片会保存在此手机上 Groschen 的专用存储中。选择一个文件夹，即可改为将新照片保存在那里。</string>
     <string name="receipt_folder_chosen_caption">新照片会保存到此文件夹。已保留的照片保持原位。</string>
     <string name="receipt_folder_unavailable_caption">此文件夹不可用（已被移除、卸载或不再被允许）。在您重新选择文件夹之前，新照片会保存在专用存储中。</string>
     <string name="receipt_folder_use_private">使用专用存储</string>
     <string name="receipt_folder_dialog_title">选择收据照片文件夹</string>
-    <string name="receipt_folder_dialog_message">此文件夹中的照片位于 Actua 之外。应用锁不会保护它们，其他有权访问该文件夹的应用可以看到它们，像 Nextcloud 这样同步该文件夹的应用会复制它们。如已配置，Actua 会将可访问的照片包含在加密的 WebDAV 备份中。</string>
-    <string name="receipt_folder_dialog_existing">您已保留的照片保持原位，不会被移动。如果您之后改回专用存储，留在该文件夹中的照片将不再在 Actua 中显示。</string>
+    <string name="receipt_folder_dialog_message">此文件夹中的照片位于 Groschen 之外。应用锁不会保护它们，其他有权访问该文件夹的应用可以看到它们，像 Nextcloud 这样同步该文件夹的应用会复制它们。如已配置，Groschen 会将可访问的照片包含在加密的 WebDAV 备份中。</string>
+    <string name="receipt_folder_dialog_existing">您已保留的照片保持原位，不会被移动。如果您之后改回专用存储，留在该文件夹中的照片将不再在 Groschen 中显示。</string>
     <string name="receipt_folder_choose">选择文件夹</string>
     <string name="amount_clear_description">清除金额</string>
     <string name="amount_undo_description">撤销清除</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="receipt_ai_title">AI アシスタント</string>
     <string name="receipt_ai_settings_description">ご自身の API キーまたは互換性のあるローカルサーバーを使用</string>
-    <string name="receipt_ai_settings_summary">Actua はリクエストのたびに、送信する内容を事前に表示します。プロバイダによっては API 利用料がかかります。接続テストではサンプルのプロンプトだけを送信します。</string>
+    <string name="receipt_ai_settings_summary">Groschen はリクエストのたびに、送信する内容を事前に表示します。プロバイダによっては API 利用料がかかります。接続テストではサンプルのプロンプトだけを送信します。</string>
     <string name="receipt_ai_active">AI はオンです</string>
     <string name="receipt_ai_inactive">AI はオフです</string>
     <string name="receipt_ai_base_url">API のベース URL</string>

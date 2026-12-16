@@ -5,7 +5,7 @@
      Seeded IDs (account/category/payee rows) stay locale-neutral; only display
      names localize, resolved at seed time via DemoBudgetLabels. -->
 <resources>
-    <string name="demo_budget_name">Actua 演示预算</string>
+    <string name="demo_budget_name">Groschen 演示预算</string>
 
     <string name="demo_account_checking">日常支票账户</string>
     <string name="demo_account_savings">应急储蓄</string>
@@ -56,7 +56,7 @@
     <string name="demo_schedule_card_payment">信用卡还款</string>
 
     <string name="demo_report_overview">概览</string>
-    <string name="demo_report_welcome">**欢迎使用 Actua 演示** 👋\n\n此预算仅存储在此设备上。试试目标、规则、计划、对账、信用卡、带还款规划器的贷款以及报表。</string>
+    <string name="demo_report_welcome">**欢迎使用 Groschen 演示** 👋\n\n此预算仅存储在此设备上。试试目标、规则、计划、对账、信用卡、带还款规划器的贷款以及报表。</string>
     <string name="demo_report_this_month">本月</string>
     <string name="demo_report_spending_by_category">按类别划分的支出</string>
     <string name="demo_report_monthly_spending">每月支出</string>

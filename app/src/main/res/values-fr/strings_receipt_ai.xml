@@ -2,7 +2,7 @@
 <resources>
     <string name="receipt_ai_title">Assistant IA</string>
     <string name="receipt_ai_settings_description">Utilisez votre propre clé API ou un serveur local compatible</string>
-    <string name="receipt_ai_settings_summary">Actua vous montre ce qui sera envoyé avant chaque requête. Votre fournisseur peut facturer l’usage de son API. Le test envoie uniquement une requête d’exemple.</string>
+    <string name="receipt_ai_settings_summary">Groschen vous montre ce qui sera envoyé avant chaque requête. Votre fournisseur peut facturer l’usage de son API. Le test envoie uniquement une requête d’exemple.</string>
     <string name="receipt_ai_active">L’IA est activée</string>
     <string name="receipt_ai_inactive">L’IA est désactivée</string>
     <string name="receipt_ai_base_url">URL de base de l’API</string>

@@ -9,7 +9,7 @@
     <string name="settings_page_privacy">Privacy</string>
     <string name="settings_page_holidays">Holidays</string>
     <string name="settings_page_category_colors">Category status colors</string>
-    <string name="settings_page_support">Support Actua</string>
+    <string name="settings_page_support">Support Groschen</string>
     <string name="settings_page_about">About</string>
     <string name="settings_page_diagnostics">Diagnostics</string>
     <string name="settings_open_settings">Settings</string>
@@ -50,11 +50,11 @@
     <string name="settings_display_description">Currency, date, numbers, appearance and start page</string>
     <string name="settings_privacy_description">Balances and optional location-aware payee controls</string>
     <string name="settings_section_support">Supporters</string>
-    <string name="settings_support_actua">Support Actua</string>
-    <string name="settings_support_thank_you">You\'re an Actua Supporter — thank you!</string>
-    <string name="settings_support_description">Actua is free and open source. Become a supporter, once or monthly.</string>
+    <string name="settings_support_actua">Support Groschen</string>
+    <string name="settings_support_thank_you">You\'re an Groschen Supporter — thank you!</string>
+    <string name="settings_support_description">Groschen is free and open source. Become a supporter, once or monthly.</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_about_actua">About Actua</string>
+    <string name="settings_about_actua">About Groschen</string>
     <string name="settings_about_actua_description">Version, project information, credits and license</string>
 
     <!-- Transactions &amp; Accounts settings. -->
@@ -170,7 +170,7 @@
     <string name="settings_appearance_light">Light</string>
     <string name="settings_appearance_dark">Dark</string>
     <string name="settings_material_you_colors">Material You colors</string>
-    <string name="settings_material_you_colors_description">Match colors to your wallpaper instead of Actua\'s default theme</string>
+    <string name="settings_material_you_colors_description">Match colors to your wallpaper instead of Groschen\'s default theme</string>
     <string name="settings_start_page">Start page</string>
     <string name="settings_hide_tab_bar_on_scroll">Hide tab bar while scrolling</string>
     <string name="settings_hide_tab_bar_on_scroll_description">The tab bar slides away as you scroll down and returns when you scroll up</string>
@@ -202,8 +202,8 @@
     <string name="settings_balances_budget_shown">. Budget: shown</string>
     <string name="settings_section_app_lock">App lock</string>
     <string name="settings_app_lock">Require authentication</string>
-    <string name="settings_app_lock_description">Ask for your fingerprint, face or your device PIN, pattern or password to open Actua. Sync and reminders keep working while it is locked.</string>
-    <string name="settings_app_lock_timeout">Lock after leaving Actua</string>
+    <string name="settings_app_lock_description">Ask for your fingerprint, face or your device PIN, pattern or password to open Groschen. Sync and reminders keep working while it is locked.</string>
+    <string name="settings_app_lock_timeout">Lock after leaving Groschen</string>
     <string name="settings_app_lock_hide_widget_amounts">Hide widget amounts</string>
     <string name="settings_app_lock_hide_widget_amounts_description">Widgets can\'t ask for your fingerprint, so while the lock is on they show •••• instead of amounts. Names stay visible.</string>
     <string name="app_lock_timeout_immediately">Immediately</string>
@@ -211,21 +211,21 @@
     <string name="app_lock_timeout_5_minutes">After 5 minutes</string>
     <string name="app_lock_timeout_15_minutes">After 15 minutes</string>
     <string name="settings_app_lock_unavailable">Set up a screen lock (PIN, pattern, password or biometrics) in your device settings first.</string>
-    <string name="app_lock_title">Actua is locked</string>
+    <string name="app_lock_title">Groschen is locked</string>
     <string name="app_lock_subtitle">Unlock to see your budget.</string>
     <string name="app_lock_unlock">Unlock</string>
     <string name="app_lock_open_security_settings">Open security settings</string>
-    <string name="app_lock_prompt_unlock_title">Unlock Actua</string>
+    <string name="app_lock_prompt_unlock_title">Unlock Groschen</string>
     <string name="app_lock_prompt_enable_title">Turn on app lock</string>
     <string name="app_lock_prompt_disable_title">Turn off app lock</string>
     <string name="app_lock_prompt_subtitle">Confirm it\'s you</string>
     <string name="app_lock_error_no_screen_lock">This device has no screen lock. Set one up in your device settings, then try again.</string>
     <string name="settings_section_screen_privacy">Screen privacy</string>
     <string name="settings_hide_in_recents">Hide app contents in recents</string>
-    <string name="settings_hide_in_recents_description">Show a blank card in the recents screen and block screenshots and screen recording in Actua. Off by default. Takes effect immediately.</string>
+    <string name="settings_hide_in_recents_description">Show a blank card in the recents screen and block screenshots and screen recording in Groschen. Off by default. Takes effect immediately.</string>
     <string name="settings_section_location_payees">Location-aware payees</string>
     <string name="settings_record_payee_locations">Record payee locations</string>
-    <string name="settings_record_payee_locations_enabled_description">Use your location only while Actua is open to remember eligible payees nearby. Coordinates stay in your Actual budget and sync with it.</string>
+    <string name="settings_record_payee_locations_enabled_description">Use your location only while Groschen is open to remember eligible payees nearby. Coordinates stay in your Actual budget and sync with it.</string>
     <string name="settings_record_payee_locations_disabled_description">Optional and off by default. Enabling asks for foreground location permission. No background tracking or third-party location service is used.</string>
     <string name="settings_payee_locations">Payee Locations</string>
     <string name="settings_payee_locations_description">Inspect or delete coordinates saved in this budget</string>
@@ -285,12 +285,12 @@
 
 
     <!-- Support Actua. -->
-    <string name="settings_support_intro">Actua is free and open source. If you find it useful, you can support its continued development.</string>
-    <string name="settings_supporter_badge">Actua Supporter</string>
-    <string name="settings_supporter_thanks">Thank you for supporting Actua!</string>
+    <string name="settings_support_intro">Groschen is free and open source. If you find it useful, you can support its continued development.</string>
+    <string name="settings_supporter_badge">Groschen Supporter</string>
+    <string name="settings_supporter_thanks">Thank you for supporting Groschen!</string>
     <string name="settings_supporter_description">A one-time thank-you that gives you a permanent Supporter badge.</string>
     <string name="settings_support_free">Budgeting always stays free. Supporters also get cosmetic extras in Manage → Appearance → Supporter extras, such as app icons, accent themes, widget styles and celebrations.</string>
-    <string name="settings_support_play_only">Supporter purchases are made through Google Play. Install Actua from Google Play to become a supporter.</string>
+    <string name="settings_support_play_only">Supporter purchases are made through Google Play. Install Groschen from Google Play to become a supporter.</string>
     <string name="settings_support_open_play">Open Google Play</string>
     <string name="settings_supporter_extras_section">Supporter extras</string>
     <string name="settings_supporter_extras_description">App icon, accent color, widget style, greeting and celebrations</string>
@@ -308,7 +308,7 @@
     <string name="settings_app_icon_paper">Paper</string>
     <string name="settings_app_icon_classic">Classic</string>
     <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
-    <string name="settings_app_icon_note">Choose the icon shown on your home screen and app drawer. It changes when you leave Actua, and some launchers take a moment to update it.</string>
+    <string name="settings_app_icon_note">Choose the icon shown on your home screen and app drawer. It changes when you leave Groschen, and some launchers take a moment to update it.</string>
     <string name="settings_accent_color">Accent color</string>
     <string name="settings_accent_violet">Violet (default)</string>
     <string name="settings_accent_teal">Teal</string>
@@ -332,7 +332,7 @@
     <string name="settings_widget_style_solid_dark">Solid dark</string>
     <string name="settings_widget_style_solid_light">Solid light</string>
     <string name="settings_widget_style_accent">Accent-tinted</string>
-    <string name="settings_widget_style_note">Restyles all Actua widgets. Default follows your device colors. Accent-tinted needs Android 12 and follows your accent color; on Android 11 and older the progress bars keep their default colors.</string>
+    <string name="settings_widget_style_note">Restyles all Groschen widgets. Default follows your device colors. Accent-tinted needs Android 12 and follows your accent color; on Android 11 and older the progress bars keep their default colors.</string>
     <string name="settings_widget_style_gradient">Gradient accent</string>
     <string name="settings_widget_style_outline">Outline</string>
     <string name="settings_widget_style_midnight">Midnight</string>
@@ -352,7 +352,7 @@
     <string name="widget_look_screen_title">Widget look</string>
     <string name="settings_celebrations">Celebrations</string>
     <string name="settings_celebrations_description">A short confetti burst when Ready to budget reaches zero or you finish a reconciliation. Skipped when animations are off.</string>
-    <string name="settings_accent_note">Choosing an accent color turns Material You off. Violet and Material You are free for everyone; the other colors are for Actua Supporters.</string>
+    <string name="settings_accent_note">Choosing an accent color turns Material You off. Violet and Material You are free for everyone; the other colors are for Groschen Supporters.</string>
     <string name="settings_accent_material_you">Material You (device)</string>
     <string name="settings_support_options_section">Ways to support</string>
     <string name="settings_support_monthly_title">Monthly supporter</string>
@@ -361,17 +361,17 @@
     <string name="settings_support_monthly_active">Monthly supporter — thank you!</string>
     <string name="settings_support_manage_subscription">Manage subscription</string>
     <string name="settings_support_manage_subscription_description">Change or cancel it in Google Play.</string>
-    <string name="settings_support_tiers_note">Pay what you like: every Actua Supporter price gives the same badge.</string>
-    <string name="settings_support_purchase_thanks">Thank you! Your support keeps Actua going.</string>
-    <string name="settings_support_prompt_title">Enjoying Actua?</string>
-    <string name="settings_support_prompt_body">Actua is free and open source, built by an independent developer. If it helps you budget, you can support its development once or monthly. All features stay free either way.</string>
+    <string name="settings_support_tiers_note">Pay what you like: every Groschen Supporter price gives the same badge.</string>
+    <string name="settings_support_purchase_thanks">Thank you! Your support keeps Groschen going.</string>
+    <string name="settings_support_prompt_title">Enjoying Groschen?</string>
+    <string name="settings_support_prompt_body">Groschen is free and open source, built by an independent developer. If it helps you budget, you can support its development once or monthly. All features stay free either way.</string>
     <string name="settings_support_prompt_see_options">See options</string>
     <string name="settings_support_prompt_not_now">Not now</string>
-    <string name="settings_rating_prompt_title">Is Actua useful to you?</string>
+    <string name="settings_rating_prompt_title">Is Groschen useful to you?</string>
     <string name="settings_rating_prompt_body">If it is, a quick rating on Google Play helps other people find it. It only takes a moment.</string>
     <string name="settings_rating_prompt_yes">Yes, rate it</string>
     <string name="settings_rating_prompt_no">Not really</string>
-    <string name="settings_whats_new_title">What\'s new in Actua %1$s</string>
+    <string name="settings_whats_new_title">What\'s new in Groschen %1$s</string>
     <string name="settings_whats_new_dismiss">Got it</string>
 
     <!-- About page. -->
@@ -384,19 +384,19 @@
     <string name="settings_developer_website">Developer website</string>
     <string name="settings_developer_website_url" translatable="false">www.azimulkabir.com</string>
     <string name="settings_faq">FAQ</string>
-    <string name="settings_faq_description">Answers to common questions about Actua</string>
+    <string name="settings_faq_description">Answers to common questions about Groschen</string>
     <string name="settings_join_discord">Join Discord</string>
-    <string name="settings_join_discord_description">Discuss Actua, test beta builds and help with development</string>
-    <string name="settings_rate_actua">Rate Actua</string>
-    <string name="settings_rate_actua_description">Rate Actua on Google Play</string>
+    <string name="settings_join_discord_description">Discuss Groschen, test beta builds and help with development</string>
+    <string name="settings_rate_actua">Rate Groschen</string>
+    <string name="settings_rate_actua_description">Rate Groschen on Google Play</string>
     <string name="settings_independent_project">Independent community project</string>
-    <string name="settings_independent_project_description">Actua connects directly to your self-hosted Actual server and keeps budget data locally available offline. It is not affiliated with or endorsed by the Actual Budget team.</string>
+    <string name="settings_independent_project_description">Groschen connects directly to your self-hosted Actual server and keeps budget data locally available offline. It is not affiliated with or endorsed by the Actual Budget team.</string>
     <string name="settings_contact">Contact</string>
     <string name="settings_contact_url" translatable="false">actua@azimulkabir.com</string>
     <string name="settings_privacy_policy">Privacy Policy</string>
-    <string name="settings_privacy_policy_description">What data Actua stores, syncs and never collects</string>
+    <string name="settings_privacy_policy_description">What data Groschen stores, syncs and never collects</string>
     <string name="settings_terms_of_service">Terms of Service</string>
-    <string name="settings_terms_of_service_description">Terms for using Actua and for Support Actua purchases</string>
+    <string name="settings_terms_of_service_description">Terms for using Groschen and for Support Groschen purchases</string>
     <string name="settings_diagnostics">Diagnostics</string>
     <string name="settings_diagnostics_description">Copy, save or email a report of recent app activity to troubleshoot problems</string>
     <string name="settings_section_credits">Credits</string>
@@ -417,20 +417,20 @@
     <string name="settings_coming_with_backend">%1$s · Coming with backend port</string>
 
     <!-- Diagnostics sub-page. -->
-    <string name="diagnostics_intro">Recent app activity, kept on this device for 7 days: crashes, failed actions, screens opened, syncs and server requests. Share it with Actua when reporting a problem. It lists error types, code locations, request paths, status codes, timings and counts only, with no server address, passwords, tokens, keys or budget data.</string>
+    <string name="diagnostics_intro">Recent app activity, kept on this device for 7 days: crashes, failed actions, screens opened, syncs and server requests. Share it with Groschen when reporting a problem. It lists error types, code locations, request paths, status codes, timings and counts only, with no server address, passwords, tokens, keys or budget data.</string>
     <string name="diagnostics_copy_report">Copy report</string>
     <string name="diagnostics_report_copied">Report copied.</string>
     <string name="diagnostics_export_report">Export report</string>
     <string name="diagnostics_report_saved">Report saved.</string>
     <string name="diagnostics_report_save_failed">Could not save the report.</string>
-    <string name="diagnostics_email_report">Email to Actua</string>
+    <string name="diagnostics_email_report">Email to Groschen</string>
     <string name="diagnostics_no_email_app">No email app found. Copy or export the report instead.</string>
     <string name="diagnostics_clear">Clear diagnostics</string>
     <string name="diagnostics_cleared">Diagnostics cleared.</string>
     <string name="diagnostics_recent_events">Recent events (%1$d)</string>
     <string name="diagnostics_no_events">No events yet. They appear as you use the app.</string>
-    <string name="diagnostics_clipboard_label">Actua diagnostics</string>
-    <string name="diagnostics_email_subject">Actua diagnostics report</string>
+    <string name="diagnostics_clipboard_label">Groschen diagnostics</string>
+    <string name="diagnostics_email_subject">Groschen diagnostics report</string>
     <string name="diagnostics_email_chooser">Email diagnostics</string>
     <string name="settings_greeting">Greeting</string>
     <string name="settings_greeting_description">A friendly hello with a few counts about your budgeting, once a day on your start page and on Home. Never shows amounts.</string>
@@ -442,9 +442,9 @@
     <string name="settings_catppuccin_dark_flavor">Dark flavor</string>
     <string name="settings_catppuccin_accent">Accent</string>
     <string name="settings_catppuccin_credit">Based on the Catppuccin palette</string>
-    <string name="settings_catppuccin_about_description">Based on the Catppuccin palette, MIT licensed. Actua is not an official Catppuccin port and is not endorsed by Catppuccin.</string>
+    <string name="settings_catppuccin_about_description">Based on the Catppuccin palette, MIT licensed. Groschen is not an official Catppuccin port and is not endorsed by Catppuccin.</string>
     <string name="settings_lucide" translatable="false">Lucide</string>
-    <string name="settings_lucide_about_description">Icons from Lucide, licensed under ISC (some MIT, from Feather). Actua is not affiliated with Lucide.</string>
+    <string name="settings_lucide_about_description">Icons from Lucide, licensed under ISC (some MIT, from Feather). Groschen is not affiliated with Lucide.</string>
     <string name="settings_page_dates">Dates &amp; schedules</string>
     <string name="settings_dates_description">Month start day and holidays</string>
     <string name="settings_manage_transactions">Transactions</string>
@@ -461,7 +461,7 @@
     <string name="settings_in_app_display">In-app display</string>
     <string name="settings_home_screen_appearance">Home screen</string>
     <string name="settings_layout_style">Layout style</string>
-    <string name="settings_layout_style_description">How sections and lists look across Actua</string>
+    <string name="settings_layout_style_description">How sections and lists look across Groschen</string>
     <string name="settings_layout_style_card">Card</string>
     <string name="settings_layout_style_flat">Flat</string>
 

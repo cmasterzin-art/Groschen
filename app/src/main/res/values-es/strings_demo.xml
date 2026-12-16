@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="demo_budget_name">Presupuesto de demostración de Actua</string>
+    <string name="demo_budget_name">Presupuesto de demostración de Groschen</string>
 
     <string name="demo_account_checking">Cuenta corriente</string>
     <string name="demo_account_savings">Ahorros para emergencias</string>
@@ -51,7 +51,7 @@
     <string name="demo_schedule_card_payment">Pago de tarjeta de crédito</string>
 
     <string name="demo_report_overview">Resumen general</string>
-    <string name="demo_report_welcome">**Bienvenido a la demostración de Actua** 👋\n\nEste presupuesto se guarda únicamente en este dispositivo. Prueba los objetivos, las reglas, las transacciones programadas, la conciliación, las tarjetas de crédito, los préstamos con su planificador de pago y los informes.</string>
+    <string name="demo_report_welcome">**Bienvenido a la demostración de Groschen** 👋\n\nEste presupuesto se guarda únicamente en este dispositivo. Prueba los objetivos, las reglas, las transacciones programadas, la conciliación, las tarjetas de crédito, los préstamos con su planificador de pago y los informes.</string>
     <string name="demo_report_this_month">Este mes</string>
     <string name="demo_report_spending_by_category">Gastos por categoría</string>
     <string name="demo_report_monthly_spending">Gastos mensuales</string>

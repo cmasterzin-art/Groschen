@@ -9,7 +9,7 @@
     <string name="settings_page_privacy">Конфиденциальность</string>
     <string name="settings_page_holidays">Праздники</string>
     <string name="settings_page_category_colors">Цвета состояния категорий</string>
-    <string name="settings_page_support">Поддержать Actua</string>
+    <string name="settings_page_support">Поддержать Groschen</string>
     <string name="settings_page_about">О приложении</string>
     <string name="settings_page_diagnostics">Диагностика</string>
     <string name="settings_open_settings">Настройки</string>
@@ -50,11 +50,11 @@
     <string name="settings_display_description">Валюта, дата, числа, оформление и начальная страница</string>
     <string name="settings_privacy_description">Остатки и необязательные настройки получателей с учётом местоположения</string>
     <string name="settings_section_support">Сторонники</string>
-    <string name="settings_support_actua">Поддержать Actua</string>
-    <string name="settings_support_thank_you">Вы поддерживаете Actua — спасибо!</string>
-    <string name="settings_support_description">Actua бесплатна и имеет открытый исходный код. Станьте сторонником, разово или ежемесячно.</string>
+    <string name="settings_support_actua">Поддержать Groschen</string>
+    <string name="settings_support_thank_you">Вы поддерживаете Groschen — спасибо!</string>
+    <string name="settings_support_description">Groschen бесплатна и имеет открытый исходный код. Станьте сторонником, разово или ежемесячно.</string>
     <string name="settings_section_about">О приложении</string>
-    <string name="settings_about_actua">Об Actua</string>
+    <string name="settings_about_actua">Об Groschen</string>
     <string name="settings_about_actua_description">Версия, сведения о проекте, благодарности и лицензия</string>
 
     <!-- Transactions &amp; Accounts settings. -->
@@ -170,7 +170,7 @@
     <string name="settings_appearance_light">Светлое</string>
     <string name="settings_appearance_dark">Тёмное</string>
     <string name="settings_material_you_colors">Цвета Material You</string>
-    <string name="settings_material_you_colors_description">Подбирать цвета под обои вместо темы Actua по умолчанию</string>
+    <string name="settings_material_you_colors_description">Подбирать цвета под обои вместо темы Groschen по умолчанию</string>
     <string name="settings_start_page">Начальная страница</string>
     <string name="settings_hide_tab_bar_on_scroll">Скрывать панель вкладок при прокрутке</string>
     <string name="settings_hide_tab_bar_on_scroll_description">Панель вкладок уходит вниз при прокрутке вниз и возвращается при прокрутке вверх</string>
@@ -202,8 +202,8 @@
     <string name="settings_balances_budget_shown">. Бюджет: показаны</string>
     <string name="settings_section_app_lock">Блокировка приложения</string>
     <string name="settings_app_lock">Требовать аутентификацию</string>
-    <string name="settings_app_lock_description">Запрашивать отпечаток пальца, лицо или PIN-код, графический ключ либо пароль устройства для открытия Actua. Синхронизация и напоминания продолжают работать, пока приложение заблокировано.</string>
-    <string name="settings_app_lock_timeout">Блокировать после выхода из Actua</string>
+    <string name="settings_app_lock_description">Запрашивать отпечаток пальца, лицо или PIN-код, графический ключ либо пароль устройства для открытия Groschen. Синхронизация и напоминания продолжают работать, пока приложение заблокировано.</string>
+    <string name="settings_app_lock_timeout">Блокировать после выхода из Groschen</string>
     <string name="settings_app_lock_hide_widget_amounts">Скрывать суммы в виджетах</string>
     <string name="settings_app_lock_hide_widget_amounts_description">Виджеты не могут запросить отпечаток пальца, поэтому при включённой блокировке они показывают •••• вместо сумм. Названия остаются видимыми.</string>
     <string name="app_lock_timeout_immediately">Сразу</string>
@@ -211,21 +211,21 @@
     <string name="app_lock_timeout_5_minutes">Через 5 минут</string>
     <string name="app_lock_timeout_15_minutes">Через 15 минут</string>
     <string name="settings_app_lock_unavailable">Сначала настройте блокировку экрана (PIN-код, графический ключ, пароль или биометрию) в настройках устройства.</string>
-    <string name="app_lock_title">Actua заблокирована</string>
+    <string name="app_lock_title">Groschen заблокирована</string>
     <string name="app_lock_subtitle">Разблокируйте, чтобы увидеть свой бюджет.</string>
     <string name="app_lock_unlock">Разблокировать</string>
     <string name="app_lock_open_security_settings">Открыть настройки безопасности</string>
-    <string name="app_lock_prompt_unlock_title">Разблокировать Actua</string>
+    <string name="app_lock_prompt_unlock_title">Разблокировать Groschen</string>
     <string name="app_lock_prompt_enable_title">Включить блокировку приложения</string>
     <string name="app_lock_prompt_disable_title">Отключить блокировку приложения</string>
     <string name="app_lock_prompt_subtitle">Подтвердите, что это вы</string>
     <string name="app_lock_error_no_screen_lock">На этом устройстве не настроена блокировка экрана. Настройте её в настройках устройства и повторите попытку.</string>
     <string name="settings_section_screen_privacy">Конфиденциальность экрана</string>
     <string name="settings_hide_in_recents">Скрывать содержимое приложения в списке недавних</string>
-    <string name="settings_hide_in_recents_description">Показывать пустую карточку в списке недавних приложений и блокировать снимки экрана и запись экрана в Actua. По умолчанию отключено. Вступает в силу сразу.</string>
+    <string name="settings_hide_in_recents_description">Показывать пустую карточку в списке недавних приложений и блокировать снимки экрана и запись экрана в Groschen. По умолчанию отключено. Вступает в силу сразу.</string>
     <string name="settings_section_location_payees">Получатели с учётом местоположения</string>
     <string name="settings_record_payee_locations">Запоминать места получателей</string>
-    <string name="settings_record_payee_locations_enabled_description">Использовать ваше местоположение только пока Actua открыта, чтобы запоминать подходящих получателей поблизости. Координаты остаются в вашем бюджете Actual и синхронизируются вместе с ним.</string>
+    <string name="settings_record_payee_locations_enabled_description">Использовать ваше местоположение только пока Groschen открыта, чтобы запоминать подходящих получателей поблизости. Координаты остаются в вашем бюджете Actual и синхронизируются вместе с ним.</string>
     <string name="settings_record_payee_locations_disabled_description">Необязательно и по умолчанию отключено. При включении запрашивается разрешение на доступ к местоположению на переднем плане. Фоновое отслеживание и сторонние службы геолокации не используются.</string>
     <string name="settings_payee_locations">Места получателей</string>
     <string name="settings_payee_locations_description">Просмотр или удаление координат, сохранённых в этом бюджете</string>
@@ -285,12 +285,12 @@
 
 
     <!-- Support Actua. -->
-    <string name="settings_support_intro">Actua бесплатна и имеет открытый исходный код. Если она вам полезна, вы можете поддержать её дальнейшую разработку.</string>
-    <string name="settings_supporter_badge">Сторонник Actua</string>
-    <string name="settings_supporter_thanks">Спасибо, что поддерживаете Actua!</string>
+    <string name="settings_support_intro">Groschen бесплатна и имеет открытый исходный код. Если она вам полезна, вы можете поддержать её дальнейшую разработку.</string>
+    <string name="settings_supporter_badge">Сторонник Groschen</string>
+    <string name="settings_supporter_thanks">Спасибо, что поддерживаете Groschen!</string>
     <string name="settings_supporter_description">Разовая благодарность, которая даёт постоянный значок сторонника.</string>
     <string name="settings_support_free">Ведение бюджета всегда остаётся бесплатным. Сторонники также получают косметические дополнения в разделе «Управление» → «Оформление» → «Дополнения для сторонников»: значки приложения, акцентные темы, стили виджетов и праздничные эффекты.</string>
-    <string name="settings_support_play_only">Покупки для сторонников совершаются через Google Play. Установите Actua из Google Play, чтобы стать сторонником.</string>
+    <string name="settings_support_play_only">Покупки для сторонников совершаются через Google Play. Установите Groschen из Google Play, чтобы стать сторонником.</string>
     <string name="settings_support_open_play">Открыть Google Play</string>
     <string name="settings_supporter_extras_section">Дополнения для сторонников</string>
     <string name="settings_supporter_extras_description">Значок приложения, акцентный цвет, стиль виджетов, приветствие и праздничные эффекты</string>
@@ -308,7 +308,7 @@
     <string name="settings_app_icon_paper">Бумага</string>
     <string name="settings_app_icon_classic">Классический</string>
     <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
-    <string name="settings_app_icon_note">Выберите значок, который отображается на главном экране и в списке приложений. Он меняется, когда вы выходите из Actua, а некоторым лаунчерам нужно время, чтобы обновить его.</string>
+    <string name="settings_app_icon_note">Выберите значок, который отображается на главном экране и в списке приложений. Он меняется, когда вы выходите из Groschen, а некоторым лаунчерам нужно время, чтобы обновить его.</string>
     <string name="settings_accent_color">Акцентный цвет</string>
     <string name="settings_accent_violet">Фиолетовый (по умолчанию)</string>
     <string name="settings_accent_teal">Бирюзовый</string>
@@ -332,7 +332,7 @@
     <string name="settings_widget_style_solid_dark">Сплошной тёмный</string>
     <string name="settings_widget_style_solid_light">Сплошной светлый</string>
     <string name="settings_widget_style_accent">С акцентным оттенком</string>
-    <string name="settings_widget_style_note">Меняет оформление всех виджетов Actua. Стиль по умолчанию следует цветам устройства. Стиль с акцентным оттенком требует Android 12 и следует вашему акцентному цвету; на Android 11 и старше индикаторы прогресса сохраняют цвета по умолчанию.</string>
+    <string name="settings_widget_style_note">Меняет оформление всех виджетов Groschen. Стиль по умолчанию следует цветам устройства. Стиль с акцентным оттенком требует Android 12 и следует вашему акцентному цвету; на Android 11 и старше индикаторы прогресса сохраняют цвета по умолчанию.</string>
     <string name="settings_widget_style_gradient">Градиентный акцент</string>
     <string name="settings_widget_style_outline">Контурный</string>
     <string name="settings_widget_style_midnight">Полночь</string>
@@ -352,7 +352,7 @@
     <string name="widget_look_screen_title">Внешний вид виджета</string>
     <string name="settings_celebrations">Праздничные эффекты</string>
     <string name="settings_celebrations_description">Короткий всплеск конфетти, когда «Готово к распределению» достигает нуля или вы завершаете сверку. Пропускается, если анимации отключены.</string>
-    <string name="settings_accent_note">Выбор акцентного цвета отключает Material You. Фиолетовый и Material You доступны всем; остальные цвета — для сторонников Actua.</string>
+    <string name="settings_accent_note">Выбор акцентного цвета отключает Material You. Фиолетовый и Material You доступны всем; остальные цвета — для сторонников Groschen.</string>
     <string name="settings_accent_material_you">Material You (устройство)</string>
     <string name="settings_support_options_section">Способы поддержки</string>
     <string name="settings_support_monthly_title">Ежемесячный сторонник</string>
@@ -361,17 +361,17 @@
     <string name="settings_support_monthly_active">Ежемесячный сторонник — спасибо!</string>
     <string name="settings_support_manage_subscription">Управление подпиской</string>
     <string name="settings_support_manage_subscription_description">Измените или отмените её в Google Play.</string>
-    <string name="settings_support_tiers_note">Платите, сколько хотите: любая цена поддержки Actua даёт один и тот же значок.</string>
-    <string name="settings_support_purchase_thanks">Спасибо! Ваша поддержка помогает Actua жить.</string>
-    <string name="settings_support_prompt_title">Нравится Actua?</string>
-    <string name="settings_support_prompt_body">Actua бесплатна и имеет открытый исходный код, её создаёт независимый разработчик. Если она помогает вам вести бюджет, вы можете поддержать разработку разово или ежемесячно. Все функции в любом случае остаются бесплатными.</string>
+    <string name="settings_support_tiers_note">Платите, сколько хотите: любая цена поддержки Groschen даёт один и тот же значок.</string>
+    <string name="settings_support_purchase_thanks">Спасибо! Ваша поддержка помогает Groschen жить.</string>
+    <string name="settings_support_prompt_title">Нравится Groschen?</string>
+    <string name="settings_support_prompt_body">Groschen бесплатна и имеет открытый исходный код, её создаёт независимый разработчик. Если она помогает вам вести бюджет, вы можете поддержать разработку разово или ежемесячно. Все функции в любом случае остаются бесплатными.</string>
     <string name="settings_support_prompt_see_options">Посмотреть варианты</string>
     <string name="settings_support_prompt_not_now">Не сейчас</string>
-    <string name="settings_rating_prompt_title">Полезна ли вам Actua?</string>
+    <string name="settings_rating_prompt_title">Полезна ли вам Groschen?</string>
     <string name="settings_rating_prompt_body">Если да, быстрая оценка в Google Play поможет другим людям найти её. Это займёт всего минуту.</string>
     <string name="settings_rating_prompt_yes">Да, оценить</string>
     <string name="settings_rating_prompt_no">Не совсем</string>
-    <string name="settings_whats_new_title">Что нового в Actua %1$s</string>
+    <string name="settings_whats_new_title">Что нового в Groschen %1$s</string>
     <string name="settings_whats_new_dismiss">Понятно</string>
 
     <!-- About page. -->
@@ -381,18 +381,18 @@
     <string name="settings_website">Сайт</string>
     <string name="settings_developer_website">Сайт разработчика</string>
     <string name="settings_faq">Вопросы и ответы</string>
-    <string name="settings_faq_description">Ответы на частые вопросы об Actua</string>
+    <string name="settings_faq_description">Ответы на частые вопросы об Groschen</string>
     <string name="settings_join_discord">Присоединиться к Discord</string>
-    <string name="settings_join_discord_description">Обсуждайте Actua, тестируйте бета-сборки и помогайте с разработкой</string>
-    <string name="settings_rate_actua">Оценить Actua</string>
-    <string name="settings_rate_actua_description">Оцените Actua в Google Play</string>
+    <string name="settings_join_discord_description">Обсуждайте Groschen, тестируйте бета-сборки и помогайте с разработкой</string>
+    <string name="settings_rate_actua">Оценить Groschen</string>
+    <string name="settings_rate_actua_description">Оцените Groschen в Google Play</string>
     <string name="settings_independent_project">Независимый проект сообщества</string>
-    <string name="settings_independent_project_description">Actua подключается напрямую к вашему собственному серверу Actual и сохраняет данные бюджета доступными офлайн. Она не связана с командой Actual Budget и не одобрена ею.</string>
+    <string name="settings_independent_project_description">Groschen подключается напрямую к вашему собственному серверу Actual и сохраняет данные бюджета доступными офлайн. Она не связана с командой Actual Budget и не одобрена ею.</string>
     <string name="settings_contact">Контакты</string>
     <string name="settings_privacy_policy">Политика конфиденциальности</string>
-    <string name="settings_privacy_policy_description">Какие данные Actua хранит, синхронизирует и никогда не собирает</string>
+    <string name="settings_privacy_policy_description">Какие данные Groschen хранит, синхронизирует и никогда не собирает</string>
     <string name="settings_terms_of_service">Условия использования</string>
-    <string name="settings_terms_of_service_description">Условия использования Actua и покупок для поддержки Actua</string>
+    <string name="settings_terms_of_service_description">Условия использования Groschen и покупок для поддержки Groschen</string>
     <string name="settings_diagnostics">Диагностика</string>
     <string name="settings_diagnostics_description">Скопируйте, сохраните или отправьте по почте отчёт о недавней активности приложения для поиска проблем</string>
     <string name="settings_section_credits">Благодарности</string>
@@ -413,20 +413,20 @@
     <string name="settings_coming_with_backend">%1$s · Появится с портом бэкенда</string>
 
     <!-- Diagnostics sub-page. -->
-    <string name="diagnostics_intro">Недавняя активность приложения, хранимая на этом устройстве 7 дней: сбои, неудавшиеся действия, открытые экраны, синхронизации и запросы к серверу. Отправьте её в Actua, когда сообщаете о проблеме. В ней указаны только типы ошибок, места в коде, пути запросов, коды состояния, время и количество — без адреса сервера, паролей, токенов, ключей и данных бюджета.</string>
+    <string name="diagnostics_intro">Недавняя активность приложения, хранимая на этом устройстве 7 дней: сбои, неудавшиеся действия, открытые экраны, синхронизации и запросы к серверу. Отправьте её в Groschen, когда сообщаете о проблеме. В ней указаны только типы ошибок, места в коде, пути запросов, коды состояния, время и количество — без адреса сервера, паролей, токенов, ключей и данных бюджета.</string>
     <string name="diagnostics_copy_report">Скопировать отчёт</string>
     <string name="diagnostics_report_copied">Отчёт скопирован.</string>
     <string name="diagnostics_export_report">Экспортировать отчёт</string>
     <string name="diagnostics_report_saved">Отчёт сохранён.</string>
     <string name="diagnostics_report_save_failed">Не удалось сохранить отчёт.</string>
-    <string name="diagnostics_email_report">Отправить в Actua</string>
+    <string name="diagnostics_email_report">Отправить в Groschen</string>
     <string name="diagnostics_no_email_app">Почтовое приложение не найдено. Скопируйте или экспортируйте отчёт.</string>
     <string name="diagnostics_clear">Очистить диагностику</string>
     <string name="diagnostics_cleared">Диагностика очищена.</string>
     <string name="diagnostics_recent_events">Недавние события (%1$d)</string>
     <string name="diagnostics_no_events">Событий пока нет. Они появятся по мере использования приложения.</string>
-    <string name="diagnostics_clipboard_label">Диагностика Actua</string>
-    <string name="diagnostics_email_subject">Отчёт диагностики Actua</string>
+    <string name="diagnostics_clipboard_label">Диагностика Groschen</string>
+    <string name="diagnostics_email_subject">Отчёт диагностики Groschen</string>
     <string name="diagnostics_email_chooser">Отправить диагностику</string>
     <string name="settings_greeting">Приветствие</string>
     <string name="settings_greeting_description">Дружеское приветствие с несколькими цифрами о вашем бюджете — раз в день на начальной странице и на главном экране. Суммы никогда не показываются.</string>
@@ -438,8 +438,8 @@
     <string name="settings_catppuccin_dark_flavor">Тёмный вариант</string>
     <string name="settings_catppuccin_accent">Акцент</string>
     <string name="settings_catppuccin_credit">На основе палитры Catppuccin</string>
-    <string name="settings_catppuccin_about_description">На основе палитры Catppuccin, лицензия MIT. Actua не является официальным портом Catppuccin и не одобрена Catppuccin.</string>
-    <string name="settings_lucide_about_description">Значки Lucide по лицензии ISC (часть — MIT, из Feather). Actua не связана с Lucide.</string>
+    <string name="settings_catppuccin_about_description">На основе палитры Catppuccin, лицензия MIT. Groschen не является официальным портом Catppuccin и не одобрена Catppuccin.</string>
+    <string name="settings_lucide_about_description">Значки Lucide по лицензии ISC (часть — MIT, из Feather). Groschen не связана с Lucide.</string>
     <string name="settings_page_dates">Даты и расписания</string>
     <string name="settings_dates_description">День начала месяца и праздники</string>
     <string name="settings_manage_transactions">Операции</string>
@@ -456,7 +456,7 @@
     <string name="settings_in_app_display">Отображение в приложении</string>
     <string name="settings_home_screen_appearance">Главный экран</string>
     <string name="settings_layout_style">Стиль оформления</string>
-    <string name="settings_layout_style_description">Как выглядят разделы и списки в Actua</string>
+    <string name="settings_layout_style_description">Как выглядят разделы и списки в Groschen</string>
     <string name="settings_layout_style_card">Карточки</string>
     <string name="settings_layout_style_flat">Плоский</string>
 

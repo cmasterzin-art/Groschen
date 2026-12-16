@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spending_ai_title">Ausgabenänderung erklären</string>
-    <string name="spending_ai_disclosure">Actua sendet die unten aufgeführten Summen und Kategoriebeträge an %1$s. Kategorienamen und Transaktionsdetails bleiben auf diesem Gerät.</string>
+    <string name="spending_ai_disclosure">Groschen sendet die unten aufgeführten Summen und Kategoriebeträge an %1$s. Kategorienamen und Transaktionsdetails bleiben auf diesem Gerät.</string>
     <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
     <string name="spending_ai_amounts_header">Kategoriebeträge in %1$s · Gewählter Zeitraum / Vergleich / Änderung</string>
     <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>

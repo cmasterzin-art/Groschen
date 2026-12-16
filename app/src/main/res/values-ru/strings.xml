@@ -9,7 +9,7 @@
     <string name="widget_expense_single">Расход</string>
     <string name="widget_income">+ Доход</string>
     <string name="widget_transfer">⇄ Перевод</string>
-    <string name="widget_no_budget">Откройте Actua, чтобы выбрать бюджет</string>
+    <string name="widget_no_budget">Откройте Groschen, чтобы выбрать бюджет</string>
     <string name="widget_no_categories">Нет доступных категорий</string>
     <string name="widget_no_accounts">Нет доступных счетов</string>
     <string name="widget_upcoming_schedules">Ближайшие расписания</string>
@@ -20,7 +20,7 @@
     <string name="shortcut_add_transfer">Добавить перевод</string>
     <string name="shortcut_search">Поиск</string>
     <string name="shortcut_review_captured">Проверить записанные</string>
-    <string name="shortcut_unavailable">Откройте Actua, чтобы использовать это действие</string>
+    <string name="shortcut_unavailable">Откройте Groschen, чтобы использовать это действие</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Как в системе</string>
     <string name="settings_language_english">Английский</string>

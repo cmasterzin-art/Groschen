@@ -2,13 +2,13 @@
 <resources>
     <string name="notification_listener_label">Importación de transacciones bancarias</string>
     <string name="disconnect_reset_title">¿Desconectar y restablecer?</string>
-    <string name="disconnect_reset_message">Actua sincronizará todos los presupuestos descargados del servidor y, después, eliminará de este dispositivo esos presupuestos, las copias de seguridad locales, las claves de cifrado y los datos de conexión. Tus presupuestos en el servidor de Actual no se eliminarán. Se conservarán la configuración de visualización del dispositivo y el presupuesto de demostración local.</string>
+    <string name="disconnect_reset_message">Groschen sincronizará todos los presupuestos descargados del servidor y, después, eliminará de este dispositivo esos presupuestos, las copias de seguridad locales, las claves de cifrado y los datos de conexión. Tus presupuestos en el servidor de Actual no se eliminarán. Se conservarán la configuración de visualización del dispositivo y el presupuesto de demostración local.</string>
     <string name="disconnect_reset_action">Desconectar y restablecer</string>
     <string name="widget_action_cancel">Cancelar</string>
     <string name="disconnect_syncing_title">Sincronizando antes de desconectar</string>
-    <string name="disconnect_syncing_message">Guardando los cambios más recientes de Actual y Actua en todos los presupuestos descargados del servidor antes de eliminar los datos locales.</string>
+    <string name="disconnect_syncing_message">Guardando los cambios más recientes de Actual y Groschen en todos los presupuestos descargados del servidor antes de eliminar los datos locales.</string>
     <string name="disconnect_sync_failed_title">No se pudieron sincronizar los últimos cambios</string>
-    <string name="disconnect_sync_failed_message">Actua no eliminó ningún dato de los presupuestos locales. Si te desconectas de todos modos, podrías perder permanentemente los cambios que todavía no hayan llegado a tu servidor de Actual.</string>
+    <string name="disconnect_sync_failed_message">Groschen no eliminó ningún dato de los presupuestos locales. Si te desconectas de todos modos, podrías perder permanentemente los cambios que todavía no hayan llegado a tu servidor de Actual.</string>
     <string name="disconnect_anyway">Desconectar de todos modos</string>
     <string name="disconnect_try_again">Intentar de nuevo</string>
     <string name="disconnect_error_sync_failed">Error de sincronización.</string>
@@ -16,7 +16,7 @@
     <string name="disconnect_error_missing_server_identity">%1$s no tiene una identidad de servidor y no se puede eliminar de forma segura después de la sincronización.</string>
     <string name="disconnect_error_not_configured">%1$s no está configurado para sincronizarse con el servidor.</string>
     <string name="disconnect_error_encryption_locked">%1$s está cifrado y bloqueado. Desbloquéalo antes de desconectarte o desconéctate de todos modos.</string>
-    <string name="disconnect_error_reset_failed">No se pudieron restablecer los datos locales de Actua.</string>
+    <string name="disconnect_error_reset_failed">No se pudieron restablecer los datos locales de Groschen.</string>
 
     <string name="widget_off_budget">Fuera del presupuesto</string>
     <string name="widget_add">Añadir widget</string>

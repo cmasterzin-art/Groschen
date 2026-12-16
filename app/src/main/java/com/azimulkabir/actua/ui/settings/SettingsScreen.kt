@@ -260,7 +260,7 @@ fun SettingsScreen(
     /** True asks Settings to open its Support page (e.g. from the support prompt); [onSupportPageOpened] clears it. */
     openSupportPage: Boolean = false,
     onSupportPageOpened: () -> Unit = {},
-    /** A tag name from an `actua://tag/<name>` link: Settings opens that tag's transactions, then calls [onTagRequestHandled]. */
+    /** A tag name from an `groschen://tag/<name>` link: Settings opens that tag's transactions, then calls [onTagRequestHandled]. */
     openTagRequest: String? = null,
     onTagRequestHandled: () -> Unit = {},
 ) {

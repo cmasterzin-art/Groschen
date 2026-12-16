@@ -16,7 +16,7 @@ import org.w3c.dom.Element
  * activity fails here until it is gated or consciously added to that list.
  */
 class AppLockEntryPointsTest {
-    private val manifests = listOf("src/main/AndroidManifest.xml", "src/playstore/AndroidManifest.xml")
+    private val manifests = listOf("src/main/AndroidManifest.xml")
 
     /** Activities that show no budget data: they forward to [MainActivity] and finish. */
     private val showNothing = setOf("com.azimulkabir.actua.data.budget.gdrive.GoogleDriveAuthCallbackActivity")

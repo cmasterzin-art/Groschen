@@ -107,9 +107,9 @@
     <string name="transaction_make_one_time_schedule_confirm">Zeitplan erstellen</string>
     <string name="transactions_export_csv_filename">%1$s Transaktionen.csv</string>
     <string name="transactions_export_shown_csv">Angezeigte Transaktionen als CSV exportieren</string>
-    <string name="transactions_export_shown_csv_filename">Actua-Transaktionen.csv</string>
+    <string name="transactions_export_shown_csv_filename">Groschen-Transaktionen.csv</string>
     <string name="search_export_csv">Alle passenden Transaktionen als CSV exportieren</string>
-    <string name="search_export_csv_filename">Actua-Suchergebnisse.csv</string>
+    <string name="search_export_csv_filename">Groschen-Suchergebnisse.csv</string>
     <string name="transactions_reconcile">Abgleichen</string>
     <string name="transactions_hide_reconciled">Abgeglichene Transaktionen ausblenden</string>
     <string name="transactions_show_balance_summary">Zusammenfassung des aktuellen Saldos anzeigen</string>
@@ -217,7 +217,7 @@
     <string name="reconcile_create_adjustment">Korrekturtransaktion erstellen</string>
     <string name="reconcile_difference_explanation">Die Differenz stammt nicht von einer nicht verbuchten Transaktion. Du kannst eine Korrektur erstellen, nachdem du deinen Kontoauszug geprüft hast.</string>
     <string name="reconcile_create_adjustment_question">Korrekturtransaktion erstellen?</string>
-    <string name="reconcile_adjustment_message">Actua fügt eine verbuchte, nicht kategorisierte Transaktion über %1$s hinzu, damit die Salden übereinstimmen.</string>
+    <string name="reconcile_adjustment_message">Groschen fügt eine verbuchte, nicht kategorisierte Transaktion über %1$s hinzu, damit die Salden übereinstimmen.</string>
     <string name="reconcile_create_adjustment_action">Korrektur erstellen</string>
 
     <string name="location_nearby">In der Nähe</string>
@@ -229,8 +229,8 @@
     <string name="location_permission_not_granted_choose">Die Standortberechtigung wurde nicht erteilt. Du kannst weiterhin normal einen Zahlungsempfänger wählen.</string>
     <string name="location_permission_not_granted_search">Die Standortberechtigung wurde nicht erteilt. Du kannst weiterhin normal suchen.</string>
     <string name="location_use_question">Deinen Standort verwenden?</string>
-    <string name="location_explanation_save">Actua nutzt einmalig deinen Standort im Vordergrund, um gespeicherte Zahlungsempfänger in der Nähe zu finden oder den Ort dieses Zahlungsempfängers in deinem Actual-Budget zu speichern. Der Standort wird weder im Hintergrund verfolgt noch an einen anderen Dienst gesendet.</string>
-    <string name="location_explanation_find">Actua nutzt einmalig deinen Standort im Vordergrund, um in deinem Actual-Budget gespeicherte Zahlungsempfänger in der Nähe zu finden. Der Standort wird weder im Hintergrund verfolgt noch an einen anderen Dienst gesendet.</string>
+    <string name="location_explanation_save">Groschen nutzt einmalig deinen Standort im Vordergrund, um gespeicherte Zahlungsempfänger in der Nähe zu finden oder den Ort dieses Zahlungsempfängers in deinem Actual-Budget zu speichern. Der Standort wird weder im Hintergrund verfolgt noch an einen anderen Dienst gesendet.</string>
+    <string name="location_explanation_find">Groschen nutzt einmalig deinen Standort im Vordergrund, um in deinem Actual-Budget gespeicherte Zahlungsempfänger in der Nähe zu finden. Der Standort wird weder im Hintergrund verfolgt noch an einen anderen Dienst gesendet.</string>
     <string name="location_find_failed">Zahlungsempfänger in der Nähe konnten nicht ermittelt werden. Du kannst weiterhin normal suchen.</string>
     <string name="location_find_payees">Zahlungsempfänger in der Nähe finden</string>
     <string name="location_refresh_payees">Zahlungsempfänger in der Nähe aktualisieren</string>
@@ -280,7 +280,7 @@
     <string name="scan_receipt_reading">Beleg wird gelesen …</string>
     <string name="scan_receipt_no_text">Auf diesem Bild wurde kein Text gefunden. Gib die Transaktion von Hand ein.</string>
     <string name="scan_receipt_no_total">Keine Summe gefunden. Gib den Betrag von Hand ein.</string>
-    <string name="scan_shared_image_unavailable">Diese Actua-Version kann keine Bilder lesen. Gib die Buchung von Hand ein.</string>
+    <string name="scan_shared_image_unavailable">Diese Groschen-Version kann keine Bilder lesen. Gib die Buchung von Hand ein.</string>
     <string name="receipt_account_matched">Konto aus dem Screenshot: %1$s. Prüfe es vor dem Speichern.</string>
     <string name="receipt_account_no_match">Kein Konto passt zu „%1$s“. Prüfe das Konto vor dem Speichern.</string>
     <string name="receipt_account_several_accounts">Mehrere Konten passen zu „%1$s“. Prüfe das Konto vor dem Speichern.</string>
@@ -288,7 +288,7 @@
     <string name="receipt_account_notice_dismiss">Schließen</string>
     <string name="receipt_mappings_title">Zahlungskonten</string>
     <string name="receipt_mappings_settings_description">Wähle das Konto, wenn ein Zahlungs-Screenshot eine Bank, Karte oder einen Zahler nennt</string>
-    <string name="receipt_mappings_intro">Enthalten Zahler und Zahlungsart eines Zahlungs-Screenshots alle Wörter einer Zuordnung, schlägt Actua deren Konto vor. Die erste passende Zuordnung gilt. Ohne Treffer sucht Actua die Bank, das Wallet oder die Kartenziffern in deinen Kontonamen. Zuordnungen bleiben auf diesem Gerät.</string>
+    <string name="receipt_mappings_intro">Enthalten Zahler und Zahlungsart eines Zahlungs-Screenshots alle Wörter einer Zuordnung, schlägt Groschen deren Konto vor. Die erste passende Zuordnung gilt. Ohne Treffer sucht Groschen die Bank, das Wallet oder die Kartenziffern in deinen Kontonamen. Zuordnungen bleiben auf diesem Gerät.</string>
     <string name="receipt_mappings_empty">Noch keine Zuordnungen.</string>
     <string name="receipt_mapping_add">Zuordnung hinzufügen</string>
     <string name="receipt_mapping_edit">Zuordnung bearbeiten</string>
@@ -330,18 +330,18 @@
     <string name="receipt_photo_remove_message">Das Foto wird von diesem Smartphone gelöscht. Die Transaktion bleibt unverändert.</string>
     <string name="receipt_photo_keep_caption_folder">In deinem Belegfoto-Ordner gespeichert (%1$s). Die App-Sperre schützt es nicht.</string>
     <string name="receipt_photo_in_folder_caption">In deinem Belegfoto-Ordner. Die App-Sperre schützt es nicht.</string>
-    <string name="receipt_photo_folder_note">In dem von dir gewählten Belegfoto-Ordner außerhalb von Actua gespeichert. Actua synchronisiert oder sichert es nicht, aber alles, was diesen Ordner synchronisiert, kann es tun, und die App-Sperre schützt es nicht.</string>
+    <string name="receipt_photo_folder_note">In dem von dir gewählten Belegfoto-Ordner außerhalb von Groschen gespeichert. Groschen synchronisiert oder sichert es nicht, aber alles, was diesen Ordner synchronisiert, kann es tun, und die App-Sperre schützt es nicht.</string>
     <string name="receipt_photo_folder_unavailable_kept_private">Der Belegfoto-Ordner ist nicht verfügbar, daher wurde das Foto im privaten Speicher dieses Smartphones aufbewahrt.</string>
     <string name="receipt_photo_not_kept">Das Belegfoto konnte nicht gespeichert werden.</string>
     <string name="receipt_folder_group">Belegfotos</string>
     <string name="receipt_folder_title">Belegfoto-Ordner</string>
-    <string name="receipt_folder_private_caption">Fotos, die du mit einem gescannten Beleg behältst, bleiben im privaten Speicher von Actua auf diesem Smartphone. Wähle einen Ordner, um neue stattdessen dort zu speichern.</string>
+    <string name="receipt_folder_private_caption">Fotos, die du mit einem gescannten Beleg behältst, bleiben im privaten Speicher von Groschen auf diesem Smartphone. Wähle einen Ordner, um neue stattdessen dort zu speichern.</string>
     <string name="receipt_folder_chosen_caption">Neue Fotos werden in diesem Ordner gespeichert. Bereits gespeicherte Fotos bleiben, wo sie sind.</string>
     <string name="receipt_folder_unavailable_caption">Dieser Ordner ist nicht verfügbar (entfernt, nicht eingebunden oder nicht mehr erlaubt). Neue Fotos werden im privaten Speicher aufbewahrt, bis du wieder einen Ordner wählst.</string>
     <string name="receipt_folder_use_private">Privaten Speicher verwenden</string>
     <string name="receipt_folder_dialog_title">Belegfoto-Ordner wählen</string>
-    <string name="receipt_folder_dialog_message">Fotos in diesem Ordner liegen außerhalb von Actua. Die App-Sperre schützt sie nicht, andere Apps mit Zugriff auf den Ordner können sie sehen, und eine App, die den Ordner synchronisiert, etwa Nextcloud, kopiert sie. Actua nimmt zugängliche Fotos in verschlüsselte WebDAV-Sicherungen auf, wenn konfiguriert.</string>
-    <string name="receipt_folder_dialog_existing">Bereits gespeicherte Fotos bleiben, wo sie sind, und werden nicht verschoben. Wenn du später zum privaten Speicher zurückwechselst, werden im Ordner verbliebene Fotos in Actua nicht mehr angezeigt.</string>
+    <string name="receipt_folder_dialog_message">Fotos in diesem Ordner liegen außerhalb von Groschen. Die App-Sperre schützt sie nicht, andere Apps mit Zugriff auf den Ordner können sie sehen, und eine App, die den Ordner synchronisiert, etwa Nextcloud, kopiert sie. Groschen nimmt zugängliche Fotos in verschlüsselte WebDAV-Sicherungen auf, wenn konfiguriert.</string>
+    <string name="receipt_folder_dialog_existing">Bereits gespeicherte Fotos bleiben, wo sie sind, und werden nicht verschoben. Wenn du später zum privaten Speicher zurückwechselst, werden im Ordner verbliebene Fotos in Groschen nicht mehr angezeigt.</string>
     <string name="receipt_folder_choose">Ordner wählen</string>
     <string name="amount_clear_description">Betrag löschen</string>
     <string name="amount_undo_description">Löschen rückgängig machen</string>

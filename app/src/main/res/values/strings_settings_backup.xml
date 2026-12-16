@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="settings_backup_section">Settings backup</string>
-    <string name="settings_backup_description">Saves this phone\'s Actua settings, not your budget, in a password-protected file you can restore on another phone.</string>
+    <string name="settings_backup_description">Saves this phone\'s Groschen settings, not your budget, in a password-protected file you can restore on another phone.</string>
     <string name="settings_backup_export">Back up settings</string>
     <string name="settings_backup_restore">Restore settings</string>
     <string name="settings_backup_password">File password</string>
     <string name="settings_backup_include_login">Include server login</string>
     <string name="settings_backup_include_login_warning">Adds your server sign-in and budget keys to the file. Anyone with the file and its password can access your server and budget. Keep it somewhere safe.</string>
     <string name="settings_backup_exported">Settings backup saved.</string>
-    <string name="settings_backup_restore_summary">%1$d settings in %2$d groups will replace the ones on this phone. Your budget is not changed. Some changes appear after you reopen Actua.</string>
+    <string name="settings_backup_restore_summary">%1$d settings in %2$d groups will replace the ones on this phone. Your budget is not changed. Some changes appear after you reopen Groschen.</string>
     <string name="settings_backup_restore_login">Also restore server login</string>
     <string name="settings_backup_restored">Settings restored.</string>
     <string name="settings_backup_restored_signin">Settings restored. Sign in to your server to connect.</string>
     <string name="settings_backup_wrong_password">Wrong password or damaged file.</string>
-    <string name="settings_backup_invalid">This is not an Actua settings backup.</string>
-    <string name="settings_backup_newer">This settings backup was made by a newer version of Actua.</string>
+    <string name="settings_backup_invalid">This is not an Groschen settings backup.</string>
+    <string name="settings_backup_newer">This settings backup was made by a newer version of Groschen.</string>
 </resources>

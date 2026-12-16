@@ -107,9 +107,9 @@
     <string name="transaction_make_one_time_schedule_confirm">Make schedule</string>
     <string name="transactions_export_csv_filename">%1$s transactions.csv</string>
     <string name="transactions_export_shown_csv">Export shown transactions to CSV</string>
-    <string name="transactions_export_shown_csv_filename">Actua transactions.csv</string>
+    <string name="transactions_export_shown_csv_filename">Groschen transactions.csv</string>
     <string name="search_export_csv">Export all matching transactions to CSV</string>
-    <string name="search_export_csv_filename">Actua search results.csv</string>
+    <string name="search_export_csv_filename">Groschen search results.csv</string>
     <string name="transactions_reconcile">Reconcile</string>
     <string name="transactions_hide_reconciled">Hide reconciled transactions</string>
     <string name="transactions_show_balance_summary">Show current balance summary</string>
@@ -217,7 +217,7 @@
     <string name="reconcile_create_adjustment">Create adjustment transaction</string>
     <string name="reconcile_difference_explanation">The difference is not caused by an uncleared transaction. You can create an adjustment after checking your bank statement.</string>
     <string name="reconcile_create_adjustment_question">Create adjustment transaction?</string>
-    <string name="reconcile_adjustment_message">Actua will add a cleared, uncategorized transaction for %1$s so the balances match.</string>
+    <string name="reconcile_adjustment_message">Groschen will add a cleared, uncategorized transaction for %1$s so the balances match.</string>
     <string name="reconcile_create_adjustment_action">Create adjustment</string>
 
     <string name="location_nearby">Nearby</string>
@@ -229,8 +229,8 @@
     <string name="location_permission_not_granted_choose">Location permission was not granted. You can still choose a payee normally.</string>
     <string name="location_permission_not_granted_search">Location permission was not granted. You can still search normally.</string>
     <string name="location_use_question">Use your location?</string>
-    <string name="location_explanation_save">Actua uses a one-time foreground location to find nearby saved payees or save this payee’s location inside your Actual budget. It does not track location in the background or send it to another service.</string>
-    <string name="location_explanation_find">Actua uses a one-time foreground location to find nearby payees saved inside your Actual budget. It does not track location in the background or send it to another service.</string>
+    <string name="location_explanation_save">Groschen uses a one-time foreground location to find nearby saved payees or save this payee’s location inside your Actual budget. It does not track location in the background or send it to another service.</string>
+    <string name="location_explanation_find">Groschen uses a one-time foreground location to find nearby payees saved inside your Actual budget. It does not track location in the background or send it to another service.</string>
     <string name="location_find_failed">Could not determine nearby payees. You can still search normally.</string>
     <string name="location_find_payees">Find nearby payees</string>
     <string name="location_refresh_payees">Refresh nearby payees</string>
@@ -280,7 +280,7 @@
     <string name="scan_receipt_reading">Reading receipt…</string>
     <string name="scan_receipt_no_text">No text found on that image. Enter the transaction by hand.</string>
     <string name="scan_receipt_no_total">No total found. Enter the amount by hand.</string>
-    <string name="scan_shared_image_unavailable">This version of Actua can’t read images. Enter the transaction by hand.</string>
+    <string name="scan_shared_image_unavailable">This version of Groschen can’t read images. Enter the transaction by hand.</string>
     <string name="receipt_account_matched">Account from the screenshot: %1$s. Check it before saving.</string>
     <string name="receipt_account_no_match">No account matches “%1$s”. Check the account before saving.</string>
     <string name="receipt_account_several_accounts">Several accounts match “%1$s”. Check the account before saving.</string>
@@ -288,7 +288,7 @@
     <string name="receipt_account_notice_dismiss">Dismiss</string>
     <string name="receipt_mappings_title">Payment accounts</string>
     <string name="receipt_mappings_settings_description">Choose the account when a payment screenshot names a bank, card or payer</string>
-    <string name="receipt_mappings_intro">When a payment screenshot’s payer and payment method contain every word of a mapping, Actua suggests its account. The first matching mapping wins. Without a match, Actua looks for the bank, wallet or card digits in your account names. Mappings stay on this device.</string>
+    <string name="receipt_mappings_intro">When a payment screenshot’s payer and payment method contain every word of a mapping, Groschen suggests its account. The first matching mapping wins. Without a match, Groschen looks for the bank, wallet or card digits in your account names. Mappings stay on this device.</string>
     <string name="receipt_mappings_empty">No mappings yet.</string>
     <string name="receipt_mapping_add">Add mapping</string>
     <string name="receipt_mapping_edit">Edit mapping</string>
@@ -330,18 +330,18 @@
     <string name="receipt_photo_remove_message">The photo is deleted from this phone. The transaction is not changed.</string>
     <string name="receipt_photo_keep_caption_folder">Saved to your receipt photo folder (%1$s). The app lock does not protect it.</string>
     <string name="receipt_photo_in_folder_caption">In your receipt photo folder. The app lock does not protect it.</string>
-    <string name="receipt_photo_folder_note">Kept in the receipt photo folder you chose, outside Actua. Actua does not sync or back it up, but anything that syncs that folder may, and the app lock does not protect it.</string>
+    <string name="receipt_photo_folder_note">Kept in the receipt photo folder you chose, outside Groschen. Groschen does not sync or back it up, but anything that syncs that folder may, and the app lock does not protect it.</string>
     <string name="receipt_photo_folder_unavailable_kept_private">The receipt photo folder is not available, so the photo was kept in private storage on this phone.</string>
     <string name="receipt_photo_not_kept">The receipt photo could not be kept.</string>
     <string name="receipt_folder_group">Receipt photos</string>
     <string name="receipt_folder_title">Receipt photo folder</string>
-    <string name="receipt_folder_private_caption">Photos you keep with a scanned receipt stay in Actua\'s private storage on this phone. Choose a folder to keep new ones there instead.</string>
+    <string name="receipt_folder_private_caption">Photos you keep with a scanned receipt stay in Groschen\'s private storage on this phone. Choose a folder to keep new ones there instead.</string>
     <string name="receipt_folder_chosen_caption">New photos go to this folder. Photos already kept stay where they are.</string>
     <string name="receipt_folder_unavailable_caption">This folder is not available (removed, unmounted or no longer allowed). New photos are kept in private storage until you choose a folder again.</string>
     <string name="receipt_folder_use_private">Use private storage</string>
     <string name="receipt_folder_dialog_title">Choose a receipt photo folder</string>
-    <string name="receipt_folder_dialog_message">Photos in this folder are outside Actua. The app lock does not protect them, other apps with access to the folder can see them, and an app that syncs the folder, such as Nextcloud, will copy them. Actua includes accessible photos in encrypted WebDAV backups when configured.</string>
-    <string name="receipt_folder_dialog_existing">Photos you already kept stay where they are and are not moved. If you switch back to private storage later, photos left in the folder are no longer shown in Actua.</string>
+    <string name="receipt_folder_dialog_message">Photos in this folder are outside Groschen. The app lock does not protect them, other apps with access to the folder can see them, and an app that syncs the folder, such as Nextcloud, will copy them. Groschen includes accessible photos in encrypted WebDAV backups when configured.</string>
+    <string name="receipt_folder_dialog_existing">Photos you already kept stay where they are and are not moved. If you switch back to private storage later, photos left in the folder are no longer shown in Groschen.</string>
     <string name="receipt_folder_choose">Choose folder</string>
     <string name="amount_clear_description">Clear amount</string>
     <string name="amount_undo_description">Undo clear</string>

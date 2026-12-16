@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="app_name" translatable="false">Actua</string>
+    <string name="app_name" translatable="false">Groschen</string>
     <string name="widget_budget_snapshot">Budget snapshot</string>
     <string name="widget_favourite_categories">Favourite categories</string>
     <string name="widget_account_balances">Account balances</string>
@@ -10,7 +10,7 @@
     <string name="widget_expense_single">Expense</string>
     <string name="widget_income">+ Income</string>
     <string name="widget_transfer">⇄ Transfer</string>
-    <string name="widget_no_budget">Open Actua to select a budget</string>
+    <string name="widget_no_budget">Open Groschen to select a budget</string>
     <string name="widget_no_categories">No categories available</string>
     <string name="widget_no_accounts">No accounts available</string>
     <string name="widget_upcoming_schedules">Upcoming schedules</string>
@@ -21,7 +21,7 @@
     <string name="shortcut_add_transfer">Add transfer</string>
     <string name="shortcut_search">Search</string>
     <string name="shortcut_review_captured">Review captured</string>
-    <string name="shortcut_unavailable">Open Actua to use this action</string>
+    <string name="shortcut_unavailable">Open Groschen to use this action</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_language_english">English</string>

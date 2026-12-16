@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capture_patterns_title">Erfassungsregeln</string>
-    <string name="capture_patterns_help">Die erste passende Regel mit gültigen Feldern wird angewendet. Andernfalls verwendet Actua die integrierte Auswertung.</string>
+    <string name="capture_patterns_help">Die erste passende Regel mit gültigen Feldern wird angewendet. Andernfalls verwendet Groschen die integrierte Auswertung.</string>
     <string name="capture_pattern_add">Regel hinzufügen</string>
     <string name="capture_pattern_edit">Regel bearbeiten</string>
     <string name="capture_pattern_name">Regelname</string>

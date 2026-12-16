@@ -9,7 +9,7 @@
     <string name="widget_expense_single">Ausgabe</string>
     <string name="widget_income">+ Einnahme</string>
     <string name="widget_transfer">⇄ Überweisung</string>
-    <string name="widget_no_budget">Öffne Actua, um ein Budget auszuwählen</string>
+    <string name="widget_no_budget">Öffne Groschen, um ein Budget auszuwählen</string>
     <string name="widget_no_categories">Keine Kategorien verfügbar</string>
     <string name="widget_no_accounts">Keine Konten verfügbar</string>
     <string name="widget_upcoming_schedules">Anstehende Zeitpläne</string>
@@ -20,7 +20,7 @@
     <string name="shortcut_add_transfer">Überweisung hinzufügen</string>
     <string name="shortcut_search">Suchen</string>
     <string name="shortcut_review_captured">Erfasste prüfen</string>
-    <string name="shortcut_unavailable">Öffne Actua, um diese Aktion zu nutzen</string>
+    <string name="shortcut_unavailable">Öffne Groschen, um diese Aktion zu nutzen</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_language_system">Systemstandard</string>
     <string name="settings_language_english">Englisch</string>

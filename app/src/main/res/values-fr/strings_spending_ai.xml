@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spending_ai_title">Expliquer la variation des dépenses</string>
-    <string name="spending_ai_disclosure">Actua envoie les totaux et les montants par catégorie ci-dessous à %1$s. Les noms des catégories et les détails des transactions restent sur cet appareil.</string>
+    <string name="spending_ai_disclosure">Groschen envoie les totaux et les montants par catégorie ci-dessous à %1$s. Les noms des catégories et les détails des transactions restent sur cet appareil.</string>
     <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
     <string name="spending_ai_amounts_header">Montants par catégorie en %1$s · Période sélectionnée / Comparaison / Variation</string>
     <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>

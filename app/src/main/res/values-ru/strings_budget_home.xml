@@ -3,7 +3,7 @@
     <!-- Shared cross-screen strings, keyed as upstream PR #424 names them. -->
     <string name="common_cancel">Отмена</string>
     <string name="common_none">Нет</string>
-    <string name="common_search_actua">Поиск в Actua</string>
+    <string name="common_search_actua">Поиск в Groschen</string>
 
     <!-- Budget toolbar, month picker and display options. -->
     <string name="budget_choose_month">Выберите месяц</string>
@@ -255,7 +255,7 @@
     <string name="budget_targets_current">Все поддерживаемые цели уже актуальны.</string>
     <string name="budget_net_change">Чистое изменение</string>
     <string name="budget_group_goal">%1$s · Цель</string>
-    <string name="budget_unsupported_automations">Не применено, потому что эти категории используют типы автоматизации, которые Actua пока не может безопасно вычислить: %1$s.</string>
+    <string name="budget_unsupported_automations">Не применено, потому что эти категории используют типы автоматизации, которые Groschen пока не может безопасно вычислить: %1$s.</string>
     <string name="budget_passed_targets">Пропущено: у этих категорий только целевая дата, которая уже прошла. Удалите или обновите цель: %1$s.</string>
     <string name="budget_average_weeks_on">Среднее за последние %1$d нед., на каждый день: %2$s</string>
     <string name="budget_available_funds_limited">Доступные средства ограничены: %1$s. Автоматизации с более высоким приоритетом пополнены первыми.</string>

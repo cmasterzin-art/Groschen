@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capture_patterns_title">通知捕获规则</string>
-    <string name="capture_patterns_help">按顺序使用第一个匹配且字段有效的规则。如果没有符合条件的规则，Actua 会使用内置解析器。</string>
+    <string name="capture_patterns_help">按顺序使用第一个匹配且字段有效的规则。如果没有符合条件的规则，Groschen 会使用内置解析器。</string>
     <string name="capture_pattern_add">添加规则</string>
     <string name="capture_pattern_edit">编辑规则</string>
     <string name="capture_pattern_name">规则名称</string>

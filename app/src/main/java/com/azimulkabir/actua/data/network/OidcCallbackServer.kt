@@ -218,7 +218,7 @@ class OidcCallbackServer(
     }
 
     companion object {
-        private const val APP_RETURN_URL = "actua://oidc-complete"
+        private const val APP_RETURN_URL = "groschen://oidc-complete"
         private const val CLIENT_READ_TIMEOUT_MILLIS = 1_500
         private const val DEFAULT_TIMEOUT_MILLIS = 5 * 60 * 1000
     }

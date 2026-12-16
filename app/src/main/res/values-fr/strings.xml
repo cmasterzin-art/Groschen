@@ -9,7 +9,7 @@
     <string name="widget_expense_single">Dépense</string>
     <string name="widget_income">+ Revenu</string>
     <string name="widget_transfer">⇄ Virement</string>
-    <string name="widget_no_budget">Ouvrez Actua pour sélectionner un budget</string>
+    <string name="widget_no_budget">Ouvrez Groschen pour sélectionner un budget</string>
     <string name="widget_no_categories">Aucune catégorie disponible</string>
     <string name="widget_no_accounts">Aucun compte disponible</string>
     <string name="widget_upcoming_schedules">Échéances à venir</string>
@@ -20,7 +20,7 @@
     <string name="shortcut_add_transfer">Ajouter un virement</string>
     <string name="shortcut_search">Rechercher</string>
     <string name="shortcut_review_captured">Vérifier les opérations capturées</string>
-    <string name="shortcut_unavailable">Ouvrez Actua pour utiliser cette action</string>
+    <string name="shortcut_unavailable">Ouvrez Groschen pour utiliser cette action</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Langue du système</string>
     <string name="settings_language_english">Anglais</string>

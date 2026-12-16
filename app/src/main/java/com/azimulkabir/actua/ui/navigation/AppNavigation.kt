@@ -725,7 +725,7 @@ fun AppNavigation(
     }
     // Set by the support prompt's "See options"; Settings opens its Support page and clears it.
     var openSupportPage by settingsPreferenceState.openSupportPage
-    // Set by an actua://tag/<name> link; Settings opens that tag's transactions and clears it.
+    // Set by an groschen://tag/<name> link; Settings opens that tag's transactions and clears it.
     var openTagRequest by rememberSaveable { mutableStateOf<String?>(null) }
     fun openCapturedReview(fromImport: Boolean = false) {
         importNavigationState.openReview(fromImport) { detail = it }

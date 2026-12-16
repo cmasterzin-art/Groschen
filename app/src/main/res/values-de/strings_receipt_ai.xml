@@ -2,7 +2,7 @@
 <resources>
     <string name="receipt_ai_title">KI-Assistent</string>
     <string name="receipt_ai_settings_description">Eigenen API-Schlüssel oder kompatiblen lokalen Server verwenden</string>
-    <string name="receipt_ai_settings_summary">Actua zeigt vor jeder Anfrage, was gesendet wird. Dein Anbieter kann API-Gebühren berechnen. Beim Test wird nur eine Beispielanfrage gesendet.</string>
+    <string name="receipt_ai_settings_summary">Groschen zeigt vor jeder Anfrage, was gesendet wird. Dein Anbieter kann API-Gebühren berechnen. Beim Test wird nur eine Beispielanfrage gesendet.</string>
     <string name="receipt_ai_active">KI ist aktiviert</string>
     <string name="receipt_ai_inactive">KI ist ausgeschaltet</string>
     <string name="receipt_ai_base_url">API-Basis-URL</string>

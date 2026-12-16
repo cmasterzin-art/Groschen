@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="transaction_ai_draft_title">Entwurf aus Text</string>
-    <string name="transaction_ai_draft_disclosure">Actua sendet deine Beschreibung und das Bezugsdatum (%2$s) an %1$s.</string>
+    <string name="transaction_ai_draft_disclosure">Groschen sendet deine Beschreibung und das Bezugsdatum (%2$s) an %1$s.</string>
     <string name="transaction_ai_draft_config_unavailable">Der KI-Anbieter ist nicht verfügbar. Prüfe die Einstellungen unter KI-Assistent.</string>
     <string name="transaction_ai_draft_description">Transaktionsbeschreibung</string>
     <string name="transaction_ai_draft_example">Am Samstag 42,50 € bei Costco mit Visa bezahlt</string>

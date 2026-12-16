@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capture_patterns_title">Правила захвата</string>
-    <string name="capture_patterns_help">Применяется первое подходящее правило с корректными полями. Если такого правила нет, Actua использует встроенный анализатор.</string>
+    <string name="capture_patterns_help">Применяется первое подходящее правило с корректными полями. Если такого правила нет, Groschen использует встроенный анализатор.</string>
     <string name="capture_pattern_add">Добавить правило</string>
     <string name="capture_pattern_edit">Изменить правило</string>
     <string name="capture_pattern_name">Название правила</string>

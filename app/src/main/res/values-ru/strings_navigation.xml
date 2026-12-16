@@ -172,7 +172,7 @@
     <string name="navigation_restore_from_google_drive">Восстановить из Google Диска</string>
     <string name="navigation_gdrive_restore_failed">Не удалось восстановить резервную копию из Google Диска.</string>
     <string name="navigation_loading_backups">Загрузка резервных копий…</string>
-    <string name="navigation_no_gdrive_backups">В вашем Google Диске не найдено резервных копий Actua.</string>
+    <string name="navigation_no_gdrive_backups">В вашем Google Диске не найдено резервных копий Groschen.</string>
     <string name="navigation_encrypted_suffix"> • Зашифровано</string>
     <string name="navigation_enter_backup_password">Введите пароль резервной копии</string>
     <string name="navigation_backup_password_message">Эта резервная копия защищена клиентским шифрованием AES-256-GCM. Введите пароль резервной копии или ключ восстановления, чтобы восстановить её.</string>
@@ -201,7 +201,7 @@
     <string name="navigation_unopened_budget_banner">Не удалось открыть «%1$s». Бюджет сохранён на этом устройстве. Нажмите, чтобы увидеть варианты.</string>
     <string name="navigation_unopened_budget_title">Не удалось открыть «%1$s»</string>
     <string name="navigation_unopened_budget_message">Этот бюджет, его локальные резервные копии и все несинхронизированные изменения сохранены на этом устройстве. Проблема может быть временной, например пока идёт синхронизация или на устройстве мало места.</string>
-    <string name="navigation_unopened_budget_unsynced_unknown">Actua не может определить, есть ли в этом бюджете изменения, не синхронизированные с сервером.</string>
+    <string name="navigation_unopened_budget_unsynced_unknown">Groschen не может определить, есть ли в этом бюджете изменения, не синхронизированные с сервером.</string>
     <string name="navigation_unopened_budget_local_only">Этот бюджет есть только на этом устройстве.</string>
     <string name="navigation_unopened_budget_try_again">Повторить</string>
     <string name="navigation_unopened_budget_redownload">Скачать заново с сервера</string>
@@ -210,7 +210,7 @@
     <string name="navigation_unopened_budget_not_now">Не сейчас</string>
     <string name="navigation_unopened_budget_cancel">Отмена</string>
     <string name="navigation_unopened_budget_redownload_title">Скачать «%1$s» заново?</string>
-    <string name="navigation_unopened_budget_redownload_message">Копия на этом устройстве будет заменена копией с сервера. Actua сначала создаёт резервную копию текущей и ничего не меняет, если создать её не удалось. Несинхронизированных изменений в новой копии не будет, но они останутся в этой резервной копии.</string>
+    <string name="navigation_unopened_budget_redownload_message">Копия на этом устройстве будет заменена копией с сервера. Groschen сначала создаёт резервную копию текущей и ничего не меняет, если создать её не удалось. Несинхронизированных изменений в новой копии не будет, но они останутся в этой резервной копии.</string>
     <string name="navigation_unopened_budget_redownload_confirm">Скачать заново</string>
     <string name="navigation_unopened_budget_redownload_done">«%1$s» скачан заново. Предыдущая копия находится в его резервных копиях.</string>
     <string name="navigation_unopened_budget_redownload_failed">Не удалось скачать этот бюджет заново. Ничего не изменено.</string>

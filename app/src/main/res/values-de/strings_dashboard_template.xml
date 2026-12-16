@@ -6,7 +6,7 @@
     <string name="report_dashboard_exported">Dashboard exportiert</string>
     <string name="report_dashboard_export_failed">Dashboard konnte nicht exportiert werden</string>
     <string name="report_dashboard_imported">Dashboard zum Dashboard-Menü hinzugefügt</string>
-    <string name="report_dashboard_import_failed">Diese Datei ist keine gültige Actua-Dashboard-Vorlage</string>
+    <string name="report_dashboard_import_failed">Diese Datei ist keine gültige Groschen-Dashboard-Vorlage</string>
     <plurals name="report_dashboard_unmatched">
         <item quantity="one">Dashboard hinzugefügt. %d Filter oder Verweis konnte nicht zugeordnet werden. Prüfe die importierten Karten.</item>
         <item quantity="other">Dashboard hinzugefügt. %d Filter oder Verweise konnten nicht zugeordnet werden. Prüfe die importierten Karten.</item>

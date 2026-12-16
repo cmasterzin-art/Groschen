@@ -168,7 +168,7 @@
     <!-- Schedule editor. -->
     <string name="fs_edit_schedule_title">Editar agendamento</string>
     <string name="fs_save">Salvar</string>
-    <string name="fs_unreadable_repeat">Este agendamento usa um padrão de repetição que o Actua não consegue ler. Edite-o no Actual para evitar substituir esse padrão.</string>
+    <string name="fs_unreadable_repeat">Este agendamento usa um padrão de repetição que o Groschen não consegue ler. Edite-o no Actual para evitar substituir esse padrão.</string>
     <string name="fs_custom_rule_preserved">Condições extras de regras criadas no Actual serão preservadas.</string>
     <string name="fs_schedule_name">Nome do agendamento</string>
     <string name="fs_payee_optional">Beneficiário (opcional)</string>
@@ -193,7 +193,7 @@
     <string name="fs_none">Nenhum</string>
     <string name="fs_choose_account">Escolha uma conta</string>
     <string name="fs_automatically_add_transaction">Adicionar transação automaticamente</string>
-    <string name="fs_automatically_add_description">Criá-la quando o Actua sincronizar na data agendada ou depois dela.</string>
+    <string name="fs_automatically_add_description">Criá-la quando o Groschen sincronizar na data agendada ou depois dela.</string>
     <string name="fs_upcoming_window">Duração futura</string>
     <string name="fs_linked_transactions">Transações vinculadas</string>
     <string name="fs_no_linked_transactions">Ainda não há transações vinculadas.</string>
@@ -426,11 +426,11 @@
     <string name="fs_provider_enable_banking" translatable="false">Enable Banking</string>
     <string name="fs_provider_pluggyai" translatable="false">Pluggy.ai</string>
     <string name="fs_provider_akahu" translatable="false">Akahu</string>
-    <string name="fs_pluggyai_note">Pluggy.ai (América Latina). Informe o ID e o segredo do cliente Pluggy e os IDs dos itens dos bancos conectados, separados por vírgulas. O servidor os guarda; o Actua não guarda nada.</string>
+    <string name="fs_pluggyai_note">Pluggy.ai (América Latina). Informe o ID e o segredo do cliente Pluggy e os IDs dos itens dos bancos conectados, separados por vírgulas. O servidor os guarda; o Groschen não guarda nada.</string>
     <string name="fs_pluggyai_client_id">ID do cliente</string>
     <string name="fs_pluggyai_client_secret">Segredo do cliente</string>
     <string name="fs_pluggyai_item_ids">IDs dos itens (separados por vírgula)</string>
-    <string name="fs_akahu_note">Akahu (Nova Zelândia). Informe seu token de usuário e o token do app do Akahu em my.akahu.nz. O servidor os guarda; o Actua não guarda nada.</string>
+    <string name="fs_akahu_note">Akahu (Nova Zelândia). Informe seu token de usuário e o token do app do Akahu em my.akahu.nz. O servidor os guarda; o Groschen não guarda nada.</string>
     <string name="fs_akahu_user_token">Token de usuário</string>
     <string name="fs_akahu_app_token">Token do app</string>
     <string name="fs_sync_settings">Configurações de sincronização</string>

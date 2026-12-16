@@ -2,13 +2,13 @@
 <resources>
     <string name="notification_listener_label">Импорт банковских транзакций</string>
     <string name="disconnect_reset_title">Отключиться и сбросить?</string>
-    <string name="disconnect_reset_message">Actua синхронизирует каждый загруженный бюджет с сервера, а затем удалит с этого устройства загруженные бюджеты с сервера, локальные резервные копии, ключи шифрования и данные подключения. Ваши бюджеты на сервере Actual не будут удалены. Настройки отображения устройства и локальный демо-бюджет сохранятся.</string>
+    <string name="disconnect_reset_message">Groschen синхронизирует каждый загруженный бюджет с сервера, а затем удалит с этого устройства загруженные бюджеты с сервера, локальные резервные копии, ключи шифрования и данные подключения. Ваши бюджеты на сервере Actual не будут удалены. Настройки отображения устройства и локальный демо-бюджет сохранятся.</string>
     <string name="disconnect_reset_action">Отключиться и сбросить</string>
     <string name="widget_action_cancel">Отмена</string>
     <string name="disconnect_syncing_title">Синхронизация перед отключением</string>
-    <string name="disconnect_syncing_message">Сохранение последних изменений Actual и Actua из каждого загруженного бюджета с сервера перед удалением локальных данных.</string>
+    <string name="disconnect_syncing_message">Сохранение последних изменений Actual и Groschen из каждого загруженного бюджета с сервера перед удалением локальных данных.</string>
     <string name="disconnect_sync_failed_title">Не удалось синхронизировать последние изменения</string>
-    <string name="disconnect_sync_failed_message">Actua не удалила никаких локальных данных бюджета. Отключение в любом случае может безвозвратно отбросить изменения, которые не дошли до вашего сервера Actual.</string>
+    <string name="disconnect_sync_failed_message">Groschen не удалила никаких локальных данных бюджета. Отключение в любом случае может безвозвратно отбросить изменения, которые не дошли до вашего сервера Actual.</string>
     <string name="disconnect_anyway">Всё равно отключиться</string>
     <string name="disconnect_try_again">Повторить</string>
     <string name="disconnect_error_sync_failed">Не удалось синхронизировать.</string>
@@ -16,7 +16,7 @@
     <string name="disconnect_error_missing_server_identity">У «%1$s» нет идентификатора сервера, и его нельзя безопасно удалить после синхронизации.</string>
     <string name="disconnect_error_not_configured">«%1$s» не настроен для синхронизации с сервером.</string>
     <string name="disconnect_error_encryption_locked">«%1$s» зашифрован и заблокирован. Разблокируйте его перед отключением или отключитесь в любом случае.</string>
-    <string name="disconnect_error_reset_failed">Не удалось сбросить локальные данные Actua.</string>
+    <string name="disconnect_error_reset_failed">Не удалось сбросить локальные данные Groschen.</string>
 
     <string name="widget_off_budget">Вне бюджета</string>
     <string name="widget_add">Добавить виджет</string>

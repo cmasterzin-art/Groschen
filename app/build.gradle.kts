@@ -10,10 +10,10 @@ composeCompiler {
     reportsDestination = composeMetricsDir
 }
 
-val releaseKeystorePath = providers.environmentVariable("ACTUA_KEYSTORE_PATH").orNull
-val releaseStorePassword = providers.environmentVariable("ACTUA_KEYSTORE_PASSWORD").orNull
-val releaseKeyAlias = providers.environmentVariable("ACTUA_KEY_ALIAS").orNull
-val releaseKeyPassword = providers.environmentVariable("ACTUA_KEY_PASSWORD").orNull
+val releaseKeystorePath = providers.environmentVariable("GROSCHEN_KEYSTORE_PATH").orNull
+val releaseStorePassword = providers.environmentVariable("GROSCHEN_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("GROSCHEN_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("GROSCHEN_KEY_PASSWORD").orNull
 
 android {
     namespace = "com.azimulkabir.actua"
@@ -22,21 +22,13 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.azimulkabir.actua"
+        applicationId = "io.github.cmasterzinart.groschen"
         minSdk = 28
         targetSdk = 37
-        versionCode = 90
-        versionName = "3.2.1"
+        versionCode = 1
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    // One distribution: the Google Play build, also published on GitHub as Actua-v<version>.apk.
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("playstore") {
-            dimension = "distribution"
-        }
     }
 
     signingConfigs {
@@ -55,7 +47,7 @@ android {
     }
 
     buildTypes {
-        // Installs next to the Google Play build (same ID, different signing key) instead of failing to update it.
+        // Installs next to a release build instead of over it.
         debug {
             applicationIdSuffix = ".debug"
         }
@@ -96,50 +88,12 @@ android {
     }
 }
 
-// The in-app "What's new" card shows the release's Google Play text, so the build copies each language's
-// fastlane/metadata/android/<play-language>/changelogs/<versionCode>.txt into the app's assets as
-// whatsnew/<app-language>.txt (see WhatsNewNotes). English is required; a missing translation falls back to it.
-abstract class BundleWhatsNewTask : DefaultTask() {
-    @get:Input abstract val versionCode: Property<Int>
-    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val metadataDir: DirectoryProperty
-    @get:OutputDirectory abstract val outputDir: DirectoryProperty
-
-    @TaskAction
-    fun bundle() {
-        val out = outputDir.get().asFile.resolve("whatsnew")
-        out.deleteRecursively()
-        out.mkdirs()
-        val languages = mapOf(
-            "en-US" to "en", "en-CA" to "en-CA", "pt-BR" to "pt-BR", "es-ES" to "es", "fr-FR" to "fr", "de-DE" to "de",
-            "it-IT" to "it", "ja-JP" to "ja", "ru-RU" to "ru", "zh-CN" to "zh-CN",
-        )
-        languages.forEach { (playLanguage, appLanguage) ->
-            val notes = metadataDir.get().asFile.resolve("$playLanguage/changelogs/${versionCode.get()}.txt")
-            if (notes.isFile) {
-                notes.copyTo(out.resolve("$appLanguage.txt"), overwrite = true)
-            } else if (playLanguage == "en-US") {
-                throw GradleException("Missing $notes: add this release's \"What's new\" text (see .github/MAINTAINER_NOTES.md)")
-            }
-        }
-    }
-}
-
-androidComponents {
-    onVariants { variant ->
-        val bundleWhatsNew = tasks.register<BundleWhatsNewTask>("bundleWhatsNew${variant.name.replaceFirstChar { it.uppercase() }}") {
-            versionCode.set(android.defaultConfig.versionCode)
-            metadataDir.set(rootProject.layout.projectDirectory.dir("fastlane/metadata/android"))
-        }
-        variant.sources.assets?.addGeneratedSourceDirectory(bundleWhatsNew, BundleWhatsNewTask::outputDir)
-    }
-}
-
 // The benchmark build is installed next to the real app, never over it: same application ID and signing
 // would either fail to install or need an uninstall that deletes the real app's data. :macrobenchmark
 // targets this ID (see its DemoBudgetJourneys.kt).
 androidComponents {
     onVariants(selector().withBuildType("benchmarkRelease")) { variant ->
-        variant.applicationId.set("com.azimulkabir.actua.benchmark")
+        variant.applicationId.set("io.github.cmasterzinart.groschen.benchmark")
     }
 }
 
@@ -199,16 +153,16 @@ dependencies {
     // WebDAV backups need PROPFIND, MKCOL and MOVE, which HttpURLConnection rejects.
     implementation(libs.okhttp)
     implementation(libs.re2j)
-    add("playstoreImplementation", libs.android.billing.ktx)
-    // Google's in-app review sheet for the one-time rating request; playstore only.
-    add("playstoreImplementation", libs.play.review.ktx)
+    // Removed in Part 1, task 4 (billing and in-app review go away with their code).
+    implementation(libs.android.billing.ktx)
+    implementation(libs.play.review.ktx)
     // On-device receipt text recognition (bundled models for Latin, Chinese, Japanese, Korean and Devanagari
-    // scripts; nothing is sent anywhere); playstore only.
-    add("playstoreImplementation", libs.mlkit.text.recognition)
-    add("playstoreImplementation", libs.mlkit.text.recognition.chinese)
-    add("playstoreImplementation", libs.mlkit.text.recognition.devanagari)
-    add("playstoreImplementation", libs.mlkit.text.recognition.japanese)
-    add("playstoreImplementation", libs.mlkit.text.recognition.korean)
+    // scripts; nothing is sent anywhere).
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition.chinese)
+    implementation(libs.mlkit.text.recognition.devanagari)
+    implementation(libs.mlkit.text.recognition.japanese)
+    implementation(libs.mlkit.text.recognition.korean)
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     // Real org.json impl for JVM unit tests — the Android stub jar throws on use.

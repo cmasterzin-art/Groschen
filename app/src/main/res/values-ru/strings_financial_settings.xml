@@ -207,7 +207,7 @@
     <!-- Schedule editor. -->
     <string name="fs_edit_schedule_title">Изменение расписания</string>
     <string name="fs_save">Сохранить</string>
-    <string name="fs_unreadable_repeat">Это расписание использует шаблон повторения, который Actua не может прочитать. Изменяйте его в Actual, чтобы не заменить этот шаблон.</string>
+    <string name="fs_unreadable_repeat">Это расписание использует шаблон повторения, который Groschen не может прочитать. Изменяйте его в Actual, чтобы не заменить этот шаблон.</string>
     <string name="fs_custom_rule_preserved">Дополнительные условия правила, созданные в Actual, будут сохранены.</string>
     <string name="fs_schedule_name">Название расписания</string>
     <string name="fs_payee_optional">Получатель (необязательно)</string>
@@ -232,7 +232,7 @@
     <string name="fs_none">Нет</string>
     <string name="fs_choose_account">Выберите счёт</string>
     <string name="fs_automatically_add_transaction">Добавлять транзакцию автоматически</string>
-    <string name="fs_automatically_add_description">Создавать её, когда Actua синхронизируется в запланированную дату или позже.</string>
+    <string name="fs_automatically_add_description">Создавать её, когда Groschen синхронизируется в запланированную дату или позже.</string>
     <string name="fs_upcoming_window">Окно ближайших</string>
     <string name="fs_linked_transactions">Связанные транзакции</string>
     <string name="fs_no_linked_transactions">Связанных транзакций пока нет.</string>
@@ -531,11 +531,11 @@
     <string name="fs_bank_sync_on_open">Синхронизировать банки при открытии</string>
     <string name="fs_bank_sync_on_open_desc">Загружать новые банковские операции при открытии, не чаще раза в 30 минут для счёта.</string>
     <string name="fs_bank_sync_providers">Провайдеры</string>
-    <string name="fs_pluggyai_note">Pluggy.ai (Латинская Америка). Введите идентификатор клиента и секрет Pluggy, а также идентификаторы элементов подключённых банков через запятую. Они хранятся на сервере; Actua ничего не сохраняет.</string>
+    <string name="fs_pluggyai_note">Pluggy.ai (Латинская Америка). Введите идентификатор клиента и секрет Pluggy, а также идентификаторы элементов подключённых банков через запятую. Они хранятся на сервере; Groschen ничего не сохраняет.</string>
     <string name="fs_pluggyai_client_id">Идентификатор клиента</string>
     <string name="fs_pluggyai_client_secret">Секрет клиента</string>
     <string name="fs_pluggyai_item_ids">Идентификаторы элементов (через запятую)</string>
-    <string name="fs_akahu_note">Akahu (Новая Зеландия). Введите пользовательский токен и токен приложения Akahu с my.akahu.nz. Они хранятся на сервере; Actua ничего не сохраняет.</string>
+    <string name="fs_akahu_note">Akahu (Новая Зеландия). Введите пользовательский токен и токен приложения Akahu с my.akahu.nz. Они хранятся на сервере; Groschen ничего не сохраняет.</string>
     <string name="fs_akahu_user_token">Пользовательский токен</string>
     <string name="fs_akahu_app_token">Токен приложения</string>
     <string name="fs_sync_settings">Настройки синхронизации</string>

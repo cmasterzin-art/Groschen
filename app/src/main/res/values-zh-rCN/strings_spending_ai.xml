@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spending_ai_title">解释支出变化</string>
-    <string name="spending_ai_disclosure">Actua 会将下方的总额和各分类金额发送至 %1$s。分类名称和交易明细保留在此设备上。</string>
+    <string name="spending_ai_disclosure">Groschen 会将下方的总额和各分类金额发送至 %1$s。分类名称和交易明细保留在此设备上。</string>
     <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
     <string name="spending_ai_amounts_header">分类金额（%1$s）· 所选期间 / 对比期间 / 变化</string>
     <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>

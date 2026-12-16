@@ -2,13 +2,13 @@
 <resources>
     <string name="notification_listener_label">Importação de transações bancárias</string>
     <string name="disconnect_reset_title">Desconectar e redefinir?</string>
-    <string name="disconnect_reset_message">O Actua sincronizará todos os orçamentos do servidor baixados e depois removerá deste dispositivo os orçamentos do servidor baixados, as cópias de segurança locais, as chaves de criptografia e os dados de conexão. Seus orçamentos no servidor Actual não serão excluídos. As configurações de exibição do dispositivo e o orçamento de demonstração local serão mantidos.</string>
+    <string name="disconnect_reset_message">O Groschen sincronizará todos os orçamentos do servidor baixados e depois removerá deste dispositivo os orçamentos do servidor baixados, as cópias de segurança locais, as chaves de criptografia e os dados de conexão. Seus orçamentos no servidor Actual não serão excluídos. As configurações de exibição do dispositivo e o orçamento de demonstração local serão mantidos.</string>
     <string name="disconnect_reset_action">Desconectar e redefinir</string>
     <string name="widget_action_cancel">Cancelar</string>
     <string name="disconnect_syncing_title">Sincronizando antes de desconectar</string>
-    <string name="disconnect_syncing_message">Salvando as alterações mais recentes do Actual e do Actua de todos os orçamentos do servidor baixados antes da remoção dos dados locais.</string>
+    <string name="disconnect_syncing_message">Salvando as alterações mais recentes do Actual e do Groschen de todos os orçamentos do servidor baixados antes da remoção dos dados locais.</string>
     <string name="disconnect_sync_failed_title">Não foi possível sincronizar as alterações mais recentes</string>
-    <string name="disconnect_sync_failed_message">O Actua não removeu nenhum dado local de orçamento. Desconectar mesmo assim pode descartar permanentemente alterações que ainda não chegaram ao seu servidor Actual.</string>
+    <string name="disconnect_sync_failed_message">O Groschen não removeu nenhum dado local de orçamento. Desconectar mesmo assim pode descartar permanentemente alterações que ainda não chegaram ao seu servidor Actual.</string>
     <string name="disconnect_anyway">Desconectar mesmo assim</string>
     <string name="disconnect_try_again">Tente novamente</string>
     <string name="disconnect_error_sync_failed">A sincronização falhou.</string>
@@ -16,7 +16,7 @@
     <string name="disconnect_error_missing_server_identity">%1$s não tem identidade de servidor e não pode ser removido com segurança após a sincronização.</string>
     <string name="disconnect_error_not_configured">%1$s não está configurado para sincronização com o servidor.</string>
     <string name="disconnect_error_encryption_locked">%1$s está criptografado e bloqueado. Desbloqueie-o antes de desconectar ou desconecte mesmo assim.</string>
-    <string name="disconnect_error_reset_failed">Não foi possível redefinir os dados locais do Actua.</string>
+    <string name="disconnect_error_reset_failed">Não foi possível redefinir os dados locais do Groschen.</string>
 
     <string name="widget_off_budget">Fora do orçamento</string>
     <string name="widget_add">Adicionar widget</string>

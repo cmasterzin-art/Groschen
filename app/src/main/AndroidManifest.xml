@@ -13,6 +13,7 @@
         android:usesPermissionFlags="onlyForLocationButton" />
     <uses-permission android:name="android.permission.USE_LOCATION_BUTTON" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="com.android.vending.BILLING" />
 
     <uses-feature
         android:name="android.hardware.location"
@@ -146,7 +147,7 @@
 
                 <data
                     android:host="oidc-complete"
-                    android:scheme="actua" />
+                    android:scheme="groschen" />
             </intent-filter>
             <!-- The page a bank sync server ends on after a bank is authorized opens this Actual address to
                  return to the app (upstream #9599). It carries no data. If Actual itself is installed too,
@@ -161,15 +162,15 @@
                     android:host="localhost"
                     android:scheme="actualbudget" />
             </intent-filter>
-            <!-- Deep links that only open a list: actua://uncategorized and actua://tag/<name>. -->
+            <!-- Deep links that only open a list: groschen://uncategorized and groschen://tag/<name>. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="actua" android:host="uncategorized" />
-                <data android:scheme="actua" android:host="tag" />
+                <data android:scheme="groschen" android:host="uncategorized" />
+                <data android:scheme="groschen" android:host="tag" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -314,6 +315,439 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_report_card_info" />
         </receiver>
+        <!-- The launcher entry is one alias per app icon (#1542). Exactly one is enabled; choosing
+             an icon in Settings enables its alias before disabling the previous one. -->
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherDark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_dark"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_dark"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherMono"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_mono"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_mono"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_light"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_light"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_teal"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_teal"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_amber"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_amber"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherRose"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_rose"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_rose"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherForest"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_forest"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_forest"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherOcean"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_ocean"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_ocean"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherLatte"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_latte"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_latte"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherMocha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_mocha"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_mocha"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherGradient"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_gradient"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_gradient"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherMidnight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_midnight"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_midnight"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherPaper"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_paper"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_paper"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassic"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicDark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_dark"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_dark"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicMono"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_mono"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_mono"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_light"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_light"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_teal"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_teal"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_amber"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_amber"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicRose"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_rose"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_rose"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicForest"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_forest"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_forest"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicOcean"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_ocean"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_ocean"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicLatte"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_latte"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_latte"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicMocha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_mocha"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_mocha"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicGradient"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_gradient"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_gradient"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicMidnight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_midnight"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_midnight"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherClassicPaper"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/actua_launcher_classic_paper"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/actua_launcher_classic_paper"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <!-- Lets the camera app write one receipt photo to the cache; the photo is deleted once it has been read. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.receipts"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/receipt_paths" />
+        </provider>
     </application>
 
 </manifest>

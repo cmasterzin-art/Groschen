@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capture_patterns_title">Regole di acquisizione</string>
-    <string name="capture_patterns_help">Viene usata la prima regola corrispondente con campi validi. In caso contrario, Actua usa il parser integrato.</string>
+    <string name="capture_patterns_help">Viene usata la prima regola corrispondente con campi validi. In caso contrario, Groschen usa il parser integrato.</string>
     <string name="capture_pattern_add">Aggiungi regola</string>
     <string name="capture_pattern_edit">Modifica regola</string>
     <string name="capture_pattern_name">Nome della regola</string>

@@ -109,9 +109,9 @@
     <string name="transaction_make_one_time_schedule_confirm">Создать расписание</string>
     <string name="transactions_export_csv_filename">Транзакции %1$s.csv</string>
     <string name="transactions_export_shown_csv">Экспортировать показанные транзакции в CSV</string>
-    <string name="transactions_export_shown_csv_filename">Транзакции Actua.csv</string>
+    <string name="transactions_export_shown_csv_filename">Транзакции Groschen.csv</string>
     <string name="search_export_csv">Экспортировать все подходящие транзакции в CSV</string>
-    <string name="search_export_csv_filename">Результаты поиска Actua.csv</string>
+    <string name="search_export_csv_filename">Результаты поиска Groschen.csv</string>
     <string name="transactions_reconcile">Сверить</string>
     <string name="transactions_hide_reconciled">Скрыть сверенные транзакции</string>
     <string name="transactions_show_balance_summary">Показать сводку текущего остатка</string>
@@ -227,7 +227,7 @@
     <string name="reconcile_create_adjustment">Создать корректирующую транзакцию</string>
     <string name="reconcile_difference_explanation">Разница вызвана не непроведённой транзакцией. Вы можете создать корректировку после проверки банковской выписки.</string>
     <string name="reconcile_create_adjustment_question">Создать корректирующую транзакцию?</string>
-    <string name="reconcile_adjustment_message">Actua добавит проведённую транзакцию без категории на сумму %1$s, чтобы остатки совпали.</string>
+    <string name="reconcile_adjustment_message">Groschen добавит проведённую транзакцию без категории на сумму %1$s, чтобы остатки совпали.</string>
     <string name="reconcile_create_adjustment_action">Создать корректировку</string>
 
     <string name="location_nearby">Поблизости</string>
@@ -239,8 +239,8 @@
     <string name="location_permission_not_granted_choose">Разрешение на доступ к местоположению не предоставлено. Вы по-прежнему можете выбрать получателя обычным способом.</string>
     <string name="location_permission_not_granted_search">Разрешение на доступ к местоположению не предоставлено. Вы по-прежнему можете искать обычным способом.</string>
     <string name="location_use_question">Использовать ваше местоположение?</string>
-    <string name="location_explanation_save">Actua использует однократное определение местоположения на переднем плане, чтобы найти ближайших сохранённых получателей или сохранить место этого получателя в вашем бюджете Actual. Она не отслеживает местоположение в фоне и не передаёт его другим службам.</string>
-    <string name="location_explanation_find">Actua использует однократное определение местоположения на переднем плане, чтобы найти ближайших получателей, сохранённых в вашем бюджете Actual. Она не отслеживает местоположение в фоне и не передаёт его другим службам.</string>
+    <string name="location_explanation_save">Groschen использует однократное определение местоположения на переднем плане, чтобы найти ближайших сохранённых получателей или сохранить место этого получателя в вашем бюджете Actual. Она не отслеживает местоположение в фоне и не передаёт его другим службам.</string>
+    <string name="location_explanation_find">Groschen использует однократное определение местоположения на переднем плане, чтобы найти ближайших получателей, сохранённых в вашем бюджете Actual. Она не отслеживает местоположение в фоне и не передаёт его другим службам.</string>
     <string name="location_find_failed">Не удалось определить ближайших получателей. Вы по-прежнему можете искать обычным способом.</string>
     <string name="location_find_payees">Найти ближайших получателей</string>
     <string name="location_refresh_payees">Обновить ближайших получателей</string>
@@ -290,7 +290,7 @@
     <string name="scan_receipt_reading">Распознавание чека…</string>
     <string name="scan_receipt_no_text">На этом изображении не найден текст. Введите транзакцию вручную.</string>
     <string name="scan_receipt_no_total">Итог не найден. Введите сумму вручную.</string>
-    <string name="scan_shared_image_unavailable">Эта версия Actua не умеет читать изображения. Введите операцию вручную.</string>
+    <string name="scan_shared_image_unavailable">Эта версия Groschen не умеет читать изображения. Введите операцию вручную.</string>
     <string name="receipt_account_matched">Счёт по скриншоту: %1$s. Проверьте его перед сохранением.</string>
     <string name="receipt_account_no_match">Ни один счёт не подходит к «%1$s». Проверьте счёт перед сохранением.</string>
     <string name="receipt_account_several_accounts">К «%1$s» подходят несколько счетов. Проверьте счёт перед сохранением.</string>
@@ -298,7 +298,7 @@
     <string name="receipt_account_notice_dismiss">Закрыть</string>
     <string name="receipt_mappings_title">Платёжные счета</string>
     <string name="receipt_mappings_settings_description">Выбор счёта, когда на скриншоте платежа указан банк, карта или плательщик</string>
-    <string name="receipt_mappings_intro">Если плательщик и способ оплаты на скриншоте содержат все слова сопоставления, Actua предложит его счёт. Срабатывает первое подходящее сопоставление. Иначе Actua ищет банк, кошелёк или цифры карты в названиях счетов. Сопоставления хранятся на этом устройстве.</string>
+    <string name="receipt_mappings_intro">Если плательщик и способ оплаты на скриншоте содержат все слова сопоставления, Groschen предложит его счёт. Срабатывает первое подходящее сопоставление. Иначе Groschen ищет банк, кошелёк или цифры карты в названиях счетов. Сопоставления хранятся на этом устройстве.</string>
     <string name="receipt_mappings_empty">Сопоставлений пока нет.</string>
     <string name="receipt_mapping_add">Добавить сопоставление</string>
     <string name="receipt_mapping_edit">Изменить сопоставление</string>
@@ -342,18 +342,18 @@
     <string name="receipt_photo_remove_message">Фото будет удалено с этого телефона. Транзакция не изменится.</string>
     <string name="receipt_photo_keep_caption_folder">Сохранено в папку фото чеков (%1$s). Блокировка приложения её не защищает.</string>
     <string name="receipt_photo_in_folder_caption">В папке фото чеков. Блокировка приложения её не защищает.</string>
-    <string name="receipt_photo_folder_note">Хранится в выбранной вами папке фото чеков за пределами Actua. Actua не синхронизирует и не копирует его, но это может сделать любое приложение, синхронизирующее эту папку, а блокировка приложения её не защищает.</string>
+    <string name="receipt_photo_folder_note">Хранится в выбранной вами папке фото чеков за пределами Groschen. Groschen не синхронизирует и не копирует его, но это может сделать любое приложение, синхронизирующее эту папку, а блокировка приложения её не защищает.</string>
     <string name="receipt_photo_folder_unavailable_kept_private">Папка фото чеков недоступна, поэтому фото сохранено в личном хранилище на этом телефоне.</string>
     <string name="receipt_photo_not_kept">Не удалось сохранить фото чека.</string>
     <string name="receipt_folder_group">Фото чеков</string>
     <string name="receipt_folder_title">Папка фото чеков</string>
-    <string name="receipt_folder_private_caption">Фото, которые вы сохраняете вместе со сканированным чеком, остаются в личном хранилище Actua на этом телефоне. Выберите папку, чтобы сохранять новые фото в ней.</string>
+    <string name="receipt_folder_private_caption">Фото, которые вы сохраняете вместе со сканированным чеком, остаются в личном хранилище Groschen на этом телефоне. Выберите папку, чтобы сохранять новые фото в ней.</string>
     <string name="receipt_folder_chosen_caption">Новые фото сохраняются в эту папку. Уже сохранённые фото остаются на месте.</string>
     <string name="receipt_folder_unavailable_caption">Эта папка недоступна (удалена, отключена или больше не разрешена). Новые фото хранятся в личном хранилище, пока вы снова не выберете папку.</string>
     <string name="receipt_folder_use_private">Использовать личное хранилище</string>
     <string name="receipt_folder_dialog_title">Выберите папку для фото чеков</string>
-    <string name="receipt_folder_dialog_message">Фото в этой папке находятся за пределами Actua. Блокировка приложения их не защищает, другие приложения с доступом к папке могут их видеть, а приложение, синхронизирующее папку, например Nextcloud, их скопирует. Actua включает доступные фото в зашифрованные резервные копии WebDAV, если они настроены.</string>
-    <string name="receipt_folder_dialog_existing">Уже сохранённые фото остаются на месте и не перемещаются. Если позже вы вернётесь к личному хранилищу, фото, оставшиеся в папке, больше не будут показываться в Actua.</string>
+    <string name="receipt_folder_dialog_message">Фото в этой папке находятся за пределами Groschen. Блокировка приложения их не защищает, другие приложения с доступом к папке могут их видеть, а приложение, синхронизирующее папку, например Nextcloud, их скопирует. Groschen включает доступные фото в зашифрованные резервные копии WebDAV, если они настроены.</string>
+    <string name="receipt_folder_dialog_existing">Уже сохранённые фото остаются на месте и не перемещаются. Если позже вы вернётесь к личному хранилищу, фото, оставшиеся в папке, больше не будут показываться в Groschen.</string>
     <string name="receipt_folder_choose">Выбрать папку</string>
     <string name="amount_clear_description">Очистить сумму</string>
     <string name="amount_undo_description">Отменить очистку</string>

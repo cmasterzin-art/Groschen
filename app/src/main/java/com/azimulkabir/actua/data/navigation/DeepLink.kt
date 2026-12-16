@@ -3,14 +3,14 @@ package com.azimulkabir.actua.data.navigation
 import java.net.URLDecoder
 
 /**
- * The `actua://` links that open a list from outside the app (Tasker, shortcuts, notifications):
- * `actua://uncategorized` and `actua://tag/<name>`. A link only navigates. It carries no token or amount,
+ * The `groschen://` links that open a list from outside the app (Tasker, shortcuts, notifications):
+ * `groschen://uncategorized` and `groschen://tag/<name>`. A link only navigates. It carries no token or amount,
  * and anything else (other hosts, extra path, malformed text) is ignored so it can never reach data.
  */
 object DeepLink {
     const val ACTION = "com.azimulkabir.actua.action.DEEP_LINK"
 
-    private const val SCHEME = "actua"
+    private const val SCHEME = "groschen"
     private const val UNCATEGORIZED = "uncategorized"
     private const val TAG = "tag"
 
@@ -23,7 +23,7 @@ object DeepLink {
     fun parse(link: String?): Target? {
         val text = link?.trim().orEmpty()
         if (!text.startsWith("$SCHEME://", ignoreCase = true)) return null
-        // Kept as text rather than a Uri: a hand-typed `actua://tag/#holiday` puts the tag in the URI fragment.
+        // Kept as text rather than a Uri: a hand-typed `groschen://tag/#holiday` puts the tag in the URI fragment.
         val rest = text.substring(SCHEME.length + 3)
         val host = rest.takeWhile { it != '/' && it != '?' }
         val path = rest.substring(host.length).substringBefore('?').trim('/')

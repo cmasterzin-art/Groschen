@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="transaction_ai_draft_title">Brouillon à partir de texte</string>
-    <string name="transaction_ai_draft_disclosure">Actua envoie votre description et la date de référence (%2$s) à %1$s.</string>
+    <string name="transaction_ai_draft_disclosure">Groschen envoie votre description et la date de référence (%2$s) à %1$s.</string>
     <string name="transaction_ai_draft_config_unavailable">Le fournisseur d’IA est indisponible. Vérifiez les paramètres de l’assistant IA.</string>
     <string name="transaction_ai_draft_description">Description de la transaction</string>
     <string name="transaction_ai_draft_example">J’ai payé 42,50 € chez Costco samedi avec Visa</string>

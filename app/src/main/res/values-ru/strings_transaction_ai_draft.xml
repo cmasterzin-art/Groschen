@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="transaction_ai_draft_title">Черновик из текста</string>
-    <string name="transaction_ai_draft_disclosure">Actua отправляет ваше описание и дату отсчёта (%2$s) на %1$s.</string>
+    <string name="transaction_ai_draft_disclosure">Groschen отправляет ваше описание и дату отсчёта (%2$s) на %1$s.</string>
     <string name="transaction_ai_draft_config_unavailable">Поставщик ИИ недоступен. Проверьте настройки ИИ-ассистента.</string>
     <string name="transaction_ai_draft_description">Описание транзакции</string>
     <string name="transaction_ai_draft_example">В субботу заплатил в Costco 42,50 доллара картой Visa</string>

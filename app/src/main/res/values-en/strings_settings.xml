@@ -5,7 +5,7 @@
     <string name="settings_tags_description">Create, edit, color, hide and delete managed tags</string>
     <string name="settings_payees_description">Rename, merge, delete and favorite payees</string>
     <string name="settings_material_you_colors">Material You colors</string>
-    <string name="settings_material_you_colors_description">Match colors to your wallpaper instead of Actua\'s default theme</string>
+    <string name="settings_material_you_colors_description">Match colors to your wallpaper instead of Groschen\'s default theme</string>
     <string name="settings_color_balances">Use accent color</string>
     <string name="settings_color_balances_description">Progress bars, status dots, balances, income and paid or settled marks follow your accent color. Overspending stays red, goals in progress amber and empty categories gray; a red or orange accent keeps the standard colors.</string>
     <string name="settings_category_status_colors">Category status colors</string>
@@ -17,8 +17,8 @@
     <string name="settings_accent_custom_title">Custom color</string>
     <string name="settings_accent_custom_hex">Hex color</string>
     <string name="settings_accent_custom_hex_error">Enter a color like #2E7D6B</string>
-    <string name="settings_widget_style_note">Restyles all Actua widgets. Default follows your device colors. Accent-tinted needs Android 12 and follows your accent color; on Android 11 and older the progress bars keep their default colors.</string>
-    <string name="settings_accent_note">Choosing an accent color turns Material You off. Violet and Material You are free for everyone; the other colors are for Actua Supporters.</string>
+    <string name="settings_widget_style_note">Restyles all Groschen widgets. Default follows your device colors. Accent-tinted needs Android 12 and follows your accent color; on Android 11 and older the progress bars keep their default colors.</string>
+    <string name="settings_accent_note">Choosing an accent color turns Material You off. Violet and Material You are free for everyone; the other colors are for Groschen Supporters.</string>
     <string name="settings_actuali_ios_description">Actua was originally based on and continues to reference Matt Farrell’s open-source Actuali project for tested behavior and design guidance.</string>
     <string name="settings_actual_budget_description">Synchronization behavior is compatible with the open-source Actual Budget project. Visit actualbudget.org to learn how it works and how to self-host a server.</string>
     <string name="settings_section_license">License</string>

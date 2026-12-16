@@ -172,7 +172,7 @@
     <string name="navigation_restore_from_google_drive">Ripristina da Google Drive</string>
     <string name="navigation_gdrive_restore_failed">Impossibile ripristinare il backup da Google Drive.</string>
     <string name="navigation_loading_backups">Caricamento dei backup…</string>
-    <string name="navigation_no_gdrive_backups">Nessun backup di Actua trovato nel tuo Google Drive.</string>
+    <string name="navigation_no_gdrive_backups">Nessun backup di Groschen trovato nel tuo Google Drive.</string>
     <string name="navigation_encrypted_suffix"> • Cifrato</string>
     <string name="navigation_enter_backup_password">Inserisci la password del backup</string>
     <string name="navigation_backup_password_message">Questo backup è protetto con AES-256-GCM lato client. Inserisci la password del backup o la chiave di ripristino per ripristinarlo.</string>
@@ -200,7 +200,7 @@
     <string name="navigation_unopened_budget_banner">Impossibile aprire “%1$s”. Resta su questo dispositivo. Tocca per le opzioni.</string>
     <string name="navigation_unopened_budget_title">Impossibile aprire “%1$s”</string>
     <string name="navigation_unopened_budget_message">Questo budget, i suoi backup locali e le eventuali modifiche non sincronizzate restano su questo dispositivo. Il problema può essere temporaneo, ad esempio durante una sincronizzazione o se lo spazio del dispositivo è scarso.</string>
-    <string name="navigation_unopened_budget_unsynced_unknown">Actua non può sapere se questo budget ha modifiche non ancora sincronizzate con il server.</string>
+    <string name="navigation_unopened_budget_unsynced_unknown">Groschen non può sapere se questo budget ha modifiche non ancora sincronizzate con il server.</string>
     <string name="navigation_unopened_budget_local_only">Questo budget è solo su questo dispositivo.</string>
     <string name="navigation_unopened_budget_try_again">Riprova</string>
     <string name="navigation_unopened_budget_redownload">Scarica di nuovo dal server</string>
@@ -209,7 +209,7 @@
     <string name="navigation_unopened_budget_not_now">Non ora</string>
     <string name="navigation_unopened_budget_cancel">Annulla</string>
     <string name="navigation_unopened_budget_redownload_title">Scaricare di nuovo “%1$s”?</string>
-    <string name="navigation_unopened_budget_redownload_message">Questo sostituisce la copia su questo dispositivo con quella del server. Actua prima esegue il backup di questa copia e non cambia nulla se il backup non riesce. Le modifiche non sincronizzate non saranno nella nuova copia, ma resteranno in quel backup.</string>
+    <string name="navigation_unopened_budget_redownload_message">Questo sostituisce la copia su questo dispositivo con quella del server. Groschen prima esegue il backup di questa copia e non cambia nulla se il backup non riesce. Le modifiche non sincronizzate non saranno nella nuova copia, ma resteranno in quel backup.</string>
     <string name="navigation_unopened_budget_redownload_confirm">Scarica di nuovo</string>
     <string name="navigation_unopened_budget_redownload_done">“%1$s” scaricato di nuovo. La copia precedente è nei suoi backup.</string>
     <string name="navigation_unopened_budget_redownload_failed">Impossibile scaricare di nuovo questo budget. Non è stato modificato nulla.</string>

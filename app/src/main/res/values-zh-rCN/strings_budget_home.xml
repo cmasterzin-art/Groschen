@@ -3,7 +3,7 @@
     <!-- Shared cross-screen strings, keyed as upstream PR #424 names them. -->
     <string name="common_cancel">取消</string>
     <string name="common_none">无</string>
-    <string name="common_search_actua">搜索 Actua</string>
+    <string name="common_search_actua">搜索 Groschen</string>
 
     <!-- Budget toolbar, month picker and display options. -->
     <string name="budget_choose_month">选择月份</string>
@@ -255,7 +255,7 @@
     <string name="budget_targets_current">所有受支持的目标均已是最新。</string>
     <string name="budget_net_change">净变化</string>
     <string name="budget_group_goal">%1$s · 目标</string>
-    <string name="budget_unsupported_automations">未应用，因为这些类别使用了 Actua 暂时无法安全计算的自动化类型：%1$s。</string>
+    <string name="budget_unsupported_automations">未应用，因为这些类别使用了 Groschen 暂时无法安全计算的自动化类型：%1$s。</string>
     <string name="budget_passed_targets">已跳过，因为这些类别只有已过期的目标日期。请删除或更新目标：%1$s。</string>
     <string name="budget_average_weeks_on">最近 %1$d 周的平均值，每个%2$s各计一次</string>
     <string name="budget_available_funds_limited">可用资金有限：%1$s。优先级较高的自动化已优先注资。</string>

@@ -5,7 +5,7 @@
      Seeded IDs (account/category/payee rows) stay locale-neutral; only display
      names localize, resolved at seed time via DemoBudgetLabels. -->
 <resources>
-    <string name="demo_budget_name">Actua-Demo-Budget</string>
+    <string name="demo_budget_name">Groschen-Demo-Budget</string>
 
     <string name="demo_account_checking">Alltags-Girokonto</string>
     <string name="demo_account_savings">Notfall-Sparkonto</string>
@@ -56,7 +56,7 @@
     <string name="demo_schedule_card_payment">Kreditkartenzahlung</string>
 
     <string name="demo_report_overview">Übersicht</string>
-    <string name="demo_report_welcome">**Willkommen bei der Actua-Demo** 👋\n\nDieses Budget wird nur auf diesem Gerät gespeichert. Probiere Ziele, Regeln, Zeitpläne, Kontoabgleich, Kreditkarten, Kredite mit Tilgungsplaner und Berichte aus.</string>
+    <string name="demo_report_welcome">**Willkommen bei der Groschen-Demo** 👋\n\nDieses Budget wird nur auf diesem Gerät gespeichert. Probiere Ziele, Regeln, Zeitpläne, Kontoabgleich, Kreditkarten, Kredite mit Tilgungsplaner und Berichte aus.</string>
     <string name="demo_report_this_month">Dieser Monat</string>
     <string name="demo_report_spending_by_category">Ausgaben nach Kategorie</string>
     <string name="demo_report_monthly_spending">Monatliche Ausgaben</string>

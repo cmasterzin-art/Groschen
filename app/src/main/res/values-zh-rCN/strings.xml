@@ -9,7 +9,7 @@
     <string name="widget_expense_single">支出</string>
     <string name="widget_income">+ 收入</string>
     <string name="widget_transfer">⇄ 转账</string>
-    <string name="widget_no_budget">打开 Actua 以选择预算</string>
+    <string name="widget_no_budget">打开 Groschen 以选择预算</string>
     <string name="widget_no_categories">没有可用类别</string>
     <string name="widget_no_accounts">没有可用账户</string>
     <string name="widget_upcoming_schedules">即将到期的计划</string>
@@ -20,7 +20,7 @@
     <string name="shortcut_add_transfer">添加转账</string>
     <string name="shortcut_search">搜索</string>
     <string name="shortcut_review_captured">查看已捕获</string>
-    <string name="shortcut_unavailable">打开 Actua 以使用此操作</string>
+    <string name="shortcut_unavailable">打开 Groschen 以使用此操作</string>
     <string name="settings_language">语言</string>
     <string name="settings_language_system">跟随系统</string>
     <string name="settings_language_english">英语</string>

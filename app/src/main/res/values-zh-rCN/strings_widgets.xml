@@ -2,13 +2,13 @@
 <resources>
     <string name="notification_listener_label">银行交易导入</string>
     <string name="disconnect_reset_title">断开连接并重置？</string>
-    <string name="disconnect_reset_message">Actua 会同步每个已下载的服务器预算，然后从此设备中移除已下载的服务器预算、本地备份、加密密钥和连接数据。您在 Actual 服务器上的预算不会被删除。设备显示设置和本地演示预算将被保留。</string>
+    <string name="disconnect_reset_message">Groschen 会同步每个已下载的服务器预算，然后从此设备中移除已下载的服务器预算、本地备份、加密密钥和连接数据。您在 Actual 服务器上的预算不会被删除。设备显示设置和本地演示预算将被保留。</string>
     <string name="disconnect_reset_action">断开连接并重置</string>
     <string name="widget_action_cancel">取消</string>
     <string name="disconnect_syncing_title">断开连接前同步</string>
-    <string name="disconnect_syncing_message">在移除本地数据之前，正在保存每个已下载服务器预算中最新的 Actual 和 Actua 更改。</string>
+    <string name="disconnect_syncing_message">在移除本地数据之前，正在保存每个已下载服务器预算中最新的 Actual 和 Groschen 更改。</string>
     <string name="disconnect_sync_failed_title">无法同步最新更改</string>
-    <string name="disconnect_sync_failed_message">Actua 没有移除任何本地预算数据。仍然断开连接可能会永久丢弃尚未到达您 Actual 服务器的更改。</string>
+    <string name="disconnect_sync_failed_message">Groschen 没有移除任何本地预算数据。仍然断开连接可能会永久丢弃尚未到达您 Actual 服务器的更改。</string>
     <string name="disconnect_anyway">仍然断开连接</string>
     <string name="disconnect_try_again">重试</string>
     <string name="disconnect_error_sync_failed">同步失败。</string>
@@ -16,7 +16,7 @@
     <string name="disconnect_error_missing_server_identity">%1$s 没有服务器标识，同步后无法安全移除。</string>
     <string name="disconnect_error_not_configured">%1$s 未配置服务器同步。</string>
     <string name="disconnect_error_encryption_locked">%1$s 已加密并锁定。请在断开连接前将其解锁，或仍然断开连接。</string>
-    <string name="disconnect_error_reset_failed">无法重置 Actua 本地数据。</string>
+    <string name="disconnect_error_reset_failed">无法重置 Groschen 本地数据。</string>
 
     <string name="widget_off_budget">预算外</string>
     <string name="widget_add">添加小组件</string>

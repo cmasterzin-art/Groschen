@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
 <resources>
-    <string name="onboarding_welcome_title">Boas-vindas ao Actua</string>
+    <string name="onboarding_welcome_title">Boas-vindas ao Groschen</string>
     <string name="onboarding_welcome_subtitle">Seu Actual Budget no Android. Use um servidor ou mantenha tudo neste dispositivo.</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_get_started_title">Começar</string>
-    <string name="onboarding_get_started_subtitle">Escolha como quer usar o Actua.</string>
+    <string name="onboarding_get_started_subtitle">Escolha como quer usar o Groschen.</string>
     <string name="onboarding_connect_server">Conectar ao meu servidor</string>
     <string name="onboarding_connect_server_note">Sincronize com seu servidor próprio do Actual Budget.</string>
     <string name="onboarding_standalone">Iniciar um orçamento independente</string>

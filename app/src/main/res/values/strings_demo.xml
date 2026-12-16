@@ -5,7 +5,7 @@
      Seeded IDs (account/category/payee rows) stay locale-neutral; only display
      names localize, resolved at seed time via DemoBudgetLabels. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="demo_budget_name">Actua Demo Budget</string>
+    <string name="demo_budget_name">Groschen Demo Budget</string>
 
     <string name="demo_account_checking">Everyday Checking</string>
     <string name="demo_account_savings">Emergency Savings</string>
@@ -56,7 +56,7 @@
     <string name="demo_schedule_card_payment">Credit card payment</string>
 
     <string name="demo_report_overview">Overview</string>
-    <string name="demo_report_welcome">**Welcome to Actua Demo** 👋\n\nThis budget is stored only on this device. Try targets, rules, schedules, reconciliation, credit cards, loans with a payoff planner and reports.</string>
+    <string name="demo_report_welcome">**Welcome to Groschen Demo** 👋\n\nThis budget is stored only on this device. Try targets, rules, schedules, reconciliation, credit cards, loans with a payoff planner and reports.</string>
     <string name="demo_report_this_month">This Month</string>
     <string name="demo_report_spending_by_category">Spending by category</string>
     <string name="demo_report_monthly_spending">Monthly spending</string>

@@ -6,7 +6,7 @@
     <string name="report_dashboard_exported">Painel exportado</string>
     <string name="report_dashboard_export_failed">Não foi possível exportar o painel</string>
     <string name="report_dashboard_imported">Painel adicionado ao menu de painéis</string>
-    <string name="report_dashboard_import_failed">Este arquivo não é um modelo de painel válido do Actua</string>
+    <string name="report_dashboard_import_failed">Este arquivo não é um modelo de painel válido do Groschen</string>
     <plurals name="report_dashboard_unmatched">
         <item quantity="one">Painel adicionado com %d filtro ou referência sem correspondência. Revise os cartões importados.</item>
         <item quantity="many">Painel adicionado com %d filtros ou referências sem correspondência. Revise os cartões importados.</item>

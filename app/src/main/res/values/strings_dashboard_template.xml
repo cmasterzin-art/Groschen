@@ -6,7 +6,7 @@
     <string name="report_dashboard_exported">Dashboard exported</string>
     <string name="report_dashboard_export_failed">Couldn’t export dashboard</string>
     <string name="report_dashboard_imported">Dashboard added to the dashboard menu</string>
-    <string name="report_dashboard_import_failed">This file isn’t a valid Actua dashboard template</string>
+    <string name="report_dashboard_import_failed">This file isn’t a valid Groschen dashboard template</string>
     <plurals name="report_dashboard_unmatched">
         <item quantity="one">Dashboard added with %d unmatched filter or reference. Review the imported cards.</item>
         <item quantity="other">Dashboard added with %d unmatched filters or references. Review the imported cards.</item>

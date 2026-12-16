@@ -172,7 +172,7 @@
     <string name="navigation_restore_from_google_drive">Restaurer depuis Google Drive</string>
     <string name="navigation_gdrive_restore_failed">Impossible de restaurer la sauvegarde depuis Google Drive.</string>
     <string name="navigation_loading_backups">Chargement des sauvegardes…</string>
-    <string name="navigation_no_gdrive_backups">Aucune sauvegarde Actua n’a été trouvée dans votre Google Drive.</string>
+    <string name="navigation_no_gdrive_backups">Aucune sauvegarde Groschen n’a été trouvée dans votre Google Drive.</string>
     <string name="navigation_encrypted_suffix"> • Chiffrée</string>
     <string name="navigation_enter_backup_password">Saisir le mot de passe de la sauvegarde</string>
     <string name="navigation_backup_password_message">Cette sauvegarde est protégée par un chiffrement AES-256-GCM côté client. Saisissez le mot de passe de sauvegarde ou la clé de récupération pour la restaurer.</string>
@@ -200,7 +200,7 @@
     <string name="navigation_unopened_budget_banner">Impossible d’ouvrir « %1$s ». Il est conservé sur cet appareil. Touchez pour voir les options.</string>
     <string name="navigation_unopened_budget_title">Impossible d’ouvrir « %1$s »</string>
     <string name="navigation_unopened_budget_message">Ce budget, ses sauvegardes locales et ses modifications non synchronisées sont conservés sur cet appareil. Le problème peut être temporaire, par exemple pendant une synchronisation ou lorsque l’espace de stockage est faible.</string>
-    <string name="navigation_unopened_budget_unsynced_unknown">Actua ne peut pas savoir si ce budget contient des modifications non synchronisées avec le serveur.</string>
+    <string name="navigation_unopened_budget_unsynced_unknown">Groschen ne peut pas savoir si ce budget contient des modifications non synchronisées avec le serveur.</string>
     <string name="navigation_unopened_budget_local_only">Ce budget n’existe que sur cet appareil.</string>
     <string name="navigation_unopened_budget_try_again">Réessayer</string>
     <string name="navigation_unopened_budget_redownload">Retélécharger depuis le serveur</string>
@@ -209,7 +209,7 @@
     <string name="navigation_unopened_budget_not_now">Pas maintenant</string>
     <string name="navigation_unopened_budget_cancel">Annuler</string>
     <string name="navigation_unopened_budget_redownload_title">Retélécharger « %1$s » ?</string>
-    <string name="navigation_unopened_budget_redownload_message">Cette action remplace la copie de cet appareil par celle du serveur. Actua sauvegarde d’abord cette copie et ne modifie rien si la sauvegarde échoue. Les modifications non synchronisées ne seront pas dans la nouvelle copie, mais resteront dans cette sauvegarde.</string>
+    <string name="navigation_unopened_budget_redownload_message">Cette action remplace la copie de cet appareil par celle du serveur. Groschen sauvegarde d’abord cette copie et ne modifie rien si la sauvegarde échoue. Les modifications non synchronisées ne seront pas dans la nouvelle copie, mais resteront dans cette sauvegarde.</string>
     <string name="navigation_unopened_budget_redownload_confirm">Retélécharger</string>
     <string name="navigation_unopened_budget_redownload_done">« %1$s » a été retéléchargé. La copie précédente se trouve dans ses sauvegardes.</string>
     <string name="navigation_unopened_budget_redownload_failed">Impossible de retélécharger ce budget. Rien n’a été modifié.</string>

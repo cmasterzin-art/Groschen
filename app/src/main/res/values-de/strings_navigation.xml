@@ -172,7 +172,7 @@
     <string name="navigation_restore_from_google_drive">Aus Google Drive wiederherstellen</string>
     <string name="navigation_gdrive_restore_failed">Die Sicherung konnte nicht aus Google Drive wiederhergestellt werden.</string>
     <string name="navigation_loading_backups">Sicherungen werden geladen …</string>
-    <string name="navigation_no_gdrive_backups">In deinem Google Drive wurden keine Actua-Sicherungen gefunden.</string>
+    <string name="navigation_no_gdrive_backups">In deinem Google Drive wurden keine Groschen-Sicherungen gefunden.</string>
     <string name="navigation_encrypted_suffix"> • Verschlüsselt</string>
     <string name="navigation_enter_backup_password">Sicherungspasswort eingeben</string>
     <string name="navigation_backup_password_message">Diese Sicherung ist mit clientseitigem AES-256-GCM geschützt. Gib dein Sicherungspasswort oder deinen Wiederherstellungsschlüssel ein, um sie wiederherzustellen.</string>
@@ -199,7 +199,7 @@
     <string name="navigation_unopened_budget_banner">„%1$s“ konnte nicht geöffnet werden. Es bleibt auf diesem Gerät erhalten. Tippe für Optionen.</string>
     <string name="navigation_unopened_budget_title">„%1$s“ konnte nicht geöffnet werden</string>
     <string name="navigation_unopened_budget_message">Dieses Budget, seine lokalen Sicherungen und alle nicht synchronisierten Änderungen bleiben auf diesem Gerät erhalten. Das Problem kann vorübergehend sein, zum Beispiel während einer Synchronisierung oder bei wenig Speicherplatz.</string>
-    <string name="navigation_unopened_budget_unsynced_unknown">Actua kann nicht feststellen, ob dieses Budget Änderungen hat, die nicht mit dem Server synchronisiert wurden.</string>
+    <string name="navigation_unopened_budget_unsynced_unknown">Groschen kann nicht feststellen, ob dieses Budget Änderungen hat, die nicht mit dem Server synchronisiert wurden.</string>
     <string name="navigation_unopened_budget_local_only">Dieses Budget befindet sich nur auf diesem Gerät.</string>
     <string name="navigation_unopened_budget_try_again">Erneut versuchen</string>
     <string name="navigation_unopened_budget_redownload">Erneut vom Server herunterladen</string>
@@ -208,7 +208,7 @@
     <string name="navigation_unopened_budget_not_now">Jetzt nicht</string>
     <string name="navigation_unopened_budget_cancel">Abbrechen</string>
     <string name="navigation_unopened_budget_redownload_title">„%1$s“ erneut herunterladen?</string>
-    <string name="navigation_unopened_budget_redownload_message">Dadurch wird die Kopie auf diesem Gerät durch die des Servers ersetzt. Actua sichert zuerst diese Kopie und ändert nichts, falls die Sicherung fehlschlägt. Nicht synchronisierte Änderungen sind nicht in der neuen Kopie, bleiben aber in dieser Sicherung.</string>
+    <string name="navigation_unopened_budget_redownload_message">Dadurch wird die Kopie auf diesem Gerät durch die des Servers ersetzt. Groschen sichert zuerst diese Kopie und ändert nichts, falls die Sicherung fehlschlägt. Nicht synchronisierte Änderungen sind nicht in der neuen Kopie, bleiben aber in dieser Sicherung.</string>
     <string name="navigation_unopened_budget_redownload_confirm">Erneut herunterladen</string>
     <string name="navigation_unopened_budget_redownload_done">„%1$s“ erneut heruntergeladen. Die vorherige Kopie befindet sich in den Sicherungen.</string>
     <string name="navigation_unopened_budget_redownload_failed">Dieses Budget konnte nicht erneut heruntergeladen werden. Es wurde nichts geändert.</string>

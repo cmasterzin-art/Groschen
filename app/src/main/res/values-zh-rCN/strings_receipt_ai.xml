@@ -2,7 +2,7 @@
 <resources>
     <string name="receipt_ai_title">AI 助手</string>
     <string name="receipt_ai_settings_description">使用自己的 API 密钥或兼容的本地服务器</string>
-    <string name="receipt_ai_settings_summary">Actua 每次发送请求前都会显示将要发送的内容。服务提供商可能收取 API 使用费。测试连接时只发送示例提示词。</string>
+    <string name="receipt_ai_settings_summary">Groschen 每次发送请求前都会显示将要发送的内容。服务提供商可能收取 API 使用费。测试连接时只发送示例提示词。</string>
     <string name="receipt_ai_active">AI 已开启</string>
     <string name="receipt_ai_inactive">AI 已关闭</string>
     <string name="receipt_ai_base_url">API 基础网址</string>

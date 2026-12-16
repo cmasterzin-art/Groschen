@@ -6,7 +6,7 @@
     <string name="report_dashboard_exported">ダッシュボードをエクスポートしました</string>
     <string name="report_dashboard_export_failed">ダッシュボードをエクスポートできませんでした</string>
     <string name="report_dashboard_imported">ダッシュボードをメニューに追加しました</string>
-    <string name="report_dashboard_import_failed">このファイルは有効な Actua ダッシュボードテンプレートではありません</string>
+    <string name="report_dashboard_import_failed">このファイルは有効な Groschen ダッシュボードテンプレートではありません</string>
     <plurals name="report_dashboard_unmatched">
         <item quantity="other">ダッシュボードを追加しました。一致しないフィルターや参照が %d 件あります。インポートしたカードを確認してください。</item>
     </plurals>

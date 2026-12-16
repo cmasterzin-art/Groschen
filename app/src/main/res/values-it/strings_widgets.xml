@@ -2,13 +2,13 @@
 <resources>
     <string name="notification_listener_label">Importazione delle transazioni bancarie</string>
     <string name="disconnect_reset_title">Disconnettere e reimpostare?</string>
-    <string name="disconnect_reset_message">Actua sincronizzerà ogni budget scaricato dal server, poi rimuoverà da questo dispositivo i budget del server scaricati, i backup locali, le chiavi di cifratura e i dati di connessione. I tuoi budget sul server Actual non verranno eliminati. Le impostazioni di visualizzazione del dispositivo e il budget demo locale verranno mantenuti.</string>
+    <string name="disconnect_reset_message">Groschen sincronizzerà ogni budget scaricato dal server, poi rimuoverà da questo dispositivo i budget del server scaricati, i backup locali, le chiavi di cifratura e i dati di connessione. I tuoi budget sul server Actual non verranno eliminati. Le impostazioni di visualizzazione del dispositivo e il budget demo locale verranno mantenuti.</string>
     <string name="disconnect_reset_action">Disconnetti e reimposta</string>
     <string name="widget_action_cancel">Annulla</string>
     <string name="disconnect_syncing_title">Sincronizzazione prima della disconnessione</string>
-    <string name="disconnect_syncing_message">Salvataggio delle ultime modifiche di Actual e Actua di ogni budget scaricato dal server prima di rimuovere i dati locali.</string>
+    <string name="disconnect_syncing_message">Salvataggio delle ultime modifiche di Actual e Groschen di ogni budget scaricato dal server prima di rimuovere i dati locali.</string>
     <string name="disconnect_sync_failed_title">Impossibile sincronizzare le ultime modifiche</string>
-    <string name="disconnect_sync_failed_message">Actua non ha rimosso alcun dato locale del budget. Disconnettersi comunque potrebbe scartare in modo permanente modifiche che non hanno raggiunto il tuo server Actual.</string>
+    <string name="disconnect_sync_failed_message">Groschen non ha rimosso alcun dato locale del budget. Disconnettersi comunque potrebbe scartare in modo permanente modifiche che non hanno raggiunto il tuo server Actual.</string>
     <string name="disconnect_anyway">Disconnetti comunque</string>
     <string name="disconnect_try_again">Riprova</string>
     <string name="disconnect_error_sync_failed">Sincronizzazione non riuscita.</string>
@@ -16,7 +16,7 @@
     <string name="disconnect_error_missing_server_identity">%1$s non ha un’identità del server e non può essere rimosso in sicurezza dopo la sincronizzazione.</string>
     <string name="disconnect_error_not_configured">%1$s non è configurato per la sincronizzazione con il server.</string>
     <string name="disconnect_error_encryption_locked">%1$s è cifrato e bloccato. Sbloccalo prima di disconnetterti, oppure disconnetti comunque.</string>
-    <string name="disconnect_error_reset_failed">Impossibile reimpostare i dati locali di Actua.</string>
+    <string name="disconnect_error_reset_failed">Impossibile reimpostare i dati locali di Groschen.</string>
 
     <string name="widget_off_budget">Fuori budget</string>
     <string name="widget_add">Aggiungi widget</string>

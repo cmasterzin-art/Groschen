@@ -2,13 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="notification_listener_label">Bank transaction import</string>
     <string name="disconnect_reset_title">Disconnect &amp; reset?</string>
-    <string name="disconnect_reset_message">Actua will sync every downloaded server budget, then remove downloaded server budgets, local backups, encryption keys, and connection data from this device. Your budgets on the Actual server will not be deleted. Device display settings and the local demo budget will be kept.</string>
+    <string name="disconnect_reset_message">Groschen will sync every downloaded server budget, then remove downloaded server budgets, local backups, encryption keys, and connection data from this device. Your budgets on the Actual server will not be deleted. Device display settings and the local demo budget will be kept.</string>
     <string name="disconnect_reset_action">Disconnect &amp; reset</string>
     <string name="widget_action_cancel">Cancel</string>
     <string name="disconnect_syncing_title">Syncing before disconnect</string>
-    <string name="disconnect_syncing_message">Saving the latest Actual and Actua changes from every downloaded server budget before local data is removed.</string>
+    <string name="disconnect_syncing_message">Saving the latest Actual and Groschen changes from every downloaded server budget before local data is removed.</string>
     <string name="disconnect_sync_failed_title">Couldn’t sync latest changes</string>
-    <string name="disconnect_sync_failed_message">Actua did not remove any local budget data. Disconnecting anyway may permanently discard changes that have not reached your Actual server.</string>
+    <string name="disconnect_sync_failed_message">Groschen did not remove any local budget data. Disconnecting anyway may permanently discard changes that have not reached your Actual server.</string>
     <string name="disconnect_anyway">Disconnect anyway</string>
     <string name="disconnect_try_again">Try again</string>
     <string name="disconnect_error_sync_failed">Sync failed.</string>
@@ -16,7 +16,7 @@
     <string name="disconnect_error_missing_server_identity">%1$s has no server identity and cannot be safely removed after sync.</string>
     <string name="disconnect_error_not_configured">%1$s is not configured for server sync.</string>
     <string name="disconnect_error_encryption_locked">%1$s is encrypted and locked. Unlock it before disconnecting, or disconnect anyway.</string>
-    <string name="disconnect_error_reset_failed">Could not reset local Actua data.</string>
+    <string name="disconnect_error_reset_failed">Could not reset local Groschen data.</string>
 
     <string name="widget_off_budget">Off budget</string>
     <string name="widget_add">Add widget</string>

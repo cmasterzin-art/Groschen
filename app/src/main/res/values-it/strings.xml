@@ -9,7 +9,7 @@
     <string name="widget_expense_single">Spesa</string>
     <string name="widget_income">+ Entrata</string>
     <string name="widget_transfer">⇄ Trasferimento</string>
-    <string name="widget_no_budget">Apri Actua per scegliere un budget</string>
+    <string name="widget_no_budget">Apri Groschen per scegliere un budget</string>
     <string name="widget_no_categories">Nessuna categoria disponibile</string>
     <string name="widget_no_accounts">Nessun conto disponibile</string>
     <string name="widget_upcoming_schedules">Prossime pianificazioni</string>
@@ -20,7 +20,7 @@
     <string name="shortcut_add_transfer">Aggiungi trasferimento</string>
     <string name="shortcut_search">Cerca</string>
     <string name="shortcut_review_captured">Rivedi acquisite</string>
-    <string name="shortcut_unavailable">Apri Actua per usare questa azione</string>
+    <string name="shortcut_unavailable">Apri Groschen per usare questa azione</string>
     <string name="settings_language">Lingua</string>
     <string name="settings_language_system">Predefinita del sistema</string>
     <string name="settings_language_english">Inglese</string>

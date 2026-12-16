@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="receipt_ai_title">AI assistant</string>
     <string name="receipt_ai_settings_description">Use your own API key or a compatible local server</string>
-    <string name="receipt_ai_settings_summary">Actua shows what it will send before each request. Your provider may charge for API usage. Testing sends only a sample prompt.</string>
+    <string name="receipt_ai_settings_summary">Groschen shows what it will send before each request. Your provider may charge for API usage. Testing sends only a sample prompt.</string>
     <string name="receipt_ai_active">AI is on</string>
     <string name="receipt_ai_inactive">AI is off</string>
     <string name="receipt_ai_base_url">API base URL</string>

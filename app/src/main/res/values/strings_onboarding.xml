@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="onboarding_welcome_title">Welcome to Actua</string>
+    <string name="onboarding_welcome_title">Welcome to Groschen</string>
     <string name="onboarding_welcome_subtitle">Your Actual Budget on Android. Use a server, or keep everything on this device.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_get_started_title">Get Started</string>
-    <string name="onboarding_get_started_subtitle">Choose how you want to use Actua.</string>
+    <string name="onboarding_get_started_subtitle">Choose how you want to use Groschen.</string>
     <string name="onboarding_connect_server">Connect to my server</string>
     <string name="onboarding_connect_server_note">Sync with your self-hosted Actual Budget server.</string>
     <string name="onboarding_standalone">Start a standalone budget</string>

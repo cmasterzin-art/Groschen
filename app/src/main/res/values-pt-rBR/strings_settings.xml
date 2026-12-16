@@ -9,7 +9,7 @@
     <string name="settings_page_privacy">Privacidade</string>
     <string name="settings_page_category_colors">Cores de status das categorias</string>
     <string name="settings_page_holidays">Feriados</string>
-    <string name="settings_page_support">Apoiar o Actua</string>
+    <string name="settings_page_support">Apoiar o Groschen</string>
     <string name="settings_page_about">Sobre</string>
     <string name="settings_page_diagnostics">Diagnóstico</string>
     <string name="settings_open_settings">Configurações</string>
@@ -50,11 +50,11 @@
     <string name="settings_display_description">Moeda, data, números, aparência e página inicial</string>
     <string name="settings_privacy_description">Saldos e controles opcionais de beneficiários por localização</string>
     <string name="settings_section_support">Apoiadores</string>
-    <string name="settings_support_actua">Apoiar o Actua</string>
-    <string name="settings_support_thank_you">Você é um Apoiador do Actua — obrigado!</string>
-    <string name="settings_support_description">O Actua é gratuito e de código aberto. Torne-se um Apoiador, uma vez ou todo mês.</string>
+    <string name="settings_support_actua">Apoiar o Groschen</string>
+    <string name="settings_support_thank_you">Você é um Apoiador do Groschen — obrigado!</string>
+    <string name="settings_support_description">O Groschen é gratuito e de código aberto. Torne-se um Apoiador, uma vez ou todo mês.</string>
     <string name="settings_section_about">Sobre</string>
-    <string name="settings_about_actua">Sobre o Actua</string>
+    <string name="settings_about_actua">Sobre o Groschen</string>
     <string name="settings_about_actua_description">Versão, informações do projeto, créditos e licença</string>
 
     <!-- Transações e contas. -->
@@ -170,7 +170,7 @@
     <string name="settings_appearance_light">Claro</string>
     <string name="settings_appearance_dark">Escuro</string>
     <string name="settings_material_you_colors">Cores do Material You</string>
-    <string name="settings_material_you_colors_description">Combine as cores com seu papel de parede em vez do tema padrão do Actua</string>
+    <string name="settings_material_you_colors_description">Combine as cores com seu papel de parede em vez do tema padrão do Groschen</string>
     <string name="settings_start_page">Página inicial</string>
     <string name="settings_hide_tab_bar_on_scroll">Ocultar a barra de abas ao rolar</string>
     <string name="settings_hide_tab_bar_on_scroll_description">A barra de abas some ao rolar para baixo e volta ao rolar para cima</string>
@@ -202,8 +202,8 @@
     <string name="settings_balances_budget_shown">. Orçamento: exibidos</string>
     <string name="settings_section_app_lock">Bloqueio do app</string>
     <string name="settings_app_lock">Exigir autenticação</string>
-    <string name="settings_app_lock_description">Peça sua digital, seu rosto ou o PIN, padrão ou senha do dispositivo para abrir o Actua. A sincronização e os lembretes continuam funcionando enquanto ele está bloqueado.</string>
-    <string name="settings_app_lock_timeout">Bloquear ao sair do Actua</string>
+    <string name="settings_app_lock_description">Peça sua digital, seu rosto ou o PIN, padrão ou senha do dispositivo para abrir o Groschen. A sincronização e os lembretes continuam funcionando enquanto ele está bloqueado.</string>
+    <string name="settings_app_lock_timeout">Bloquear ao sair do Groschen</string>
     <string name="settings_app_lock_hide_widget_amounts">Ocultar valores nos widgets</string>
     <string name="settings_app_lock_hide_widget_amounts_description">Os widgets não podem pedir sua digital, então, enquanto o bloqueio estiver ativado, mostram •••• no lugar dos valores. Os nomes continuam visíveis.</string>
     <string name="app_lock_timeout_immediately">Imediatamente</string>
@@ -211,21 +211,21 @@
     <string name="app_lock_timeout_5_minutes">Após 5 minutos</string>
     <string name="app_lock_timeout_15_minutes">Após 15 minutos</string>
     <string name="settings_app_lock_unavailable">Configure primeiro um bloqueio de tela (PIN, padrão, senha ou biometria) nas configurações do dispositivo.</string>
-    <string name="app_lock_title">O Actua está bloqueado</string>
+    <string name="app_lock_title">O Groschen está bloqueado</string>
     <string name="app_lock_subtitle">Desbloqueie para ver seu orçamento.</string>
     <string name="app_lock_unlock">Desbloquear</string>
     <string name="app_lock_open_security_settings">Abrir configurações de segurança</string>
-    <string name="app_lock_prompt_unlock_title">Desbloquear o Actua</string>
+    <string name="app_lock_prompt_unlock_title">Desbloquear o Groschen</string>
     <string name="app_lock_prompt_enable_title">Ativar o bloqueio do app</string>
     <string name="app_lock_prompt_disable_title">Desativar o bloqueio do app</string>
     <string name="app_lock_prompt_subtitle">Confirme que é você</string>
     <string name="app_lock_error_no_screen_lock">Este dispositivo não tem bloqueio de tela. Configure um nas configurações do dispositivo e tente novamente.</string>
     <string name="settings_section_screen_privacy">Privacidade da tela</string>
     <string name="settings_hide_in_recents">Ocultar conteúdo do app nos recentes</string>
-    <string name="settings_hide_in_recents_description">Mostra um cartão em branco na tela de recentes e bloqueia capturas e gravações de tela no Actua. Desativado por padrão. Vale imediatamente.</string>
+    <string name="settings_hide_in_recents_description">Mostra um cartão em branco na tela de recentes e bloqueia capturas e gravações de tela no Groschen. Desativado por padrão. Vale imediatamente.</string>
     <string name="settings_section_location_payees">Beneficiários por localização</string>
     <string name="settings_record_payee_locations">Registrar locais de beneficiários</string>
-    <string name="settings_record_payee_locations_enabled_description">Use sua localização somente enquanto o Actua estiver aberto, para lembrar de beneficiários elegíveis próximos. As coordenadas ficam no seu orçamento do Actual e são sincronizadas com ele.</string>
+    <string name="settings_record_payee_locations_enabled_description">Use sua localização somente enquanto o Groschen estiver aberto, para lembrar de beneficiários elegíveis próximos. As coordenadas ficam no seu orçamento do Actual e são sincronizadas com ele.</string>
     <string name="settings_record_payee_locations_disabled_description">Opcional e desativado por padrão. Ativar pede permissão de localização em primeiro plano. Não há rastreamento em segundo plano nem serviço de localização de terceiros.</string>
     <string name="settings_payee_locations">Locais de beneficiários</string>
     <string name="settings_payee_locations_description">Inspecione ou exclua coordenadas salvas neste orçamento</string>
@@ -285,12 +285,12 @@
 
 
     <!-- Apoiar o Actua. -->
-    <string name="settings_support_intro">O Actua é gratuito e de código aberto. Se você o considera útil, pode apoiar seu desenvolvimento contínuo.</string>
-    <string name="settings_supporter_badge">Apoiador do Actua</string>
-    <string name="settings_supporter_thanks">Obrigado por apoiar o Actua!</string>
+    <string name="settings_support_intro">O Groschen é gratuito e de código aberto. Se você o considera útil, pode apoiar seu desenvolvimento contínuo.</string>
+    <string name="settings_supporter_badge">Apoiador do Groschen</string>
+    <string name="settings_supporter_thanks">Obrigado por apoiar o Groschen!</string>
     <string name="settings_supporter_description">Um agradecimento único que dá a você um selo permanente de Apoiador.</string>
     <string name="settings_support_free">O orçamento continua sempre gratuito. Apoiadores também recebem extras estéticos em Gerenciar → Aparência → Extras para apoiadores, como ícones do app, temas de destaque, estilos de widget e comemorações.</string>
-    <string name="settings_support_play_only">As compras de apoiador são feitas pelo Google Play. Instale o Actua pelo Google Play para se tornar apoiador.</string>
+    <string name="settings_support_play_only">As compras de apoiador são feitas pelo Google Play. Instale o Groschen pelo Google Play para se tornar apoiador.</string>
     <string name="settings_support_open_play">Abrir o Google Play</string>
     <string name="settings_supporter_extras_section">Extras para apoiadores</string>
     <string name="settings_supporter_extras_description">Ícone do app, cor de destaque, estilo de widget, saudação e comemorações</string>
@@ -308,7 +308,7 @@
     <string name="settings_app_icon_paper">Papel</string>
     <string name="settings_app_icon_classic">Clássico</string>
     <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
-    <string name="settings_app_icon_note">Escolha o ícone exibido na tela inicial e na gaveta de apps. Ele muda quando você sai do Actua, e alguns launchers demoram um pouco para atualizá-lo.</string>
+    <string name="settings_app_icon_note">Escolha o ícone exibido na tela inicial e na gaveta de apps. Ele muda quando você sai do Groschen, e alguns launchers demoram um pouco para atualizá-lo.</string>
     <string name="settings_accent_color">Cor de destaque</string>
     <string name="settings_accent_violet">Violeta (padrão)</string>
     <string name="settings_accent_teal">Verde-azulado</string>
@@ -332,7 +332,7 @@
     <string name="settings_widget_style_solid_dark">Escuro sólido</string>
     <string name="settings_widget_style_solid_light">Claro sólido</string>
     <string name="settings_widget_style_accent">Cor de destaque</string>
-    <string name="settings_widget_style_note">Altera todos os widgets do Actua. O padrão segue as cores do dispositivo. O estilo com cor de destaque exige Android 12 e segue sua cor de destaque; no Android 11 ou anterior, as barras de progresso mantêm as cores padrão.</string>
+    <string name="settings_widget_style_note">Altera todos os widgets do Groschen. O padrão segue as cores do dispositivo. O estilo com cor de destaque exige Android 12 e segue sua cor de destaque; no Android 11 ou anterior, as barras de progresso mantêm as cores padrão.</string>
     <string name="settings_widget_style_gradient">Gradiente de destaque</string>
     <string name="settings_widget_style_outline">Contorno</string>
     <string name="settings_widget_style_midnight">Meia-noite</string>
@@ -352,7 +352,7 @@
     <string name="widget_look_screen_title">Aparência do widget</string>
     <string name="settings_celebrations">Comemorações</string>
     <string name="settings_celebrations_description">Uma breve chuva de confete quando o valor Para Orçar chega a zero ou você conclui uma conciliação. Ignorada quando as animações estão desativadas.</string>
-    <string name="settings_accent_note">Escolher uma cor de destaque desativa o Material You. Violeta e Material You são gratuitos para todos; as outras cores são para Apoiadores do Actua.</string>
+    <string name="settings_accent_note">Escolher uma cor de destaque desativa o Material You. Violeta e Material You são gratuitos para todos; as outras cores são para Apoiadores do Groschen.</string>
     <string name="settings_accent_material_you">Material You (dispositivo)</string>
     <string name="settings_support_options_section">Formas de apoiar</string>
     <string name="settings_support_monthly_title">Apoiador mensal</string>
@@ -361,17 +361,17 @@
     <string name="settings_support_monthly_active">Apoiador mensal — obrigado!</string>
     <string name="settings_support_manage_subscription">Gerenciar assinatura</string>
     <string name="settings_support_manage_subscription_description">Altere ou cancele no Google Play.</string>
-    <string name="settings_support_tiers_note">Pague o quanto quiser: todos os preços de Apoiador do Actua dão o mesmo selo.</string>
-    <string name="settings_support_purchase_thanks">Obrigado! Seu apoio mantém o Actua em andamento.</string>
-    <string name="settings_support_prompt_title">Gostando do Actua?</string>
-    <string name="settings_support_prompt_body">O Actua é gratuito e de código aberto, feito por um desenvolvedor independente. Se ele ajuda você no orçamento, você pode apoiar o desenvolvimento uma vez ou todo mês. Todos os recursos continuam gratuitos de qualquer forma.</string>
+    <string name="settings_support_tiers_note">Pague o quanto quiser: todos os preços de Apoiador do Groschen dão o mesmo selo.</string>
+    <string name="settings_support_purchase_thanks">Obrigado! Seu apoio mantém o Groschen em andamento.</string>
+    <string name="settings_support_prompt_title">Gostando do Groschen?</string>
+    <string name="settings_support_prompt_body">O Groschen é gratuito e de código aberto, feito por um desenvolvedor independente. Se ele ajuda você no orçamento, você pode apoiar o desenvolvimento uma vez ou todo mês. Todos os recursos continuam gratuitos de qualquer forma.</string>
     <string name="settings_support_prompt_see_options">Ver opções</string>
     <string name="settings_support_prompt_not_now">Agora não</string>
-    <string name="settings_rating_prompt_title">O Actua é útil para você?</string>
+    <string name="settings_rating_prompt_title">O Groschen é útil para você?</string>
     <string name="settings_rating_prompt_body">Se for, uma avaliação rápida no Google Play ajuda outras pessoas a encontrá-lo. Leva só um instante.</string>
     <string name="settings_rating_prompt_yes">Sim, avaliar</string>
     <string name="settings_rating_prompt_no">Nem tanto</string>
-    <string name="settings_whats_new_title">Novidades do Actua %1$s</string>
+    <string name="settings_whats_new_title">Novidades do Groschen %1$s</string>
     <string name="settings_whats_new_dismiss">Entendi</string>
 
     <!-- Sobre. -->
@@ -384,19 +384,19 @@
     <string name="settings_developer_website">Site do desenvolvedor</string>
     <string name="settings_developer_website_url" translatable="false">www.azimulkabir.com</string>
     <string name="settings_faq">FAQ</string>
-    <string name="settings_faq_description">Respostas a perguntas comuns sobre o Actua</string>
+    <string name="settings_faq_description">Respostas a perguntas comuns sobre o Groschen</string>
     <string name="settings_join_discord">Entrar no Discord</string>
-    <string name="settings_join_discord_description">Discuta o Actua, teste versões beta e ajude no desenvolvimento</string>
-    <string name="settings_rate_actua">Avaliar o Actua</string>
-    <string name="settings_rate_actua_description">Avalie o Actua no Google Play</string>
+    <string name="settings_join_discord_description">Discuta o Groschen, teste versões beta e ajude no desenvolvimento</string>
+    <string name="settings_rate_actua">Avaliar o Groschen</string>
+    <string name="settings_rate_actua_description">Avalie o Groschen no Google Play</string>
     <string name="settings_independent_project">Projeto comunitário independente</string>
-    <string name="settings_independent_project_description">O Actua se conecta diretamente ao seu servidor Actual auto-hospedado e mantém os dados do orçamento disponíveis localmente offline. Não é afiliado nem endossado pela equipe do Actual Budget.</string>
+    <string name="settings_independent_project_description">O Groschen se conecta diretamente ao seu servidor Actual auto-hospedado e mantém os dados do orçamento disponíveis localmente offline. Não é afiliado nem endossado pela equipe do Actual Budget.</string>
     <string name="settings_contact">Contato</string>
     <string name="settings_contact_url" translatable="false">actua@azimulkabir.com</string>
     <string name="settings_privacy_policy">Política de Privacidade</string>
-    <string name="settings_privacy_policy_description">Quais dados o Actua armazena, sincroniza e nunca coleta</string>
+    <string name="settings_privacy_policy_description">Quais dados o Groschen armazena, sincroniza e nunca coleta</string>
     <string name="settings_terms_of_service">Termos de Serviço</string>
-    <string name="settings_terms_of_service_description">Termos de uso do Actua e das compras de Apoiar o Actua</string>
+    <string name="settings_terms_of_service_description">Termos de uso do Groschen e das compras de Apoiar o Groschen</string>
     <string name="settings_diagnostics">Diagnóstico</string>
     <string name="settings_diagnostics_description">Copie, salve ou envie por e-mail um relatório da atividade recente do app para resolver problemas</string>
     <string name="settings_section_credits">Créditos</string>
@@ -417,20 +417,20 @@
     <string name="settings_coming_with_backend">%1$s · Chega com a portabilidade do backend</string>
 
     <!-- Subpágina de diagnóstico. -->
-    <string name="diagnostics_intro">Atividade recente do app, mantida neste dispositivo por 7 dias: falhas, ações com erro, telas abertas, sincronizações e requisições ao servidor. Compartilhe-a com o Actua ao relatar um problema. Ela lista somente tipos de erro, localizações no código, caminhos de requisição, códigos de status, tempos e contagens, sem endereço de servidor, senhas, tokens, chaves ou dados de orçamento.</string>
+    <string name="diagnostics_intro">Atividade recente do app, mantida neste dispositivo por 7 dias: falhas, ações com erro, telas abertas, sincronizações e requisições ao servidor. Compartilhe-a com o Groschen ao relatar um problema. Ela lista somente tipos de erro, localizações no código, caminhos de requisição, códigos de status, tempos e contagens, sem endereço de servidor, senhas, tokens, chaves ou dados de orçamento.</string>
     <string name="diagnostics_copy_report">Copiar relatório</string>
     <string name="diagnostics_report_copied">Relatório copiado.</string>
     <string name="diagnostics_export_report">Exportar relatório</string>
     <string name="diagnostics_report_saved">Relatório salvo.</string>
     <string name="diagnostics_report_save_failed">Não foi possível salvar o relatório.</string>
-    <string name="diagnostics_email_report">Enviar por e-mail ao Actua</string>
+    <string name="diagnostics_email_report">Enviar por e-mail ao Groschen</string>
     <string name="diagnostics_no_email_app">Nenhum app de e-mail encontrado. Copie ou exporte o relatório.</string>
     <string name="diagnostics_clear">Limpar diagnóstico</string>
     <string name="diagnostics_cleared">Diagnóstico limpo.</string>
     <string name="diagnostics_recent_events">Eventos recentes (%1$d)</string>
     <string name="diagnostics_no_events">Nenhum evento ainda. Eles aparecem conforme você usa o app.</string>
-    <string name="diagnostics_clipboard_label">Diagnóstico do Actua</string>
-    <string name="diagnostics_email_subject">Relatório de diagnóstico do Actua</string>
+    <string name="diagnostics_clipboard_label">Diagnóstico do Groschen</string>
+    <string name="diagnostics_email_subject">Relatório de diagnóstico do Groschen</string>
     <string name="diagnostics_email_chooser">Enviar diagnóstico por e-mail</string>
     <string name="settings_greeting">Saudação</string>
     <string name="settings_greeting_description">Uma saudação amigável com algumas contagens sobre o seu orçamento, uma vez por dia na página inicial e no Início. Nunca mostra valores.</string>
@@ -442,8 +442,8 @@
     <string name="settings_catppuccin_dark_flavor">Sabor escuro</string>
     <string name="settings_catppuccin_accent">Destaque</string>
     <string name="settings_catppuccin_credit">Baseado na paleta Catppuccin</string>
-    <string name="settings_catppuccin_about_description">Baseado na paleta Catppuccin, com licença MIT. O Actua não é uma versão oficial do Catppuccin nem é endossado por ele.</string>
-    <string name="settings_lucide_about_description">Ícones do Lucide, licenciados sob ISC (alguns MIT, do Feather). O Actua não é afiliado ao Lucide.</string>
+    <string name="settings_catppuccin_about_description">Baseado na paleta Catppuccin, com licença MIT. O Groschen não é uma versão oficial do Catppuccin nem é endossado por ele.</string>
+    <string name="settings_lucide_about_description">Ícones do Lucide, licenciados sob ISC (alguns MIT, do Feather). O Groschen não é afiliado ao Lucide.</string>
     <string name="settings_page_dates">Datas e agendamentos</string>
     <string name="settings_dates_description">Dia de início do mês e feriados</string>
     <string name="settings_manage_transactions">Transações</string>
@@ -460,7 +460,7 @@
     <string name="settings_in_app_display">Exibição no app</string>
     <string name="settings_home_screen_appearance">Tela inicial</string>
     <string name="settings_layout_style">Estilo de layout</string>
-    <string name="settings_layout_style_description">Como seções e listas aparecem no Actua</string>
+    <string name="settings_layout_style_description">Como seções e listas aparecem no Groschen</string>
     <string name="settings_layout_style_card">Cartões</string>
     <string name="settings_layout_style_flat">Plano</string>
 

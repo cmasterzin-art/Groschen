@@ -3,7 +3,7 @@
     <!-- Shared cross-screen strings, keyed as upstream PR #424 names them. -->
     <string name="common_cancel">Cancelar</string>
     <string name="common_none">Nenhum</string>
-    <string name="common_search_actua">Buscar no Actua</string>
+    <string name="common_search_actua">Buscar no Groschen</string>
 
     <!-- Budget toolbar, month picker and display options. -->
     <string name="budget_choose_month">Escolher mês</string>
@@ -255,7 +255,7 @@
     <string name="budget_targets_current">Todas as metas suportadas já estão atualizadas.</string>
     <string name="budget_net_change">Alteração líquida</string>
     <string name="budget_group_goal">%1$s · Meta</string>
-    <string name="budget_unsupported_automations">Não aplicadas porque estas categorias usam tipos de automação que o Actua ainda não pode avaliar com segurança: %1$s.</string>
+    <string name="budget_unsupported_automations">Não aplicadas porque estas categorias usam tipos de automação que o Groschen ainda não pode avaliar com segurança: %1$s.</string>
     <string name="budget_passed_targets">Ignorado porque estas categorias só têm uma data-alvo que já passou. Remova ou atualize a meta: %1$s.</string>
     <string name="budget_average_weeks_on">Média das últimas %1$d semanas, para cada %2$s</string>
     <string name="budget_available_funds_limited">Fundos disponíveis limitados: %1$s. Automações de prioridade mais alta foram financiadas primeiro.</string>

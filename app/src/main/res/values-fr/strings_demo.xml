@@ -5,7 +5,7 @@
      Seeded IDs (account/category/payee rows) stay locale-neutral; only display
      names localize, resolved at seed time via DemoBudgetLabels. -->
 <resources>
-    <string name="demo_budget_name">Budget de démonstration Actua</string>
+    <string name="demo_budget_name">Budget de démonstration Groschen</string>
 
     <string name="demo_account_checking">Compte courant</string>
     <string name="demo_account_savings">Épargne de précaution</string>
@@ -56,7 +56,7 @@
     <string name="demo_schedule_card_payment">Paiement de la carte de crédit</string>
 
     <string name="demo_report_overview">Vue d’ensemble</string>
-    <string name="demo_report_welcome">**Bienvenue dans la démo d’Actua** 👋\n\nCe budget est stocké uniquement sur cet appareil. Essayez les objectifs, les règles, les échéanciers, le rapprochement, les cartes de crédit, les prêts avec un planificateur de remboursement et les rapports.</string>
+    <string name="demo_report_welcome">**Bienvenue dans la démo d’Groschen** 👋\n\nCe budget est stocké uniquement sur cet appareil. Essayez les objectifs, les règles, les échéanciers, le rapprochement, les cartes de crédit, les prêts avec un planificateur de remboursement et les rapports.</string>
     <string name="demo_report_this_month">Ce mois-ci</string>
     <string name="demo_report_spending_by_category">Dépenses par catégorie</string>
     <string name="demo_report_monthly_spending">Dépenses mensuelles</string>

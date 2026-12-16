@@ -14,7 +14,7 @@ import androidx.test.uiautomator.Until
  * The side-by-side `benchmarkRelease` build (see :app's build.gradle.kts), never the released app: these journeys
  * reset and reseed the demo budget of whatever they target.
  */
-internal const val PACKAGE_NAME = "com.azimulkabir.actua.benchmark"
+internal const val PACKAGE_NAME = "io.github.cmasterzinart.groschen.benchmark"
 private const val TIMEOUT_MS = 5_000L
 // A release-shaped cold start on a freshly installed physical device can take longer
 // than the steady-state action timeout while the first database is initialized.
