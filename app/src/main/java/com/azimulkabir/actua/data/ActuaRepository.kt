@@ -33,6 +33,13 @@ import com.azimulkabir.actua.data.bank.BankSyncOnOpen
 import com.azimulkabir.actua.data.bank.BankSyncResult
 import com.azimulkabir.actua.data.bank.BankSyncService
 import com.azimulkabir.actua.data.bank.NewBankTransactions
+import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.pluggy.DevicePluggySource
+import com.azimulkabir.actua.data.bank.pluggy.PluggyApiClient
+import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialStore
+import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialsRejected
+import com.azimulkabir.actua.data.bank.pluggy.PluggyItemIds
+import com.azimulkabir.actua.data.bank.pluggy.PluggyRouting
 import com.azimulkabir.actua.data.network.ActualServerClient
 import com.azimulkabir.actua.data.network.EnableBankingAuthResult
 import com.azimulkabir.actua.data.network.EnableBankingAuthStart
@@ -1146,12 +1153,16 @@ class ActuaRepository(context: Context) {
 
     fun syncBanks(accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult {
         val database = actualDatabase ?: error("Open an Actual budget before syncing banks.")
-        val (server, serverUrl, token) = bankSyncClient()
+        // A local budget has no server: Pluggy then syncs straight from the device.
+        val client = serverBankSyncClientOrNull()
         val result = runCatching {
             BankSyncService(
-                database, requireNotNull(actualWriter), requireNotNull(actualEntities), server,
+                database, requireNotNull(actualWriter), requireNotNull(actualEntities), client?.server,
                 cloudFileId = serverBudgetFileId(),
-            ).sync(serverUrl, token, accountId, onlyAccountIds)
+                pluggy = if (pluggyOnDevice()) devicePluggySource() else null,
+                noServerMessage = appContext.getString(R.string.bank_sync_needs_server),
+                pluggyRejectedMessage = appContext.getString(R.string.pluggy_credentials_rejected),
+            ).sync(client?.serverUrl, client?.token, accountId, onlyAccountIds)
         }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
         // Diagnostics get counts and each synced account's status code, never account names (#225).
         val statuses = database.fetchBankSyncAccounts()
@@ -1187,8 +1198,38 @@ class ActuaRepository(context: Context) {
         return BankSyncClient(server, serverUrl, token)
     }
 
+    /** The connected Actual server, or null for a local budget with no server. */
+    private fun serverBankSyncClientOrNull(): BankSyncClient? {
+        val credentials = CredentialStore(appContext)
+        if (credentials.serverUrl.isBlank() || credentials.token() == null) return null
+        return bankSyncClient()
+    }
+
+    /** Whether Pluggy credentials are saved on this device (never on a server). */
+    val pluggyStoredOnDevice: Boolean get() = PluggyCredentialStore(appContext).configured
+
+    /** Whether Pluggy goes straight from this device instead of through the Actual server. */
+    fun pluggyOnDevice(): Boolean = PluggyRouting.useDevice(
+        deviceConfigured = pluggyStoredOnDevice,
+        serverConnected = serverBankSyncClientOrNull() != null,
+    )
+
+    private fun devicePluggySource(): DevicePluggySource? = PluggyCredentialStore(appContext).load()?.let {
+        DevicePluggySource(
+            PluggyApiClient(it.clientId, it.clientSecret), it.itemIds,
+            renewMessage = { bank -> appContext.getString(R.string.pluggy_renew_connection, bank) },
+            unknownBank = appContext.getString(R.string.pluggy_unknown_bank),
+        )
+    }
+
+    /** Forgets the Pluggy credentials saved on this device. */
+    fun removeDevicePluggyCredentials() {
+        PluggyCredentialStore(appContext).clear()
+    }
+
     /** `simpleFin` or `goCardless` — whether the server has that provider's credentials configured. */
     fun bankSyncProviderConfigured(provider: String): Boolean {
+        if (provider == "pluggyai" && pluggyOnDevice()) return pluggyStoredOnDevice
         val (server, serverUrl, token) = bankSyncClient()
         return when (provider) {
             "simpleFin" -> server.simpleFinStatus(serverUrl, token)
@@ -1211,8 +1252,15 @@ class ActuaRepository(context: Context) {
         server.setSecret(serverUrl, token, "gocardless_secretKey", secretKey)
     }
 
-    /** Actual's `pluggyai_clientId`, `pluggyai_clientSecret` and `pluggyai_itemIds` server secrets; nothing is stored on the device. */
+    /**
+     * Without a server (or once credentials are on this device) they are kept here, encrypted.
+     * Otherwise Actual's `pluggyai_clientId`, `pluggyai_clientSecret` and `pluggyai_itemIds` server secrets.
+     */
     fun setPluggyAiCredentials(clientId: String, clientSecret: String, itemIds: String, perBudget: Boolean = false) {
+        if (pluggyOnDevice()) {
+            PluggyCredentialStore(appContext).save(clientId, clientSecret, PluggyItemIds.parse(itemIds))
+            return
+        }
         val (server, serverUrl, token) = bankSyncClient()
         // Like Actual's Pluggy.ai dialog: per-budget secrets are scoped by the budget's file id.
         val fileId = if (perBudget) serverBudgetFileId() ?: error("Sync this budget to your server before storing credentials for it.") else null
@@ -1229,6 +1277,15 @@ class ActuaRepository(context: Context) {
     }
 
     fun discoverPluggyAiAccounts(): ProviderAccountsResult {
+        if (pluggyOnDevice()) {
+            val source = devicePluggySource()
+                ?: return ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_device_not_saved))
+            return try {
+                source.accounts()
+            } catch (rejected: PluggyCredentialsRejected) {
+                ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_credentials_rejected))
+            }
+        }
         val (server, serverUrl, token) = bankSyncClient()
         return server.pluggyAiAccounts(serverUrl, token, serverBudgetFileId())
     }

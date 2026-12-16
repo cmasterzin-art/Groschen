@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -76,7 +77,8 @@ data class DiscoveredBankAccount(
 sealed class DiscoveryState {
     data object Idle : DiscoveryState()
     data object Loading : DiscoveryState()
-    data class Available(val accounts: List<DiscoveredBankAccount>) : DiscoveryState()
+    /** [problems]: e.g. a Pluggy bank whose consent must be renewed while the others list fine. */
+    data class Available(val accounts: List<DiscoveredBankAccount>, val problems: List<String> = emptyList()) : DiscoveryState()
     /** e.g. GoCardless still awaiting the user's bank authorization. */
     data class Pending(val message: String) : DiscoveryState()
     data class Error(val message: String) : DiscoveryState()
@@ -147,6 +149,9 @@ fun BankSyncScreen(
     onSyncSettingChange: (Account, BankSyncFlag, Boolean) -> Unit = { _, _, _ -> },
     onSaveMappings: (Account, payment: Map<String, String>, deposit: Map<String, String>) -> Unit = { _, _, _ -> },
     canStorePerBudgetCredentials: Boolean = false,
+    /** Pluggy credentials live on this device (no server, or already saved here). */
+    pluggyAiOnDevice: Boolean = false,
+    onRemovePluggyAiFromDevice: () -> Unit = {},
     onLinkExisting: (DiscoveredBankAccount, Account, source: String) -> Unit,
     onCreateAndLink: (DiscoveredBankAccount, name: String, offBudget: Boolean, source: String) -> Unit,
     onUnlink: (Account) -> Unit,
@@ -223,7 +228,9 @@ fun BankSyncScreen(
                 ) {
                     PluggyAiSetup(
                         configured = pluggyAiConfigured,
-                        canStorePerBudget = canStorePerBudgetCredentials,
+                        canStorePerBudget = canStorePerBudgetCredentials && !pluggyAiOnDevice,
+                        onDevice = pluggyAiOnDevice,
+                        onRemoveFromDevice = onRemovePluggyAiFromDevice,
                         onSaveCredentials = onSavePluggyAiCredentials,
                         discovery = pluggyAiDiscovery,
                         onDiscover = onDiscoverPluggyAi,
@@ -439,6 +446,8 @@ private fun GoCardlessSetup(
 private fun PluggyAiSetup(
     configured: Boolean,
     canStorePerBudget: Boolean,
+    onDevice: Boolean,
+    onRemoveFromDevice: () -> Unit,
     onSaveCredentials: (clientId: String, clientSecret: String, itemIds: String, perBudget: Boolean) -> Unit,
     discovery: DiscoveryState,
     onDiscover: () -> Unit,
@@ -454,7 +463,14 @@ private fun PluggyAiSetup(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.sm))
-        SharedCredentialsNote(perBudgetAvailable = canStorePerBudget)
+        if (onDevice) {
+            val uriHandler = LocalUriHandler.current
+            Text(
+                stringResource(R.string.pluggy_device_note),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = { uriHandler.openUri(MEU_PLUGGY_GUIDE) }) { Text(stringResource(R.string.pluggy_device_help)) }
+        } else SharedCredentialsNote(perBudgetAvailable = canStorePerBudget)
         OutlinedTextField(clientId, { clientId = it }, label = { Text(stringResource(R.string.fs_pluggyai_client_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(
@@ -488,9 +504,15 @@ private fun PluggyAiSetup(
             Spacer(Modifier.height(Spacing.sm))
             Button(shape = actuaButtonShape(), onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
             DiscoveryResults(discovery, onLink)
+            if (onDevice) {
+                TextButton(onClick = onRemoveFromDevice) { Text(stringResource(R.string.pluggy_device_remove)) }
+            }
         }
     }
 }
+
+/** Pluggy's guide to Meu Pluggy, its free personal-use connections. */
+private const val MEU_PLUGGY_GUIDE = "https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-personal-use"
 
 @Composable
 private fun AkahuSetup(
@@ -633,6 +655,9 @@ private fun DiscoveryResults(discovery: DiscoveryState, onLink: (DiscoveredBankA
         is DiscoveryState.Error -> Text(discovery.message, modifier = Modifier.padding(top = Spacing.sm),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         is DiscoveryState.Available -> Column(Modifier.padding(top = Spacing.sm)) {
+            discovery.problems.forEach {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
             if (discovery.accounts.isEmpty()) {
                 Text(stringResource(R.string.fs_no_accounts_found), style = MaterialTheme.typography.bodySmall)
             } else discovery.accounts.forEach { account ->

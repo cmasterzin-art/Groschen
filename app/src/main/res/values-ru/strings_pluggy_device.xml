@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_renew_connection">Обновите подключение к %1$s в Meu Pluggy</string>
+    <string name="pluggy_unknown_bank">банк</string>
+    <string name="pluggy_credentials_rejected">Pluggy отклонил Client ID или Client Secret.</string>
+    <string name="bank_sync_needs_server">для синхронизации этого счёта нужен сервер Actual.</string>
+    <string name="pluggy_device_note">Хранится только на этом устройстве. Создайте подключения в Meu Pluggy и вставьте Item ID.</string>
+    <string name="pluggy_device_help">Как пользоваться Meu Pluggy</string>
+    <string name="pluggy_device_remove">Удалить с этого устройства</string>
+    <string name="pluggy_device_removed">Данные Pluggy удалены с этого устройства.</string>
+    <string name="pluggy_device_not_saved">Сначала сохраните Client ID, Client Secret и Item ID Pluggy.</string>
+</resources>

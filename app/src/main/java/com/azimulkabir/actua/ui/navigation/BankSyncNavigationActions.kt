@@ -26,6 +26,7 @@ internal class BankSyncNavigationActions(
     val savePluggyAiCredentials: (String, String, String, Boolean) -> Unit,
     val saveAkahuCredentials: (String, String) -> Unit,
     val discoverPluggyAiAccounts: () -> Unit,
+    val removePluggyAiFromDevice: () -> Unit,
     val discoverAkahuAccounts: () -> Unit,
     val saveSimpleFinToken: (String) -> Unit,
     val saveGoCardlessCredentials: (String, String) -> Unit,
@@ -54,6 +55,7 @@ internal fun bankSyncNavigationActions(
     var goCardlessConfigured by providerState.goCardlessConfigured
     var enableBankingConfigured by providerState.enableBankingConfigured
     var pluggyAiConfigured by providerState.pluggyAiConfigured
+    var pluggyAiOnDevice by providerState.pluggyAiOnDevice
     var akahuConfigured by providerState.akahuConfigured
     var simpleFinDiscovery by providerState.simpleFinDiscovery
     var goCardlessDiscovery by providerState.goCardlessDiscovery
@@ -78,6 +80,9 @@ internal fun bankSyncNavigationActions(
             }
             pluggyAiConfigured = repository.withBackgroundOperation {
                 runCatching { repository.bankSyncProviderConfigured("pluggyai") }.getOrDefault(false)
+            }
+            pluggyAiOnDevice = repository.withBackgroundOperation {
+                runCatching { repository.pluggyOnDevice() }.getOrDefault(false)
             }
             akahuConfigured = repository.withBackgroundOperation {
                 runCatching { repository.bankSyncProviderConfigured("akahu") }.getOrDefault(false)
@@ -136,6 +141,17 @@ internal fun bankSyncNavigationActions(
         }
     }
 
+    val pluggyAiRemovedMessage = stringResource(R.string.pluggy_device_removed)
+
+    fun removePluggyAiFromDevice() {
+        coroutineScope.launch {
+            repository.withBackgroundOperation { repository.removeDevicePluggyCredentials() }
+            pluggyAiDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
+            loadBankSyncProviderStatus()
+            snackbarHostState.showSnackbar(pluggyAiRemovedMessage)
+        }
+    }
+
     fun saveAkahuCredentials(userToken: String, appToken: String) {
         coroutineScope.launch {
             suspendRunCatching { repository.withBackgroundOperation { repository.setAkahuCredentials(userToken, appToken) } }
@@ -156,6 +172,7 @@ internal fun bankSyncNavigationActions(
                     it.id, it.name, it.institution, bankId = it.bankId, bankName = it.institution,
                 )
             },
+            problems = result.problems,
         )
         is com.azimulkabir.actua.data.network.ProviderAccountsResult.Error -> com.azimulkabir.actua.ui.banksync.DiscoveryState.Error(result.reason)
     }
@@ -372,6 +389,7 @@ internal fun bankSyncNavigationActions(
         savePluggyAiCredentials = ::savePluggyAiCredentials,
         saveAkahuCredentials = ::saveAkahuCredentials,
         discoverPluggyAiAccounts = ::discoverPluggyAiAccounts,
+        removePluggyAiFromDevice = ::removePluggyAiFromDevice,
         discoverAkahuAccounts = ::discoverAkahuAccounts,
         saveSimpleFinToken = ::saveSimpleFinToken,
         saveGoCardlessCredentials = ::saveGoCardlessCredentials,

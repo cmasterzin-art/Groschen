@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_renew_connection">Renouvelle la connexion avec %1$s dans Meu Pluggy</string>
+    <string name="pluggy_unknown_bank">la banque</string>
+    <string name="pluggy_credentials_rejected">Pluggy a refusé le Client ID ou le Client Secret.</string>
+    <string name="bank_sync_needs_server">ce compte a besoin d’un serveur Actual pour se synchroniser.</string>
+    <string name="pluggy_device_note">Enregistré uniquement sur cet appareil. Crée les connexions dans Meu Pluggy et colle les Item IDs.</string>
+    <string name="pluggy_device_help">Comment utiliser Meu Pluggy</string>
+    <string name="pluggy_device_remove">Supprimer de cet appareil</string>
+    <string name="pluggy_device_removed">Identifiants Pluggy supprimés de cet appareil.</string>
+    <string name="pluggy_device_not_saved">Enregistre d’abord le Client ID, le Client Secret et les Item IDs de Pluggy.</string>
+</resources>

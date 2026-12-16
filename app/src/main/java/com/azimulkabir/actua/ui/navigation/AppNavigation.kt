@@ -1481,7 +1481,8 @@ fun AppNavigation(
                 }
                 syncBanksOnOpen()
             }
-            SyncRunResult.NotConfigured -> Unit
+            // A local budget has no Actual server; Pluggy can still sync from the device.
+            SyncRunResult.NotConfigured -> syncBanksOnOpen()
             SyncRunResult.EncryptionKeyUnavailable -> {
                 errorMessage = navStrings.unlockBeforeSyncing
             }
@@ -2982,55 +2983,16 @@ fun AppNavigation(
                     )
                 }
             }
-            DetailDestination.BankSync -> com.azimulkabir.actua.ui.banksync.BankSyncScreen(
+            DetailDestination.BankSync -> BankSyncRoute(
                 modifier = contentModifier,
                 onBack = { detail = DetailDestination.Main },
-                simpleFinConfigured = simpleFinConfigured,
-                goCardlessConfigured = goCardlessConfigured,
-                pluggyAiConfigured = pluggyAiConfigured,
-                akahuConfigured = akahuConfigured,
-                linkedAccounts = accounts.filter { it.bankSyncSource != null },
-                linkableAccounts = accounts.filter { it.bankSyncSource == null && !it.closed },
+                repository = repository,
+                state = bankSyncProviderState,
+                actions = bankSyncActions,
+                accounts = accounts,
                 syncOnOpen = syncBanksOnOpenEnabled,
                 onSyncOnOpenChange = { syncBanksOnOpenEnabled = it; BankSyncOnOpenPreferences(appContext).enabled = it },
-                onSaveSimpleFinToken = ::saveSimpleFinToken,
-                simpleFinDiscovery = simpleFinDiscovery,
-                onDiscoverSimpleFin = ::discoverSimpleFinAccounts,
-                onSaveGoCardlessCredentials = ::saveGoCardlessCredentials,
-                goCardlessInstitutions = goCardlessInstitutions,
-                goCardlessInstitutionsLoading = goCardlessInstitutionsLoading,
-                onLoadGoCardlessInstitutions = ::loadGoCardlessInstitutions,
-                onStartGoCardlessAuthorization = ::startGoCardlessAuthorization,
-                goCardlessDiscovery = goCardlessDiscovery,
-                onCheckGoCardlessAccounts = ::checkGoCardlessAccounts,
-                enableBanking = com.azimulkabir.actua.ui.banksync.EnableBankingUiState(
-                    configured = enableBankingConfigured,
-                    banks = enableBankingFlow.banks.map { it.name },
-                    banksLoading = enableBankingFlow.banksLoading,
-                    discovery = enableBankingFlow.discovery,
-                ),
-                onSaveEnableBankingCredentials = ::saveEnableBankingCredentials,
-                onLoadEnableBankingBanks = enableBankingFlow::loadBanks,
-                onAuthorizeEnableBanking = { name ->
-                    enableBankingFlow.banks.firstOrNull { it.name == name }?.let(enableBankingFlow::authorize)
-                },
-                onSavePluggyAiCredentials = ::savePluggyAiCredentials,
-                pluggyAiDiscovery = pluggyAiDiscovery,
-                onDiscoverPluggyAi = ::discoverPluggyAiAccounts,
-                onSaveAkahuCredentials = ::saveAkahuCredentials,
-                akahuDiscovery = akahuDiscovery,
-                onDiscoverAkahu = ::discoverAkahuAccounts,
-                syncSettingsFor = { account -> repository.bankSyncSettings(account.id) },
-                onSyncSettingChange = { account, flag, value ->
-                    mutate(R.string.navigation_saving_sync_setting) { repository.setBankSyncFlag(account.id, flag, value) }
-                },
-                onSaveMappings = { account, payment, deposit ->
-                    mutate(R.string.navigation_saving_sync_setting) { repository.setBankSyncMappings(account.id, payment, deposit) }
-                },
-                canStorePerBudgetCredentials = repository.canStorePerBudgetCredentials(),
-                onLinkExisting = { discovered, account, source -> linkBankAccount(discovered, account, source) },
-                onCreateAndLink = { discovered, name, offBudget, source -> createAndLinkBankAccount(discovered, name, offBudget, source) },
-                onUnlink = ::unlinkBankAccount,
+                mutate = { label, action -> mutate(label) { action() } },
             )
             DetailDestination.Rules -> {
             val rulesData = rememberLoaded(repository, dataVersion, initial = RulesData.Initial) { RulesData.load(repository) }
