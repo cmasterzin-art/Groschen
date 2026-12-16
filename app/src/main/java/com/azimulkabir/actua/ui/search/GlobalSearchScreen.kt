@@ -128,7 +128,7 @@ fun GlobalSearchScreen(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            placeholder = { Text("Search Actua") },
+            placeholder = { Text("Search Groschen") },
             leadingIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } },
             trailingIcon = { Icon(Icons.Outlined.Search, "Search") },
             singleLine = true,

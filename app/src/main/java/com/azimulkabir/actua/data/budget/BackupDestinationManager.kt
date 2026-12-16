@@ -59,7 +59,7 @@ class BackupDestinationManager(context: Context) {
         val tree = read().uri ?: return
         runCatching {
             val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val appDirectory = child(root, "Actua") ?: createDirectory(root, "Actua")
+            val appDirectory = child(root, "Groschen") ?: createDirectory(root, "Groschen")
             val budgetDirectory = child(appDirectory, budgetId) ?: createDirectory(appDirectory, budgetId)
             child(budgetDirectory, archive.name)?.let { DocumentsContract.deleteDocument(resolver, it) }
             val target = DocumentsContract.createDocument(resolver, budgetDirectory, "application/zip", archive.name)
@@ -83,7 +83,7 @@ class BackupDestinationManager(context: Context) {
         val tree = read().uri ?: return
         runCatching {
             val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val appDirectory = child(root, "Actua") ?: return
+            val appDirectory = child(root, "Groschen") ?: return
             val budgetDirectory = child(appDirectory, budgetId) ?: return
             child(budgetDirectory, name)?.let { DocumentsContract.deleteDocument(resolver, it) }
         }

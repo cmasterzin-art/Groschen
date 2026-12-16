@@ -55,7 +55,7 @@ class BankSyncFailureTest {
     ) { database ->
         val result = service(database) { error("no request expected") }.sync("https://actual.test", "token", accountId = "broker")
 
-        assertEquals(listOf("Broker: Actua can't sync plaid accounts yet. Sync this account in Actual."), result.problems)
+        assertEquals(listOf("Broker: Groschen can't sync plaid accounts yet. Sync this account in Actual."), result.problems)
         assertNull(status(database, "broker"))
     }
 

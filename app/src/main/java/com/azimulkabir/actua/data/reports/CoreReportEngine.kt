@@ -405,7 +405,7 @@ object CoreReportEngine {
             { dimension, ids, start, end -> budgetQuery(dimension, ids, start, end, budgetMonth) / 100.0 },
         ).parse()?.times(100)?.takeIf(Double::isFinite)?.roundToLong()
         return ReportWidget(id, ReportWidgetKind.FORMULA, name, valueCents = value,
-            markdown = if (value == null) "This formula uses functions Actua cannot evaluate." else null)
+            markdown = if (value == null) "This formula uses functions Groschen cannot evaluate." else null)
     }
 
     private fun budgetQuery(

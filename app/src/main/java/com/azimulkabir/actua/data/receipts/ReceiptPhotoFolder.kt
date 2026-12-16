@@ -151,7 +151,7 @@ class ReceiptPhotoFolder(context: Context) {
     companion object {
         /** The preferences file is device-bound (it holds a permission grant) and excluded from backup and transfer. */
         const val PREFERENCES = "actua-receipt-photo-folder"
-        const val DIRECTORY = "Actua receipts"
+        const val DIRECTORY = "Groschen receipts"
         private const val KEY_URI = "uri"
         private const val KEY_NAME = "name"
         private const val PERMISSION = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION

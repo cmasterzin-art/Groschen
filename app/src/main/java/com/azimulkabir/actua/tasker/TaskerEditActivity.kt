@@ -127,7 +127,7 @@ private val textFields = listOf(
     FieldSpec(AutomationIntent.EXTRA_REFERENCE, "Reference"),
     FieldSpec(AutomationIntent.EXTRA_ACCOUNT, "Account", "Choose an account, or type its exact name, digits from it, or a variable."),
     FieldSpec(AutomationIntent.EXTRA_SOURCE, "Source", "Shown during review. Empty means Tasker."),
-    FieldSpec(AutomationIntent.EXTRA_TEXT, "Alert text", "Instead of an amount: the raw alert, read by Actua's own parser."),
+    FieldSpec(AutomationIntent.EXTRA_TEXT, "Alert text", "Instead of an amount: the raw alert, read by Groschen's own parser."),
 )
 
 /** Lists the open accounts whose names select themselves on review (#1042); typing still works. */
@@ -162,7 +162,7 @@ internal fun TaskerQueueTransactionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Queue transaction in Actua") },
+                title = { Text("Queue transaction in Groschen") },
                 navigationIcon = {
                     IconButton(onClick = onCancel) { Icon(Icons.Outlined.Close, contentDescription = "Cancel") }
                 },
@@ -182,7 +182,7 @@ internal fun TaskerQueueTransactionScreen(
                 .padding(horizontal = Spacing.screenHorizontal),
         ) {
             Text(
-                "Adds a transaction to Actua's review queue. Nothing reaches your budget until you import it. " +
+                "Adds a transaction to Groschen's review queue. Nothing reaches your budget until you import it. " +
                     "Every field accepts Tasker variables such as %amount.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -223,8 +223,8 @@ internal fun TaskerQueueTransactionScreen(
                 )
             }
             Text(
-                "Saving gives $callerLabel your Actua automation token so it can run this action. " +
-                    "If you replace the token in Actua, open this action and save it again.",
+                "Saving gives $callerLabel your Groschen automation token so it can run this action. " +
+                    "If you replace the token in Groschen, open this action and save it again.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = Spacing.md),

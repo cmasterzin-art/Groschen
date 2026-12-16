@@ -420,7 +420,7 @@ fun ReportsScreen(
                     onDeletePage = { showDeletePageDialog = true },
                     onExportPage = if (onExportDashboard != null && selected.id != SAVED_PAGE_ID) ({
                         exportPageId = selected.id
-                        exportDashboard.launch("Actua dashboard.json")
+                        exportDashboard.launch("Groschen dashboard.json")
                     }) else null,
                     onImportPage = if (onImportDashboard != null) ({
                         importDashboard.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
@@ -442,7 +442,7 @@ fun ReportsScreen(
             if (unsupported.isNotEmpty()) item {
                 ActuaFormCard {
                     Text(
-                        "${unsupported.size} dashboard widget${if (unsupported.size == 1) " is" else "s are"} not available in Actua yet: " +
+                        "${unsupported.size} dashboard widget${if (unsupported.size == 1) " is" else "s are"} not available in Groschen yet: " +
                             unsupported.joinToString { it.name },
                         Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -23,8 +23,6 @@ import com.azimulkabir.actua.data.budget.BudgetMovementNote
 import com.azimulkabir.actua.data.budget.PayeeSuggestions
 import com.azimulkabir.actua.data.budget.ActualBudgetWriter
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
-import com.azimulkabir.actua.data.preferences.RatingPromptPreferences
-import com.azimulkabir.actua.data.preferences.SupportPromptPreferences
 import com.azimulkabir.actua.data.receipts.ReceiptKeepResult
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
@@ -160,8 +158,6 @@ const val LOAN_ESCROW_PAYEE = "Escrow"
 
 class ActuaRepository(context: Context) {
     private val appContext = context.applicationContext
-    private val supportPrompt = SupportPromptPreferences(context)
-    private val ratingPrompt = RatingPromptPreferences(context)
     private var syncDeferrals = 0
     private var syncRequestedWhileDeferred = false
     private val scheduleSync = {
@@ -2394,10 +2390,6 @@ class ActuaRepository(context: Context) {
                 original = original,
                 applyRules = !transaction.rulesApplied,
             )
-            if (createdId != null) {
-                supportPrompt.recordTransactionAdded()
-                ratingPrompt.recordTransactionAdded()
-            }
             return Triple(db, logBeforeSave, createdId)
         }
         error("Connect to Actual and download a budget before adding transactions")

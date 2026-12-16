@@ -224,7 +224,7 @@ internal class PinnedCertificateTrustManager(
             leaf.checkValidity()
             if (!certificateFingerprint(leaf).equals(expectedFingerprint, ignoreCase = true)) {
                 throw CertificateException(
-                    "The certificate presented by $host no longer matches the certificate trusted in Actua.",
+                    "The certificate presented by $host no longer matches the certificate trusted in Groschen.",
                     platformFailure,
                 )
             }

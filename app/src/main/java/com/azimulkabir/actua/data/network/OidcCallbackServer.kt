@@ -26,10 +26,10 @@ data class OidcCallbackPageText(
         fun english() = OidcCallbackPageText(
             languageTag = "en",
             completionTitle = "Sign-in complete",
-            completionMessage = "You are signed in to Actua.",
-            returnToApp = "Return to Actua",
+            completionMessage = "You are signed in to Groschen.",
+            returnToApp = "Return to Groschen",
             callbackErrorTitle = "Sign-in could not be completed",
-            callbackErrorMessage = "The callback did not contain an Actual session token. Return to Actua and try again.",
+            callbackErrorMessage = "The callback did not contain an Actual session token. Return to Groschen and try again.",
         )
     }
 }

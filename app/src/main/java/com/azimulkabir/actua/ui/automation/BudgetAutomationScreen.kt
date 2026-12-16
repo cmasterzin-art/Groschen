@@ -228,7 +228,7 @@ private fun EmptyAutomationsNote() {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("No automations yet", fontWeight = FontWeight.SemiBold)
             Text(
-                "Add an automation to have Actua suggest a budgeted amount for this category each month.",
+                "Add an automation to have Groschen suggest a budgeted amount for this category each month.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -246,7 +246,7 @@ private fun UnsupportedAutomationNotice(category: BudgetCategory, onBack: () -> 
         Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Text("Automations are read-only", style = MaterialTheme.typography.titleMedium)
             Text(
-                "This category contains $types automation settings that Actua cannot safely edit yet. Nothing has been changed. Continue managing this category in Actual Budget.",
+                "This category contains $types automation settings that Groschen cannot safely edit yet. Nothing has been changed. Continue managing this category in Actual Budget.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

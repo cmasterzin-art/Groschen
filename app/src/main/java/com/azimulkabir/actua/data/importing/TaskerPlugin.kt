@@ -30,7 +30,7 @@ object TaskerPlugin {
     /** The form's fields, in display order; the token is filled in, never typed. */
     val FIELDS = AutomationIntent.EXTRAS - AutomationIntent.EXTRA_TOKEN
 
-    const val TOKEN_ADVICE = "Open the Actua action in Tasker and save it again"
+    const val TOKEN_ADVICE = "Open the Groschen action in Tasker and save it again"
 
     fun key(extra: String) = KEY_PREFIX + extra
 

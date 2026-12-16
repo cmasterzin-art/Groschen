@@ -413,7 +413,7 @@ class BankSyncService(
 
     private fun unsupportedProvider(account: ActualBudgetDatabase.BankSyncAccount): Result<BankSyncDownload> =
         Result.failure(BankSyncFailure(
-            "Actua can't sync ${providerName(account.source)} accounts yet. Sync this account in Actual.",
+            "Groschen can't sync ${providerName(account.source)} accounts yet. Sync this account in Actual.",
             status = null,
         ))
 

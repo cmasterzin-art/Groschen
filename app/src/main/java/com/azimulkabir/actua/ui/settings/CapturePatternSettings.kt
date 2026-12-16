@@ -179,7 +179,7 @@ internal fun CapturePatternSettings(
         }
         TextButton(
             enabled = !transferring && patterns.isNotEmpty(),
-            onClick = { exportFile.launch("actua-capture-patterns.json") },
+            onClick = { exportFile.launch("groschen-capture-patterns.json") },
         ) {
             Text(stringResource(R.string.capture_patterns_export))
         }

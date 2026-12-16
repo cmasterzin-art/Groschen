@@ -54,7 +54,7 @@ class ReportsToolbarTest {
         val manage = compose.onNodeWithTag("dashboardReorderCardsButton")
         val add = compose.onNodeWithTag("reportsAddButton")
 
-        compose.onNodeWithContentDescription("Search Actua").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Search Groschen").assertDoesNotExist()
         compose.onNodeWithText(current.format(formatter)).assertIsDisplayed()
         assertEquals((toolbar.left + toolbar.right).value / 2, (period.left + period.right).value / 2, 1f)
         assertTrue(manage.getUnclippedBoundsInRoot().right < period.left)
@@ -83,7 +83,7 @@ class ReportsToolbarTest {
         }
 
         compose.onNodeWithTag("dashboardPeriodNavigator").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Search Actua").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Search Groschen").assertDoesNotExist()
         compose.onNodeWithText("As saved").assertIsDisplayed()
         compose.onNodeWithTag("reportsAddButton").assertIsDisplayed()
     }

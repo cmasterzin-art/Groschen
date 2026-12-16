@@ -13,7 +13,7 @@ sealed class ActualSyncException(message: String) : Exception(message) {
     )
     /** Actual's `decrypt-failure`: the saved encryption key can't read the server's messages. */
     data object DecryptionFailed : ActualSyncException(
-        "Actua couldn't decrypt this budget's sync data with its saved encryption key. Check the budget's " +
+        "Groschen couldn't decrypt this budget's sync data with its saved encryption key. Check the budget's " +
             "encryption in Actual's web app. Syncing is paused and your local changes are kept.",
     )
 }

@@ -84,7 +84,7 @@ class TaskerPluginTest {
         val fired = TaskerPlugin.extrasOf(TaskerPlugin.bundleValues(mapOf("amount" to "1"), "old-token"))
         val result = handleAutomationExtras(true, token, fired, tokenAdvice = TaskerPlugin.TOKEN_ADVICE)
         assertTrue(result.candidates.isEmpty())
-        assertEquals("Wrong token. Open the Actua action in Tasker and save it again", result.rejection)
+        assertEquals("Wrong token. Open the Groschen action in Tasker and save it again", result.rejection)
     }
 
     @Test
@@ -126,7 +126,7 @@ class TaskerPluginTest {
     @Test
     fun `an unset amount variable never hides a token or switch problem`() {
         val values = TaskerPlugin.bundleValues(mapOf("amount" to "-%amount"), "old-token")
-        assertEquals("Wrong token. Open the Actua action in Tasker and save it again",
+        assertEquals("Wrong token. Open the Groschen action in Tasker and save it again",
             TaskerPlugin.fire(true, token, values).rejection)
         assertEquals("Received while Accept transactions from automation apps was off",
             TaskerPlugin.fire(false, token, values).rejection)

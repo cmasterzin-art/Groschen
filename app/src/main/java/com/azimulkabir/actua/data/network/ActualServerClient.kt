@@ -1109,7 +1109,7 @@ internal fun syncRejectionMessage(reason: String): String = when (reason) {
             "changes here that haven't synced won't carry over."
     "file-has-new-key" ->
         "This budget's encryption key was changed in Actual. Syncing is paused and this device's copy is unchanged. " +
-            "Choose Back up and re-download, enter the new password, and Actua saves a backup and fetches the server's copy; " +
+            "Choose Back up and re-download, enter the new password, and Groschen saves a backup and fetches the server's copy; " +
             "changes here that haven't synced won't carry over."
     "file-old-version", "file-needs-upload" ->
         "The server's copy of this budget needs attention. Open it in Actual's web app and follow its sync " +
@@ -1126,7 +1126,7 @@ internal fun syncRejectionMessage(reason: String): String = when (reason) {
             "again. Syncing is paused and your local changes are kept."
     "invalid-timestamp" ->
         "The server refused a change from this device because its timestamp could not be read. Syncing is " +
-            "paused and your local changes are kept. Update Actua and Actual's server, then sync again."
+            "paused and your local changes are kept. Update Groschen and Actual's server, then sync again."
     else -> "The server refused to sync this budget ($reason). Your local changes are kept."
 }
 
@@ -1144,7 +1144,7 @@ internal fun loginReasonMessage(reason: String): String = when (reason) {
     "proxy-not-trusted" -> "This server only accepts header sign-in from a trusted proxy."
     "user-not-found" -> "The server has no user for this password. Finish setting it up in Actual first."
     "Invalid redirect URL", "invalid-return-url" ->
-        "The server rejected Actua's OpenID return address. Check the server's OpenID settings."
+        "The server rejected Groschen's OpenID return address. Check the server's OpenID settings."
     "openid-failed" -> "Could not start OpenID sign-in."
     else -> "Sign-in failed: $reason"
 }

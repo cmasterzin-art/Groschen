@@ -7,9 +7,9 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 
-class UnsupportedSettingsBackupException : Exception("This settings backup was made by a newer version of Actua")
+class UnsupportedSettingsBackupException : Exception("This settings backup was made by a newer version of Groschen")
 
-class InvalidSettingsBackupException : Exception("This is not a valid Actua settings backup")
+class InvalidSettingsBackupException : Exception("This is not a valid Groschen settings backup")
 
 /** One downloaded budget's derived encryption key, as stored by the key store. */
 class BudgetKeyEntry(val fileId: String, val keyId: String, val key: ByteArray)

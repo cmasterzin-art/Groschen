@@ -7,7 +7,7 @@ import java.io.InputStream
 import java.io.OutputStream
 
 /**
- * Google Drive as a [BackupTransport]: one root folder ("Actua Backups") holding one sub-folder per budget,
+ * Google Drive as a [BackupTransport]: one root folder ("Groschen Backups") holding one sub-folder per budget,
  * which is the layout Drive backups have always used. Folder ids are remembered for the life of this object so
  * one operation resolves each folder once.
  */

@@ -1,6 +1,6 @@
 # Passagem de trabalho (2026-12-16)
 
-Estado do Groschen ao sair da sessão local para a nuvem.
+Estado do Groschen ao fim da Parte 1 (branch `parte-1-base`), na nuvem.
 
 ## Decidido
 
@@ -13,20 +13,34 @@ Estado do Groschen ao sair da sessão local para a nuvem.
 - O design da Parte 1 está em
   `docs/superpowers/specs/2026-12-16-groschen-base-design.md`, aprovado para planejamento.
 
-## Próximo passo
+## Parte 1 — feito
 
-1. Escrever o plano de implementação da Parte 1 a partir do design (skill
-   `superpowers:writing-plans`).
-2. Preparar o código:
-   ```sh
-   git remote add upstream https://github.com/azimul-kabir/actua
-   git fetch upstream
-   git switch -c parte-1-base
-   git merge upstream/main --allow-unrelated-histories   # conflito trivial em README.md
-   ```
-3. Build e testes: o Actua exige JDK 25 para o daemon do Gradle (bytecode Java 17) e o
-   Android SDK 37. Comandos de validação estão no `AGENTS.md` do Actua; o flavor
-   `playstore` deixa de existir na Parte 1.
+Plano: `docs/superpowers/plans/2026-12-16-groschen-base.md`, executado tarefa por tarefa na branch
+`parte-1-base` (não mesclada em `main`).
+
+- Identidade: `applicationId` `io.github.cmasterzinart.groschen`, nome Groschen, versão 0.1.0 (1),
+  esquema `groschen://`, redirecionamento OAuth próprio; o Drive só funciona com client ID próprio.
+- Sem cobrança, avaliação na Play, fastlane nem fluxos de publicação. Créditos em `NOTICE.md` e em Ajustes.
+- Documentação: README em português, AGENTS.md e CLAUDE.md do Groschen.
+- Tela inicial: blocos Saldo geral, Receitas e despesas do mês, Contas, Cartões e Limites de gastos
+  (`GroschenHomeFigures`), que abrem o layout padrão de um orçamento de acompanhamento.
+- Orçamento novo criado no app começa em acompanhamento; a tela de orçamento mostra Limite / Restante
+  e uma barra gasto ÷ limite. Orçamentos importados ou baixados mantêm o tipo.
+- Textos, pastas de backup (WebDAV, Drive, pasta local, recibos) e nomes de arquivos exportados usam "Groschen".
+  Identificadores internos (pacote, preferências, chaves do Keystore, tarefas agendadas) continuam "actua".
+
+Verificação final (Tarefa 10), sem emulador:
+`./gradlew assembleDebug testInstrumentedUnitTest lintDebug compileInstrumentedAndroidTestKotlin` → sucesso;
+335 classes de teste JVM sem falha; lint com 0 erros. Os testes instrumentados novos e alterados compilam,
+mas **não foram executados**.
+
+## Pendente
+
+1. **Com emulador ou aparelho:** `./gradlew connectedInstrumentedAndroidTest` completo; instalar o APK de debug
+   ao lado do Actua e conferir que os dois abrem; capturas da tela inicial (orçamento novo), da tela de
+   orçamento e de Ajustes → Sobre em `docs/superpowers/captures/parte-1/`.
+2. Revisão final da branch e decisão de mesclar `parte-1-base` em `main`.
+3. Partes 2 a 5 (abaixo).
 
 ## Funções do Organizze que o Actua não tem (para as Partes 2 a 5)
 

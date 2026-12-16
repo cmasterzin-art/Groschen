@@ -341,7 +341,7 @@ fun AccountsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (pendingCaptureCount > 0) PendingCapturesButton(pendingCaptureCount, onReviewCaptures)
                         IconButton(onClick = onSearch) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Search Actua")
+                            Icon(Icons.Outlined.Search, contentDescription = "Search Groschen")
                         }
                         IconButton(onClick = { showAddSheet = true }) {
                             Icon(Icons.Outlined.Add, contentDescription = "Add account")

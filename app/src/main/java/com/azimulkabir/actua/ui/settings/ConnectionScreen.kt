@@ -228,7 +228,7 @@ internal fun isCertificateTrustFailure(error: Throwable): Boolean {
         causes.any {
             it is java.security.cert.CertificateException &&
                 (it.message?.contains("trust anchor", ignoreCase = true) == true ||
-                    it.message?.contains("no longer matches the certificate trusted in Actua", ignoreCase = true) == true)
+                    it.message?.contains("no longer matches the certificate trusted in Groschen", ignoreCase = true) == true)
         }
 }
 

@@ -13,7 +13,7 @@ object DiagnosticsReport {
         androidVersion: String = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
         device: String = "${Build.MANUFACTURER} ${Build.MODEL}",
     ): String = buildString {
-        appendLine("Actua diagnostics report")
+        appendLine("Groschen diagnostics report")
         appendLine("Generated: ${DiagnosticsLog.timestamp(nowMillis)}")
         appendLine("App: $appVersion")
         appendLine("Android: $androidVersion")
@@ -28,8 +28,8 @@ object DiagnosticsReport {
         events.forEach { appendLine(it.line()) }
     }
 
-    /** A file name for the exported report, e.g. `actua-diagnostics-20261009-0154.txt`. */
+    /** A file name for the exported report, e.g. `groschen-diagnostics-20261009-0154.txt`. */
     fun fileName(nowMillis: Long = System.currentTimeMillis()): String =
-        "actua-diagnostics-" + DiagnosticsLog.timestamp(nowMillis).take(16)
+        "groschen-diagnostics-" + DiagnosticsLog.timestamp(nowMillis).take(16)
             .replace("-", "").replace(":", "").replace("T", "-") + ".txt"
 }

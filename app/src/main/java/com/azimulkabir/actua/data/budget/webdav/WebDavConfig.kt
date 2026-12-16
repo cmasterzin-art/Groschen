@@ -39,7 +39,7 @@ data class WebDavConfig(
     }.build()
 
     companion object {
-        const val DEFAULT_FOLDER = "Actua Backups"
+        const val DEFAULT_FOLDER = "Groschen Backups"
 
         /** Splits a folder path on `/`, dropping empty parts, and refuses `.`, `..` and control characters. */
         fun parseFolder(folder: String): List<String> {
