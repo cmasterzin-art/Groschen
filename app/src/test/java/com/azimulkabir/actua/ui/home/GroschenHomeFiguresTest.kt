@@ -44,12 +44,14 @@ class GroschenHomeFiguresTest {
         type: Type? = null,
         transferAccountId: String? = null,
         splits: List<SplitLine> = emptyList(),
+        startingBalance: Boolean = false,
     ) = Transaction(
         id = id, date = date, payee = "", category = category, account = accountId, amount = 0, cleared = false,
         amountCents = amountCents,
         type = type ?: if (amountCents >= 0) Type.INCOME else Type.EXPENSE,
         transferAccount = transferAccountId, transferAccountId = transferAccountId,
         splits = splits, categoryIsIncome = categoryIsIncome, accountId = accountId,
+        startingBalance = startingBalance,
     )
 
     private fun figures(
@@ -92,17 +94,39 @@ class GroschenHomeFiguresTest {
         assertEquals(1_000L, result.monthExpenseCents)
     }
 
+    // Split lines as ActuaRepository builds them: absolute amounts, direction in isOpposite (relative to the parent).
     @Test fun splitsUseEachLine() {
         val split = tx(
             "s1", 2_000, categoryIsIncome = null, category = "",
             splits = listOf(
                 SplitLine(category = "Salário", amountCents = 10_000, categoryIsIncome = true),
-                SplitLine(category = "Mercado", amountCents = -8_000, categoryIsIncome = false),
+                SplitLine(category = "Mercado", amountCents = 8_000, isOpposite = true, categoryIsIncome = false),
             ),
         )
         val result = figures(listOf(split))
         assertEquals(10_000L, result.monthIncomeCents)
         assertEquals(8_000L, result.monthExpenseCents)
+    }
+
+    @Test fun splitPurchaseIsAllExpenseIncludingUncategorizedLine() {
+        val purchase = tx(
+            "s2", -10_000, categoryIsIncome = null, category = "",
+            splits = listOf(
+                SplitLine(category = "Mercado", amountCents = 6_000, categoryIsIncome = false),
+                SplitLine(category = "", amountCents = 4_000, categoryIsIncome = null),
+            ),
+        )
+        val result = figures(listOf(purchase))
+        assertEquals(0L, result.monthIncomeCents)
+        assertEquals(10_000L, result.monthExpenseCents)
+    }
+
+    @Test fun openingBalancesAreNeitherIncomeNorExpense() {
+        val opening = tx("o1", 500_000, categoryIsIncome = true, category = "Starting Balances", startingBalance = true)
+        val cardOpening = tx("o2", -80_000, categoryIsIncome = null, category = "", startingBalance = true)
+        val result = figures(listOf(opening, cardOpening))
+        assertEquals(0L, result.monthIncomeCents)
+        assertEquals(0L, result.monthExpenseCents)
     }
 
     @Test fun cardsShowOpenStatementAndDue() {

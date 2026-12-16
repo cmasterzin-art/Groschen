@@ -36,6 +36,8 @@ data class Transaction(
     val transferReconciled: Boolean = false,
     /** The paired transaction of a transfer (Actual's `transfer_id`): the other account's row, or a split line there. */
     val transferTransactionId: String? = null,
+    /** Actual's `starting_balance_flag`: the account's opening balance, not income or spending. */
+    val startingBalance: Boolean = false,
 )
 
 data class SplitLine(

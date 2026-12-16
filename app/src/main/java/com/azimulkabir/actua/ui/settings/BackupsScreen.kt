@@ -111,6 +111,9 @@ fun BackupsScreen(
     var showDisconnectDialog by remember { mutableStateOf(false) }
 
     var showClientIdDialog by remember { mutableStateOf(false) }
+    // Compose state mirror of the saved client ID, so Save and Reset re-enable or disable Connect at once.
+    var customClientId by remember { mutableStateOf(driveManager.preferences.customClientId) }
+    val effectiveClientId = GoogleDriveConfig.effectiveClientId(customClientId)
     var clientIdInput by remember { mutableStateOf("") }
 
     var pendingRestoreRemote by remember { mutableStateOf<GoogleDriveBackupItem?>(null) }
@@ -355,6 +358,7 @@ fun BackupsScreen(
                     onClick = {
                         showDisconnectDialog = false
                         driveManager.disconnect()
+                        customClientId = driveManager.preferences.customClientId
                         refreshRemote()
                         message = resources.getString(R.string.disconnected_from_drive)
                     },
@@ -386,10 +390,11 @@ fun BackupsScreen(
                         singleLine = false,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    if (driveManager.preferences.customClientId != null) {
+                    if (customClientId != null) {
                         TextButton(
                             onClick = {
                                 driveManager.preferences.customClientId = null
+                                customClientId = null
                                 showClientIdDialog = false
                                 message = resources.getString(R.string.reset_to_default_client_id)
                             },
@@ -404,6 +409,7 @@ fun BackupsScreen(
                     onClick = {
                         val trimmed = clientIdInput.trim()
                         driveManager.preferences.customClientId = trimmed.ifBlank { null }
+                        customClientId = driveManager.preferences.customClientId
                         showClientIdDialog = false
                         message = if (trimmed.isBlank()) {
                             resources.getString(R.string.using_default_client_id)
@@ -603,7 +609,7 @@ fun BackupsScreen(
                                 } else stringResource(R.string.disconnected),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            if (!driveManager.isConnected() && driveManager.preferences.getEffectiveClientId() == null) {
+                            if (!driveManager.isConnected() && effectiveClientId == null) {
                                 Text(
                                     stringResource(R.string.backup_gdrive_needs_client_id),
                                     style = MaterialTheme.typography.bodySmall,
@@ -623,7 +629,7 @@ fun BackupsScreen(
                         }
                         if (!driveManager.isConnected()) {
                             TextButton(
-                                enabled = !busy && !authState.isAuthenticating && driveManager.preferences.getEffectiveClientId() != null,
+                                enabled = !busy && !authState.isAuthenticating && effectiveClientId != null,
                                 onClick = { GoogleDriveAuthManager.startAuthorization(context) },
                             ) {
                                 if (authState.isAuthenticating) CircularProgressIndicator(Modifier.padding(end = 4.dp))
@@ -641,7 +647,7 @@ fun BackupsScreen(
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.oauth_client_id), fontWeight = FontWeight.Medium)
                             Text(
-                                if (driveManager.preferences.customClientId != null) {
+                                if (customClientId != null) {
                                     stringResource(R.string.custom_client_id)
                                 } else stringResource(R.string.default_client_id),
                                 style = MaterialTheme.typography.bodySmall,
@@ -651,7 +657,7 @@ fun BackupsScreen(
                         TextButton(
                             enabled = !busy && !authState.isAuthenticating,
                             onClick = {
-                                clientIdInput = driveManager.preferences.customClientId ?: ""
+                                clientIdInput = customClientId.orEmpty()
                                 showClientIdDialog = true
                             },
                         ) {

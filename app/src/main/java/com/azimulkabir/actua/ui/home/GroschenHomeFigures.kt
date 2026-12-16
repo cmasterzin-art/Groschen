@@ -61,12 +61,17 @@ data class GroschenHomeFigures(
                 }
             }
             monthTransactions.asSequence()
-                .filter { !it.isUpcoming && !it.isTransfer() && it.inMonth(month) }
+                .filter { !it.isUpcoming && !it.startingBalance && !it.isTransfer() && it.inMonth(month) }
                 .forEach { transaction ->
                     if (transaction.splits.isEmpty()) {
                         add(transaction.amountCents, transaction.categoryIsIncome)
                     } else {
-                        transaction.splits.forEach { line -> add(line.amountCents, line.categoryIsIncome) }
+                        // Split lines hold absolute amounts; isOpposite flips the parent's direction.
+                        val parentOutflow = transaction.amountCents < 0
+                        transaction.splits.forEach { line ->
+                            val signed = if (parentOutflow xor line.isOpposite) -line.amountCents else line.amountCents
+                            add(signed, line.categoryIsIncome)
+                        }
                     }
                 }
             return GroschenHomeFigures(
