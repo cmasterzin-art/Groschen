@@ -90,7 +90,8 @@ data class ProviderAccount(
 
 /** Discovered Pluggy.ai or Akahu accounts, or why none could be listed. */
 sealed class ProviderAccountsResult {
-    data class Available(val accounts: List<ProviderAccount>) : ProviderAccountsResult()
+    /** [problems]: items that could not be listed while others could (Pluggy on the device). */
+    data class Available(val accounts: List<ProviderAccount>, val problems: List<String> = emptyList()) : ProviderAccountsResult()
     data class Error(val reason: String) : ProviderAccountsResult()
 }
 

@@ -174,7 +174,7 @@ class BankSyncFailureTest {
         }
     }
 
-    private companion object {
+    internal companion object {
         const val FIXED_MILLIS = 1_800_000_000_000L
 
         val SCHEMA = listOf(

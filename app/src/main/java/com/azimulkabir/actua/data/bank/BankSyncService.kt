@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.data.bank
 
+import com.azimulkabir.actua.data.bank.pluggy.PluggyAiSource
+import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialsRejected
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.schedules.formatIsoDay
 import com.azimulkabir.actua.data.budget.ActualEntityWriter
@@ -11,6 +13,7 @@ import com.azimulkabir.actua.data.network.BankSyncProviderException
 import com.azimulkabir.actua.data.network.BankSyncDownload
 import com.azimulkabir.actua.data.network.BankSyncTransaction
 import org.json.JSONObject
+import java.io.IOException
 import java.net.SocketTimeoutException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -43,13 +46,25 @@ class BankSyncService(
     private val database: ActualBudgetDatabase,
     private val transactions: ActualTransactionWriter,
     private val entities: ActualEntityWriter,
-    private val server: ActualServerClient,
+    /** Null for a budget with no Actual server: only Pluggy accounts can then sync, through [pluggy]. */
+    private val server: ActualServerClient?,
     private val idFactory: () -> String = { UUID.randomUUID().toString() },
     private val today: () -> LocalDate = LocalDate::now,
     /** The open budget's server file id, so Pluggy.ai finds credentials stored for this budget only. */
     private val cloudFileId: String? = null,
+    /** Pluggy straight from the device; when null, Pluggy accounts go through the server as before. */
+    private val pluggy: PluggyAiSource? = null,
+    /** Shown for an account whose provider needs an Actual server when there is none. */
+    private val noServerMessage: String = "this account needs an Actual server to sync.",
+    /** Shown when Pluggy refuses the Client ID or Client Secret saved on this device. */
+    private val pluggyRejectedMessage: String = "Pluggy rejected the Client ID or Client Secret.",
 ) {
-    fun sync(serverUrl: String, token: String, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult {
+    fun sync(serverUrl: String?, token: String?, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult {
+        /** The server, its URL and token, or a failure that names why this account needs one. */
+        fun <T> withServer(block: (ActualServerClient, String, String) -> T): T {
+            if (server == null || serverUrl == null || token == null) throw BankSyncFailure(noServerMessage, status = null)
+            return block(server, serverUrl, token)
+        }
         val accounts = database.fetchBankSyncAccounts().filter {
             !it.closed && (accountId == null || it.id == accountId) && (onlyAccountIds == null || it.id in onlyAccountIds)
         }
@@ -70,10 +85,12 @@ class BankSyncService(
         val simpleFin = accounts.filter { it.source == "simpleFin" }
         // A SimpleFIN timeout fails the whole batch; Actual reports it as TIMED_OUT for each account.
         val simpleFinResult: Result<Map<String, BankSyncDownload>> = if (simpleFin.isEmpty()) Result.success(emptyMap()) else runCatching {
-            server.downloadSimpleFinTransactions(
-                serverUrl, token, simpleFin.map { it.externalId }, simpleFin.map { startDateFor(it.id) },
-            ).associateBy { it.externalAccountId }
-        }.onFailure { if (!it.isTimeout()) throw it }
+            withServer { client, url, key ->
+                client.downloadSimpleFinTransactions(
+                    url, key, simpleFin.map { it.externalId }, simpleFin.map { startDateFor(it.id) },
+                )
+            }.associateBy { it.externalAccountId }
+        }.onFailure { if (!it.isTimeout() && it !is BankSyncFailure) throw it }
 
         val problems = mutableListOf<String>()
         val outcomes = accounts.associate { account ->
@@ -87,32 +104,43 @@ class BankSyncService(
                             status = "account-missing",
                         ))
                     },
-                    onFailure = { Result.failure(downloadFailure(it)) },
+                    onFailure = { Result.failure(it as? BankSyncFailure ?: downloadFailure(it)) },
                 )
                 "goCardless" -> {
                     val requisitionId = account.requisitionId
                     // Actual skips accounts without a bank link, so no sync status is stored.
                     if (requisitionId == null) Result.failure(BankSyncFailure("this account is missing its GoCardless connection.", status = null))
                     else runCatching {
-                        server.downloadGoCardlessTransactions(
-                            serverUrl, token, requisitionId, account.externalId, startDateFor(account.id),
-                            includeBalance = account.id in newAccounts,
-                        )
-                    }.recoverCatching { throw downloadFailure(it) }
+                        withServer { client, url, key ->
+                            client.downloadGoCardlessTransactions(
+                                url, key, requisitionId, account.externalId, startDateFor(account.id),
+                                includeBalance = account.id in newAccounts,
+                            )
+                        }
+                    }.recoverCatching { throw failureOf(it) }
                 }
                 "enableBanking" -> runCatching {
-                    server.downloadEnableBankingTransactions(
-                        serverUrl, token, account.externalId, startDateFor(account.id),
-                        // An unreadable mapping fails the account later; the download itself keeps the default.
-                        importPending = runCatching { SyncSettings.read(database, account.id).importPending }.getOrDefault(true),
-                    )
-                }.recoverCatching { throw downloadFailure(it) }
-                "pluggyai" -> runCatching {
-                    server.downloadPluggyAiTransactions(serverUrl, token, account.externalId, startDateFor(account.id), cloudFileId)
-                }.recoverCatching { throw downloadFailure(it) }
+                    withServer { client, url, key ->
+                        client.downloadEnableBankingTransactions(
+                            url, key, account.externalId, startDateFor(account.id),
+                            // An unreadable mapping fails the account later; the download itself keeps the default.
+                            importPending = runCatching { SyncSettings.read(database, account.id).importPending }.getOrDefault(true),
+                        )
+                    }
+                }.recoverCatching { throw failureOf(it) }
+                "pluggyai" -> pluggy?.let { device ->
+                    runCatching { device.download(account.externalId, startDateFor(account.id)) }
+                        .recoverCatching { throw devicePluggyFailure(it) }
+                } ?: runCatching {
+                    withServer { client, url, key ->
+                        client.downloadPluggyAiTransactions(url, key, account.externalId, startDateFor(account.id), cloudFileId)
+                    }
+                }.recoverCatching { throw failureOf(it) }
                 "akahu" -> runCatching {
-                    server.downloadAkahuTransactions(serverUrl, token, account.externalId, startDateFor(account.id))
-                }.recoverCatching { throw downloadFailure(it) }
+                    withServer { client, url, key ->
+                        client.downloadAkahuTransactions(url, key, account.externalId, startDateFor(account.id))
+                    }
+                }.recoverCatching { throw failureOf(it) }
                 // An unknown source: leave the stored status to whichever client understands it.
                 else -> unsupportedProvider(account)
             }
@@ -416,6 +444,18 @@ class BankSyncService(
             "Groschen can't sync ${providerName(account.source)} accounts yet. Sync this account in Actual.",
             status = null,
         ))
+
+    private fun failureOf(error: Throwable): BankSyncFailure = error as? BankSyncFailure ?: downloadFailure(error)
+
+    /**
+     * Pluggy on the device: refused credentials fail the account; a network problem (no signal,
+     * Pluggy down) is reported without storing a status, since the bank link itself is fine.
+     */
+    private fun devicePluggyFailure(error: Throwable): BankSyncFailure = when (error) {
+        is PluggyCredentialsRejected -> BankSyncFailure(pluggyRejectedMessage, status = "failed")
+        is IOException -> BankSyncFailure(error.message ?: "Pluggy could not be reached.", status = null)
+        else -> failureOf(error)
+    }
 
     /** Why an account could not be downloaded, and the `bank_sync_status` to store (null leaves it unchanged). */
     internal class BankSyncFailure(val problem: String, val status: String?) : Exception(problem)
