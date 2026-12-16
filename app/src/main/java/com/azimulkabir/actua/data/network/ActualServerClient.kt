@@ -833,30 +833,7 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
         return parse(response.json())
     }
 
-    internal fun parsePluggyAiAccounts(root: JSONObject): ProviderAccountsResult {
-        providerError(root)?.let { return ProviderAccountsResult.Error(it) }
-        val accounts = root.optJSONObject("data")?.optJSONArray("accounts")
-            ?: return ProviderAccountsResult.Available(emptyList())
-        return ProviderAccountsResult.Available(buildList {
-            for (index in 0 until accounts.length()) {
-                val item = accounts.optJSONObject(index) ?: continue
-                val id = item.optionalString("id") ?: continue
-                val name = item.optionalString("name") ?: id
-                val isBank = item.optString("type") == "BANK"
-                // Desktop Actual labels an account "<name> - <tax number | owner>".
-                val holder = item.optionalString(if (isBank) "taxNumber" else "owner")
-                val bankData = item.optJSONObject("bankData")
-                val balance = if (isBank) {
-                    (bankData?.optDouble("automaticallyInvestedBalance", 0.0) ?: 0.0) +
-                        (bankData?.optDouble("closingBalance", 0.0) ?: 0.0)
-                } else item.optDouble("balance").takeIf { it.isFinite() }
-                add(ProviderAccount(
-                    id = id, name = if (holder != null) "${name.trim()} - $holder" else name.trim(),
-                    institution = name, bankId = id, balance = balance,
-                ))
-            }
-        })
-    }
+    internal fun parsePluggyAiAccounts(root: JSONObject): ProviderAccountsResult = BankSyncFeedParsing.pluggyAccounts(root)
 
     internal fun parseAkahuAccounts(root: JSONObject): ProviderAccountsResult {
         providerError(root)?.let { return ProviderAccountsResult.Error(it) }
@@ -879,11 +856,7 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     }
 
     /** A provider failure: `data.error`, or the top-level `reason` of an `error_code` answer. */
-    private fun providerError(root: JSONObject): String? {
-        val data = root.optJSONObject("data")
-        return data?.optionalString("error") ?: data?.optionalString("reason")
-            ?: if (root.optString("status") == "error") root.optionalString("reason") else null
-    }
+    private fun providerError(root: JSONObject): String? = BankSyncFeedParsing.providerError(root)
 
     /** Downloads Actual's normalized Pluggy.ai feed for a single linked account. */
     fun downloadPluggyAiTransactions(
@@ -971,64 +944,23 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     }
 
     /** A single-account normalized bank-sync response, e.g. GoCardless's `/transactions`. */
-    internal fun parseSingleBankSyncDownload(root: JSONObject, accountId: String): BankSyncDownload {
-        val data = root.optJSONObject("data") ?: throw ActualServerException.InvalidResponse
-        data.optString("error_code").takeIf(String::isNotBlank)?.let {
-            return BankSyncDownload(accountId, emptyList(), bankSyncStatus(it), data.optString("reason", "Bank sync failed ($it)."))
-        }
-        // Pluggy.ai, Akahu and Enable Banking report a failed feed as `data.error` (Actual throws a
-        // `Connection` BankSyncError), which must not read as an empty, successful download.
-        data.optionalString("error")?.let { return BankSyncDownload(accountId, emptyList(), "failed", it) }
-        return BankSyncDownload(
-            accountId, parseBankSyncRows(data.optJSONObject("transactions")?.optJSONArray("all")), "ok",
-            balanceCents = data.startingBalance(),
-        )
-    }
+    internal fun parseSingleBankSyncDownload(root: JSONObject, accountId: String): BankSyncDownload =
+        BankSyncFeedParsing.singleDownload(root, accountId)
 
     /**
      * Actual's `normalizeBankSyncTransactions` field rules: `booked` absent means pending, the
      * amount is `transactionAmount.amount` (or `amount`) rounded like `amountToInteger`, and a row
      * without an id is still imported. Rows without a date are skipped (Actual rejects them).
      */
-    private fun parseBankSyncRows(all: org.json.JSONArray?): List<BankSyncTransaction> = buildList {
-        if (all == null) return@buildList
-        for (index in 0 until all.length()) {
-            val item = all.optJSONObject(index) ?: continue
-            val date = item.optionalString("date")?.replace("-", "")?.toIntOrNull() ?: continue
-            val amountText = item.optionalString("amount")
-                ?: item.optJSONObject("transactionAmount")?.optionalString("amount")
-            val amount = amountText?.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(::amountToInteger) ?: continue
-            add(BankSyncTransaction(
-                financialId = item.optionalString("transactionId"),
-                date = date,
-                amountCents = amount,
-                payeeName = if (item.isNull("payeeName")) "" else item.optString("payeeName"),
-                notes = if (item.isNull("notes")) null else item.optString("notes"),
-                booked = item.optBoolean("booked", false),
-                internalTransactionId = item.optionalString("internalTransactionId"),
-                rawJson = item.toString(),
-                amountText = item.optJSONObject("transactionAmount")?.optionalString("amount"),
-            ))
-        }
-    }
+    private fun parseBankSyncRows(all: org.json.JSONArray?): List<BankSyncTransaction> = BankSyncFeedParsing.rows(all)
 
     /** The server's integer-cent `startingBalance`, or null when it sent none. */
-    private fun JSONObject.startingBalance(): Long? =
-        if (has("startingBalance") && !isNull("startingBalance")) optDouble("startingBalance").takeIf { it.isFinite() }?.let { Math.round(it) }
-        else null
+    private fun JSONObject.startingBalance(): Long? = BankSyncFeedParsing.startingBalanceOf(this)
 
     /** loot-core `amountToInteger`: `Math.round(amount * 100)` on a double, rounding halves up. */
-    private fun amountToInteger(amount: Double): Long = kotlin.math.floor(amount * 100 + 0.5).toLong()
+    private fun amountToInteger(amount: Double): Long = BankSyncFeedParsing.amountToInteger(amount)
 
-    private fun bankSyncStatus(code: String): String = when (code) {
-        "ITEM_LOGIN_REQUIRED", "INVALID_ACCESS_TOKEN" -> "reauth-required"
-        "ACCOUNT_NEEDS_ATTENTION" -> "attention-required"
-        "RATE_LIMIT_EXCEEDED" -> "rate-limit-exceeded"
-        "TIMED_OUT" -> "timed-out"
-        "SERVER_DOWN" -> "server-down"
-        "ACCOUNT_MISSING" -> "account-missing"
-        else -> "failed"
-    }
+    private fun bankSyncStatus(code: String): String = BankSyncFeedParsing.status(code)
     private fun checkAuthorization(response: ActualHttpResponse) {
         if (response.status == 401 && isRejectedSession(response.body)) throw ActualServerException.SessionExpired
         if (response.status == 403 && response.body.decodeToString().trim() == "file-access-not-allowed") {
