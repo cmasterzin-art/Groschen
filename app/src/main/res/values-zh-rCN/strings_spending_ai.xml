@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spending_ai_title">解释支出变化</string>
+    <string name="spending_ai_disclosure">Actua 会将下方的总额和各分类金额发送至 %1$s。分类名称和交易明细保留在此设备上。</string>
+    <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
+    <string name="spending_ai_amounts_header">分类金额（%1$s）· 所选期间 / 对比期间 / 变化</string>
+    <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>
+    <string name="spending_ai_drill">查看交易 · %1$s</string>
+    <string name="spending_ai_waiting">正在分析支出变化…</string>
+    <string name="spending_ai_failure">无法解释支出变化。你可以重试或返回报表。</string>
+    <string name="spending_ai_send">发送并解释</string>
+    <string name="spending_ai_contributors">主要变化因素</string>
+    <string name="spending_ai_delta">净变化 · %1$s %2$s</string>
+</resources>

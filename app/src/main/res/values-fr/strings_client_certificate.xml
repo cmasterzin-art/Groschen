@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="client_certificate">Certificat client</string>
+    <string name="import_client_certificate">Importer un certificat client</string>
+    <string name="remove_client_certificate">Supprimer le certificat client</string>
+    <string name="client_certificate_description">Pour les serveurs qui exigent le TLS mutuel (mTLS). Importez un fichier .p12 ou .pfx. Il est stocké chiffré sur cet appareil et envoyé avec chaque requête à votre serveur.</string>
+    <string name="client_certificate_password">Mot de passe du certificat</string>
+    <string name="client_certificate_valid_until">Valide jusqu\'au %1$s</string>
+    <string name="client_certificate_imported">Certificat client importé.</string>
+    <string name="client_certificate_wrong_password">Le mot de passe est incorrect.</string>
+    <string name="client_certificate_unreadable">Ce fichier est illisible. Choisissez un fichier .p12 ou .pfx.</string>
+    <string name="client_certificate_no_key">Ce fichier ne contient pas de clé privée avec son certificat.</string>
+    <string name="client_certificate_expired">Ce certificat a expiré.</string>
+    <string name="client_certificate_not_yet_valid">Ce certificat n\'est pas encore valide.</string>
+    <string name="client_certificate_import">Importer</string>
+    <string name="choose_system_client_certificate">Choisir dans le magasin de clés du système</string>
+    <string name="client_certificate_selected">Certificat sélectionné.</string>
+    <string name="client_certificate_system_unavailable">Ce certificat n\'est pas disponible. Choisissez-le à nouveau ou installez-le d\'abord dans les réglages Android.</string>
+</resources>

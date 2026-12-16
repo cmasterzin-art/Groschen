@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">Filter mit KI beschreiben</string>
+    <string name="filter_ai_chip">KI-Filter</string>
+    <string name="filter_ai_title">Mit KI filtern</string>
+    <string name="filter_ai_hint">Beschreibe die gesuchten Transaktionen</string>
+    <string name="filter_ai_disclosure">Sende deine Anfrage, das heutige Datum (%2$s) sowie diese Kategorie- und Kontonamen an %1$s. Transaktionen, Beträge, Kontostände und Notizen bleiben auf diesem Gerät.</string>
+    <string name="filter_ai_disclosure_no_accounts">Sende deine Anfrage, das heutige Datum (%2$s) sowie diese Kategorienamen an %1$s. Kontonamen, Transaktionen, Beträge, Kontostände und Notizen bleiben auf diesem Gerät.</string>
+    <string name="filter_ai_categories">Kategorienamen</string>
+    <string name="filter_ai_accounts">Kontonamen</string>
+    <string name="filter_ai_waiting">Filter wird erstellt…</string>
+    <string name="filter_ai_failure">Der Filter konnte nicht erstellt werden. Deine Anfrage bleibt erhalten. Versuche es erneut oder lege den Filter manuell fest.</string>
+    <string name="filter_ai_review">Prüfe die Bedingungen und entferne unerwünschte. Beim Anwenden wird der aktuelle Filter ersetzt.</string>
+    <string name="filter_ai_empty">Es wurden keine Filterbedingungen gefunden. Ändere deine Anfrage oder lege den Filter manuell fest.</string>
+    <string name="filter_ai_edit">Anfrage bearbeiten</string>
+    <string name="filter_ai_text">Text: %1$s</string>
+    <string name="filter_ai_status">Status: %1$s</string>
+    <string name="filter_ai_dates">Datum: %1$s</string>
+    <string name="filter_ai_amount_between">Betrag: %1$s – %2$s</string>
+    <string name="filter_ai_amount_min">Betrag: mindestens %1$s</string>
+    <string name="filter_ai_amount_max">Betrag: höchstens %1$s</string>
+    <string name="filter_ai_category">Kategorie: %1$s</string>
+    <string name="filter_ai_account">Konto: %1$s</string>
+    <string name="filter_ai_choose">Treffer für „%1$s“ auswählen</string>
+    <string name="filter_ai_apply">Filter anwenden</string>
+    <string name="filter_amount">Betrag</string>
+</resources>

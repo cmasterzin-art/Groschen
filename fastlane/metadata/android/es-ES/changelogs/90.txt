@@ -1,0 +1,12 @@
+3.2.1
+• Icono de tarjeta de crédito en Inicio
+• Importar con selector de beneficiario y etiqueta
+• Añadir transacción se cierra al guardar
+• Calculadora de conciliación sin tapar
+• Certificado mTLS del almacén del sistema
+3.2.0
+• IA opcional con tu propia clave
+• Lectura de recibos y extractos con IA
+• Deslizar en categorías
+• Barra flotante por defecto
+• Filtros en las cuentas

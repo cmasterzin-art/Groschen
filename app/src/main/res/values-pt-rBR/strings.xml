@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_budget_snapshot">Resumo do orçamento</string>
+    <string name="widget_favourite_categories">Categorias favoritas</string>
+    <string name="widget_account_balances">Saldos das contas</string>
+    <string name="widget_ready">Pronto para orçar</string>
+    <string name="widget_budgeted">Orçado</string>
+    <string name="widget_balance">Saldo</string>
+    <string name="widget_expense">− Gasto</string>
+    <string name="widget_expense_single">Gasto</string>
+    <string name="widget_income">+ Receita</string>
+    <string name="widget_transfer">⇄ Transferência</string>
+    <string name="widget_no_budget">Abra o Actua para selecionar um orçamento</string>
+    <string name="widget_no_categories">Nenhuma categoria disponível</string>
+    <string name="widget_no_accounts">Nenhuma conta disponível</string>
+    <string name="widget_upcoming_schedules">Próximos agendamentos</string>
+    <string name="widget_no_schedules">Nenhuma transação agendada futura</string>
+    <string name="shortcut_add_expense">Adicionar gasto</string>
+    <string name="tasker_queue_transaction">Enfileirar transação</string>
+    <string name="shortcut_add_income">Adicionar receita</string>
+    <string name="shortcut_add_transfer">Adicionar transferência</string>
+    <string name="shortcut_search">Buscar</string>
+    <string name="shortcut_review_captured">Revisar capturadas</string>
+    <string name="shortcut_unavailable">Abra o Actua para usar esta ação</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Padrão do sistema</string>
+    <string name="settings_language_english">Inglês</string>
+    <string name="settings_language_english_canada">Inglês (Canadá)</string>
+    <string name="settings_language_portuguese_brazil">Português (Brasil)</string>
+    <string name="settings_language_spanish">Español</string>
+    <string name="settings_language_french">Français</string>
+    <string name="settings_language_german">Deutsch</string>
+    <string name="settings_language_italian">Italiano</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_russian">Русский</string>
+    <string name="settings_language_chinese_simplified">简体中文</string>
+    <string name="tile_add_transaction">Transação</string>
+    <string name="tile_add_transaction_description">Adicionar transação</string>
+    <plurals name="transactions_deleted">
+        <item quantity="one">%d transação excluída</item>
+        <item quantity="many">%d transações excluídas</item>
+        <item quantity="other">%d transações excluídas</item>
+    </plurals>
+    <string name="undo_conflict">Os dados afetados foram alterados. Não é mais possível desfazer a ação.</string>
+    <string name="payees_deleted">Beneficiários excluídos</string>
+    <string name="payees_merged">Beneficiários mesclados</string>
+    <string name="category_deleted">Categoria excluída</string>
+</resources>

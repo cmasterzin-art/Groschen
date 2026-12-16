@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">Criar rascunho a partir de texto</string>
+    <string name="transaction_ai_draft_disclosure">O Actua envia sua descrição e a data de referência (%2$s) para %1$s.</string>
+    <string name="transaction_ai_draft_config_unavailable">O provedor de IA está indisponível. Confira as configurações do assistente de IA.</string>
+    <string name="transaction_ai_draft_description">Descrição da transação</string>
+    <string name="transaction_ai_draft_example">Paguei R$ 42,50 no Costco no sábado com Visa</string>
+    <string name="transaction_ai_draft_waiting">Criando rascunho…</string>
+    <string name="transaction_ai_draft_failure">Não foi possível criar o rascunho. Edite a descrição, tente novamente ou insira a transação manualmente.</string>
+    <string name="transaction_ai_draft_send">Enviar e criar rascunho</string>
+    <string name="transaction_ai_draft_manual">Inserir manualmente</string>
+</resources>

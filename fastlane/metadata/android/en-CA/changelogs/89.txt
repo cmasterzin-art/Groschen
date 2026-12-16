@@ -1,0 +1,8 @@
+• Optional AI with your own key
+• AI receipt and statement scanning
+• AI drafts, filters and suggestions
+• Swipe actions on budget categories
+• Floating tab bar by default
+• Account register filters
+• Client certificate support
+• Format choices now per budget

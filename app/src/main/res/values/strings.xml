@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="app_name" translatable="false">Actua</string>
+    <string name="widget_budget_snapshot">Budget snapshot</string>
+    <string name="widget_favourite_categories">Favourite categories</string>
+    <string name="widget_account_balances">Account balances</string>
+    <string name="widget_ready">Ready to budget</string>
+    <string name="widget_budgeted">Budgeted</string>
+    <string name="widget_balance">Balance</string>
+    <string name="widget_expense">− Expense</string>
+    <string name="widget_expense_single">Expense</string>
+    <string name="widget_income">+ Income</string>
+    <string name="widget_transfer">⇄ Transfer</string>
+    <string name="widget_no_budget">Open Actua to select a budget</string>
+    <string name="widget_no_categories">No categories available</string>
+    <string name="widget_no_accounts">No accounts available</string>
+    <string name="widget_upcoming_schedules">Upcoming schedules</string>
+    <string name="widget_no_schedules">No upcoming scheduled transactions</string>
+    <string name="shortcut_add_expense">Add expense</string>
+    <string name="tasker_queue_transaction">Queue transaction</string>
+    <string name="shortcut_add_income">Add income</string>
+    <string name="shortcut_add_transfer">Add transfer</string>
+    <string name="shortcut_search">Search</string>
+    <string name="shortcut_review_captured">Review captured</string>
+    <string name="shortcut_unavailable">Open Actua to use this action</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_english_canada">English (Canada)</string>
+    <string name="settings_language_portuguese_brazil">Português (Brasil)</string>
+    <string name="settings_language_spanish">Español</string>
+    <string name="settings_language_french">Français</string>
+    <string name="settings_language_german">Deutsch</string>
+    <string name="settings_language_italian">Italiano</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_russian">Русский</string>
+    <string name="settings_language_chinese_simplified">简体中文</string>
+    <string name="tile_add_transaction">Transaction</string>
+    <string name="tile_add_transaction_description">Add transaction</string>
+    <plurals name="transactions_deleted">
+        <item quantity="one">Deleted %d transaction</item>
+        <item quantity="other">Deleted %d transactions</item>
+    </plurals>
+    <string name="undo_conflict">The affected data changed. Undo is no longer available.</string>
+    <string name="payees_deleted">Payees deleted</string>
+    <string name="payees_merged">Payees merged</string>
+    <string name="category_deleted">Category deleted</string>
+</resources>

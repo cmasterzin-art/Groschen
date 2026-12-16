@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_ai_title">Suggérer des catégories avec l’IA</string>
+    <string name="category_ai_disclosure">Envoyez ces noms de bénéficiaires, le sens des opérations et les catégories proposées à %1$s pour obtenir des suggestions. Les montants, dates, notes et informations des comptes restent sur cet appareil.</string>
+    <string name="category_ai_options">Catégories disponibles</string>
+    <string name="category_ai_inflow">Entrée d’argent</string>
+    <string name="category_ai_outflow">Sortie d’argent</string>
+    <string name="category_ai_pair">%1$s · %2$s</string>
+    <string name="category_ai_review">Sélectionnez les suggestions à appliquer.</string>
+    <string name="category_ai_select_all">Tout sélectionner</string>
+    <string name="category_ai_clear">Effacer la sélection</string>
+    <string name="category_ai_uncertain">Aucune suggestion. Catégorisez manuellement.</string>
+    <string name="category_ai_no_matches">Aucune suggestion fiable. Vous pouvez toujours catégoriser ces opérations manuellement.</string>
+    <string name="category_ai_limit">Sélectionnez jusqu’à %1$d opérations admissibles à la fois.</string>
+    <string name="category_ai_unavailable">Aucune opération admissible ou catégorie visible.</string>
+    <string name="category_ai_changed">Les données sélectionnées ont changé. Vérifiez les données à envoyer et confirmez à nouveau.</string>
+    <string name="category_ai_waiting">Recherche de catégories…</string>
+    <string name="category_ai_failure">Impossible d’obtenir des suggestions. Réessayez ou catégorisez manuellement.</string>
+    <string name="category_ai_apply">Appliquer la sélection</string>
+    <string name="category_ai_applying">Application des catégories…</string>
+    <string name="category_ai_apply_failed">Impossible d’appliquer les suggestions. Réessayez ou catégorisez manuellement.</string>
+    <string name="category_ai_outcome">%1$d appliquées, %2$d ignorées.</string>
+</resources>

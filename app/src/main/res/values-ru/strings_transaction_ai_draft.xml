@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">Черновик из текста</string>
+    <string name="transaction_ai_draft_disclosure">Actua отправляет ваше описание и дату отсчёта (%2$s) на %1$s.</string>
+    <string name="transaction_ai_draft_config_unavailable">Поставщик ИИ недоступен. Проверьте настройки ИИ-ассистента.</string>
+    <string name="transaction_ai_draft_description">Описание транзакции</string>
+    <string name="transaction_ai_draft_example">В субботу заплатил в Costco 42,50 доллара картой Visa</string>
+    <string name="transaction_ai_draft_waiting">Создание черновика…</string>
+    <string name="transaction_ai_draft_failure">Не удалось создать черновик. Измените описание, повторите попытку или введите транзакцию вручную.</string>
+    <string name="transaction_ai_draft_send">Отправить и создать черновик</string>
+    <string name="transaction_ai_draft_manual">Ввести вручную</string>
+</resources>

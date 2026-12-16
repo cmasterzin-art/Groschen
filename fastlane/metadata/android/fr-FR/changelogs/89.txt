@@ -1,0 +1,8 @@
+• IA facultative avec votre clé
+• Lecture de tickets et relevés par IA
+• Brouillons, filtres et suggestions IA
+• Balayage sur les catégories
+• Barre flottante par défaut
+• Filtres dans les comptes
+• Certificats clients
+• Formats propres à chaque budget

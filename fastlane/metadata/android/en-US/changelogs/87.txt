@@ -1,0 +1,9 @@
+• New Actua 3.0 app icon
+• Emoji icons for categories and accounts
+• Share payment screenshots to add
+• Split evenly or by percentage
+• Foreign-currency amounts with your rate
+• Funding rings and tap actions in Budget
+• Regular bottom navigation bar option
+• Custom bank alert capture patterns
+• Fixed OpenID sign-in loading forever

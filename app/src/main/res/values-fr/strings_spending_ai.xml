@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spending_ai_title">Expliquer la variation des dépenses</string>
+    <string name="spending_ai_disclosure">Actua envoie les totaux et les montants par catégorie ci-dessous à %1$s. Les noms des catégories et les détails des transactions restent sur cet appareil.</string>
+    <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
+    <string name="spending_ai_amounts_header">Montants par catégorie en %1$s · Période sélectionnée / Comparaison / Variation</string>
+    <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>
+    <string name="spending_ai_drill">Voir les transactions · %1$s</string>
+    <string name="spending_ai_waiting">Analyse de la variation des dépenses…</string>
+    <string name="spending_ai_failure">Impossible d’expliquer la variation. Vous pouvez réessayer ou revenir au rapport.</string>
+    <string name="spending_ai_send">Envoyer et expliquer</string>
+    <string name="spending_ai_contributors">Principales contributions</string>
+    <string name="spending_ai_delta">Variation nette · %1$s %2$s</string>
+</resources>

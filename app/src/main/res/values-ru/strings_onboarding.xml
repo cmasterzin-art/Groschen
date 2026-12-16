@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">Добро пожаловать в Actua</string>
+    <string name="onboarding_welcome_subtitle">Ваш Actual Budget на Android. Используйте сервер или храните всё на этом устройстве.</string>
+    <string name="onboarding_continue">Продолжить</string>
+    <string name="onboarding_get_started_title">Начать</string>
+    <string name="onboarding_get_started_subtitle">Выберите, как вы хотите использовать Actua.</string>
+    <string name="onboarding_connect_server">Подключиться к моему серверу</string>
+    <string name="onboarding_connect_server_note">Синхронизация с вашим собственным сервером Actual Budget.</string>
+    <string name="onboarding_standalone">Создать автономный бюджет</string>
+    <string name="onboarding_standalone_note">Остаётся на этом устройстве и работает без интернета, сервер не нужен. Позже его можно загрузить на сервер.</string>
+    <string name="onboarding_restore_backup">Восстановить или импортировать резервную копию</string>
+    <string name="onboarding_restore_backup_note">Из архива Actual, Google Drive или WebDAV.</string>
+    <string name="onboarding_try_demo">Попробовать демо</string>
+    <string name="onboarding_demo_note">Примеры данных только на этом устройстве. Демо никогда не подключается к серверу и не затрагивает настоящий бюджет.</string>
+    <string name="onboarding_restore_title">Восстановить или импортировать резервную копию</string>
+    <string name="onboarding_restore_message">Верните бюджет из архива Actual (.zip), Google Drive или WebDAV.</string>
+    <string name="onboarding_server_title">Ваш сервер</string>
+    <string name="onboarding_server_address_hint">Адрес, по которому вы открываете Actual Budget в браузере.</string>
+    <string name="onboarding_advanced">Дополнительно</string>
+    <string name="onboarding_advanced_hint">Нужно только для второго адреса, прокси вроде Cloudflare Access или клиентского сертификата.</string>
+    <string name="onboarding_choose_budget">Выберите бюджет</string>
+    <string name="onboarding_choose_budget_hint">Выбранный бюджет загружается на это устройство, поэтому работает без интернета.</string>
+</resources>

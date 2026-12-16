@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">Redactar una regla con IA</string>
+    <string name="rule_ai_title">Redactar una regla con IA</string>
+    <string name="rule_ai_disclosure">Enviar a %1$s los nombres de los beneficiarios de las transacciones seleccionadas y estos nombres de categorías. Los importes, las notas, las fechas y las demás transacciones se quedan en este dispositivo.</string>
+    <string name="rule_ai_payees">Nombres de beneficiarios</string>
+    <string name="rule_ai_categories">Nombres de categorías</string>
+    <string name="rule_ai_waiting">Redactando la regla…</string>
+    <string name="rule_ai_failure">No se pudo redactar una regla. Inténtalo de nuevo o crea la regla manualmente.</string>
+    <string name="rule_ai_changed">La selección cambió. Revisa los datos actualizados antes de enviar.</string>
+    <string name="rule_ai_review">Revisa este borrador. Se abre en el editor de reglas, donde puedes cambiarlo, ver cuántas transacciones coinciden y guardarlo.</string>
+    <string name="rule_ai_empty">No se pudo redactar ninguna regla. Crea la regla manualmente.</string>
+    <string name="rule_ai_payees_line">Beneficiarios: %1$s</string>
+    <string name="rule_ai_category_line">Asignar categoría: %1$s</string>
+    <string name="rule_ai_category_unset">Categoría: elígela en el editor</string>
+    <string name="rule_ai_cleared">Marcar como conciliada</string>
+    <string name="rule_ai_uncleared">Marcar como no conciliada</string>
+    <string name="rule_ai_open_editor">Abrir en el editor de reglas</string>
+    <string name="rule_ai_unavailable">Selecciona transacciones con beneficiario (hasta %1$d beneficiarios distintos) para redactar una regla.</string>
+</resources>

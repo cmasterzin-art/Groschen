@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_ai_title">AIでカテゴリを提案</string>
+    <string name="category_ai_disclosure">提案を得るため、以下の取引先名、入出金の区分、カテゴリの候補を%1$sに送信します。金額、日付、メモ、口座情報はこの端末に残ります。</string>
+    <string name="category_ai_options">カテゴリの候補</string>
+    <string name="category_ai_inflow">入金</string>
+    <string name="category_ai_outflow">出金</string>
+    <string name="category_ai_pair">%1$s・%2$s</string>
+    <string name="category_ai_review">適用する提案を選択してください。</string>
+    <string name="category_ai_select_all">すべての提案を選択</string>
+    <string name="category_ai_clear">選択を解除</string>
+    <string name="category_ai_uncertain">提案はありません。手動で分類してください。</string>
+    <string name="category_ai_no_matches">信頼できる提案が得られませんでした。これらの取引は引き続き手動で分類できます。</string>
+    <string name="category_ai_limit">対象の取引は一度に%1$d件まで選択できます。</string>
+    <string name="category_ai_unavailable">対象の取引または表示できるカテゴリがありません。</string>
+    <string name="category_ai_changed">選択したデータが変更されました。送信する内容を確認して、もう一度確定してください。</string>
+    <string name="category_ai_waiting">カテゴリを検索中…</string>
+    <string name="category_ai_failure">提案を取得できませんでした。再試行するか、手動で分類してください。</string>
+    <string name="category_ai_apply">選択した提案を適用</string>
+    <string name="category_ai_applying">カテゴリを適用中…</string>
+    <string name="category_ai_apply_failed">提案を適用できませんでした。再試行するか、手動で分類してください。</string>
+    <string name="category_ai_outcome">%1$d件適用、%2$d件スキップしました。</string>
+</resources>

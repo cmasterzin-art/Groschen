@@ -1,0 +1,8 @@
+• IA opcional com sua própria chave
+• Leitura de recibos e extratos com IA
+• Rascunhos, filtros e sugestões de IA
+• Gestos nas categorias
+• Barra flutuante por padrão
+• Filtros nas contas
+• Certificados de cliente
+• Formatos separados por orçamento

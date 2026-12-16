@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="client_certificate">クライアント証明書</string>
+    <string name="import_client_certificate">クライアント証明書をインポート</string>
+    <string name="remove_client_certificate">クライアント証明書を削除</string>
+    <string name="client_certificate_description">相互TLS(mTLS)を必要とするサーバー用です。.p12 または .pfx ファイルをインポートします。この端末に暗号化して保存され、サーバーへのすべてのリクエストで送信されます。</string>
+    <string name="client_certificate_password">証明書のパスワード</string>
+    <string name="client_certificate_valid_until">有効期限: %1$s</string>
+    <string name="client_certificate_imported">クライアント証明書をインポートしました。</string>
+    <string name="client_certificate_wrong_password">パスワードが正しくありません。</string>
+    <string name="client_certificate_unreadable">このファイルを読み取れませんでした。.p12 または .pfx ファイルを選択してください。</string>
+    <string name="client_certificate_no_key">このファイルには秘密鍵と証明書が含まれていません。</string>
+    <string name="client_certificate_expired">この証明書は期限切れです。</string>
+    <string name="client_certificate_not_yet_valid">この証明書はまだ有効ではありません。</string>
+    <string name="client_certificate_import">インポート</string>
+    <string name="choose_system_client_certificate">システムのキーストアから選択</string>
+    <string name="client_certificate_selected">証明書を選択しました。</string>
+    <string name="client_certificate_system_unavailable">この証明書は利用できません。もう一度選択するか、先にAndroidの設定でインストールしてください。</string>
+</resources>

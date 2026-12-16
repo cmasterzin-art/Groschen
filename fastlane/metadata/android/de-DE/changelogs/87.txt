@@ -1,0 +1,9 @@
+• Neues App-Symbol für Actua 3.0
+• Emojis für Kategorien und Konten
+• Zahlungs-Screenshots teilen
+• Gleichmäßig oder prozentual aufteilen
+• Fremdwährung mit eigenem Kurs
+• Finanzierungsringe im Budget
+• Klassische untere Navigationsleiste
+• Eigene Muster für Bank-Mitteilungen
+• OpenID-Anmeldung korrigiert

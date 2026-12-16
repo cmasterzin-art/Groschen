@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">Actuaへようこそ</string>
+    <string name="onboarding_welcome_subtitle">AndroidでActual Budgetを。サーバーを使うことも、すべてをこのデバイスに保存することもできます。</string>
+    <string name="onboarding_continue">続ける</string>
+    <string name="onboarding_get_started_title">はじめる</string>
+    <string name="onboarding_get_started_subtitle">Actuaの使い方を選んでください。</string>
+    <string name="onboarding_connect_server">自分のサーバーに接続</string>
+    <string name="onboarding_connect_server_note">セルフホストのActual Budgetサーバーと同期します。</string>
+    <string name="onboarding_standalone">スタンドアロン予算を始める</string>
+    <string name="onboarding_standalone_note">このデバイスに保存され、サーバーなしでオフラインでも使えます。あとでサーバーにアップロードできます。</string>
+    <string name="onboarding_restore_backup">バックアップを復元またはインポート</string>
+    <string name="onboarding_restore_backup_note">Actualアーカイブ、Google Drive、WebDAVから。</string>
+    <string name="onboarding_try_demo">デモを試す</string>
+    <string name="onboarding_demo_note">サンプルデータはこのデバイス内だけです。サーバーに接続することも、実際の予算に触れることもありません。</string>
+    <string name="onboarding_restore_title">バックアップを復元またはインポート</string>
+    <string name="onboarding_restore_message">Actualアーカイブ（.zip）、Google Drive、WebDAVから予算を戻します。</string>
+    <string name="onboarding_server_title">あなたのサーバー</string>
+    <string name="onboarding_server_address_hint">ブラウザーでActual Budgetを開くときに使うアドレスです。</string>
+    <string name="onboarding_advanced">詳細設定</string>
+    <string name="onboarding_advanced_hint">2つ目のアドレス、Cloudflare Accessなどのプロキシ、クライアント証明書が必要な場合のみ設定します。</string>
+    <string name="onboarding_choose_budget">予算を選択</string>
+    <string name="onboarding_choose_budget_hint">選択した予算はこのデバイスにダウンロードされるため、オフラインでも使えます。</string>
+</resources>

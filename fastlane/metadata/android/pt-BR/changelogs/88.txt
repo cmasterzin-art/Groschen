@@ -1,0 +1,9 @@
+• Layout em cartões ou plano
+• Filtros e pesquisas salvos
+• Ações ao deslizar
+• Desfazer exclusões e mesclagens
+• Gráficos de gastos no Início
+• Simulações de empréstimos
+• Backup das configurações
+• Configurações em Gerenciar
+• Correções no orçamento e relatórios

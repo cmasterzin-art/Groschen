@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="category_order_edit">Edit order</string>
+    <string name="category_order_groups">Edit group order</string>
+    <string name="category_order_done">Done</string>
+    <string name="category_order_drag">Drag to reorder %1$s</string>
+    <string name="category_order_hidden_group">Hidden group</string>
+    <string name="category_order_hidden_category">Hidden category</string>
+    <string name="category_order_move_to_group">Move %1$s to another group</string>
+    <string name="category_order_categories_tab">Categories</string>
+    <string name="category_order_groups_tab">Groups</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">Backup de configurações</string>
+    <string name="settings_backup_description">Salva as configurações do Actua deste celular, não o seu orçamento, em um arquivo protegido por senha que você pode restaurar em outro celular.</string>
+    <string name="settings_backup_export">Fazer backup das configurações</string>
+    <string name="settings_backup_restore">Restaurar configurações</string>
+    <string name="settings_backup_password">Senha do arquivo</string>
+    <string name="settings_backup_include_login">Incluir login do servidor</string>
+    <string name="settings_backup_include_login_warning">Adiciona ao arquivo o login do servidor e as chaves do orçamento. Qualquer pessoa com o arquivo e a senha poderá acessar seu servidor e seu orçamento. Guarde-o em um lugar seguro.</string>
+    <string name="settings_backup_exported">Backup de configurações salvo.</string>
+    <string name="settings_backup_restore_summary">%1$d configurações em %2$d grupos substituirão as deste celular. Seu orçamento não é alterado. Algumas mudanças aparecem ao reabrir o Actua.</string>
+    <string name="settings_backup_restore_login">Restaurar também o login do servidor</string>
+    <string name="settings_backup_restored">Configurações restauradas.</string>
+    <string name="settings_backup_restored_signin">Configurações restauradas. Entre no seu servidor para conectar.</string>
+    <string name="settings_backup_wrong_password">Senha incorreta ou arquivo danificado.</string>
+    <string name="settings_backup_invalid">Este não é um backup de configurações do Actua.</string>
+    <string name="settings_backup_newer">Este backup de configurações foi feito por uma versão mais recente do Actua.</string>
+</resources>

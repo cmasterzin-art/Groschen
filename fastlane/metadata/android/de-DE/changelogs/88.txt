@@ -1,0 +1,9 @@
+• Karten- oder Flach-Layout
+• Gespeicherte Filter und Suchen
+• Wischaktionen für Transaktionen
+• Löschen und Zusammenführen widerrufen
+• Ausgabendiagramme auf der Startseite
+• Was-wäre-wenn für Darlehen
+• Einstellungen sichern
+• Einstellungen unter Verwalten
+• Fehler in Budget und Berichten behoben

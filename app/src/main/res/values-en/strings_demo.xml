@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_account_checking">Everyday Checking</string>
+    <string name="demo_payee_restaurant">Neighborhood Cafe</string>
+    <string name="demo_payee_internet">Fiber Net</string>
+    <string name="demo_note_checking">Demo checking account. It includes cleared, uncleared, and reconciled transactions.</string>
+    <string name="demo_payee_insurance">Safe Harbor Insurance</string>
+    <string name="demo_note_car_loan">Paired with the Car Loan account. Loan payments are transfers from checking that use this category, so recording one on the loan screen budgets it here.</string>
+</resources>

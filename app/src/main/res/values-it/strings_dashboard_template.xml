@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_export_dashboard">Esporta dashboard…</string>
+    <string name="report_import_dashboard">Importa dashboard…</string>
+    <string name="report_importing_dashboard">Importazione della dashboard</string>
+    <string name="report_dashboard_exported">Dashboard esportata</string>
+    <string name="report_dashboard_export_failed">Impossibile esportare la dashboard</string>
+    <string name="report_dashboard_imported">Dashboard aggiunta al menu delle dashboard</string>
+    <string name="report_dashboard_import_failed">Questo file non è un modello di dashboard Actua valido</string>
+    <plurals name="report_dashboard_unmatched">
+        <item quantity="one">Dashboard aggiunta con %d filtro o riferimento senza corrispondenza. Controlla le schede importate.</item>
+        <item quantity="many">Dashboard aggiunta con %d filtri o riferimenti senza corrispondenza. Controlla le schede importate.</item>
+        <item quantity="other">Dashboard aggiunta con %d filtri o riferimenti senza corrispondenza. Controlla le schede importate.</item>
+    </plurals>
+</resources>

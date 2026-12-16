@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spending_ai_title">Ausgabenänderung erklären</string>
+    <string name="spending_ai_disclosure">Actua sendet die unten aufgeführten Summen und Kategoriebeträge an %1$s. Kategorienamen und Transaktionsdetails bleiben auf diesem Gerät.</string>
+    <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
+    <string name="spending_ai_amounts_header">Kategoriebeträge in %1$s · Gewählter Zeitraum / Vergleich / Änderung</string>
+    <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>
+    <string name="spending_ai_drill">Transaktionen anzeigen · %1$s</string>
+    <string name="spending_ai_waiting">Ausgabenänderungen werden geprüft…</string>
+    <string name="spending_ai_failure">Die Änderung konnte nicht erklärt werden. Versuche es erneut oder kehre zum Bericht zurück.</string>
+    <string name="spending_ai_send">Senden und erklären</string>
+    <string name="spending_ai_contributors">Wichtigste Beiträge</string>
+    <string name="spending_ai_delta">Nettoänderung · %1$s %2$s</string>
+</resources>

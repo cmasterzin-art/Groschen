@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="budget_favorites">Favorites</string>
+    <string name="budget_add_favorite">Add to favorites</string>
+    <string name="budget_remove_favorite">Remove from favorites</string>
+    <string name="budget_favorite_added">Added %1$s to favorites</string>
+    <string name="budget_favorite_removed">Removed %1$s from favorites</string>
+    <string name="accounts_favorite_added">Added %1$s to favorites</string>
+    <string name="accounts_favorite_removed">Removed %1$s from favorites</string>
+    <string name="budget_remainder_caps">Remainder caps apply to: %1$s. The preview includes daily, weekly, or monthly cap and carryover behavior.</string>
+    <string name="home_favorite_categories">Favorite Categories</string>
+    <string name="home_favorite_accounts">Favorite Accounts</string>
+    <string name="home_no_favorite_categories">No favorite categories yet</string>
+    <string name="home_no_favorite_accounts">No favorite accounts yet</string>
+    <string name="home_account_checking">Checking</string>
+</resources>

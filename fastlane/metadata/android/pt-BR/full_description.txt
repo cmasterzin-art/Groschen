@@ -1,0 +1,56 @@
+Gerencie seu Actual Budget no Android. Veja o que falta orçar, acompanhe seus gastos e fique à frente das próximas contas. Conecte-se ao seu próprio servidor do Actual Budget ou crie um orçamento independente que funciona totalmente offline.
+
+FAÇA DO ORÇAMENTO O SEU
+
+Personalize o Início para ver rapidamente o que falta orçar, suas categorias favoritas, contas, gráficos de gastos e atividade recente. Acompanhe o progresso das categorias, defina metas, use modelos de orçamento e organize suas contas e categorias com ícones de emoji.
+
+MANTENHA AS TRANSAÇÕES ORGANIZADAS
+
+▶ Pesquise e filtre transações, salve filtros, deslize e desfaça exclusões.
+▶ Escaneie recibos ou compartilhe uma captura de tela de um pagamento para preencher a transação, e guarde as fotos no seu telefone.
+▶ Divida transações igualmente ou por porcentagem, informe valores em moeda estrangeira, faça transferências e concilie contas.
+▶ Categorize transações automaticamente com as regras do Actual Budget ou coloque-as na fila a partir do Tasker e de outros aplicativos de automação.
+
+PLANEJE CONTAS E EMPRÉSTIMOS
+
+Veja as transações agendadas em um calendário de contas e ative lembretes antes dos vencimentos. Defina seus próprios fins de semana e feriados para períodos de pagamento e agendamentos. Acompanhe empréstimos com um planejador de quitação para pagamentos semanais, quinzenais ou mensais e veja como seus saldos se comparam às suas metas.
+
+VEJA PARA ONDE VAI SEU DINHEIRO
+
+Explore painéis e relatórios de gastos. Toque em um gráfico para ver as transações por trás dele ou abra um relatório em tela cheia com tabela de dados.
+
+IMPORTE, EXPORTE E SINCRONIZE
+
+▶ Compartilhe extratos CSV, OFX, QFX, QIF, CAMT.053, XLSX e PDF diretamente com o Actua.
+▶ Capture transações de SMS e de notificações bancárias compatíveis e revise-as antes de salvar.
+▶ Exporte uma conta, uma lista de transações filtrada ou resultados de pesquisa para CSV.
+▶ Use as conexões bancárias compatíveis pelo seu servidor do Actual Budget, incluindo SimpleFIN, GoCardless, Pluggy.ai, Akahu e Enable Banking.
+
+FEITO PARA ANDROID
+
+O Actua é um aplicativo Android nativo com interface Material 3, navegação personalizável e layout em cartões ou plano. Adicione widgets à tela inicial para seu orçamento, categorias favoritas, saldos, contas, tendências de gastos e relatórios, ou entre direto pelos atalhos do launcher. Disponível em 9 idiomas.
+
+IA OPCIONAL
+
+A IA fica desligada até você adicionar sua chave de API ou um servidor local. Ela lê recibos e extratos, prepara transações, regras e relatórios, filtra e categoriza. Você confirma cada envio ao provedor escolhido, que pode cobrar.
+
+SEUS DADOS, SEU SERVIDOR
+
+O Actua se conecta diretamente ao seu servidor do Actual Budget e mantém uma cópia local para uso offline. Não é necessária uma conta separada do Actua. Para experimentar o Actua sem servidor, abra a demonstração integrada, crie um orçamento no dispositivo ou importe um arquivo do Actual Budget.
+
+Crie e restaure backups locais ou salve backups criptografados no seu próprio Google Drive ou servidor WebDAV. Bloqueie o Actua com biometria ou o PIN do dispositivo e oculte-o da tela de apps recentes do Android.
+
+GRATUITO E DE CÓDIGO ABERTO
+
+Orçar é grátis. Compras e assinaturas opcionais no Google Play apoiam o desenvolvimento e liberam extras visuais, como ícones do app, cores de destaque, temas Catppuccin, estilos de widgets e um pacote de ícones Lucide para categorias e contas.
+
+Veja o código-fonte, relate problemas ou contribua no GitHub.
+https://github.com/azimul-kabir/actua
+
+SOBRE ESTE PROJETO
+
+O Actua é um cliente independente e não oficial do Actual Budget. Ele não é afiliado nem endossado pelo projeto Actual Budget.
+
+O orçamento conectado exige acesso ao seu próprio servidor do Actual Budget. O Actua pode gravar alterações no seu orçamento sincronizado, então faça backup dos dados importantes antes de conectar um novo cliente.
+
+https://actua.azimulkabir.com

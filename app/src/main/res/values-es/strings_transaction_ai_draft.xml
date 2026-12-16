@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">Crear borrador desde texto</string>
+    <string name="transaction_ai_draft_disclosure">Actua envía tu descripción y la fecha de referencia (%2$s) a %1$s.</string>
+    <string name="transaction_ai_draft_config_unavailable">El proveedor de IA no está disponible. Revisa los ajustes del asistente de IA.</string>
+    <string name="transaction_ai_draft_description">Descripción de la transacción</string>
+    <string name="transaction_ai_draft_example">Pagué 42,50 € en Costco el sábado con Visa</string>
+    <string name="transaction_ai_draft_waiting">Creando borrador…</string>
+    <string name="transaction_ai_draft_failure">No se pudo crear el borrador. Edita la descripción, vuelve a intentarlo o introduce la transacción manualmente.</string>
+    <string name="transaction_ai_draft_send">Enviar y crear borrador</string>
+    <string name="transaction_ai_draft_manual">Introducir manualmente</string>
+</resources>

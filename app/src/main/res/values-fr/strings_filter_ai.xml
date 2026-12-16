@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">Décrire un filtre avec l’IA</string>
+    <string name="filter_ai_chip">Filtre IA</string>
+    <string name="filter_ai_title">Filtrer avec l’IA</string>
+    <string name="filter_ai_hint">Décrivez les opérations à trouver</string>
+    <string name="filter_ai_disclosure">Envoyez votre demande, la date du jour (%2$s) et ces noms de catégories et de comptes à %1$s. Les opérations, montants, soldes et notes restent sur cet appareil.</string>
+    <string name="filter_ai_disclosure_no_accounts">Envoyez votre demande, la date du jour (%2$s) et ces noms de catégories à %1$s. Les noms de comptes, opérations, montants, soldes et notes restent sur cet appareil.</string>
+    <string name="filter_ai_categories">Noms des catégories</string>
+    <string name="filter_ai_accounts">Noms des comptes</string>
+    <string name="filter_ai_waiting">Création du filtre…</string>
+    <string name="filter_ai_failure">Impossible de créer un filtre. Votre demande est conservée. Réessayez ou définissez le filtre manuellement.</string>
+    <string name="filter_ai_review">Vérifiez les conditions et décochez celles que vous ne voulez pas. L’application remplace le filtre actuel.</string>
+    <string name="filter_ai_empty">Aucune condition de filtre n’a été trouvée. Modifiez votre demande ou définissez le filtre manuellement.</string>
+    <string name="filter_ai_edit">Modifier la demande</string>
+    <string name="filter_ai_text">Texte : %1$s</string>
+    <string name="filter_ai_status">Statut : %1$s</string>
+    <string name="filter_ai_dates">Dates : %1$s</string>
+    <string name="filter_ai_amount_between">Montant : %1$s – %2$s</string>
+    <string name="filter_ai_amount_min">Montant : au moins %1$s</string>
+    <string name="filter_ai_amount_max">Montant : au plus %1$s</string>
+    <string name="filter_ai_category">Catégorie : %1$s</string>
+    <string name="filter_ai_account">Compte : %1$s</string>
+    <string name="filter_ai_choose">Choisissez une correspondance pour « %1$s »</string>
+    <string name="filter_ai_apply">Appliquer le filtre</string>
+    <string name="filter_amount">Montant</string>
+</resources>

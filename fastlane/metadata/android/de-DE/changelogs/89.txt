@@ -1,0 +1,8 @@
+• Optionale KI mit eigenem Schlüssel
+• Belege und Auszüge per KI lesen
+• KI-Entwürfe, Filter und Vorschläge
+• Wischaktionen für Kategorien
+• Schwebende Tableiste als Standard
+• Filter im Kontoregister
+• Client-Zertifikate
+• Formate jetzt je Budget

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Actua 3.0: Envelope A</title>
+<rect width="1024" height="1024" fill="#4B18D1"/>
+<g transform="translate(0,-14)">
+<path fill="#FFB547" stroke="#FFB547" stroke-width="40" stroke-linejoin="round" fill-rule="evenodd"
+ d="M296 560 L512 278 L728 560 Z M424 580 L512 446 L600 580 Z"/>
+<rect x="296" y="540" width="432" height="236" rx="40" fill="#FFF8EC"/>
+<path d="M334 570 L512 690 L690 570" fill="none" stroke="#4B18D1" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

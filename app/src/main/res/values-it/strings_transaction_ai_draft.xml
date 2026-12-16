@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">Bozza da testo</string>
+    <string name="transaction_ai_draft_disclosure">Actua invia la descrizione e la data di riferimento (%2$s) a %1$s.</string>
+    <string name="transaction_ai_draft_config_unavailable">Il fornitore di IA non è disponibile. Controlla le impostazioni dell’assistente IA.</string>
+    <string name="transaction_ai_draft_description">Descrizione della transazione</string>
+    <string name="transaction_ai_draft_example">Ho pagato 42,50 € da Costco sabato con Visa</string>
+    <string name="transaction_ai_draft_waiting">Creazione della bozza…</string>
+    <string name="transaction_ai_draft_failure">Impossibile creare la bozza. Modifica la descrizione, riprova o inserisci la transazione manualmente.</string>
+    <string name="transaction_ai_draft_send">Invia e crea bozza</string>
+    <string name="transaction_ai_draft_manual">Inserisci manualmente</string>
+</resources>

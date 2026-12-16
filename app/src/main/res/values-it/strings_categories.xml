@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_add_group">Aggiungi gruppo</string>
+    <string name="categories_new_group">Nuovo gruppo</string>
+    <string name="categories_add_category">Aggiungi categoria</string>
+    <string name="categories_sort_ascending">Ordina dalla A alla Z</string>
+    <string name="categories_sort_descending">Ordina dalla Z alla A</string>
+    <string name="categories_delete_group">Elimina gruppo</string>
+    <string name="categories_move_to_group">Sposta nel gruppo</string>
+    <string name="categories_group_options">Opzioni del gruppo %1$s</string>
+    <string name="categories_category_options">Opzioni della categoria %1$s</string>
+    <string name="categories_no_groups">Tocca «Aggiungi gruppo» per creare il primo gruppo di categorie.</string>
+    <string name="categories_no_categories">Apri le opzioni di un gruppo e scegli «Aggiungi categoria».</string>
+    <string name="categories_new_category">Nuova categoria</string>
+    <string name="categories_group">Gruppo</string>
+    <string name="categories_select_group">Seleziona gruppo</string>
+    <string name="categories_move_named">Sposta «%1$s»</string>
+    <string name="categories_delete_named">Eliminare «%1$s»?</string>
+    <string name="categories_delete_permanent">Eliminare «%1$s»? Questa azione non può essere annullata.</string>
+    <string name="categories_transfer_income">«%1$s» è usata da alcune transazioni. Per eliminarla, scegli un’altra categoria di entrate in cui spostarle.</string>
+    <string name="categories_transfer_expense">«%1$s» contiene transazioni o importi a budget. Per eliminarla, scegli un’altra categoria in cui spostarli.</string>
+    <string name="categories_no_income_target">Non ci sono altre categorie di entrate visibili in cui spostarle.</string>
+    <string name="categories_no_expense_target">Non ci sono altre categorie di spesa visibili in cui spostarli.</string>
+    <string name="categories_transfer_group">Per eliminare «%1$s», scegli un altro gruppo di spesa in cui spostare le sue categorie.</string>
+    <string name="categories_no_group_target">Non ci sono altri gruppi di spesa in cui spostare le categorie.</string>
+    <string name="categories_transfer_target">Sposta le categorie in:</string>
+    <string name="categories_duplicate_category_name">Contiene una categoria con lo stesso nome</string>
+</resources>

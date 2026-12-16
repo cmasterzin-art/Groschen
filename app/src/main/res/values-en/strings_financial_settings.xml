@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fs_color">Color</string>
+    <string name="fs_favorite">Favorite</string>
+    <string name="fs_remove_from_favorites">Remove from favorites</string>
+    <string name="fs_add_to_favorites">Add to favorites</string>
+</resources>

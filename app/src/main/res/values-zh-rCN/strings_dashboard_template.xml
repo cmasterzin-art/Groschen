@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_export_dashboard">导出仪表板…</string>
+    <string name="report_import_dashboard">导入仪表板…</string>
+    <string name="report_importing_dashboard">正在导入仪表板</string>
+    <string name="report_dashboard_exported">仪表板已导出</string>
+    <string name="report_dashboard_export_failed">无法导出仪表板</string>
+    <string name="report_dashboard_imported">仪表板已添加到仪表板菜单</string>
+    <string name="report_dashboard_import_failed">此文件不是有效的 Actua 仪表板模板</string>
+    <plurals name="report_dashboard_unmatched">
+        <item quantity="other">仪表板已添加。有 %d 个筛选条件或引用未匹配。请检查导入的卡片。</item>
+    </plurals>
+</resources>

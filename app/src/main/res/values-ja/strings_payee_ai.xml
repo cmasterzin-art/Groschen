@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payee_ai_more_actions">その他の操作</string>
+    <string name="payee_ai_action">AIでクリーンアップを提案</string>
+    <string name="payee_ai_title">AIで支払先のクリーンアップを提案</string>
+    <string name="payee_ai_disclosure">選択した支払先の名前を%1$sに送信します。取引件数、金額、メモ、口座、その他の支払先はこの端末に残ります。</string>
+    <string name="payee_ai_payees">支払先の名前</string>
+    <string name="payee_ai_waiting">一致を検索中…</string>
+    <string name="payee_ai_failure">提案を取得できませんでした。もう一度試すか、支払先を手動で統合・名前変更してください。</string>
+    <string name="payee_ai_changed">選択内容が変更されました。更新されたデータを確認してから送信してください。</string>
+    <string name="payee_ai_review">各提案を確認してください。適用するまで何も変更されません。名前の編集や却下もできます。</string>
+    <string name="payee_ai_none">クリーンアップの提案はありません。支払先は手動で統合・名前変更できます。</string>
+    <string name="payee_ai_name">支払先の名前</string>
+    <string name="payee_ai_no_change">変更はありません。</string>
+    <string name="payee_ai_rename_line">%1$sを%2$sに名前変更</string>
+    <string name="payee_ai_merge_line">%1$sを%2$sに統合</string>
+    <string name="payee_ai_then_rename">その後、残す支払先の名前を%1$sに変更します。</string>
+    <string name="payee_ai_impact">影響する取引: %1$d件 · 影響するルール: %2$d件</string>
+    <string name="payee_ai_dismiss">却下</string>
+    <string name="payee_ai_apply">適用</string>
+    <string name="payee_ai_unavailable">クリーンアップの提案を受けるには、名前のある支払先を1〜%1$d件選択してください。</string>
+</resources>

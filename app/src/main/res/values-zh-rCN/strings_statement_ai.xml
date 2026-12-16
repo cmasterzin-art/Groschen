@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_review_before_saving">请在导入前核对并确认交易。</string>
+    <string name="import_ai_read">使用 AI 读取</string>
+    <string name="import_ai_image_unreadable">无法读取此图片中的交易。</string>
+    <string name="import_ai_page_limit">AI 最多可读取 %1$d 页对账单。请选择页数更少的 PDF。</string>
+    <string name="import_ai_shared_image_title">你想如何使用这张图片？</string>
+    <string name="import_ai_shared_image_statement">作为对账单导入</string>
+    <string name="import_ai_one_image">1 张图片</string>
+    <string name="import_ai_pages">PDF 页数：%1$d</string>
+    <string name="import_ai_consent_text">仅将设备识别出的对账单文字发送给 %1$s（%2$s）。文字可能包含财务或个人信息。</string>
+    <string name="import_ai_consent_images">将压缩后的对账单图片发送给 %1$s（%2$s）。图片可能包含财务或个人信息。</string>
+    <string name="import_ai_estimated_cost">此附件的预计服务费用：%1$s 美元。</string>
+    <string name="import_ai_reading">正在使用 AI 读取对账单</string>
+    <string name="import_ai_preparing">正在准备附件…</string>
+    <string name="import_ai_progress">第 %1$d 页，共 %2$d 页</string>
+    <string name="statement_format_image">图片</string>
+    <string name="receipt_ai_use_statements">对账单导入</string>
+    <string name="receipt_ai_where_statements">对于对账单图片或设备无法读取的 PDF，请使用 %1$s → %2$s → %3$s。</string>
+</resources>

@@ -1,0 +1,12 @@
+3.2.1
+• Kreditkarten-Symbol auf Start behoben
+• Import mit Zahlungsempfänger- und Tag-Auswahl
+• Neue Buchung schließt nach dem Speichern
+• Abgleich-Rechner nicht mehr verdeckt
+• mTLS-Zertifikat aus dem Schlüsselspeicher
+3.2.0
+• Optionale KI mit eigenem Schlüssel
+• Belege und Auszüge per KI lesen
+• Wischaktionen für Kategorien
+• Schwebende Tableiste als Standard
+• Filter im Kontoregister

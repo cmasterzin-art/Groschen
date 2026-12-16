@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spending_ai_title">Explicar el cambio en los gastos</string>
+    <string name="spending_ai_disclosure">Actua envía a %1$s los totales e importes por categoría que se muestran abajo. Los nombres de las categorías y los detalles de las transacciones permanecen en este dispositivo.</string>
+    <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
+    <string name="spending_ai_amounts_header">Importes por categoría en %1$s · Período seleccionado / Comparación / Cambio</string>
+    <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>
+    <string name="spending_ai_drill">Ver transacciones · %1$s</string>
+    <string name="spending_ai_waiting">Analizando los cambios en los gastos…</string>
+    <string name="spending_ai_failure">No se pudo explicar el cambio. Puedes intentarlo de nuevo o volver al informe.</string>
+    <string name="spending_ai_send">Enviar y explicar</string>
+    <string name="spending_ai_contributors">Principales factores</string>
+    <string name="spending_ai_delta">Cambio neto · %1$s %2$s</string>
+</resources>

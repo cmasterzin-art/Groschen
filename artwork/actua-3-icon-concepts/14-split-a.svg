@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Actua 3.0: Split A</title>
+<rect width="1024" height="1024" fill="#FFF3E2"/>
+<defs><clipPath id="l"><rect x="0" y="0" width="503" height="1024"/></clipPath>
+<clipPath id="r"><rect x="521" y="0" width="500" height="1024"/></clipPath></defs>
+<g transform="translate(0,-12)">
+<path clip-path="url(#l)" fill="#4B18D1" fill-rule="evenodd" d="M294 740 L470 284 L554 284 L730 740 L630 740 L601 664 L423 664 L394 740 Z M449 598 L512 434 L575 598 Z"/>
+<g><path clip-path="url(#r)" fill="#FF6A4D" fill-rule="evenodd" d="M294 740 L470 284 L554 284 L730 740 L630 740 L601 664 L423 664 L394 740 Z M449 598 L512 434 L575 598 Z"/></g>
+</g>
+</svg>

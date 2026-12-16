@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background">
+    <!-- Not a useless parent: widget_background is an inset drawable, so the frame takes the inset as
+         padding and this layout adds its own padding inside it. Merging them would drop one. -->
+    <LinearLayout
+        tools:ignore="UselessParent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/widget_padding_compact"
+        android:paddingVertical="4dp">
+        <TextView
+            android:id="@+id/widget_ready_label"
+            style="@style/WidgetLabel"
+            android:maxLines="1" android:ellipsize="end"
+            android:text="@string/widget_ready" />
+        <TextView
+            android:id="@+id/widget_ready_value"
+            style="@style/WidgetValue"
+            android:textSize="22sp" android:autoSizeMaxTextSize="22sp" />
+    </LinearLayout>
+</FrameLayout>

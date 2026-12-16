@@ -1,0 +1,9 @@
+• Option to hide balance pills
+• Splash screen follows dark mode
+• System bars follow the app theme
+• Budget table amounts fit on screen
+• Tasker reads amounts with currency symbols
+• Tasker handles refunds with -%amount
+• Captured payees keep their case
+• Rejected captures stay removed
+• "Credit" card alerts read correctly

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="account_order_hint">Drag a handle or long-press an account to reorder, or use the up/down arrows.</string>
+    <string name="account_order_sort_by_name">Sort by name</string>
+    <string name="account_order_sort_by_balance">Sort by balance</string>
+    <string name="account_order_section_options">%1$s options</string>
+    <string name="account_order_sort_by_name_title">Sort %1$s by name?</string>
+    <string name="account_order_sort_by_balance_title">Sort %1$s by balance?</string>
+    <string name="account_order_sort_message">This changes the order of these accounts. They stay in their groups, and you can undo it straight after.</string>
+    <string name="account_order_sort">Sort</string>
+    <string name="account_order_cancel">Cancel</string>
+    <string name="account_order_sorted_by_name">Sorted %1$s by name</string>
+    <string name="account_order_sorted_by_balance">Sorted %1$s by balance</string>
+    <string name="account_order_undo">Undo</string>
+    <string name="account_order_menu_section">Accounts &amp; groups</string>
+</resources>

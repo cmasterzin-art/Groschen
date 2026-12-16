@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">Copia de ajustes</string>
+    <string name="settings_backup_description">Guarda los ajustes de Actua de este teléfono, no tu presupuesto, en un archivo protegido con contraseña que puedes restaurar en otro teléfono.</string>
+    <string name="settings_backup_export">Copiar ajustes</string>
+    <string name="settings_backup_restore">Restaurar ajustes</string>
+    <string name="settings_backup_password">Contraseña del archivo</string>
+    <string name="settings_backup_include_login">Incluir inicio de sesión del servidor</string>
+    <string name="settings_backup_include_login_warning">Añade al archivo el inicio de sesión del servidor y las claves del presupuesto. Cualquiera con el archivo y su contraseña podrá acceder a tu servidor y a tu presupuesto. Guárdalo en un lugar seguro.</string>
+    <string name="settings_backup_exported">Copia de ajustes guardada.</string>
+    <string name="settings_backup_restore_summary">%1$d ajustes en %2$d grupos reemplazarán los de este teléfono. Tu presupuesto no cambia. Algunos cambios aparecen al volver a abrir Actua.</string>
+    <string name="settings_backup_restore_login">Restaurar también el inicio de sesión del servidor</string>
+    <string name="settings_backup_restored">Ajustes restaurados.</string>
+    <string name="settings_backup_restored_signin">Ajustes restaurados. Inicia sesión en tu servidor para conectarte.</string>
+    <string name="settings_backup_wrong_password">Contraseña incorrecta o archivo dañado.</string>
+    <string name="settings_backup_invalid">No es una copia de ajustes de Actua.</string>
+    <string name="settings_backup_newer">Esta copia de ajustes se hizo con una versión más reciente de Actua.</string>
+</resources>

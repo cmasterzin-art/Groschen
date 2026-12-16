@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">Entwurf aus Text</string>
+    <string name="transaction_ai_draft_disclosure">Actua sendet deine Beschreibung und das Bezugsdatum (%2$s) an %1$s.</string>
+    <string name="transaction_ai_draft_config_unavailable">Der KI-Anbieter ist nicht verfügbar. Prüfe die Einstellungen unter KI-Assistent.</string>
+    <string name="transaction_ai_draft_description">Transaktionsbeschreibung</string>
+    <string name="transaction_ai_draft_example">Am Samstag 42,50 € bei Costco mit Visa bezahlt</string>
+    <string name="transaction_ai_draft_waiting">Entwurf wird erstellt…</string>
+    <string name="transaction_ai_draft_failure">Kein Entwurf erstellt. Ändere die Beschreibung, versuche es erneut oder gib die Transaktion manuell ein.</string>
+    <string name="transaction_ai_draft_send">Senden und Entwurf erstellen</string>
+    <string name="transaction_ai_draft_manual">Manuell eingeben</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_order_hint">Arrastra un asa o mantén pulsada una cuenta para reordenarla, o usa las flechas arriba/abajo.</string>
+    <string name="account_order_sort_by_name">Ordenar por nombre</string>
+    <string name="account_order_sort_by_balance">Ordenar por saldo</string>
+    <string name="account_order_section_options">Opciones de %1$s</string>
+    <string name="account_order_sort_by_name_title">¿Ordenar %1$s por nombre?</string>
+    <string name="account_order_sort_by_balance_title">¿Ordenar %1$s por saldo?</string>
+    <string name="account_order_sort_message">Esto cambia el orden de estas cuentas. Se quedan en sus grupos y puedes deshacerlo justo después.</string>
+    <string name="account_order_sort">Ordenar</string>
+    <string name="account_order_cancel">Cancelar</string>
+    <string name="account_order_sorted_by_name">%1$s ordenado por nombre</string>
+    <string name="account_order_sorted_by_balance">%1$s ordenado por saldo</string>
+    <string name="account_order_undo">Deshacer</string>
+    <string name="account_order_menu_section">Cuentas y grupos</string>
+</resources>

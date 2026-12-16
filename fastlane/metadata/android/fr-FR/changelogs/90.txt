@@ -1,0 +1,12 @@
+3.2.1
+• Icône de carte de crédit corrigée sur l’accueil
+• Import avec choix du bénéficiaire et des tags
+• Ajout d’opération fermé après l’enregistrement
+• Calculatrice de rapprochement non masquée
+• Certificat mTLS du magasin de clés Android
+3.2.0
+• IA facultative avec votre clé
+• Lecture de tickets et relevés par IA
+• Balayage sur les catégories
+• Barre flottante par défaut
+• Filtres dans les comptes

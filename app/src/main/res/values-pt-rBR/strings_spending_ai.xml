@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spending_ai_title">Explicar a variação dos gastos</string>
+    <string name="spending_ai_disclosure">O Actua envia os totais e valores por categoria abaixo para %1$s. Os nomes das categorias e os detalhes das transações ficam neste dispositivo.</string>
+    <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
+    <string name="spending_ai_amounts_header">Valores por categoria em %1$s · Período selecionado / Comparação / Variação</string>
+    <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>
+    <string name="spending_ai_drill">Ver transações · %1$s</string>
+    <string name="spending_ai_waiting">Analisando a variação dos gastos…</string>
+    <string name="spending_ai_failure">Não foi possível explicar a variação. Você pode tentar novamente ou voltar ao relatório.</string>
+    <string name="spending_ai_send">Enviar e explicar</string>
+    <string name="spending_ai_contributors">Principais fatores</string>
+    <string name="spending_ai_delta">Variação líquida · %1$s %2$s</string>
+</resources>

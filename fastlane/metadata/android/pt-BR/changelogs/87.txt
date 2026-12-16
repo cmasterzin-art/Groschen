@@ -1,0 +1,9 @@
+• Novo ícone do Actua 3.0
+• Emojis para categorias e contas
+• Compartilhe capturas de pagamento
+• Divida igualmente ou por %
+• Moeda estrangeira com sua taxa
+• Anéis de financiamento no orçamento
+• Barra de navegação clássica
+• Padrões próprios para alertas bancários
+• Login OpenID corrigido

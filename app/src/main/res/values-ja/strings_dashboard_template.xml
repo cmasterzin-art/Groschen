@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_export_dashboard">ダッシュボードをエクスポート…</string>
+    <string name="report_import_dashboard">ダッシュボードをインポート…</string>
+    <string name="report_importing_dashboard">ダッシュボードをインポート中</string>
+    <string name="report_dashboard_exported">ダッシュボードをエクスポートしました</string>
+    <string name="report_dashboard_export_failed">ダッシュボードをエクスポートできませんでした</string>
+    <string name="report_dashboard_imported">ダッシュボードをメニューに追加しました</string>
+    <string name="report_dashboard_import_failed">このファイルは有効な Actua ダッシュボードテンプレートではありません</string>
+    <plurals name="report_dashboard_unmatched">
+        <item quantity="other">ダッシュボードを追加しました。一致しないフィルターや参照が %d 件あります。インポートしたカードを確認してください。</item>
+    </plurals>
+</resources>

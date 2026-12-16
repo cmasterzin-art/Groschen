@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">テキストから下書き</string>
+    <string name="transaction_ai_draft_disclosure">Actua は入力した説明と基準日（%2$s）を %1$s に送信します。</string>
+    <string name="transaction_ai_draft_config_unavailable">AI プロバイダを利用できません。AI アシスタントの設定を確認してください。</string>
+    <string name="transaction_ai_draft_description">取引の説明</string>
+    <string name="transaction_ai_draft_example">土曜日にコストコで Visa を使って 4,250 円払った</string>
+    <string name="transaction_ai_draft_waiting">下書きを作成中…</string>
+    <string name="transaction_ai_draft_failure">下書きを作成できませんでした。説明を編集して再試行するか、取引を手入力してください。</string>
+    <string name="transaction_ai_draft_send">送信して下書きを作成</string>
+    <string name="transaction_ai_draft_manual">手入力する</string>
+</resources>

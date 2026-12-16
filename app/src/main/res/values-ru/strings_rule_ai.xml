@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">Составить правило с ИИ</string>
+    <string name="rule_ai_title">Составить правило с ИИ</string>
+    <string name="rule_ai_disclosure">Отправить в %1$s названия получателей выбранных транзакций и эти названия категорий. Суммы, заметки, даты и другие транзакции остаются на этом устройстве.</string>
+    <string name="rule_ai_payees">Названия получателей</string>
+    <string name="rule_ai_categories">Названия категорий</string>
+    <string name="rule_ai_waiting">Составление правила…</string>
+    <string name="rule_ai_failure">Не удалось составить правило. Повторите попытку или создайте правило вручную.</string>
+    <string name="rule_ai_changed">Выбор изменился. Проверьте обновлённые данные перед отправкой.</string>
+    <string name="rule_ai_review">Проверьте черновик. Он откроется в редакторе правил, где его можно изменить, увидеть число подходящих транзакций и сохранить.</string>
+    <string name="rule_ai_empty">Не удалось составить правило. Создайте правило вручную.</string>
+    <string name="rule_ai_payees_line">Получатели: %1$s</string>
+    <string name="rule_ai_category_line">Назначить категорию: %1$s</string>
+    <string name="rule_ai_category_unset">Категория: выберите в редакторе</string>
+    <string name="rule_ai_cleared">Отметить как проведённую</string>
+    <string name="rule_ai_uncleared">Отметить как не проведённую</string>
+    <string name="rule_ai_open_editor">Открыть в редакторе правил</string>
+    <string name="rule_ai_unavailable">Выберите транзакции с указанным получателем (не более %1$d разных получателей), чтобы составить правило.</string>
+</resources>

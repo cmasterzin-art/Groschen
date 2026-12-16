@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_review_before_saving">Controlla e conferma le transazioni prima di importarle.</string>
+    <string name="import_ai_read">Leggi con l’IA</string>
+    <string name="import_ai_image_unreadable">Impossibile leggere le transazioni in questa immagine.</string>
+    <string name="import_ai_page_limit">L’IA può leggere estratti conto fino a %1$d pagine. Scegli un PDF più breve.</string>
+    <string name="import_ai_shared_image_title">Come vuoi usare questa immagine?</string>
+    <string name="import_ai_shared_image_statement">Importa come estratto conto</string>
+    <string name="import_ai_one_image">1 immagine</string>
+    <string name="import_ai_pages">Pagine del PDF: %1$d</string>
+    <string name="import_ai_consent_text">Invia a %1$s (%2$s) solo il testo dell’estratto conto riconosciuto sul tuo dispositivo. Il testo può contenere informazioni finanziarie o personali.</string>
+    <string name="import_ai_consent_images">Invia immagini compresse dell’estratto conto a %1$s (%2$s). Le immagini possono contenere informazioni finanziarie o personali.</string>
+    <string name="import_ai_estimated_cost">Costo stimato del fornitore per questo allegato: %1$s USD.</string>
+    <string name="import_ai_reading">Lettura dell’estratto conto con l’IA</string>
+    <string name="import_ai_preparing">Preparazione dell’allegato…</string>
+    <string name="import_ai_progress">Pagina %1$d di %2$d</string>
+    <string name="statement_format_image">Immagine</string>
+    <string name="receipt_ai_use_statements">Importazione di estratti conto</string>
+    <string name="receipt_ai_where_statements">%1$s → %2$s → %3$s per immagini di estratti conto o PDF che il dispositivo non riesce a leggere.</string>
+</resources>

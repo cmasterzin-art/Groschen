@@ -1,0 +1,12 @@
+3.2.1
+• Icona carta di credito corretta in Home
+• Importa con selettori di beneficiario e tag
+• Aggiungi transazione si chiude dopo il salvataggio
+• Calcolatrice di riconciliazione non coperta
+• Certificato mTLS dal keystore di sistema
+3.2.0
+• IA facoltativa con la tua chiave
+• Scontrini ed estratti letti dall’IA
+• Scorrimento sulle categorie
+• Barra flottante predefinita
+• Filtri nei registri dei conti

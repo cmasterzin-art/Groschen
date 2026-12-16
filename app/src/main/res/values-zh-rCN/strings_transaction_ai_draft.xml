@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">从文本生成草稿</string>
+    <string name="transaction_ai_draft_disclosure">Actua 会将你输入的描述和参考日期（%2$s）发送至 %1$s。</string>
+    <string name="transaction_ai_draft_config_unavailable">AI 服务提供商不可用。请检查 AI 助手的设置。</string>
+    <string name="transaction_ai_draft_description">交易描述</string>
+    <string name="transaction_ai_draft_example">周六在 Costco 用 Visa 支付了 42.50 美元</string>
+    <string name="transaction_ai_draft_waiting">正在生成草稿…</string>
+    <string name="transaction_ai_draft_failure">无法生成草稿。请编辑描述后重试，或手动录入交易。</string>
+    <string name="transaction_ai_draft_send">发送并生成草稿</string>
+    <string name="transaction_ai_draft_manual">手动录入</string>
+</resources>

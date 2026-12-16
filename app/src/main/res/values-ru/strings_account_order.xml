@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_order_hint">Перетащите за маркер или нажмите и удерживайте счёт, чтобы переместить его, либо используйте стрелки вверх/вниз.</string>
+    <string name="account_order_sort_by_name">Сортировать по названию</string>
+    <string name="account_order_sort_by_balance">Сортировать по балансу</string>
+    <string name="account_order_section_options">Параметры: %1$s</string>
+    <string name="account_order_sort_by_name_title">Отсортировать «%1$s» по названию?</string>
+    <string name="account_order_sort_by_balance_title">Отсортировать «%1$s» по балансу?</string>
+    <string name="account_order_sort_message">Порядок этих счетов изменится. Они останутся в своих группах, и сразу после этого действие можно отменить.</string>
+    <string name="account_order_sort">Сортировать</string>
+    <string name="account_order_cancel">Отмена</string>
+    <string name="account_order_sorted_by_name">«%1$s» отсортировано по названию</string>
+    <string name="account_order_sorted_by_balance">«%1$s» отсортировано по балансу</string>
+    <string name="account_order_undo">Отменить</string>
+    <string name="account_order_menu_section">Счета и группы</string>
+</resources>

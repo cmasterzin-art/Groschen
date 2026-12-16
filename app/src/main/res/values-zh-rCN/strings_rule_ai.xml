@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">用 AI 起草规则</string>
+    <string name="rule_ai_title">用 AI 起草规则</string>
+    <string name="rule_ai_disclosure">将所选交易的收款方名称和这些类别名称发送到 %1$s。金额、备注、日期和其他交易会保留在此设备上。</string>
+    <string name="rule_ai_payees">收款方名称</string>
+    <string name="rule_ai_categories">类别名称</string>
+    <string name="rule_ai_waiting">正在起草规则…</string>
+    <string name="rule_ai_failure">无法起草规则。请重试或手动创建规则。</string>
+    <string name="rule_ai_changed">所选内容已更改。请在发送前查看更新后的数据。</string>
+    <string name="rule_ai_review">请查看此草稿。它会在规则编辑器中打开，你可以修改、查看匹配的交易数量并保存。</string>
+    <string name="rule_ai_empty">无法起草规则。请手动创建规则。</string>
+    <string name="rule_ai_payees_line">收款方：%1$s</string>
+    <string name="rule_ai_category_line">设置类别：%1$s</string>
+    <string name="rule_ai_category_unset">类别：在编辑器中选择</string>
+    <string name="rule_ai_cleared">标记为已结算</string>
+    <string name="rule_ai_uncleared">标记为未结算</string>
+    <string name="rule_ai_open_editor">在规则编辑器中打开</string>
+    <string name="rule_ai_unavailable">请选择有收款方名称的交易（最多 %1$d 个不同的收款方）以起草规则。</string>
+</resources>

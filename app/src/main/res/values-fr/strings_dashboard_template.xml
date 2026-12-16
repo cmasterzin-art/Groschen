@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_export_dashboard">Exporter le tableau de bord…</string>
+    <string name="report_import_dashboard">Importer un tableau de bord…</string>
+    <string name="report_importing_dashboard">Importation du tableau de bord</string>
+    <string name="report_dashboard_exported">Tableau de bord exporté</string>
+    <string name="report_dashboard_export_failed">Impossible d’exporter le tableau de bord</string>
+    <string name="report_dashboard_imported">Tableau de bord ajouté au menu des tableaux de bord</string>
+    <string name="report_dashboard_import_failed">Ce fichier n’est pas un modèle de tableau de bord Actua valide</string>
+    <plurals name="report_dashboard_unmatched">
+        <item quantity="one">Tableau de bord ajouté avec %d filtre ou référence sans correspondance. Vérifiez les cartes importées.</item>
+        <item quantity="many">Tableau de bord ajouté avec %d filtres ou références sans correspondance. Vérifiez les cartes importées.</item>
+        <item quantity="other">Tableau de bord ajouté avec %d filtres ou références sans correspondance. Vérifiez les cartes importées.</item>
+    </plurals>
+</resources>

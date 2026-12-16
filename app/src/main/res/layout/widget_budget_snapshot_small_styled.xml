@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same widget under another layout id, so switching between the default and a styled look always
+     inflates afresh. See WidgetStyles. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <include layout="@layout/widget_budget_snapshot_small" />
+    <include layout="@layout/widget_outline_overlay" />
+</FrameLayout>

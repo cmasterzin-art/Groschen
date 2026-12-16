@@ -1,0 +1,8 @@
+• IA opcional con tu propia clave
+• Lectura de recibos y extractos con IA
+• Borradores, filtros y sugerencias IA
+• Deslizar en categorías
+• Barra flotante por defecto
+• Filtros en las cuentas
+• Certificados de cliente
+• Formatos por presupuesto

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_ai_title">Kategorien mit KI vorschlagen</string>
+    <string name="category_ai_disclosure">Sende diese Zahlungsempfänger, Buchungsrichtungen und Kategorien für Vorschläge an %1$s. Beträge, Daten, Notizen und Kontodetails bleiben auf diesem Gerät.</string>
+    <string name="category_ai_options">Verfügbare Kategorien</string>
+    <string name="category_ai_inflow">Geldeingang</string>
+    <string name="category_ai_outflow">Geldausgang</string>
+    <string name="category_ai_pair">%1$s · %2$s</string>
+    <string name="category_ai_review">Wähle die Vorschläge aus, die du übernehmen möchtest.</string>
+    <string name="category_ai_select_all">Alle Vorschläge auswählen</string>
+    <string name="category_ai_clear">Auswahl aufheben</string>
+    <string name="category_ai_uncertain">Kein Vorschlag. Weise die Kategorie manuell zu.</string>
+    <string name="category_ai_no_matches">Es gab keine verlässlichen Vorschläge. Du kannst diese Buchungen weiterhin manuell kategorisieren.</string>
+    <string name="category_ai_limit">Wähle höchstens %1$d geeignete Buchungen auf einmal aus.</string>
+    <string name="category_ai_unavailable">Es sind keine geeigneten Buchungen oder sichtbaren Kategorien verfügbar.</string>
+    <string name="category_ai_changed">Die ausgewählten Daten haben sich geändert. Prüfe sie vor dem Senden und bestätige erneut.</string>
+    <string name="category_ai_waiting">Kategorien werden gesucht …</string>
+    <string name="category_ai_failure">Vorschläge konnten nicht geladen werden. Versuche es erneut oder kategorisiere manuell.</string>
+    <string name="category_ai_apply">Auswahl übernehmen</string>
+    <string name="category_ai_applying">Kategorien werden übernommen …</string>
+    <string name="category_ai_apply_failed">Vorschläge konnten nicht übernommen werden. Versuche es erneut oder kategorisiere manuell.</string>
+    <string name="category_ai_outcome">%1$d übernommen, %2$d übersprungen.</string>
+</resources>

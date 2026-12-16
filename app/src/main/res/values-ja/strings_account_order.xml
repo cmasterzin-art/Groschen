@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_order_hint">ハンドルをドラッグするか口座を長押しして並べ替えるか、上下の矢印を使います。</string>
+    <string name="account_order_sort_by_name">名前で並べ替え</string>
+    <string name="account_order_sort_by_balance">残高で並べ替え</string>
+    <string name="account_order_section_options">%1$sのオプション</string>
+    <string name="account_order_sort_by_name_title">%1$sを名前で並べ替えますか？</string>
+    <string name="account_order_sort_by_balance_title">%1$sを残高で並べ替えますか？</string>
+    <string name="account_order_sort_message">これらの口座の順序が変わります。口座はグループ内に残り、直後に元に戻せます。</string>
+    <string name="account_order_sort">並べ替え</string>
+    <string name="account_order_cancel">キャンセル</string>
+    <string name="account_order_sorted_by_name">%1$sを名前で並べ替えました</string>
+    <string name="account_order_sorted_by_balance">%1$sを残高で並べ替えました</string>
+    <string name="account_order_undo">元に戻す</string>
+    <string name="account_order_menu_section">口座とグループ</string>
+</resources>

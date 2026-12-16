@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">AIでフィルターを説明</string>
+    <string name="filter_ai_chip">AIフィルター</string>
+    <string name="filter_ai_title">AIでフィルター</string>
+    <string name="filter_ai_hint">探したい取引を入力してください</string>
+    <string name="filter_ai_disclosure">リクエスト、今日の日付（%2$s）、およびこれらのカテゴリ名と口座名を%1$sに送信します。取引、金額、残高、メモはこのデバイスに残ります。</string>
+    <string name="filter_ai_disclosure_no_accounts">リクエスト、今日の日付（%2$s）、およびこれらのカテゴリ名を%1$sに送信します。口座名、取引、金額、残高、メモはこのデバイスに残ります。</string>
+    <string name="filter_ai_categories">カテゴリ名</string>
+    <string name="filter_ai_accounts">口座名</string>
+    <string name="filter_ai_waiting">フィルターを作成しています…</string>
+    <string name="filter_ai_failure">フィルターを作成できませんでした。入力内容は保持されます。もう一度試すか、手動でフィルターを設定してください。</string>
+    <string name="filter_ai_review">条件を確認し、不要なものは選択を外してください。適用すると現在のフィルターが置き換えられます。</string>
+    <string name="filter_ai_empty">フィルター条件が見つかりませんでした。リクエストを編集するか、手動でフィルターを設定してください。</string>
+    <string name="filter_ai_edit">リクエストを編集</string>
+    <string name="filter_ai_text">テキスト: %1$s</string>
+    <string name="filter_ai_status">ステータス: %1$s</string>
+    <string name="filter_ai_dates">日付: %1$s</string>
+    <string name="filter_ai_amount_between">金額: %1$s～%2$s</string>
+    <string name="filter_ai_amount_min">金額: %1$s以上</string>
+    <string name="filter_ai_amount_max">金額: %1$s以下</string>
+    <string name="filter_ai_category">カテゴリ: %1$s</string>
+    <string name="filter_ai_account">口座: %1$s</string>
+    <string name="filter_ai_choose">「%1$s」に一致するものを選択</string>
+    <string name="filter_ai_apply">フィルターを適用</string>
+    <string name="filter_amount">金額</string>
+</resources>

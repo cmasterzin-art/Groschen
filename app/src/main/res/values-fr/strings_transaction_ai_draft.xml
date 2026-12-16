@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_ai_draft_title">Brouillon à partir de texte</string>
+    <string name="transaction_ai_draft_disclosure">Actua envoie votre description et la date de référence (%2$s) à %1$s.</string>
+    <string name="transaction_ai_draft_config_unavailable">Le fournisseur d’IA est indisponible. Vérifiez les paramètres de l’assistant IA.</string>
+    <string name="transaction_ai_draft_description">Description de la transaction</string>
+    <string name="transaction_ai_draft_example">J’ai payé 42,50 € chez Costco samedi avec Visa</string>
+    <string name="transaction_ai_draft_waiting">Création du brouillon…</string>
+    <string name="transaction_ai_draft_failure">Impossible de créer le brouillon. Modifiez la description, réessayez ou saisissez la transaction manuellement.</string>
+    <string name="transaction_ai_draft_send">Envoyer et créer un brouillon</string>
+    <string name="transaction_ai_draft_manual">Saisir manuellement</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="client_certificate">Клиентский сертификат</string>
+    <string name="import_client_certificate">Импортировать клиентский сертификат</string>
+    <string name="remove_client_certificate">Удалить клиентский сертификат</string>
+    <string name="client_certificate_description">Для серверов, требующих взаимный TLS (mTLS). Импортируйте файл .p12 или .pfx. Он хранится на устройстве в зашифрованном виде и отправляется с каждым запросом к вашему серверу.</string>
+    <string name="client_certificate_password">Пароль сертификата</string>
+    <string name="client_certificate_valid_until">Действителен до %1$s</string>
+    <string name="client_certificate_imported">Клиентский сертификат импортирован.</string>
+    <string name="client_certificate_wrong_password">Неверный пароль.</string>
+    <string name="client_certificate_unreadable">Не удалось прочитать файл. Выберите файл .p12 или .pfx.</string>
+    <string name="client_certificate_no_key">В этом файле нет закрытого ключа с сертификатом.</string>
+    <string name="client_certificate_expired">Срок действия сертификата истёк.</string>
+    <string name="client_certificate_not_yet_valid">Сертификат ещё не действителен.</string>
+    <string name="client_certificate_import">Импортировать</string>
+    <string name="choose_system_client_certificate">Выбрать из системного хранилища ключей</string>
+    <string name="client_certificate_selected">Сертификат выбран.</string>
+    <string name="client_certificate_system_unavailable">Этот сертификат недоступен. Выберите его снова или сначала установите в настройках Android.</string>
+</resources>

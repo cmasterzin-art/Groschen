@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background">
+    <!-- Not a useless parent: widget_background is an inset drawable, so the frame takes the inset as
+         padding and this layout adds its own padding inside it. Merging them would drop one. -->
+    <LinearLayout
+        tools:ignore="UselessParent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/widget_padding_compact"
+        android:paddingVertical="4dp">
+        <LinearLayout
+            android:id="@+id/widget_tile_ready"
+            style="@style/WidgetTile"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/widget_ready_label" android:text="@string/widget_ready" style="@style/WidgetLabel" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/widget_ready_value" style="@style/WidgetValue" android:textSize="14sp" android:autoSizeMaxTextSize="14sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/widget_tile_budgeted"
+            style="@style/WidgetTile"
+            android:layout_marginHorizontal="6dp"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/widget_budgeted_label" android:text="@string/widget_budgeted" style="@style/WidgetLabel" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/widget_budgeted_value" style="@style/WidgetValue" android:textSize="14sp" android:autoSizeMaxTextSize="14sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/widget_tile_balance"
+            style="@style/WidgetTile"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/widget_balance_label" android:text="@string/widget_balance" style="@style/WidgetLabel" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/widget_balance_value" style="@style/WidgetValue" android:textSize="14sp" android:autoSizeMaxTextSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

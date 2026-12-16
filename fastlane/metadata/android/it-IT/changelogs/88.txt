@@ -1,0 +1,9 @@
+• Layout a schede o piatto
+• Filtri e ricerche salvati
+• Azioni con scorrimento
+• Annulla eliminazioni e unioni
+• Grafici delle spese nella Home
+• Simulazioni sui prestiti
+• Backup delle impostazioni
+• Impostazioni sotto Gestisci
+• Correzioni a budget e report

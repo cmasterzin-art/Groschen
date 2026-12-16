@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Demo budget family: seeded display content for the local-only demo budget.
+     The first 36 keys mirror #424's strings_demo.xml (names verbatim); later keys
+     cover demo payees, saved reports and dashboard cards added after #424.
+     Seeded IDs (account/category/payee rows) stay locale-neutral; only display
+     names localize, resolved at seed time via DemoBudgetLabels. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="demo_budget_name">Actua Demo Budget</string>
+
+    <string name="demo_account_checking">Everyday Checking</string>
+    <string name="demo_account_savings">Emergency Savings</string>
+    <string name="demo_account_credit">Everyday Credit Card</string>
+    <string name="demo_account_investment">Investment Account</string>
+
+    <string name="demo_group_income">Income</string>
+    <string name="demo_group_essentials">Essentials</string>
+    <string name="demo_group_lifestyle">Lifestyle</string>
+    <string name="demo_group_goals">Goals</string>
+
+    <string name="demo_category_salary">Salary</string>
+    <string name="demo_category_starting_balances">Starting Balances</string>
+    <string name="demo_category_rent">Rent</string>
+    <string name="demo_category_groceries">Groceries</string>
+    <string name="demo_category_utilities">Utilities</string>
+    <string name="demo_category_transport">Transport</string>
+    <string name="demo_category_dining_out">Dining Out</string>
+    <string name="demo_category_entertainment">Entertainment</string>
+    <string name="demo_category_emergency_fund">Emergency Fund</string>
+    <string name="demo_category_vacation">Vacation</string>
+
+    <string name="demo_payee_employer">Employer</string>
+    <string name="demo_payee_landlord">Landlord</string>
+    <string name="demo_payee_supermarket">Fresh Market</string>
+    <string name="demo_payee_utilities">City Utilities</string>
+    <string name="demo_payee_fuel">Fuel Station</string>
+    <string name="demo_payee_restaurant">Neighborhood Cafe</string>
+    <string name="demo_payee_streaming">StreamBox</string>
+    <string name="demo_payee_corner_grocer">Corner Grocer</string>
+    <string name="demo_payee_big_box_store">Big Box Store</string>
+    <string name="demo_payee_internet">Fiber Net</string>
+    <string name="demo_payee_mobile">Mobile Co</string>
+    <string name="demo_payee_transit">City Transit</string>
+    <string name="demo_payee_pizza">Slice House</string>
+    <string name="demo_payee_sushi">Sakura Sushi</string>
+    <string name="demo_payee_cinema">Cineplex</string>
+    <string name="demo_payee_books">Page Turner Books</string>
+    <string name="demo_payee_airline">SkyWay Airlines</string>
+    <string name="demo_payee_index_fund">Index Fund</string>
+
+    <string name="demo_note_groceries">Monthly household groceries. Try changing the target or moving money into this category.</string>
+    <string name="demo_note_checking">Demo checking account. It includes cleared, uncleared, and reconciled transactions.</string>
+
+    <string name="demo_schedule_salary">Monthly salary</string>
+    <string name="demo_schedule_rent">Rent</string>
+    <string name="demo_schedule_streaming">Streaming subscription</string>
+    <string name="demo_schedule_card_payment">Credit card payment</string>
+
+    <string name="demo_report_overview">Overview</string>
+    <string name="demo_report_welcome">**Welcome to Actua Demo** 👋\n\nThis budget is stored only on this device. Try targets, rules, schedules, reconciliation, credit cards, loans with a payoff planner and reports.</string>
+    <string name="demo_report_this_month">This Month</string>
+    <string name="demo_report_spending_by_category">Spending by category</string>
+    <string name="demo_report_monthly_spending">Monthly spending</string>
+    <string name="demo_report_top_payees">Top payees</string>
+    <string name="demo_report_spending_trend">Spending trend</string>
+    <string name="demo_report_net_worth">Net Worth</string>
+    <string name="demo_report_cash_flow">Cash Flow</string>
+    <string name="demo_report_food_per_month">Food per month</string>
+    <string name="demo_report_where_the_money_went">Where the money went</string>
+    <string name="demo_report_budget_analysis">Budget Analysis</string>
+    <string name="demo_report_age_of_money">Age of Money</string>
+    <string name="demo_report_calendar">Calendar</string>
+
+    <!-- Loans, a second card, the Debt group and wider category coverage (#1630). -->
+    <string name="demo_account_cash">Cash Wallet</string>
+    <string name="demo_account_rewards_card">Travel Rewards Card</string>
+    <string name="demo_account_car_loan">Car Loan</string>
+    <string name="demo_account_student_loan">Student Loan</string>
+    <string name="demo_group_debt">Debt</string>
+    <string name="demo_category_freelance">Freelance</string>
+    <string name="demo_category_interest_income">Interest</string>
+    <string name="demo_category_health">Health</string>
+    <string name="demo_category_insurance">Insurance</string>
+    <string name="demo_category_shopping">Shopping</string>
+    <string name="demo_category_subscriptions">Subscriptions</string>
+    <string name="demo_category_gifts">Gifts</string>
+    <string name="demo_category_car_loan">Car Loan</string>
+    <string name="demo_category_student_loan">Student Loan</string>
+    <string name="demo_category_card_interest">Credit Card Interest</string>
+    <string name="demo_payee_client">Freelance Client</string>
+    <string name="demo_payee_bank_interest">Savings Interest</string>
+    <string name="demo_payee_pharmacy">Corner Pharmacy</string>
+    <string name="demo_payee_clinic">Family Clinic</string>
+    <string name="demo_payee_insurance">Safe Harbor Insurance</string>
+    <string name="demo_payee_online_store">Online Mart</string>
+    <string name="demo_payee_cloud_storage">CloudVault</string>
+    <string name="demo_payee_music">TuneStream</string>
+    <string name="demo_payee_gift_shop">Gift Gallery</string>
+    <string name="demo_payee_market_stall">Market Stall</string>
+    <string name="demo_payee_rewards_bank">Rewards Bank</string>
+    <string name="demo_note_car_loan">Paired with the Car Loan account. Loan payments are transfers from checking that use this category, so recording one on the loan screen budgets it here.</string>
+    <string name="demo_note_rewards_card">Demo credit card that carries a balance. It has a fixed due day, a credit limit and monthly interest charges.</string>
+    <string name="demo_schedule_rewards_card_payment">Travel Rewards Card payment</string>
+    <string name="demo_schedule_car_loan">Car loan payment</string>
+    <string name="demo_schedule_student_loan">Student loan payment</string>
+    <string name="demo_schedule_insurance">Insurance</string>
+</resources>

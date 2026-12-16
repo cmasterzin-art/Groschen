@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">Резервная копия настроек</string>
+    <string name="settings_backup_description">Сохраняет настройки Actua на этом телефоне (без бюджета) в файл, защищённый паролем. Его можно восстановить на другом телефоне.</string>
+    <string name="settings_backup_export">Сохранить настройки</string>
+    <string name="settings_backup_restore">Восстановить настройки</string>
+    <string name="settings_backup_password">Пароль файла</string>
+    <string name="settings_backup_include_login">Включить данные входа на сервер</string>
+    <string name="settings_backup_include_login_warning">Добавляет в файл данные входа на сервер и ключи бюджета. Любой, у кого есть файл и пароль, получит доступ к вашему серверу и бюджету. Храните его в надёжном месте.</string>
+    <string name="settings_backup_exported">Резервная копия настроек сохранена.</string>
+    <string name="settings_backup_restore_summary">Настройки (%1$d шт. в %2$d группах) заменят настройки на этом телефоне. Бюджет не изменится. Некоторые изменения появятся после повторного открытия Actua.</string>
+    <string name="settings_backup_restore_login">Также восстановить данные входа на сервер</string>
+    <string name="settings_backup_restored">Настройки восстановлены.</string>
+    <string name="settings_backup_restored_signin">Настройки восстановлены. Войдите на свой сервер, чтобы подключиться.</string>
+    <string name="settings_backup_wrong_password">Неверный пароль или повреждённый файл.</string>
+    <string name="settings_backup_invalid">Это не резервная копия настроек Actua.</string>
+    <string name="settings_backup_newer">Эта резервная копия настроек создана более новой версией Actua.</string>
+</resources>

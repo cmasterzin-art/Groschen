@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">Einstellungs-Backup</string>
+    <string name="settings_backup_description">Speichert die Actua-Einstellungen dieses Telefons, nicht dein Budget, in einer passwortgeschützten Datei, die du auf einem anderen Telefon wiederherstellen kannst.</string>
+    <string name="settings_backup_export">Einstellungen sichern</string>
+    <string name="settings_backup_restore">Einstellungen wiederherstellen</string>
+    <string name="settings_backup_password">Passwort der Datei</string>
+    <string name="settings_backup_include_login">Server-Anmeldung einschließen</string>
+    <string name="settings_backup_include_login_warning">Fügt der Datei die Server-Anmeldung und die Budgetschlüssel hinzu. Jeder mit der Datei und ihrem Passwort kann auf deinen Server und dein Budget zugreifen. Bewahre sie sicher auf.</string>
+    <string name="settings_backup_exported">Einstellungs-Backup gespeichert.</string>
+    <string name="settings_backup_restore_summary">%1$d Einstellungen in %2$d Gruppen ersetzen die auf diesem Telefon. Dein Budget bleibt unverändert. Manche Änderungen erscheinen erst nach dem erneuten Öffnen von Actua.</string>
+    <string name="settings_backup_restore_login">Server-Anmeldung ebenfalls wiederherstellen</string>
+    <string name="settings_backup_restored">Einstellungen wiederhergestellt.</string>
+    <string name="settings_backup_restored_signin">Einstellungen wiederhergestellt. Melde dich an deinem Server an, um dich zu verbinden.</string>
+    <string name="settings_backup_wrong_password">Falsches Passwort oder beschädigte Datei.</string>
+    <string name="settings_backup_invalid">Das ist kein Actua-Einstellungs-Backup.</string>
+    <string name="settings_backup_newer">Dieses Einstellungs-Backup wurde mit einer neueren Version von Actua erstellt.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="transaction_ai_draft_title">Draft from text</string>
+    <string name="transaction_ai_draft_disclosure">Actua sends your description and the reference date (%2$s) to %1$s.</string>
+    <string name="transaction_ai_draft_config_unavailable">The AI provider is unavailable. Check the settings under AI assistant.</string>
+    <string name="transaction_ai_draft_description">Transaction description</string>
+    <string name="transaction_ai_draft_example">Paid $42.50 at Costco on Saturday with Visa</string>
+    <string name="transaction_ai_draft_waiting">Creating draft…</string>
+    <string name="transaction_ai_draft_failure">Could not create a draft. Edit the description, try again, or enter the transaction manually.</string>
+    <string name="transaction_ai_draft_send">Send and draft</string>
+    <string name="transaction_ai_draft_manual">Enter manually</string>
+</resources>

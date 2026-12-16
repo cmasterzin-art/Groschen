@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_order_hint">Ziehe einen Griff oder drücke lange auf ein Konto, um es zu verschieben, oder nutze die Pfeile nach oben/unten.</string>
+    <string name="account_order_sort_by_name">Nach Name sortieren</string>
+    <string name="account_order_sort_by_balance">Nach Saldo sortieren</string>
+    <string name="account_order_section_options">Optionen für %1$s</string>
+    <string name="account_order_sort_by_name_title">%1$s nach Name sortieren?</string>
+    <string name="account_order_sort_by_balance_title">%1$s nach Saldo sortieren?</string>
+    <string name="account_order_sort_message">Dadurch ändert sich die Reihenfolge dieser Konten. Sie bleiben in ihren Gruppen, und du kannst es direkt danach rückgängig machen.</string>
+    <string name="account_order_sort">Sortieren</string>
+    <string name="account_order_cancel">Abbrechen</string>
+    <string name="account_order_sorted_by_name">%1$s nach Name sortiert</string>
+    <string name="account_order_sorted_by_balance">%1$s nach Saldo sortiert</string>
+    <string name="account_order_undo">Rückgängig</string>
+    <string name="account_order_menu_section">Konten und Gruppen</string>
+</resources>

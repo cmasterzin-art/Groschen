@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">Boas-vindas ao Actua</string>
+    <string name="onboarding_welcome_subtitle">Seu Actual Budget no Android. Use um servidor ou mantenha tudo neste dispositivo.</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_get_started_title">Começar</string>
+    <string name="onboarding_get_started_subtitle">Escolha como quer usar o Actua.</string>
+    <string name="onboarding_connect_server">Conectar ao meu servidor</string>
+    <string name="onboarding_connect_server_note">Sincronize com seu servidor próprio do Actual Budget.</string>
+    <string name="onboarding_standalone">Iniciar um orçamento independente</string>
+    <string name="onboarding_standalone_note">Fica neste dispositivo e funciona offline, sem precisar de servidor. Você pode enviá-lo a um servidor depois.</string>
+    <string name="onboarding_restore_backup">Restaurar ou importar um backup</string>
+    <string name="onboarding_restore_backup_note">De um arquivo do Actual, Google Drive ou WebDAV.</string>
+    <string name="onboarding_try_demo">Experimentar a demonstração</string>
+    <string name="onboarding_demo_note">Dados de exemplo apenas neste dispositivo. Nunca se conecta a um servidor nem mexe em um orçamento real.</string>
+    <string name="onboarding_restore_title">Restaurar ou importar um backup</string>
+    <string name="onboarding_restore_message">Recupere um orçamento de um arquivo do Actual (.zip), Google Drive ou WebDAV.</string>
+    <string name="onboarding_server_title">Seu servidor</string>
+    <string name="onboarding_server_address_hint">O endereço que você usa para abrir o Actual Budget em um navegador.</string>
+    <string name="onboarding_advanced">Avançado</string>
+    <string name="onboarding_advanced_hint">Necessário apenas para um segundo endereço, um proxy como o Cloudflare Access ou um certificado de cliente.</string>
+    <string name="onboarding_choose_budget">Escolha um orçamento</string>
+    <string name="onboarding_choose_budget_hint">O orçamento escolhido é baixado para este dispositivo, então funciona offline.</string>
+</resources>

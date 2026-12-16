@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_order_hint">Faites glisser une poignée ou appuyez longuement sur un compte pour le déplacer, ou utilisez les flèches haut/bas.</string>
+    <string name="account_order_sort_by_name">Trier par nom</string>
+    <string name="account_order_sort_by_balance">Trier par solde</string>
+    <string name="account_order_section_options">Options de %1$s</string>
+    <string name="account_order_sort_by_name_title">Trier %1$s par nom ?</string>
+    <string name="account_order_sort_by_balance_title">Trier %1$s par solde ?</string>
+    <string name="account_order_sort_message">L\'ordre de ces comptes va changer. Ils restent dans leurs groupes, et vous pourrez annuler juste après.</string>
+    <string name="account_order_sort">Trier</string>
+    <string name="account_order_cancel">Annuler</string>
+    <string name="account_order_sorted_by_name">%1$s trié par nom</string>
+    <string name="account_order_sorted_by_balance">%1$s trié par solde</string>
+    <string name="account_order_undo">Annuler</string>
+    <string name="account_order_menu_section">Comptes et groupes</string>
+</resources>

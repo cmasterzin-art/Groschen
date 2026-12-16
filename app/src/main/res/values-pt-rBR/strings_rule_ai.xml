@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">Rascunhar uma regra com IA</string>
+    <string name="rule_ai_title">Rascunhar uma regra com IA</string>
+    <string name="rule_ai_disclosure">Enviar a %1$s os nomes dos beneficiários das transações selecionadas e estes nomes de categorias. Valores, notas, datas e outras transações permanecem neste dispositivo.</string>
+    <string name="rule_ai_payees">Nomes dos beneficiários</string>
+    <string name="rule_ai_categories">Nomes das categorias</string>
+    <string name="rule_ai_waiting">Rascunhando a regra…</string>
+    <string name="rule_ai_failure">Não foi possível rascunhar uma regra. Tente novamente ou crie a regra manualmente.</string>
+    <string name="rule_ai_changed">A seleção mudou. Revise os dados atualizados antes de enviar.</string>
+    <string name="rule_ai_review">Revise este rascunho. Ele abre no editor de regras, onde você pode alterá-lo, ver quantas transações correspondem e salvá-lo.</string>
+    <string name="rule_ai_empty">Nenhuma regra pôde ser rascunhada. Crie a regra manualmente.</string>
+    <string name="rule_ai_payees_line">Beneficiários: %1$s</string>
+    <string name="rule_ai_category_line">Definir categoria: %1$s</string>
+    <string name="rule_ai_category_unset">Categoria: escolha no editor</string>
+    <string name="rule_ai_cleared">Marcar como compensada</string>
+    <string name="rule_ai_uncleared">Marcar como não compensada</string>
+    <string name="rule_ai_open_editor">Abrir no editor de regras</string>
+    <string name="rule_ai_unavailable">Selecione transações com beneficiário (até %1$d beneficiários diferentes) para rascunhar uma regra.</string>
+</resources>

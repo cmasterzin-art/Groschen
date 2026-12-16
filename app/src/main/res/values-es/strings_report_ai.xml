@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_ai_action">Describir un informe con IA</string>
+    <string name="report_ai_title">Informe con IA</string>
+    <string name="report_ai_hint">Describe el informe que quieres</string>
+    <string name="report_ai_disclosure">Envía tu solicitud, la fecha de hoy (%2$s) y estos nombres de categorías, grupos de categorías y cuentas a %1$s. Las transacciones, los importes, los saldos y las notas permanecen en este dispositivo.</string>
+    <string name="report_ai_groups">Grupos de categorías</string>
+    <string name="report_ai_waiting">Creando el informe…</string>
+    <string name="report_ai_failure">No se pudo crear el informe. Tu solicitud se conserva. Vuelve a intentarlo o crea el informe tú mismo.</string>
+    <string name="report_ai_unsupported">Los informes personalizados no pueden mostrar eso. Prueba con totales por categoría, grupo, beneficiario, cuenta o periodo.</string>
+    <string name="report_ai_unmatched">Estos nombres no coinciden con ninguna categoría, grupo o cuenta y se han omitido: %1$s. Puedes añadir condiciones en el editor de informes.</string>
+    <string name="report_ai_open">Abrir en el editor</string>
+    <string name="receipt_ai_use_reports">Informes personalizados</string>
+    <string name="receipt_ai_where_reports">En %1$s, toca + y elige %2$s.</string>
+</resources>

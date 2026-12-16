@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_export_dashboard">Экспортировать панель…</string>
+    <string name="report_import_dashboard">Импортировать панель…</string>
+    <string name="report_importing_dashboard">Импорт панели</string>
+    <string name="report_dashboard_exported">Панель экспортирована</string>
+    <string name="report_dashboard_export_failed">Не удалось экспортировать панель</string>
+    <string name="report_dashboard_imported">Панель добавлена в меню панелей</string>
+    <string name="report_dashboard_import_failed">Этот файл не является допустимым шаблоном панели Actua</string>
+    <plurals name="report_dashboard_unmatched">
+        <item quantity="one">Панель добавлена. Не удалось сопоставить %d фильтр или ссылку. Проверьте импортированные карточки.</item>
+        <item quantity="few">Панель добавлена. Не удалось сопоставить %d фильтра или ссылки. Проверьте импортированные карточки.</item>
+        <item quantity="many">Панель добавлена. Не удалось сопоставить %d фильтров или ссылок. Проверьте импортированные карточки.</item>
+        <item quantity="other">Панель добавлена. Не удалось сопоставить %d фильтра или ссылки. Проверьте импортированные карточки.</item>
+    </plurals>
+</resources>

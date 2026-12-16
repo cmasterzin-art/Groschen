@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">設定のバックアップ</string>
+    <string name="settings_backup_description">このスマートフォンのActuaの設定（予算は含みません）を、パスワードで保護したファイルに保存します。別のスマートフォンで復元できます。</string>
+    <string name="settings_backup_export">設定をバックアップ</string>
+    <string name="settings_backup_restore">設定を復元</string>
+    <string name="settings_backup_password">ファイルのパスワード</string>
+    <string name="settings_backup_include_login">サーバーのログイン情報を含める</string>
+    <string name="settings_backup_include_login_warning">サーバーのログイン情報と予算キーをファイルに追加します。ファイルとパスワードがあれば、誰でもサーバーと予算にアクセスできます。安全な場所に保管してください。</string>
+    <string name="settings_backup_exported">設定のバックアップを保存しました。</string>
+    <string name="settings_backup_restore_summary">%2$d グループの %1$d 件の設定で、このスマートフォンの設定を置き換えます。予算は変更されません。一部の変更はActuaを開き直すと反映されます。</string>
+    <string name="settings_backup_restore_login">サーバーのログイン情報も復元する</string>
+    <string name="settings_backup_restored">設定を復元しました。</string>
+    <string name="settings_backup_restored_signin">設定を復元しました。サーバーにサインインして接続してください。</string>
+    <string name="settings_backup_wrong_password">パスワードが違うか、ファイルが破損しています。</string>
+    <string name="settings_backup_invalid">Actuaの設定バックアップではありません。</string>
+    <string name="settings_backup_newer">この設定バックアップは、より新しいバージョンのActuaで作成されています。</string>
+</resources>

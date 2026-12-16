@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="client_certificate">客户端证书</string>
+    <string name="import_client_certificate">导入客户端证书</string>
+    <string name="remove_client_certificate">移除客户端证书</string>
+    <string name="client_certificate_description">适用于要求双向 TLS(mTLS)的服务器。导入 .p12 或 .pfx 文件。它会加密存储在此设备上,并随每个发往服务器的请求一起发送。</string>
+    <string name="client_certificate_password">证书密码</string>
+    <string name="client_certificate_valid_until">有效期至 %1$s</string>
+    <string name="client_certificate_imported">已导入客户端证书。</string>
+    <string name="client_certificate_wrong_password">密码不正确。</string>
+    <string name="client_certificate_unreadable">无法读取此文件。请选择 .p12 或 .pfx 文件。</string>
+    <string name="client_certificate_no_key">此文件不包含私钥及其证书。</string>
+    <string name="client_certificate_expired">此证书已过期。</string>
+    <string name="client_certificate_not_yet_valid">此证书尚未生效。</string>
+    <string name="client_certificate_import">导入</string>
+    <string name="choose_system_client_certificate">从系统密钥库中选择</string>
+    <string name="client_certificate_selected">已选择证书。</string>
+    <string name="client_certificate_system_unavailable">此证书不可用。请重新选择，或先在 Android 设置中安装。</string>
+</resources>

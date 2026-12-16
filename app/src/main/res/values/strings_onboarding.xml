@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="onboarding_welcome_title">Welcome to Actua</string>
+    <string name="onboarding_welcome_subtitle">Your Actual Budget on Android. Use a server, or keep everything on this device.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_get_started_title">Get Started</string>
+    <string name="onboarding_get_started_subtitle">Choose how you want to use Actua.</string>
+    <string name="onboarding_connect_server">Connect to my server</string>
+    <string name="onboarding_connect_server_note">Sync with your self-hosted Actual Budget server.</string>
+    <string name="onboarding_standalone">Start a standalone budget</string>
+    <string name="onboarding_standalone_note">Stays on this device and works offline, with no server needed. You can upload it to a server later.</string>
+    <string name="onboarding_restore_backup">Restore or import a backup</string>
+    <string name="onboarding_restore_backup_note">From an Actual archive, Google Drive or WebDAV.</string>
+    <string name="onboarding_try_demo">Try the demo</string>
+    <string name="onboarding_demo_note">Sample data on this device only. It never connects to a server or touches a real budget.</string>
+    <string name="onboarding_restore_title">Restore or import a backup</string>
+    <string name="onboarding_restore_message">Bring a budget back from an Actual archive (.zip), Google Drive or WebDAV.</string>
+    <string name="onboarding_server_title">Your Server</string>
+    <string name="onboarding_server_address_hint">The address you use to open Actual Budget in a browser.</string>
+    <string name="onboarding_advanced">Advanced</string>
+    <string name="onboarding_advanced_hint">Only needed for a second address, a proxy like Cloudflare Access, or a client certificate.</string>
+    <string name="onboarding_choose_budget">Choose a Budget</string>
+    <string name="onboarding_choose_budget_hint">The budget you choose is downloaded to this device, so it works offline.</string>
+</resources>

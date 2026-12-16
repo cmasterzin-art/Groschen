@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">设置备份</string>
+    <string name="settings_backup_description">将此手机上的 Actua 设置（不含预算）保存到受密码保护的文件中，可在另一部手机上恢复。</string>
+    <string name="settings_backup_export">备份设置</string>
+    <string name="settings_backup_restore">恢复设置</string>
+    <string name="settings_backup_password">文件密码</string>
+    <string name="settings_backup_include_login">包含服务器登录信息</string>
+    <string name="settings_backup_include_login_warning">将服务器登录信息和预算密钥添加到文件中。任何拥有该文件及其密码的人都可以访问您的服务器和预算。请妥善保管。</string>
+    <string name="settings_backup_exported">设置备份已保存。</string>
+    <string name="settings_backup_restore_summary">%2$d 个分组中的 %1$d 项设置将替换此手机上的设置。您的预算不会更改。部分更改需重新打开 Actua 后生效。</string>
+    <string name="settings_backup_restore_login">同时恢复服务器登录信息</string>
+    <string name="settings_backup_restored">设置已恢复。</string>
+    <string name="settings_backup_restored_signin">设置已恢复。请登录您的服务器以连接。</string>
+    <string name="settings_backup_wrong_password">密码错误或文件已损坏。</string>
+    <string name="settings_backup_invalid">这不是 Actua 设置备份。</string>
+    <string name="settings_backup_newer">此设置备份由更新版本的 Actua 创建。</string>
+</resources>

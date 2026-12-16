@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_review_before_saving">Prüfe und bestätige die Transaktionen vor dem Import.</string>
+    <string name="import_ai_read">Mit KI lesen</string>
+    <string name="import_ai_image_unreadable">Aus diesem Bild konnten keine Transaktionen gelesen werden.</string>
+    <string name="import_ai_page_limit">Die KI kann Auszüge mit bis zu %1$d Seiten lesen. Wähle eine kürzere PDF-Datei.</string>
+    <string name="import_ai_shared_image_title">Wie möchtest du dieses Bild verwenden?</string>
+    <string name="import_ai_shared_image_statement">Als Kontoauszug importieren</string>
+    <string name="import_ai_one_image">1 Bild</string>
+    <string name="import_ai_pages">PDF-Seiten: %1$d</string>
+    <string name="import_ai_consent_text">Sende nur den auf deinem Gerät erkannten Text des Kontoauszugs an %1$s unter %2$s. Der Text kann Finanzdaten oder personenbezogene Informationen enthalten.</string>
+    <string name="import_ai_consent_images">Sende komprimierte Bilder des Kontoauszugs an %1$s unter %2$s. Die Bilder können Finanzdaten oder personenbezogene Informationen enthalten.</string>
+    <string name="import_ai_estimated_cost">Geschätzte Anbieterkosten für diesen Anhang: %1$s USD.</string>
+    <string name="import_ai_reading">Kontoauszug wird mit KI gelesen</string>
+    <string name="import_ai_preparing">Anhang wird vorbereitet…</string>
+    <string name="import_ai_progress">Seite %1$d von %2$d</string>
+    <string name="statement_format_image">Bild</string>
+    <string name="receipt_ai_use_statements">Kontoauszugsimport</string>
+    <string name="receipt_ai_where_statements">%1$s → %2$s → %3$s für Bilder und PDF-Auszüge, die das Gerät nicht lesen kann.</string>
+</resources>

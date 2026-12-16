@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">Benvenuto in Actua</string>
+    <string name="onboarding_welcome_subtitle">Il tuo Actual Budget su Android. Usa un server oppure tieni tutto su questo dispositivo.</string>
+    <string name="onboarding_continue">Continua</string>
+    <string name="onboarding_get_started_title">Inizia</string>
+    <string name="onboarding_get_started_subtitle">Scegli come vuoi usare Actua.</string>
+    <string name="onboarding_connect_server">Connetti al mio server</string>
+    <string name="onboarding_connect_server_note">Sincronizza con il tuo server Actual Budget self-hosted.</string>
+    <string name="onboarding_standalone">Avvia un budget autonomo</string>
+    <string name="onboarding_standalone_note">Resta su questo dispositivo e funziona offline, senza server. Potrai caricarlo su un server in seguito.</string>
+    <string name="onboarding_restore_backup">Ripristina o importa un backup</string>
+    <string name="onboarding_restore_backup_note">Da un archivio Actual, Google Drive o WebDAV.</string>
+    <string name="onboarding_try_demo">Prova la demo</string>
+    <string name="onboarding_demo_note">Dati di esempio solo su questo dispositivo. Non si connette mai a un server e non tocca nessun budget reale.</string>
+    <string name="onboarding_restore_title">Ripristina o importa un backup</string>
+    <string name="onboarding_restore_message">Recupera un budget da un archivio Actual (.zip), Google Drive o WebDAV.</string>
+    <string name="onboarding_server_title">Il tuo server</string>
+    <string name="onboarding_server_address_hint">L’indirizzo che usi per aprire Actual Budget in un browser.</string>
+    <string name="onboarding_advanced">Avanzate</string>
+    <string name="onboarding_advanced_hint">Serve solo per un secondo indirizzo, un proxy come Cloudflare Access o un certificato client.</string>
+    <string name="onboarding_choose_budget">Scegli un budget</string>
+    <string name="onboarding_choose_budget_hint">Il budget scelto viene scaricato su questo dispositivo, quindi funziona anche offline.</string>
+</resources>

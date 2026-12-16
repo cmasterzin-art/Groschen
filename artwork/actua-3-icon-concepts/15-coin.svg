@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Actua 3.0: Coin</title>
+<rect width="1024" height="1024" fill="#0E3B34"/>
+<g transform="translate(0,-14)">
+<circle cx="512" cy="540" r="256" fill="#C98A22"/>
+<circle cx="512" cy="500" r="256" fill="#F6C453"/>
+<circle cx="512" cy="500" r="206" fill="none" stroke="#E2A53A" stroke-width="16"/>
+<path d="M432 596 L512 398 L592 596 M458 534 L566 534" fill="none" stroke="#0E3B34" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_review_before_saving">Revisa y confirma las transacciones antes de importarlas.</string>
+    <string name="import_ai_read">Leer con IA</string>
+    <string name="import_ai_image_unreadable">No se pudieron leer transacciones en esta imagen.</string>
+    <string name="import_ai_page_limit">La IA puede leer extractos de hasta %1$d páginas. Elige un PDF más corto.</string>
+    <string name="import_ai_shared_image_title">¿Cómo quieres usar esta imagen?</string>
+    <string name="import_ai_shared_image_statement">Importar como extracto</string>
+    <string name="import_ai_one_image">1 imagen</string>
+    <string name="import_ai_pages">Páginas del PDF: %1$d</string>
+    <string name="import_ai_consent_text">Envía solo el texto del extracto reconocido en tu dispositivo a %1$s en %2$s. El texto puede incluir información personal o financiera.</string>
+    <string name="import_ai_consent_images">Envía imágenes comprimidas del extracto a %1$s en %2$s. Las imágenes pueden incluir información personal o financiera.</string>
+    <string name="import_ai_estimated_cost">Coste estimado del proveedor para este archivo: %1$s USD.</string>
+    <string name="import_ai_reading">Leyendo el extracto con IA</string>
+    <string name="import_ai_preparing">Preparando el archivo adjunto…</string>
+    <string name="import_ai_progress">Página %1$d de %2$d</string>
+    <string name="statement_format_image">Imagen</string>
+    <string name="receipt_ai_use_statements">Importación de extractos</string>
+    <string name="receipt_ai_where_statements">%1$s → %2$s → %3$s para imágenes de extractos o PDF que el dispositivo no puede leer.</string>
+</resources>

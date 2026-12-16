@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_export_dashboard">Exportar panel…</string>
+    <string name="report_import_dashboard">Importar panel…</string>
+    <string name="report_importing_dashboard">Importando panel</string>
+    <string name="report_dashboard_exported">Panel exportado</string>
+    <string name="report_dashboard_export_failed">No se pudo exportar el panel</string>
+    <string name="report_dashboard_imported">Panel añadido al menú de paneles</string>
+    <string name="report_dashboard_import_failed">Este archivo no es una plantilla de panel válida de Actua</string>
+    <plurals name="report_dashboard_unmatched">
+        <item quantity="one">Se añadió el panel con %d filtro o referencia sin correspondencia. Revisa las tarjetas importadas.</item>
+        <item quantity="many">Se añadió el panel con %d filtros o referencias sin correspondencia. Revisa las tarjetas importadas.</item>
+        <item quantity="other">Se añadió el panel con %d filtros o referencias sin correspondencia. Revisa las tarjetas importadas.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,9 @@
+• Card or Flat layout style
+• Saved filters and searches
+• Swipe actions on transactions
+• Undo deletes and payee merges
+• Spending charts on Home
+• Loan what-if comparisons
+• Settings backup for a new phone
+• Settings now under Manage
+• Budget and report fixes

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spending_ai_title">支出の変化を説明</string>
+    <string name="spending_ai_disclosure">Actua は以下の合計とカテゴリ別の金額を %1$s に送信します。カテゴリ名と取引の詳細はこのデバイスに残ります。</string>
+    <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
+    <string name="spending_ai_amounts_header">カテゴリ別の金額（%1$s） · 選択期間 / 比較期間 / 増減</string>
+    <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>
+    <string name="spending_ai_drill">取引を表示 · %1$s</string>
+    <string name="spending_ai_waiting">支出の変化を確認中…</string>
+    <string name="spending_ai_failure">変化を説明できませんでした。再試行するか、レポートに戻ってください。</string>
+    <string name="spending_ai_send">送信して説明</string>
+    <string name="spending_ai_contributors">主な増減要因</string>
+    <string name="spending_ai_delta">差し引きの増減 · %1$s %2$s</string>
+</resources>

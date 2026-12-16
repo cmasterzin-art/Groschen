@@ -1,0 +1,12 @@
+3.2.1
+• Ícone de cartão de crédito corrigido no Início
+• Importação com seletores de beneficiário e tag
+• Adicionar transação fecha após salvar
+• Calculadora de conciliação não fica coberta
+• Certificado mTLS do repositório do sistema
+3.2.0
+• IA opcional com sua própria chave
+• Leitura de recibos e extratos com IA
+• Gestos nas categorias
+• Barra flutuante por padrão
+• Filtros nas contas

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_add_group">添加分组</string>
+    <string name="categories_new_group">新建分组</string>
+    <string name="categories_add_category">添加类别</string>
+    <string name="categories_sort_ascending">按名称升序排列</string>
+    <string name="categories_sort_descending">按名称降序排列</string>
+    <string name="categories_delete_group">删除分组</string>
+    <string name="categories_move_to_group">移至分组</string>
+    <string name="categories_group_options">分组“%1$s”的选项</string>
+    <string name="categories_category_options">类别“%1$s”的选项</string>
+    <string name="categories_no_groups">点按“添加分组”以创建第一个类别分组。</string>
+    <string name="categories_no_categories">打开分组选项，然后选择“添加类别”。</string>
+    <string name="categories_new_category">新建类别</string>
+    <string name="categories_group">分组</string>
+    <string name="categories_select_group">选择分组</string>
+    <string name="categories_move_named">移动“%1$s”</string>
+    <string name="categories_delete_named">删除“%1$s”？</string>
+    <string name="categories_delete_permanent">删除“%1$s”？此操作无法撤消。</string>
+    <string name="categories_transfer_income">现有交易使用了“%1$s”。要删除此类别，请选择另一个收入类别接收这些交易。</string>
+    <string name="categories_transfer_expense">“%1$s”包含交易或预算金额。要删除此类别，请选择另一个类别接收这些交易或金额。</string>
+    <string name="categories_no_income_target">没有其他可见的收入类别可接收这些交易。</string>
+    <string name="categories_no_expense_target">没有其他可见的支出类别可接收这些交易或金额。</string>
+    <string name="categories_transfer_group">要删除“%1$s”，请选择另一个支出分组接收其中的类别。</string>
+    <string name="categories_no_group_target">没有其他支出分组可接收这些类别。</string>
+    <string name="categories_transfer_target">将类别移至：</string>
+    <string name="categories_duplicate_category_name">包含同名类别</string>
+</resources>

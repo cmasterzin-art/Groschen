@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">Sauvegarde des réglages</string>
+    <string name="settings_backup_description">Enregistre les réglages d’Actua de ce téléphone, pas votre budget, dans un fichier protégé par mot de passe que vous pouvez restaurer sur un autre téléphone.</string>
+    <string name="settings_backup_export">Sauvegarder les réglages</string>
+    <string name="settings_backup_restore">Restaurer les réglages</string>
+    <string name="settings_backup_password">Mot de passe du fichier</string>
+    <string name="settings_backup_include_login">Inclure la connexion au serveur</string>
+    <string name="settings_backup_include_login_warning">Ajoute au fichier la connexion au serveur et les clés du budget. Toute personne disposant du fichier et de son mot de passe peut accéder à votre serveur et à votre budget. Conservez-le en lieu sûr.</string>
+    <string name="settings_backup_exported">Sauvegarde des réglages enregistrée.</string>
+    <string name="settings_backup_restore_summary">%1$d réglages répartis en %2$d groupes remplaceront ceux de ce téléphone. Votre budget n’est pas modifié. Certains changements apparaissent après la réouverture d’Actua.</string>
+    <string name="settings_backup_restore_login">Restaurer aussi la connexion au serveur</string>
+    <string name="settings_backup_restored">Réglages restaurés.</string>
+    <string name="settings_backup_restored_signin">Réglages restaurés. Connectez-vous à votre serveur pour vous connecter.</string>
+    <string name="settings_backup_wrong_password">Mot de passe incorrect ou fichier endommagé.</string>
+    <string name="settings_backup_invalid">Ce n’est pas une sauvegarde de réglages Actua.</string>
+    <string name="settings_backup_newer">Cette sauvegarde de réglages a été créée par une version plus récente d’Actua.</string>
+</resources>

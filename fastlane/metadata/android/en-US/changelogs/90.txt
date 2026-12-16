@@ -1,0 +1,12 @@
+3.2.1
+• Fixed credit card icon on Home
+• Import offers payee and tag pickers
+• Fixed Add transaction staying open
+• Reconcile calculator clears tab bar
+• Pick mTLS certificate from keystore
+3.2.0
+• Optional AI with your own key
+• AI receipt and statement scanning
+• Swipe actions on budget categories
+• Floating tab bar by default
+• Account register filters

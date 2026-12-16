@@ -1,0 +1,9 @@
+• Nouvelle icône Actua 3.0
+• Emojis pour catégories et comptes
+• Partager une capture de paiement
+• Fractionner à parts égales ou en %
+• Montants en devises avec votre taux
+• Anneaux de financement dans le budget
+• Barre de navigation classique
+• Modèles de capture bancaire perso
+• Connexion OpenID corrigée

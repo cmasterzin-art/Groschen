@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="spending_ai_title">Explain spending change</string>
+    <string name="spending_ai_disclosure">Actua sends the totals and category amounts below to %1$s. It keeps category names and transaction details on this device.</string>
+    <string name="spending_ai_period_total">%1$s · %2$s %3$s</string>
+    <string name="spending_ai_amounts_header">Category amounts in %1$s · Selected period / Comparison / Change</string>
+    <string name="spending_ai_amounts">%1$s · %2$s / %3$s / %4$s</string>
+    <string name="spending_ai_drill">View transactions · %1$s</string>
+    <string name="spending_ai_waiting">Reviewing spending changes…</string>
+    <string name="spending_ai_failure">Could not explain the change. You can retry or return to the report.</string>
+    <string name="spending_ai_send">Send and explain</string>
+    <string name="spending_ai_contributors">Main contributors</string>
+    <string name="spending_ai_delta">Net change · %1$s %2$s</string>
+</resources>

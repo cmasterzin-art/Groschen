@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">欢迎使用 Actua</string>
+    <string name="onboarding_welcome_subtitle">Android 上的 Actual Budget。可使用服务器，也可将一切保存在此设备上。</string>
+    <string name="onboarding_continue">继续</string>
+    <string name="onboarding_get_started_title">开始使用</string>
+    <string name="onboarding_get_started_subtitle">选择你想如何使用 Actua。</string>
+    <string name="onboarding_connect_server">连接到我的服务器</string>
+    <string name="onboarding_connect_server_note">与你自建的 Actual Budget 服务器同步。</string>
+    <string name="onboarding_standalone">创建独立预算</string>
+    <string name="onboarding_standalone_note">保存在此设备上，无需服务器即可离线使用。之后可上传到服务器。</string>
+    <string name="onboarding_restore_backup">恢复或导入备份</string>
+    <string name="onboarding_restore_backup_note">从 Actual 归档、Google Drive 或 WebDAV 导入。</string>
+    <string name="onboarding_try_demo">试用演示</string>
+    <string name="onboarding_demo_note">示例数据仅存在于此设备上，不会连接服务器，也不会接触真实预算。</string>
+    <string name="onboarding_restore_title">恢复或导入备份</string>
+    <string name="onboarding_restore_message">从 Actual 归档（.zip）、Google Drive 或 WebDAV 找回预算。</string>
+    <string name="onboarding_server_title">你的服务器</string>
+    <string name="onboarding_server_address_hint">你在浏览器中打开 Actual Budget 所用的地址。</string>
+    <string name="onboarding_advanced">高级</string>
+    <string name="onboarding_advanced_hint">仅在需要备用地址、Cloudflare Access 等代理或客户端证书时才需要。</string>
+    <string name="onboarding_choose_budget">选择预算</string>
+    <string name="onboarding_choose_budget_hint">所选预算会下载到此设备，因此可离线使用。</string>
+</resources>

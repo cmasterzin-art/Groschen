@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="filter_ai_action">Describe a filter with AI</string>
+    <string name="filter_ai_chip">AI filter</string>
+    <string name="filter_ai_title">Filter with AI</string>
+    <string name="filter_ai_hint">Describe the transactions to find</string>
+    <string name="filter_ai_disclosure">Send your request, today’s date (%2$s), and these category and account names to %1$s. Transactions, amounts, balances, and notes stay on this device.</string>
+    <string name="filter_ai_disclosure_no_accounts">Send your request, today’s date (%2$s), and these category names to %1$s. Account names, transactions, amounts, balances, and notes stay on this device.</string>
+    <string name="filter_ai_categories">Category names</string>
+    <string name="filter_ai_accounts">Account names</string>
+    <string name="filter_ai_waiting">Building the filter…</string>
+    <string name="filter_ai_failure">Could not build a filter. Your request is kept. Try again or set the filter manually.</string>
+    <string name="filter_ai_review">Review the conditions and clear any you don’t want. Applying replaces the current filter.</string>
+    <string name="filter_ai_empty">No filter conditions were found. Edit your request or set the filter manually.</string>
+    <string name="filter_ai_edit">Edit request</string>
+    <string name="filter_ai_text">Text: %1$s</string>
+    <string name="filter_ai_status">Status: %1$s</string>
+    <string name="filter_ai_dates">Dates: %1$s</string>
+    <string name="filter_ai_amount_between">Amount: %1$s – %2$s</string>
+    <string name="filter_ai_amount_min">Amount: at least %1$s</string>
+    <string name="filter_ai_amount_max">Amount: at most %1$s</string>
+    <string name="filter_ai_category">Category: %1$s</string>
+    <string name="filter_ai_account">Account: %1$s</string>
+    <string name="filter_ai_choose">Choose a match for “%1$s”</string>
+    <string name="filter_ai_apply">Apply filter</string>
+    <string name="filter_amount">Amount</string>
+</resources>
