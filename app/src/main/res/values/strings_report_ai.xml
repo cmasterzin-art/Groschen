@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="report_ai_action">Describe a report with AI</string>
+    <string name="report_ai_title">Report with AI</string>
+    <string name="report_ai_hint">Describe the report you want</string>
+    <string name="report_ai_disclosure">Send your request, today’s date (%2$s), and these category, category group and account names to %1$s. Transactions, amounts, balances and notes stay on this device.</string>
+    <string name="report_ai_groups">Category groups</string>
+    <string name="report_ai_waiting">Building the report…</string>
+    <string name="report_ai_failure">Could not build a report. Your request is kept. Try again or create the report yourself.</string>
+    <string name="report_ai_unsupported">Custom reports can’t show that. Try totals by category, group, payee, account or time period.</string>
+    <string name="report_ai_unmatched">These names match no category, group or account and were left out: %1$s. You can add conditions in the report builder.</string>
+    <string name="report_ai_open">Open in builder</string>
+    <string name="receipt_ai_use_reports">Custom reports</string>
+    <string name="receipt_ai_where_reports">On %1$s, tap + and choose %2$s.</string>
+</resources>

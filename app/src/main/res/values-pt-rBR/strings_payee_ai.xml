@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payee_ai_more_actions">Mais ações</string>
+    <string name="payee_ai_action">Sugerir limpeza com IA</string>
+    <string name="payee_ai_title">Sugerir limpeza de beneficiários com IA</string>
+    <string name="payee_ai_disclosure">Enviar os nomes dos beneficiários selecionados para %1$s. A contagem de transações, valores, notas, contas e outros beneficiários permanecem neste dispositivo.</string>
+    <string name="payee_ai_payees">Nomes dos beneficiários</string>
+    <string name="payee_ai_waiting">Procurando correspondências…</string>
+    <string name="payee_ai_failure">Não foi possível obter sugestões. Tente novamente ou mescle e renomeie os beneficiários manualmente.</string>
+    <string name="payee_ai_changed">A seleção mudou. Revise os dados atualizados antes de enviar.</string>
+    <string name="payee_ai_review">Revise cada sugestão. Nada muda até você aplicar uma, e você pode editar o nome ou dispensá-la.</string>
+    <string name="payee_ai_none">Nenhuma sugestão de limpeza. Você ainda pode mesclar e renomear beneficiários manualmente.</string>
+    <string name="payee_ai_name">Nome do beneficiário</string>
+    <string name="payee_ai_no_change">Isso não mudaria nada.</string>
+    <string name="payee_ai_rename_line">Renomear %1$s para %2$s</string>
+    <string name="payee_ai_merge_line">Mesclar %1$s em %2$s</string>
+    <string name="payee_ai_then_rename">Depois, renomear o beneficiário mantido para %1$s.</string>
+    <string name="payee_ai_impact">Transações afetadas: %1$d · Regras afetadas: %2$d</string>
+    <string name="payee_ai_dismiss">Dispensar</string>
+    <string name="payee_ai_apply">Aplicar</string>
+    <string name="payee_ai_unavailable">Selecione de um a %1$d beneficiários com nome para obter sugestões de limpeza.</string>
+</resources>

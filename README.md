@@ -1,1 +1,70 @@
 # Groschen
+
+**App pessoal de finanças para Android, em Kotlin e Jetpack Compose.**
+
+Groschen é um fork modificado do [Actua](https://github.com/azimul-kabir/actua), de Azimul Kabir, que por sua vez é um cliente Android do [Actual Budget](https://actualbudget.org/) baseado no [Actuali](https://github.com/MattFaz/actuali), de Matt Farrell. É um projeto pessoal, sem loja, sem compras e sem anúncios.
+
+O objetivo é ter no celular as funções de um app de controle financeiro completo (o Organizze serve só de referência para *quais* funções existem; nada dele é copiado) sem perder a compatibilidade com o Actual Budget.
+
+## O que muda em relação ao Actua
+
+- Identidade própria: `io.github.cmasterzinart.groschen`, nome "Groschen", esquema `groschen://`. Instala ao lado do Actua sem conflito.
+- Sem Google Play: sem cobrança, sem avaliação no app, sem prompts de apoio. Ícones do app, cores de destaque, temas Catppuccin, estilos de widget, ícones Lucide, saudação e comemorações ficam liberados para todos.
+- Backup no Google Drive só com um client ID OAuth seu (Configurações → Backups); o Groschen não traz um client ID próprio.
+- Conexão com bancos brasileiros pelo Pluggy direto do celular, sem servidor (veja abaixo).
+- Orçamentos novos podem começar no modo de acompanhamento (receitas, despesas e limites por categoria), e a tela inicial ganha seções no estilo de um app de controle de gastos. Orçamentos existentes ou importados nunca mudam de tipo.
+
+## Conectar seu banco (Pluggy, grátis)
+
+O Groschen baixa os lançamentos das suas contas e cartões direto da API do [Pluggy](https://pluggy.ai), pelo **Meu Pluggy** (uso pessoal, grátis, até 5 conexões). Não precisa de servidor Actual nem de computador ligado.
+
+1. Crie uma conta grátis em [dashboard.pluggy.ai](https://dashboard.pluggy.ai).
+2. No painel, crie uma aplicação e copie o **Client ID** e o **Client Secret**.
+3. Conecte cada banco pelo conector **Meu Pluggy** (o [guia do Pluggy](https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-personal-use) mostra o caminho) e copie o **Item ID** de cada conexão.
+4. No Groschen: Contas → Adicionar conta → Configurar sincronização bancária → Pluggy.ai. Cole o Client ID, o Client Secret e os Item IDs (separados por vírgula) e salve.
+5. Toque em "Descobrir contas" e vincule cada conta do banco a uma conta do Groschen.
+
+Depois disso, os lançamentos chegam quando você sincroniza, ao abrir o app (se ligado) e uma vez por dia em segundo plano com internet.
+
+- O Client Secret fica só neste aparelho, criptografado pelo Android Keystore. Não vai para backups, logs nem para o Git. "Remover do aparelho" apaga as credenciais.
+- Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
+- Se você também usa um servidor Actual com credenciais do Pluggy guardadas nele, ele continua funcionando como antes até você salvar credenciais no aparelho.
+
+## Funções herdadas do Actua
+
+- Conexão com um servidor Actual (senha ou OpenID), com orçamentos offline e sincronização criptografada, ou orçamentos locais sem servidor.
+- Orçamento por envelopes ou acompanhamento, metas, automações `#template`.
+- Lançamentos com divisões, transferências, conciliação, filtros, regras e categorização automática como no Actual.
+- Leitura de recibos no aparelho (ML Kit), importação de CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS e notificações.
+- Agendamentos, calendário de contas, cartões de crédito, empréstimos.
+- Relatórios e painéis, widgets, atalhos, bloqueio do app e backups criptografados (aparelho, Google Drive ou WebDAV).
+- IA opcional, desligada até você informar sua própria chave ou servidor local.
+
+A lista completa está em [docs/FEATURES.md](docs/FEATURES.md) e a compatibilidade com o Actual em [BACKEND_PARITY.md](BACKEND_PARITY.md).
+
+> [!CAUTION]
+> O Groschen grava alterações no seu orçamento sincronizado do Actual. Faça backup antes de conectar um cliente novo.
+
+## Como compilar
+
+Requisitos: JDK 25 (o daemon do Gradle usa o toolchain de `gradle/gradle-daemon-jvm.properties`), Android SDK 37 e um `local.properties` com `sdk.dir=`. O app roda no Android 9 ou mais novo.
+
+```sh
+./gradlew assembleDebug                      # APK de debug ("Groschen Debug")
+./gradlew testInstrumentedUnitTest lintDebug # testes JVM e lint
+./gradlew connectedInstrumentedAndroidTest   # testes no aparelho/emulador
+```
+
+Para um APK de release assinado, defina `GROSCHEN_KEYSTORE_PATH`, `GROSCHEN_KEYSTORE_PASSWORD`, `GROSCHEN_KEY_ALIAS` e `GROSCHEN_KEY_PASSWORD` no ambiente e rode `./gradlew assembleRelease`. A chave e as senhas nunca vão para o Git.
+
+Orientações para quem mexe no código (inclusive agentes): [AGENTS.md](AGENTS.md).
+
+## Créditos e licença
+
+- [Actua](https://github.com/azimul-kabir/actua), de Azimul Kabir (GPL-3.0), base direta deste fork.
+- [Actuali](https://github.com/MattFaz/actuali), de Matt Farrell (MIT).
+- [Actual Budget](https://github.com/actualbudget/actual), de James Long e colaboradores (MIT). A conversão dos dados do Pluggy é uma tradução do código do servidor do Actual (veja `NOTICE.md`).
+
+Os demais créditos estão em [NOTICE.md](NOTICE.md). O Groschen não é afiliado nem endossado por nenhum desses projetos.
+
+O Groschen é software livre sob a [GNU General Public License v3.0](LICENSE).

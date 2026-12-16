@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_add_group">Gruppe hinzufügen</string>
+    <string name="categories_new_group">Neue Gruppe</string>
+    <string name="categories_add_category">Kategorie hinzufügen</string>
+    <string name="categories_sort_ascending">Von A bis Z sortieren</string>
+    <string name="categories_sort_descending">Von Z bis A sortieren</string>
+    <string name="categories_delete_group">Gruppe löschen</string>
+    <string name="categories_move_to_group">In Gruppe verschieben</string>
+    <string name="categories_group_options">Gruppenoptionen für %1$s</string>
+    <string name="categories_category_options">Kategorieoptionen für %1$s</string>
+    <string name="categories_no_groups">Tippe auf „Gruppe hinzufügen“, um deine erste Kategoriegruppe zu erstellen.</string>
+    <string name="categories_no_categories">Öffne die Optionen einer Gruppe und wähle „Kategorie hinzufügen“.</string>
+    <string name="categories_new_category">Neue Kategorie</string>
+    <string name="categories_group">Gruppe</string>
+    <string name="categories_select_group">Gruppe auswählen</string>
+    <string name="categories_move_named">„%1$s“ verschieben</string>
+    <string name="categories_delete_named">„%1$s“ löschen?</string>
+    <string name="categories_delete_permanent">„%1$s“ löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="categories_transfer_income">„%1$s“ wird in Buchungen verwendet. Wähle eine andere Einnahmenkategorie für diese Buchungen, um die Kategorie zu löschen.</string>
+    <string name="categories_transfer_expense">„%1$s“ wird in Buchungen verwendet oder enthält budgetierte Beträge. Wähle eine andere Kategorie für diese Buchungen und Beträge, um die Kategorie zu löschen.</string>
+    <string name="categories_no_income_target">Es gibt keine andere sichtbare Einnahmenkategorie, in die sie verschoben werden können.</string>
+    <string name="categories_no_expense_target">Es gibt keine andere sichtbare Ausgabenkategorie, in die sie verschoben werden können.</string>
+    <string name="categories_transfer_group">Wähle eine andere Ausgabengruppe für die Kategorien aus „%1$s“, um die Gruppe zu löschen.</string>
+    <string name="categories_no_group_target">Es gibt keine andere Ausgabengruppe, in die die Kategorien verschoben werden können.</string>
+    <string name="categories_transfer_target">Kategorien verschieben nach:</string>
+    <string name="categories_duplicate_category_name">Enthält eine Kategorie mit demselben Namen</string>
+</resources>

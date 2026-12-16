@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_renew_connection">请在 Meu Pluggy 中续订与 %1$s 的连接</string>
+    <string name="pluggy_unknown_bank">银行</string>
+    <string name="pluggy_credentials_rejected">Pluggy 拒绝了 Client ID 或 Client Secret。</string>
+    <string name="bank_sync_needs_server">此账户需要 Actual 服务器才能同步。</string>
+    <string name="pluggy_device_note">仅保存在此设备上。请在 Meu Pluggy 中创建连接并粘贴 Item ID。</string>
+    <string name="pluggy_device_help">如何使用 Meu Pluggy</string>
+    <string name="pluggy_device_remove">从此设备移除</string>
+    <string name="pluggy_device_removed">已从此设备移除 Pluggy 凭据。</string>
+    <string name="pluggy_device_not_saved">请先保存 Pluggy 的 Client ID、Client Secret 和 Item ID。</string>
+    <string name="pluggy_account_missing">此账户已不在 Meu Pluggy 中。请重新关联。</string>
+    <string name="pluggy_unreachable">无法连接 Pluggy。请稍后再试。</string>
+    <string name="pluggy_refused">Pluggy 拒绝了请求 (HTTP %1$d)。</string>
+    <string name="pluggy_item_not_found">在 Meu Pluggy 中找不到 Item ID %1$s</string>
+    <string name="pluggy_outdated">Pluggy 上次未能更新 %1$s</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">Rédiger une règle avec l’IA</string>
+    <string name="rule_ai_title">Rédiger une règle avec l’IA</string>
+    <string name="rule_ai_disclosure">Envoyer à %1$s les noms des bénéficiaires des transactions sélectionnées et ces noms de catégories. Les montants, notes, dates et autres transactions restent sur cet appareil.</string>
+    <string name="rule_ai_payees">Noms des bénéficiaires</string>
+    <string name="rule_ai_categories">Noms des catégories</string>
+    <string name="rule_ai_waiting">Rédaction de la règle…</string>
+    <string name="rule_ai_failure">Impossible de rédiger une règle. Réessayez ou créez la règle manuellement.</string>
+    <string name="rule_ai_changed">La sélection a changé. Vérifiez les données mises à jour avant l’envoi.</string>
+    <string name="rule_ai_review">Vérifiez ce brouillon. Il s’ouvre dans l’éditeur de règles, où vous pouvez le modifier, voir combien de transactions correspondent et l’enregistrer.</string>
+    <string name="rule_ai_empty">Aucune règle n’a pu être rédigée. Créez la règle manuellement.</string>
+    <string name="rule_ai_payees_line">Bénéficiaires : %1$s</string>
+    <string name="rule_ai_category_line">Définir la catégorie : %1$s</string>
+    <string name="rule_ai_category_unset">Catégorie : à choisir dans l’éditeur</string>
+    <string name="rule_ai_cleared">Marquer comme pointée</string>
+    <string name="rule_ai_uncleared">Marquer comme non pointée</string>
+    <string name="rule_ai_open_editor">Ouvrir dans l’éditeur de règles</string>
+    <string name="rule_ai_unavailable">Sélectionnez des transactions avec un bénéficiaire nommé (jusqu’à %1$d bénéficiaires différents) pour rédiger une règle.</string>
+</resources>

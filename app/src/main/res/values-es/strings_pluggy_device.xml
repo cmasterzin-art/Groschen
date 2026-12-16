@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_renew_connection">Renueva la conexión con %1$s en Meu Pluggy</string>
+    <string name="pluggy_unknown_bank">el banco</string>
+    <string name="pluggy_credentials_rejected">Pluggy rechazó el Client ID o el Client Secret.</string>
+    <string name="bank_sync_needs_server">esta cuenta necesita un servidor Actual para sincronizar.</string>
+    <string name="pluggy_device_note">Guardado solo en este dispositivo. Crea las conexiones en Meu Pluggy y pega los Item IDs.</string>
+    <string name="pluggy_device_help">Cómo usar Meu Pluggy</string>
+    <string name="pluggy_device_remove">Quitar de este dispositivo</string>
+    <string name="pluggy_device_removed">Credenciales de Pluggy quitadas de este dispositivo.</string>
+    <string name="pluggy_device_not_saved">Guarda primero el Client ID, el Client Secret y los Item IDs de Pluggy.</string>
+    <string name="pluggy_account_missing">Esta cuenta ya no existe en Meu Pluggy. Vincúlala de nuevo.</string>
+    <string name="pluggy_unreachable">No se pudo contactar con Pluggy. Inténtalo más tarde.</string>
+    <string name="pluggy_refused">Pluggy rechazó la solicitud (HTTP %1$d).</string>
+    <string name="pluggy_item_not_found">No se encontró el Item ID %1$s en Meu Pluggy</string>
+    <string name="pluggy_outdated">Pluggy no pudo actualizar %1$s en el último intento</string>
+</resources>

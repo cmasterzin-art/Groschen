@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_order_edit">並べ替え</string>
+    <string name="category_order_groups">グループを並べ替え</string>
+    <string name="category_order_done">完了</string>
+    <string name="category_order_drag">ドラッグして「%1$s」を並べ替え</string>
+    <string name="category_order_hidden_group">非表示のグループ</string>
+    <string name="category_order_hidden_category">非表示のカテゴリ</string>
+    <string name="category_order_move_to_group">「%1$s」を別のグループに移動</string>
+    <string name="category_order_categories_tab">カテゴリ</string>
+    <string name="category_order_groups_tab">グループ</string>
+</resources>

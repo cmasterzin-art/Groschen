@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_order_edit">编辑顺序</string>
+    <string name="category_order_groups">编辑分组顺序</string>
+    <string name="category_order_done">完成</string>
+    <string name="category_order_drag">拖动以调整“%1$s”的顺序</string>
+    <string name="category_order_hidden_group">隐藏的分组</string>
+    <string name="category_order_hidden_category">隐藏的类别</string>
+    <string name="category_order_move_to_group">将“%1$s”移至其他分组</string>
+    <string name="category_order_categories_tab">类别</string>
+    <string name="category_order_groups_tab">分组</string>
+</resources>

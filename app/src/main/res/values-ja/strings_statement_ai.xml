@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_review_before_saving">取引を確認してからインポートしてください。</string>
+    <string name="import_ai_read">AIで読み取る</string>
+    <string name="import_ai_image_unreadable">この画像から取引を読み取れませんでした。</string>
+    <string name="import_ai_page_limit">AIで読み取れる明細書は最大%1$dページです。ページ数の少ないPDFを選んでください。</string>
+    <string name="import_ai_shared_image_title">この画像をどのように使用しますか？</string>
+    <string name="import_ai_shared_image_statement">明細書としてインポート</string>
+    <string name="import_ai_one_image">画像1枚</string>
+    <string name="import_ai_pages">PDFのページ数：%1$d</string>
+    <string name="import_ai_consent_text">端末で認識した明細書のテキストだけを%1$s（%2$s）に送信します。テキストには金融情報や個人情報が含まれる場合があります。</string>
+    <string name="import_ai_consent_images">圧縮した明細書の画像を%1$s（%2$s）に送信します。画像には金融情報や個人情報が含まれる場合があります。</string>
+    <string name="import_ai_estimated_cost">この添付ファイルのプロバイダー料金の目安：%1$s USD</string>
+    <string name="import_ai_reading">AIで明細書を読み取り中</string>
+    <string name="import_ai_preparing">添付ファイルを準備中…</string>
+    <string name="import_ai_progress">%1$d / %2$d ページ</string>
+    <string name="statement_format_image">画像</string>
+    <string name="receipt_ai_use_statements">明細書のインポート</string>
+    <string name="receipt_ai_where_statements">明細書の画像や端末で読み取れないPDFには、%1$s → %2$s → %3$s を使用します。</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">Describir un filtro con IA</string>
+    <string name="filter_ai_chip">Filtro con IA</string>
+    <string name="filter_ai_title">Filtrar con IA</string>
+    <string name="filter_ai_hint">Describe las transacciones que buscas</string>
+    <string name="filter_ai_disclosure">Envía tu solicitud, la fecha de hoy (%2$s) y estos nombres de categorías y cuentas a %1$s. Las transacciones, los importes, los saldos y las notas permanecen en este dispositivo.</string>
+    <string name="filter_ai_disclosure_no_accounts">Envía tu solicitud, la fecha de hoy (%2$s) y estos nombres de categorías a %1$s. Los nombres de cuentas, las transacciones, los importes, los saldos y las notas permanecen en este dispositivo.</string>
+    <string name="filter_ai_categories">Nombres de categorías</string>
+    <string name="filter_ai_accounts">Nombres de cuentas</string>
+    <string name="filter_ai_waiting">Creando el filtro…</string>
+    <string name="filter_ai_failure">No se pudo crear un filtro. Se conserva tu solicitud. Inténtalo de nuevo o configura el filtro manualmente.</string>
+    <string name="filter_ai_review">Revisa las condiciones y quita las que no quieras. Al aplicar se sustituye el filtro actual.</string>
+    <string name="filter_ai_empty">No se encontraron condiciones de filtro. Edita tu solicitud o configura el filtro manualmente.</string>
+    <string name="filter_ai_edit">Editar solicitud</string>
+    <string name="filter_ai_text">Texto: %1$s</string>
+    <string name="filter_ai_status">Estado: %1$s</string>
+    <string name="filter_ai_dates">Fechas: %1$s</string>
+    <string name="filter_ai_amount_between">Importe: %1$s – %2$s</string>
+    <string name="filter_ai_amount_min">Importe: al menos %1$s</string>
+    <string name="filter_ai_amount_max">Importe: como máximo %1$s</string>
+    <string name="filter_ai_category">Categoría: %1$s</string>
+    <string name="filter_ai_account">Cuenta: %1$s</string>
+    <string name="filter_ai_choose">Elige una coincidencia para «%1$s»</string>
+    <string name="filter_ai_apply">Aplicar filtro</string>
+    <string name="filter_amount">Importe</string>
+</resources>

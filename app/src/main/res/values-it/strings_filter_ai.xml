@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">Descrivi un filtro con l’IA</string>
+    <string name="filter_ai_chip">Filtro IA</string>
+    <string name="filter_ai_title">Filtra con l’IA</string>
+    <string name="filter_ai_hint">Descrivi le transazioni da trovare</string>
+    <string name="filter_ai_disclosure">Invia la tua richiesta, la data di oggi (%2$s) e questi nomi di categorie e conti a %1$s. Transazioni, importi, saldi e note restano su questo dispositivo.</string>
+    <string name="filter_ai_disclosure_no_accounts">Invia la tua richiesta, la data di oggi (%2$s) e questi nomi di categorie a %1$s. Nomi dei conti, transazioni, importi, saldi e note restano su questo dispositivo.</string>
+    <string name="filter_ai_categories">Nomi delle categorie</string>
+    <string name="filter_ai_accounts">Nomi dei conti</string>
+    <string name="filter_ai_waiting">Creazione del filtro…</string>
+    <string name="filter_ai_failure">Impossibile creare un filtro. La richiesta è stata conservata. Riprova o imposta il filtro manualmente.</string>
+    <string name="filter_ai_review">Controlla le condizioni e deseleziona quelle che non vuoi. L’applicazione sostituisce il filtro attuale.</string>
+    <string name="filter_ai_empty">Nessuna condizione di filtro trovata. Modifica la richiesta o imposta il filtro manualmente.</string>
+    <string name="filter_ai_edit">Modifica richiesta</string>
+    <string name="filter_ai_text">Testo: %1$s</string>
+    <string name="filter_ai_status">Stato: %1$s</string>
+    <string name="filter_ai_dates">Date: %1$s</string>
+    <string name="filter_ai_amount_between">Importo: %1$s – %2$s</string>
+    <string name="filter_ai_amount_min">Importo: almeno %1$s</string>
+    <string name="filter_ai_amount_max">Importo: al massimo %1$s</string>
+    <string name="filter_ai_category">Categoria: %1$s</string>
+    <string name="filter_ai_account">Conto: %1$s</string>
+    <string name="filter_ai_choose">Scegli una corrispondenza per «%1$s»</string>
+    <string name="filter_ai_apply">Applica filtro</string>
+    <string name="filter_amount">Importo</string>
+</resources>

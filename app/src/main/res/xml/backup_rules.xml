@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for Android 11 and lower. android:allowBackup="false" already turns
+   backup off there; the credential stores are excluded as well in case that changes.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="connection.xml" />
+    <exclude domain="sharedpref" path="receipt_ai.xml" />
+    <exclude domain="sharedpref" path="budget_encryption.xml" />
+    <exclude domain="sharedpref" path="trusted_server_certificates.xml" />
+    <exclude domain="sharedpref" path="client_certificate.xml" />
+    <exclude domain="sharedpref" path="actua_gdrive_auth.xml" />
+    <exclude domain="sharedpref" path="groschen_pluggy.xml" />
+    <exclude domain="sharedpref" path="gdrive_backup_encryption.xml" />
+    <exclude domain="sharedpref" path="webdav_backup.xml" />
+    <!-- Holds a folder permission that only exists on this device. -->
+    <exclude domain="sharedpref" path="actua-receipt-photo-folder.xml" />
+    <exclude domain="sharedpref" path="icon_preferences.xml" />
+    <exclude domain="sharedpref" path="receipt_account_mappings.xml" />
+    <!-- Receipt photos are local to this device only. -->
+    <exclude domain="file" path="ReceiptPhotos" />
+</full-backup-content>

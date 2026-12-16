@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_ai_action">用 AI 描述报表</string>
+    <string name="report_ai_title">AI 生成报表</string>
+    <string name="report_ai_hint">描述你想要的报表</string>
+    <string name="report_ai_disclosure">将你的请求、今天的日期（%2$s）以及这些类别、类别组和账户名称发送给 %1$s。交易、金额、余额和备注会保留在此设备上。</string>
+    <string name="report_ai_groups">类别组</string>
+    <string name="report_ai_waiting">正在生成报表…</string>
+    <string name="report_ai_failure">无法生成报表。你的请求已保留。请重试或手动创建报表。</string>
+    <string name="report_ai_unsupported">自定义报表无法显示该内容。请尝试按类别、类别组、收款人、账户或时间段汇总。</string>
+    <string name="report_ai_unmatched">以下名称未匹配任何类别、类别组或账户，已略去：%1$s。你可以在报表编辑器中添加条件。</string>
+    <string name="report_ai_open">在编辑器中打开</string>
+    <string name="receipt_ai_use_reports">自定义报表</string>
+    <string name="receipt_ai_where_reports">在%1$s中，点按 + 并选择%2$s。</string>
+</resources>

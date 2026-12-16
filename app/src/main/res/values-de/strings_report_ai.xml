@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_ai_action">Bericht mit KI beschreiben</string>
+    <string name="report_ai_title">Bericht mit KI</string>
+    <string name="report_ai_hint">Beschreibe den gewünschten Bericht</string>
+    <string name="report_ai_disclosure">Sende deine Anfrage, das heutige Datum (%2$s) sowie diese Kategorie-, Kategoriegruppen- und Kontonamen an %1$s. Transaktionen, Beträge, Kontostände und Notizen bleiben auf diesem Gerät.</string>
+    <string name="report_ai_groups">Kategoriegruppen</string>
+    <string name="report_ai_waiting">Bericht wird erstellt…</string>
+    <string name="report_ai_failure">Der Bericht konnte nicht erstellt werden. Deine Anfrage bleibt erhalten. Versuche es erneut oder erstelle den Bericht selbst.</string>
+    <string name="report_ai_unsupported">Das können benutzerdefinierte Berichte nicht darstellen. Versuche Summen nach Kategorie, Gruppe, Empfänger, Konto oder Zeitraum.</string>
+    <string name="report_ai_unmatched">Diese Namen passen zu keiner Kategorie, Gruppe und keinem Konto und wurden weggelassen: %1$s. Im Berichtseditor kannst du Bedingungen hinzufügen.</string>
+    <string name="report_ai_open">Im Editor öffnen</string>
+    <string name="receipt_ai_use_reports">Benutzerdefinierte Berichte</string>
+    <string name="receipt_ai_where_reports">Tippe unter %1$s auf + und wähle %2$s.</string>
+</resources>

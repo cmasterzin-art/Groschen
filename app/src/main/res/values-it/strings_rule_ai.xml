@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">Crea una regola con l’IA</string>
+    <string name="rule_ai_title">Crea una regola con l’IA</string>
+    <string name="rule_ai_disclosure">Invia a %1$s i nomi dei beneficiari delle transazioni selezionate e questi nomi di categoria. Importi, note, date e altre transazioni restano su questo dispositivo.</string>
+    <string name="rule_ai_payees">Nomi dei beneficiari</string>
+    <string name="rule_ai_categories">Nomi delle categorie</string>
+    <string name="rule_ai_waiting">Creazione della regola…</string>
+    <string name="rule_ai_failure">Impossibile creare una regola. Riprova o crea la regola manualmente.</string>
+    <string name="rule_ai_changed">La selezione è cambiata. Controlla i dati aggiornati prima di inviare.</string>
+    <string name="rule_ai_review">Controlla questa bozza. Si apre nell’editor delle regole, dove puoi modificarla, vedere quante transazioni corrispondono e salvarla.</string>
+    <string name="rule_ai_empty">Non è stato possibile creare alcuna regola. Crea la regola manualmente.</string>
+    <string name="rule_ai_payees_line">Beneficiari: %1$s</string>
+    <string name="rule_ai_category_line">Imposta categoria: %1$s</string>
+    <string name="rule_ai_category_unset">Categoria: sceglila nell’editor</string>
+    <string name="rule_ai_cleared">Segna come riconciliata</string>
+    <string name="rule_ai_uncleared">Segna come non riconciliata</string>
+    <string name="rule_ai_open_editor">Apri nell’editor delle regole</string>
+    <string name="rule_ai_unavailable">Seleziona transazioni con un beneficiario (fino a %1$d beneficiari diversi) per creare una regola.</string>
+</resources>

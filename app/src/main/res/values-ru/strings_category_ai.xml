@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_ai_title">Предложить категории с помощью ИИ</string>
+    <string name="category_ai_disclosure">Отправьте эти имена получателей, направления транзакций и список категорий в %1$s, чтобы получить предложения. Суммы, даты, заметки и данные счетов остаются на этом устройстве.</string>
+    <string name="category_ai_options">Доступные категории</string>
+    <string name="category_ai_inflow">Поступление</string>
+    <string name="category_ai_outflow">Списание</string>
+    <string name="category_ai_pair">%1$s · %2$s</string>
+    <string name="category_ai_review">Выберите предложения, которые хотите применить.</string>
+    <string name="category_ai_select_all">Выбрать все предложения</string>
+    <string name="category_ai_clear">Снять выделение</string>
+    <string name="category_ai_uncertain">Нет предложения. Выберите категорию вручную.</string>
+    <string name="category_ai_no_matches">Подходящих предложений нет. Вы по-прежнему можете выбрать категории этих транзакций вручную.</string>
+    <string name="category_ai_limit">Выберите до %1$d подходящих транзакций за раз.</string>
+    <string name="category_ai_unavailable">Нет подходящих транзакций или видимых категорий.</string>
+    <string name="category_ai_changed">Выбранные данные изменились. Проверьте данные для отправки и подтвердите ещё раз.</string>
+    <string name="category_ai_waiting">Поиск категорий…</string>
+    <string name="category_ai_failure">Не удалось получить предложения. Повторите попытку или выберите категории вручную.</string>
+    <string name="category_ai_apply">Применить выбранное</string>
+    <string name="category_ai_applying">Применение категорий…</string>
+    <string name="category_ai_apply_failed">Не удалось применить предложения. Повторите попытку или выберите категории вручную.</string>
+    <string name="category_ai_outcome">Применено %1$d, пропущено %2$d.</string>
+</resources>

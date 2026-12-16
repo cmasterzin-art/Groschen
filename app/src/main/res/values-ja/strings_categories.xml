@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_add_group">グループを追加</string>
+    <string name="categories_new_group">新しいグループ</string>
+    <string name="categories_add_category">カテゴリを追加</string>
+    <string name="categories_sort_ascending">名前の昇順</string>
+    <string name="categories_sort_descending">名前の降順</string>
+    <string name="categories_delete_group">グループを削除</string>
+    <string name="categories_move_to_group">グループに移動</string>
+    <string name="categories_group_options">グループ「%1$s」のオプション</string>
+    <string name="categories_category_options">カテゴリ「%1$s」のオプション</string>
+    <string name="categories_no_groups">「グループを追加」をタップして最初のカテゴリグループを作成します。</string>
+    <string name="categories_no_categories">グループのオプションを開き、「カテゴリを追加」を選択します。</string>
+    <string name="categories_new_category">新しいカテゴリ</string>
+    <string name="categories_group">グループ</string>
+    <string name="categories_select_group">グループを選択</string>
+    <string name="categories_move_named">「%1$s」を移動</string>
+    <string name="categories_delete_named">「%1$s」を削除しますか？</string>
+    <string name="categories_delete_permanent">「%1$s」を削除しますか？この操作は元に戻せません。</string>
+    <string name="categories_transfer_income">「%1$s」は既存の取引で使用されています。削除するには、取引の移動先となる別の収入カテゴリを選択してください。</string>
+    <string name="categories_transfer_expense">「%1$s」には取引または予算額があります。削除するには、別の移動先カテゴリを選択してください。</string>
+    <string name="categories_no_income_target">移動先にできる表示中の収入カテゴリがありません。</string>
+    <string name="categories_no_expense_target">移動先にできる表示中の支出カテゴリがありません。</string>
+    <string name="categories_transfer_group">「%1$s」を削除するには、カテゴリの移動先となる別の支出グループを選択してください。</string>
+    <string name="categories_no_group_target">カテゴリを移動できる別の支出グループがありません。</string>
+    <string name="categories_transfer_target">カテゴリの移動先</string>
+    <string name="categories_duplicate_category_name">同名のカテゴリが含まれています</string>
+</resources>

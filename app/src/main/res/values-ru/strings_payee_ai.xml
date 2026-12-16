@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payee_ai_more_actions">Дополнительные действия</string>
+    <string name="payee_ai_action">Предложить очистку с помощью ИИ</string>
+    <string name="payee_ai_title">Предложить очистку получателей с помощью ИИ</string>
+    <string name="payee_ai_disclosure">Отправить имена выбранных получателей в %1$s. Количество транзакций, суммы, заметки, счета и другие получатели остаются на этом устройстве.</string>
+    <string name="payee_ai_payees">Имена получателей</string>
+    <string name="payee_ai_waiting">Поиск совпадений…</string>
+    <string name="payee_ai_failure">Не удалось получить предложения. Повторите попытку или объедините и переименуйте получателей вручную.</string>
+    <string name="payee_ai_changed">Выбор изменился. Проверьте обновлённые данные перед отправкой.</string>
+    <string name="payee_ai_review">Проверьте каждое предложение. Ничего не изменится, пока вы не примените его; можно изменить имя или отклонить предложение.</string>
+    <string name="payee_ai_none">Предложений по очистке нет. Получателей по-прежнему можно объединять и переименовывать вручную.</string>
+    <string name="payee_ai_name">Имя получателя</string>
+    <string name="payee_ai_no_change">Это ничего не изменит.</string>
+    <string name="payee_ai_rename_line">Переименовать «%1$s» в «%2$s»</string>
+    <string name="payee_ai_merge_line">Объединить «%1$s» с «%2$s»</string>
+    <string name="payee_ai_then_rename">Затем переименовать оставшегося получателя в «%1$s».</string>
+    <string name="payee_ai_impact">Затронуто транзакций: %1$d · Затронуто правил: %2$d</string>
+    <string name="payee_ai_dismiss">Отклонить</string>
+    <string name="payee_ai_apply">Применить</string>
+    <string name="payee_ai_unavailable">Выберите от одного до %1$d получателей с именами, чтобы получить предложения по очистке.</string>
+</resources>

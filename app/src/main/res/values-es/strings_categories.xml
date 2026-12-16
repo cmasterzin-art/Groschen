@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_add_group">Añadir grupo</string>
+    <string name="categories_new_group">Nuevo grupo</string>
+    <string name="categories_add_category">Añadir categoría</string>
+    <string name="categories_sort_ascending">Ordenar de A a Z</string>
+    <string name="categories_sort_descending">Ordenar de Z a A</string>
+    <string name="categories_delete_group">Eliminar grupo</string>
+    <string name="categories_move_to_group">Mover a un grupo</string>
+    <string name="categories_group_options">Opciones del grupo %1$s</string>
+    <string name="categories_category_options">Opciones de la categoría %1$s</string>
+    <string name="categories_no_groups">Toca «Añadir grupo» para crear tu primer grupo de categorías.</string>
+    <string name="categories_no_categories">Abre las opciones de un grupo y elige «Añadir categoría».</string>
+    <string name="categories_new_category">Nueva categoría</string>
+    <string name="categories_group">Grupo</string>
+    <string name="categories_select_group">Seleccionar grupo</string>
+    <string name="categories_move_named">Mover «%1$s»</string>
+    <string name="categories_delete_named">¿Eliminar «%1$s»?</string>
+    <string name="categories_delete_permanent">¿Eliminar «%1$s»? Esta acción no se puede deshacer.</string>
+    <string name="categories_transfer_income">Hay transacciones en «%1$s». Para eliminarla, elige otra categoría de ingresos a la que moverlas.</string>
+    <string name="categories_transfer_expense">«%1$s» tiene transacciones o importes presupuestados. Para eliminarla, elige otra categoría a la que moverlos.</string>
+    <string name="categories_no_income_target">No hay otra categoría de ingresos visible a la que mover las transacciones.</string>
+    <string name="categories_no_expense_target">No hay otra categoría de gastos visible a la que mover las transacciones o importes.</string>
+    <string name="categories_transfer_group">Para eliminar «%1$s», elige otro grupo de gastos al que mover sus categorías.</string>
+    <string name="categories_no_group_target">No hay otro grupo de gastos al que mover las categorías.</string>
+    <string name="categories_transfer_target">Mover categorías a:</string>
+    <string name="categories_duplicate_category_name">Contiene una categoría con el mismo nombre</string>
+</resources>

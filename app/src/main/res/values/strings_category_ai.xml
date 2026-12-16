@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="category_ai_title">Suggest categories with AI</string>
+    <string name="category_ai_disclosure">Send these payee names, transaction directions, and category options to %1$s for suggestions. Amounts, dates, notes, and account details stay on this device.</string>
+    <string name="category_ai_options">Category options</string>
+    <string name="category_ai_inflow">Money in</string>
+    <string name="category_ai_outflow">Money out</string>
+    <string name="category_ai_pair">%1$s · %2$s</string>
+    <string name="category_ai_review">Select the suggestions you want to apply.</string>
+    <string name="category_ai_select_all">Select all suggestions</string>
+    <string name="category_ai_clear">Clear selection</string>
+    <string name="category_ai_uncertain">No suggestion. Categorize manually.</string>
+    <string name="category_ai_no_matches">No reliable suggestions were returned. You can still categorize these transactions manually.</string>
+    <string name="category_ai_limit">Select up to %1$d eligible transactions at a time.</string>
+    <string name="category_ai_unavailable">No eligible transactions or visible categories are available.</string>
+    <string name="category_ai_changed">The selected data changed. Review what will be sent and confirm again.</string>
+    <string name="category_ai_waiting">Looking for categories…</string>
+    <string name="category_ai_failure">Could not get suggestions. Try again or categorize manually.</string>
+    <string name="category_ai_apply">Apply selected</string>
+    <string name="category_ai_applying">Applying categories…</string>
+    <string name="category_ai_apply_failed">Could not apply the suggestions. Try again or categorize manually.</string>
+    <string name="category_ai_outcome">%1$d applied, %2$d skipped.</string>
+</resources>

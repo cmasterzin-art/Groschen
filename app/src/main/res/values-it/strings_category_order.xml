@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_order_edit">Modifica ordine</string>
+    <string name="category_order_groups">Modifica ordine dei gruppi</string>
+    <string name="category_order_done">Fine</string>
+    <string name="category_order_drag">Trascina per riordinare %1$s</string>
+    <string name="category_order_hidden_group">Gruppo nascosto</string>
+    <string name="category_order_hidden_category">Categoria nascosta</string>
+    <string name="category_order_move_to_group">Sposta %1$s in un altro gruppo</string>
+    <string name="category_order_categories_tab">Categorie</string>
+    <string name="category_order_groups_tab">Gruppi</string>
+</resources>

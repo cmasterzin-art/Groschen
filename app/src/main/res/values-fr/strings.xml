@@ -1,0 +1,47 @@
+<resources>
+    <string name="widget_budget_snapshot">Aperçu du budget</string>
+    <string name="widget_favourite_categories">Catégories favorites</string>
+    <string name="widget_account_balances">Soldes des comptes</string>
+    <string name="widget_ready">Disponible à budgéter</string>
+    <string name="widget_budgeted">Budgété</string>
+    <string name="widget_balance">Solde</string>
+    <string name="widget_expense">− Dépense</string>
+    <string name="widget_expense_single">Dépense</string>
+    <string name="widget_income">+ Revenu</string>
+    <string name="widget_transfer">⇄ Virement</string>
+    <string name="widget_no_budget">Ouvrez Groschen pour sélectionner un budget</string>
+    <string name="widget_no_categories">Aucune catégorie disponible</string>
+    <string name="widget_no_accounts">Aucun compte disponible</string>
+    <string name="widget_upcoming_schedules">Échéances à venir</string>
+    <string name="widget_no_schedules">Aucune transaction planifiée à venir</string>
+    <string name="shortcut_add_expense">Ajouter une dépense</string>
+    <string name="tasker_queue_transaction">Mettre l’opération en file d’attente</string>
+    <string name="shortcut_add_income">Ajouter un revenu</string>
+    <string name="shortcut_add_transfer">Ajouter un virement</string>
+    <string name="shortcut_search">Rechercher</string>
+    <string name="shortcut_review_captured">Vérifier les opérations capturées</string>
+    <string name="shortcut_unavailable">Ouvrez Groschen pour utiliser cette action</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Langue du système</string>
+    <string name="settings_language_english">Anglais</string>
+    <string name="settings_language_english_canada">Anglais (Canada)</string>
+    <string name="settings_language_portuguese_brazil">Português (Brasil)</string>
+    <string name="settings_language_spanish">Español</string>
+    <string name="settings_language_french">Français</string>
+    <string name="settings_language_german">Deutsch</string>
+    <string name="settings_language_italian">Italiano</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_russian">Русский</string>
+    <string name="settings_language_chinese_simplified">简体中文</string>
+    <string name="tile_add_transaction">Transaction</string>
+    <string name="tile_add_transaction_description">Ajouter une opération</string>
+    <plurals name="transactions_deleted">
+        <item quantity="one">%d transaction supprimée</item>
+        <item quantity="many">%d transactions supprimées</item>
+        <item quantity="other">%d transactions supprimées</item>
+    </plurals>
+    <string name="undo_conflict">Les données concernées ont changé. Cette opération ne peut plus être annulée.</string>
+    <string name="payees_deleted">Bénéficiaires supprimés</string>
+    <string name="payees_merged">Bénéficiaires fusionnés</string>
+    <string name="category_deleted">Catégorie supprimée</string>
+</resources>

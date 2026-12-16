@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_order_hint">Trascina una maniglia o tieni premuto un conto per spostarlo, oppure usa le frecce su/giù.</string>
+    <string name="account_order_sort_by_name">Ordina per nome</string>
+    <string name="account_order_sort_by_balance">Ordina per saldo</string>
+    <string name="account_order_section_options">Opzioni di %1$s</string>
+    <string name="account_order_sort_by_name_title">Ordinare %1$s per nome?</string>
+    <string name="account_order_sort_by_balance_title">Ordinare %1$s per saldo?</string>
+    <string name="account_order_sort_message">L\'ordine di questi conti cambierà. Restano nei loro gruppi e potrai annullare subito dopo.</string>
+    <string name="account_order_sort">Ordina</string>
+    <string name="account_order_cancel">Annulla</string>
+    <string name="account_order_sorted_by_name">%1$s ordinato per nome</string>
+    <string name="account_order_sorted_by_balance">%1$s ordinato per saldo</string>
+    <string name="account_order_undo">Annulla</string>
+    <string name="account_order_menu_section">Conti e gruppi</string>
+</resources>

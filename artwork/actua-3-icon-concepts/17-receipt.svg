@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Actua 3.0: Receipt</title>
+<rect width="1024" height="1024" fill="#FF5A3C"/>
+<g transform="translate(0,-6)">
+<path fill="#FFF8EC" stroke="#FFF8EC" stroke-width="24" stroke-linejoin="round" d="M340 300 Q340 272 368 272 L656 272 Q684 272 684 300 L684 752 L659.4 718 L634.9 752 L610.3 718 L585.7 752 L561.1 718 L536.6 752 L512.0 718 L487.4 752 L462.9 718 L438.3 752 L413.7 718 L389.1 752 L364.6 718 L340.0 752 Z"/>
+<path d="M478 386 L512 318 L546 386 M490 362 L534 362" fill="none" stroke="#4B18D1" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M412 446 L612 446 M412 512 L560 512" stroke="#C9BFB2" stroke-width="26" stroke-linecap="round"/>
+<path d="M412 578 L612 578" stroke="#C9BFB2" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 22"/>
+<path d="M412 642 L470 642" stroke="#2A2530" stroke-width="34" stroke-linecap="round"/>
+<path d="M538 642 L612 642" stroke="#FF5A3C" stroke-width="34" stroke-linecap="round"/>
+</g>
+</svg>

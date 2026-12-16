@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">Описать фильтр с помощью ИИ</string>
+    <string name="filter_ai_chip">ИИ-фильтр</string>
+    <string name="filter_ai_title">Фильтр с помощью ИИ</string>
+    <string name="filter_ai_hint">Опишите, какие транзакции нужно найти</string>
+    <string name="filter_ai_disclosure">Отправьте запрос, сегодняшнюю дату (%2$s) и эти названия категорий и счетов в %1$s. Транзакции, суммы, остатки и заметки остаются на этом устройстве.</string>
+    <string name="filter_ai_disclosure_no_accounts">Отправьте запрос, сегодняшнюю дату (%2$s) и эти названия категорий в %1$s. Названия счетов, транзакции, суммы, остатки и заметки остаются на этом устройстве.</string>
+    <string name="filter_ai_categories">Названия категорий</string>
+    <string name="filter_ai_accounts">Названия счетов</string>
+    <string name="filter_ai_waiting">Создание фильтра…</string>
+    <string name="filter_ai_failure">Не удалось создать фильтр. Запрос сохранён. Повторите попытку или задайте фильтр вручную.</string>
+    <string name="filter_ai_review">Проверьте условия и снимите отметки с ненужных. При применении текущий фильтр заменяется.</string>
+    <string name="filter_ai_empty">Условия фильтра не найдены. Измените запрос или задайте фильтр вручную.</string>
+    <string name="filter_ai_edit">Изменить запрос</string>
+    <string name="filter_ai_text">Текст: %1$s</string>
+    <string name="filter_ai_status">Статус: %1$s</string>
+    <string name="filter_ai_dates">Даты: %1$s</string>
+    <string name="filter_ai_amount_between">Сумма: %1$s – %2$s</string>
+    <string name="filter_ai_amount_min">Сумма: не менее %1$s</string>
+    <string name="filter_ai_amount_max">Сумма: не более %1$s</string>
+    <string name="filter_ai_category">Категория: %1$s</string>
+    <string name="filter_ai_account">Счёт: %1$s</string>
+    <string name="filter_ai_choose">Выберите совпадение для «%1$s»</string>
+    <string name="filter_ai_apply">Применить фильтр</string>
+    <string name="filter_amount">Сумма</string>
+</resources>

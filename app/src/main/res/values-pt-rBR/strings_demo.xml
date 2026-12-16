@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_budget_name">Orçamento de Demonstração do Groschen</string>
+
+    <string name="demo_account_checking">Conta Corrente do Dia a Dia</string>
+    <string name="demo_account_savings">Poupança de Emergência</string>
+    <string name="demo_account_credit">Cartão de Crédito do Dia a Dia</string>
+    <string name="demo_account_investment">Conta de Investimento</string>
+
+    <string name="demo_group_income">Receita</string>
+    <string name="demo_group_essentials">Essenciais</string>
+    <string name="demo_group_lifestyle">Estilo de Vida</string>
+    <string name="demo_group_goals">Metas</string>
+
+    <string name="demo_category_salary">Salário</string>
+    <string name="demo_category_starting_balances">Saldos Iniciais</string>
+    <string name="demo_category_rent">Aluguel</string>
+    <string name="demo_category_groceries">Mercado</string>
+    <string name="demo_category_utilities">Contas de Serviços</string>
+    <string name="demo_category_transport">Transporte</string>
+    <string name="demo_category_dining_out">Restaurantes</string>
+    <string name="demo_category_entertainment">Entretenimento</string>
+    <string name="demo_category_emergency_fund">Fundo de Emergência</string>
+    <string name="demo_category_vacation">Férias</string>
+
+    <string name="demo_payee_employer">Empregador</string>
+    <string name="demo_payee_landlord">Proprietário</string>
+    <string name="demo_payee_supermarket">Mercado Fresco</string>
+    <string name="demo_payee_utilities">Serviços Municipais</string>
+    <string name="demo_payee_fuel">Posto de Combustível</string>
+    <string name="demo_payee_restaurant">Café da Esquina</string>
+    <string name="demo_payee_streaming">StreamBox</string>
+    <string name="demo_payee_corner_grocer">Mercearia do Bairro</string>
+    <string name="demo_payee_big_box_store">Atacarejo</string>
+    <string name="demo_payee_internet">Fibra Net</string>
+    <string name="demo_payee_mobile">Operadora Móvel</string>
+    <string name="demo_payee_transit">Transporte Municipal</string>
+    <string name="demo_payee_pizza">Casa da Fatia</string>
+    <string name="demo_payee_sushi">Sakura Sushi</string>
+    <string name="demo_payee_cinema">Cineplex</string>
+    <string name="demo_payee_books">Livraria Página Virada</string>
+    <string name="demo_payee_airline">SkyWay Airlines</string>
+    <string name="demo_payee_index_fund">Fundo de Índice</string>
+
+    <string name="demo_note_groceries">Compras mensais do mercado para a casa. Experimente alterar a meta ou mover dinheiro para esta categoria.</string>
+    <string name="demo_note_checking">Conta corrente de demonstração. Ela inclui transações confirmadas, não confirmadas e reconciliadas.</string>
+
+    <string name="demo_schedule_salary">Salário mensal</string>
+    <string name="demo_schedule_rent">Aluguel</string>
+    <string name="demo_schedule_streaming">Assinatura de streaming</string>
+    <string name="demo_schedule_card_payment">Pagamento do cartão de crédito</string>
+
+    <string name="demo_report_overview">Visão geral</string>
+    <string name="demo_report_welcome">**Bem-vindo à demonstração do Groschen** 👋\n\nEste orçamento fica armazenado somente neste dispositivo. Experimente metas, regras, agendamentos, reconciliação, cartões de crédito, financiamentos com planejador de quitação e relatórios.</string>
+    <string name="demo_report_this_month">Este mês</string>
+    <string name="demo_report_spending_by_category">Gastos por categoria</string>
+    <string name="demo_report_monthly_spending">Gastos mensais</string>
+    <string name="demo_report_top_payees">Maiores beneficiários</string>
+    <string name="demo_report_spending_trend">Tendência de gastos</string>
+    <string name="demo_report_net_worth">Patrimônio Líquido</string>
+    <string name="demo_report_cash_flow">Fluxo de Caixa</string>
+    <string name="demo_report_food_per_month">Alimentação por mês</string>
+    <string name="demo_report_where_the_money_went">Para onde foi o dinheiro</string>
+    <string name="demo_report_budget_analysis">Análise do Orçamento</string>
+    <string name="demo_report_age_of_money">Idade do Dinheiro</string>
+    <string name="demo_report_calendar">Calendário</string>
+
+    <!-- Loans, a second card, the Debt group and wider category coverage (#1630). -->
+    <string name="demo_account_cash">Dinheiro em espécie</string>
+    <string name="demo_account_rewards_card">Cartão de viagens com recompensas</string>
+    <string name="demo_account_car_loan">Financiamento do carro</string>
+    <string name="demo_account_student_loan">Financiamento estudantil</string>
+    <string name="demo_group_debt">Dívidas</string>
+    <string name="demo_category_freelance">Trabalhos freelancer</string>
+    <string name="demo_category_interest_income">Juros</string>
+    <string name="demo_category_health">Saúde</string>
+    <string name="demo_category_insurance">Seguros</string>
+    <string name="demo_category_shopping">Compras</string>
+    <string name="demo_category_subscriptions">Assinaturas</string>
+    <string name="demo_category_gifts">Presentes</string>
+    <string name="demo_category_car_loan">Financiamento do carro</string>
+    <string name="demo_category_student_loan">Financiamento estudantil</string>
+    <string name="demo_category_card_interest">Juros do cartão</string>
+    <string name="demo_payee_client">Cliente freelancer</string>
+    <string name="demo_payee_bank_interest">Juros da poupança</string>
+    <string name="demo_payee_pharmacy">Farmácia da esquina</string>
+    <string name="demo_payee_clinic">Clínica da família</string>
+    <string name="demo_payee_insurance">Seguradora Porto Seguro</string>
+    <string name="demo_payee_online_store">Loja online</string>
+    <string name="demo_payee_cloud_storage">NuvemSegura</string>
+    <string name="demo_payee_music">MúsicaStream</string>
+    <string name="demo_payee_gift_shop">Galeria de presentes</string>
+    <string name="demo_payee_market_stall">Barraca da feira</string>
+    <string name="demo_payee_rewards_bank">Banco Recompensas</string>
+    <string name="demo_note_car_loan">Vinculada à conta do financiamento do carro. Os pagamentos são transferências da conta corrente com esta categoria, então registrá-los na tela do financiamento os orça aqui.</string>
+    <string name="demo_note_rewards_card">Cartão de crédito de demonstração que mantém saldo. Tem dia de vencimento fixo, limite de crédito e juros mensais.</string>
+    <string name="demo_schedule_rewards_card_payment">Pagamento do cartão de viagens</string>
+    <string name="demo_schedule_car_loan">Pagamento do financiamento do carro</string>
+    <string name="demo_schedule_student_loan">Pagamento do financiamento estudantil</string>
+    <string name="demo_schedule_insurance">Seguro</string>
+</resources>

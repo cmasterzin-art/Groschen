@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_choose_categories">Choose up to eight categories to add to your shared favorites.</string>
+    <string name="widget_no_favorites">No favorites chosen. Tap to choose.</string>
+    <string name="widget_description_favourite_categories">Spending progress for your favorite categories.</string>
+    <string name="widget_sample_account_1">Checking</string>
+</resources>

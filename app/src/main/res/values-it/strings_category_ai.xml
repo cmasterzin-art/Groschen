@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_ai_title">Suggerisci categorie con l’IA</string>
+    <string name="category_ai_disclosure">Invia questi nomi dei beneficiari, la direzione delle transazioni e le categorie disponibili a %1$s per ricevere suggerimenti. Importi, date, note e dettagli dei conti restano su questo dispositivo.</string>
+    <string name="category_ai_options">Categorie disponibili</string>
+    <string name="category_ai_inflow">Entrata di denaro</string>
+    <string name="category_ai_outflow">Uscita di denaro</string>
+    <string name="category_ai_pair">%1$s · %2$s</string>
+    <string name="category_ai_review">Seleziona i suggerimenti da applicare.</string>
+    <string name="category_ai_select_all">Seleziona tutti i suggerimenti</string>
+    <string name="category_ai_clear">Deseleziona tutto</string>
+    <string name="category_ai_uncertain">Nessun suggerimento. Assegna una categoria manualmente.</string>
+    <string name="category_ai_no_matches">Non sono arrivati suggerimenti affidabili. Puoi comunque assegnare una categoria a queste transazioni manualmente.</string>
+    <string name="category_ai_limit">Seleziona fino a %1$d transazioni idonee alla volta.</string>
+    <string name="category_ai_unavailable">Non ci sono transazioni idonee o categorie visibili.</string>
+    <string name="category_ai_changed">I dati selezionati sono cambiati. Controlla i dati da inviare e conferma di nuovo.</string>
+    <string name="category_ai_waiting">Ricerca delle categorie…</string>
+    <string name="category_ai_failure">Impossibile ottenere suggerimenti. Riprova o assegna le categorie manualmente.</string>
+    <string name="category_ai_apply">Applica selezione</string>
+    <string name="category_ai_applying">Applicazione delle categorie…</string>
+    <string name="category_ai_apply_failed">Impossibile applicare i suggerimenti. Riprova o assegna le categorie manualmente.</string>
+    <string name="category_ai_outcome">%1$d applicate, %2$d ignorate.</string>
+</resources>

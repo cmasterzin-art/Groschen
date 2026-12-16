@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_review_before_saving">Vérifiez et confirmez les transactions avant de les importer.</string>
+    <string name="import_ai_read">Lire avec l’IA</string>
+    <string name="import_ai_image_unreadable">Impossible de lire les transactions dans cette image.</string>
+    <string name="import_ai_page_limit">L’IA peut lire des relevés de %1$d pages au maximum. Choisissez un PDF plus court.</string>
+    <string name="import_ai_shared_image_title">Comment souhaitez-vous utiliser cette image ?</string>
+    <string name="import_ai_shared_image_statement">Importer comme relevé</string>
+    <string name="import_ai_one_image">1 image</string>
+    <string name="import_ai_pages">Pages du PDF : %1$d</string>
+    <string name="import_ai_consent_text">Seul le texte du relevé reconnu sur votre appareil sera envoyé à %1$s (%2$s). Il peut contenir des informations financières ou personnelles.</string>
+    <string name="import_ai_consent_images">Des images compressées du relevé seront envoyées à %1$s (%2$s). Elles peuvent contenir des informations financières ou personnelles.</string>
+    <string name="import_ai_estimated_cost">Coût estimé du fournisseur pour cette pièce jointe : %1$s USD.</string>
+    <string name="import_ai_reading">Lecture du relevé avec l’IA</string>
+    <string name="import_ai_preparing">Préparation de la pièce jointe…</string>
+    <string name="import_ai_progress">Page %1$d sur %2$d</string>
+    <string name="statement_format_image">Image</string>
+    <string name="receipt_ai_use_statements">Import de relevés</string>
+    <string name="receipt_ai_where_statements">%1$s → %2$s → %3$s pour les images de relevés et les PDF illisibles sur l’appareil.</string>
+</resources>

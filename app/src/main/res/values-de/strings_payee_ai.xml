@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payee_ai_more_actions">Weitere Aktionen</string>
+    <string name="payee_ai_action">Bereinigung mit KI vorschlagen</string>
+    <string name="payee_ai_title">Bereinigung der Zahlungsempfänger mit KI vorschlagen</string>
+    <string name="payee_ai_disclosure">Die Namen der ausgewählten Zahlungsempfänger an %1$s senden. Anzahl der Transaktionen, Beträge, Notizen, Konten und andere Zahlungsempfänger bleiben auf diesem Gerät.</string>
+    <string name="payee_ai_payees">Namen der Zahlungsempfänger</string>
+    <string name="payee_ai_waiting">Suche nach Übereinstimmungen…</string>
+    <string name="payee_ai_failure">Vorschläge konnten nicht abgerufen werden. Versuche es erneut oder führe die Zahlungsempfänger manuell zusammen und benenne sie um.</string>
+    <string name="payee_ai_changed">Die Auswahl hat sich geändert. Prüfe die aktualisierten Daten vor dem Senden.</string>
+    <string name="payee_ai_review">Prüfe jeden Vorschlag. Nichts ändert sich, bis du einen übernimmst. Du kannst den Namen bearbeiten oder den Vorschlag verwerfen.</string>
+    <string name="payee_ai_none">Keine Bereinigungsvorschläge. Du kannst Zahlungsempfänger weiterhin manuell zusammenführen und umbenennen.</string>
+    <string name="payee_ai_name">Name des Zahlungsempfängers</string>
+    <string name="payee_ai_no_change">Das würde nichts ändern.</string>
+    <string name="payee_ai_rename_line">%1$s in %2$s umbenennen</string>
+    <string name="payee_ai_merge_line">%1$s mit %2$s zusammenführen</string>
+    <string name="payee_ai_then_rename">Danach den behaltenen Zahlungsempfänger in %1$s umbenennen.</string>
+    <string name="payee_ai_impact">Betroffene Transaktionen: %1$d · Betroffene Regeln: %2$d</string>
+    <string name="payee_ai_dismiss">Verwerfen</string>
+    <string name="payee_ai_apply">Übernehmen</string>
+    <string name="payee_ai_unavailable">Wähle ein bis %1$d benannte Zahlungsempfänger aus, um Bereinigungsvorschläge zu erhalten.</string>
+</resources>

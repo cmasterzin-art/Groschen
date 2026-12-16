@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_review_before_saving">Проверьте и подтвердите операции перед импортом.</string>
+    <string name="import_ai_read">Распознать с помощью ИИ</string>
+    <string name="import_ai_image_unreadable">Не удалось прочитать операции на этом изображении.</string>
+    <string name="import_ai_page_limit">ИИ может читать выписки объёмом до %1$d стр. Выберите PDF с меньшим числом страниц.</string>
+    <string name="import_ai_shared_image_title">Как вы хотите использовать это изображение?</string>
+    <string name="import_ai_shared_image_statement">Импортировать как выписку</string>
+    <string name="import_ai_one_image">1 изображение</string>
+    <string name="import_ai_pages">Страниц в PDF: %1$d</string>
+    <string name="import_ai_consent_text">Отправить в %1$s (%2$s) только текст выписки, распознанный на устройстве. Текст может содержать финансовую или личную информацию.</string>
+    <string name="import_ai_consent_images">Отправить в %1$s (%2$s) сжатые изображения выписки. Они могут содержать финансовую или личную информацию.</string>
+    <string name="import_ai_estimated_cost">Примерная стоимость обработки вложения у поставщика: %1$s USD.</string>
+    <string name="import_ai_reading">Распознавание выписки с помощью ИИ</string>
+    <string name="import_ai_preparing">Подготовка вложения…</string>
+    <string name="import_ai_progress">Страница %1$d из %2$d</string>
+    <string name="statement_format_image">Изображение</string>
+    <string name="receipt_ai_use_statements">Импорт выписок</string>
+    <string name="receipt_ai_where_statements">%1$s → %2$s → %3$s для изображений выписок и PDF, которые не удаётся прочитать на устройстве.</string>
+</resources>

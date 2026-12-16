@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_ai_title">Sugerir categorias com IA</string>
+    <string name="category_ai_disclosure">Envie estes nomes de beneficiários, o sentido das transações e as opções de categoria para %1$s gerar sugestões. Valores, datas, notas e dados das contas ficam neste dispositivo.</string>
+    <string name="category_ai_options">Categorias disponíveis</string>
+    <string name="category_ai_inflow">Entrada de dinheiro</string>
+    <string name="category_ai_outflow">Saída de dinheiro</string>
+    <string name="category_ai_pair">%1$s · %2$s</string>
+    <string name="category_ai_review">Selecione as sugestões que deseja aplicar.</string>
+    <string name="category_ai_select_all">Selecionar todas as sugestões</string>
+    <string name="category_ai_clear">Limpar seleção</string>
+    <string name="category_ai_uncertain">Sem sugestão. Categorize manualmente.</string>
+    <string name="category_ai_no_matches">Nenhuma sugestão confiável foi recebida. Você ainda pode categorizar estas transações manualmente.</string>
+    <string name="category_ai_limit">Selecione até %1$d transações elegíveis por vez.</string>
+    <string name="category_ai_unavailable">Não há transações elegíveis ou categorias visíveis.</string>
+    <string name="category_ai_changed">Os dados selecionados mudaram. Revise o que será enviado e confirme novamente.</string>
+    <string name="category_ai_waiting">Buscando categorias…</string>
+    <string name="category_ai_failure">Não foi possível obter sugestões. Tente novamente ou categorize manualmente.</string>
+    <string name="category_ai_apply">Aplicar seleção</string>
+    <string name="category_ai_applying">Aplicando categorias…</string>
+    <string name="category_ai_apply_failed">Não foi possível aplicar as sugestões. Tente novamente ou categorize manualmente.</string>
+    <string name="category_ai_outcome">%1$d aplicadas, %2$d ignoradas.</string>
+</resources>

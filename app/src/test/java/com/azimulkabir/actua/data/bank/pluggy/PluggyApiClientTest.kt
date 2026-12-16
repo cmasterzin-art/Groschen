@@ -1,0 +1,94 @@
+package com.azimulkabir.actua.data.bank.pluggy
+
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+/** Synthetic answers only; the shapes follow Pluggy's official SDK (pluggy-sdk 0.98). */
+class PluggyApiClientTest {
+    private val server = MockWebServer().apply { start() }
+    private val secret = "s3cr3t-value"
+    private val client = PluggyApiClient("client-id", secret, OkHttpClient(), server.url("/"))
+
+    @After fun stop() = server.shutdown()
+
+    private fun json(body: String, code: Int = 200) = MockResponse().setResponseCode(code).setBody(body)
+    private fun auth(key: String = "key-1") = json("""{"apiKey":"$key"}""")
+
+    @Test fun authenticatesOnceAndSendsApiKey() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[{"id":"a1"}]}"""))
+        server.enqueue(json("""{"id":"a1","type":"BANK"}"""))
+        assertEquals(listOf("a1"), client.accounts("item-1").map { it.getString("id") })
+        assertEquals("BANK", client.account("a1").getString("type"))
+
+        val authRequest = server.takeRequest()
+        assertEquals("/auth", authRequest.path)
+        val body = JSONObject(authRequest.body.readUtf8())
+        assertEquals("client-id", body.getString("clientId"))
+        assertEquals(false, body.getBoolean("nonExpiring"))
+        val list = server.takeRequest()
+        assertEquals("/accounts?itemId=item-1", list.path)
+        assertEquals("key-1", list.getHeader("X-API-KEY"))
+        assertEquals("key-1", server.takeRequest().getHeader("X-API-KEY"))
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test fun reauthenticatesOnceAfter401() {
+        server.enqueue(auth("old"))
+        server.enqueue(json("{}", 401))
+        server.enqueue(auth("new"))
+        server.enqueue(json("""{"id":"a1"}"""))
+        assertEquals("a1", client.account("a1").getString("id"))
+        server.takeRequest(); server.takeRequest(); server.takeRequest()
+        assertEquals("new", server.takeRequest().getHeader("X-API-KEY"))
+    }
+
+    @Test fun secondUnauthorizedAnswerFails() {
+        server.enqueue(auth("old"))
+        server.enqueue(json("{}", 401))
+        server.enqueue(auth("new"))
+        server.enqueue(json("{}", 401))
+        val error = assertThrows(PluggyHttpException::class.java) { client.account("a1") }
+        assertEquals(401, error.status)
+    }
+
+    @Test fun rejectedCredentialsThrow() {
+        server.enqueue(json("""{"message":"Invalid credentials"}""", 401))
+        assertThrows(PluggyCredentialsRejected::class.java) { client.accounts("item-1") }
+    }
+
+    @Test fun transactionsFollowTheCursor() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[{"id":"t1"}],"next":"/v2/transactions?accountId=a1&after=cur%3D2"}"""))
+        server.enqueue(json("""{"results":[{"id":"t2"}],"next":null}"""))
+        assertEquals(listOf("t1", "t2"), client.transactions("a1", "2026-11-01").map { it.getString("id") })
+        server.takeRequest()
+        val first = server.takeRequest().requestUrl!!
+        assertEquals("/v2/transactions", first.encodedPath)
+        assertEquals("a1", first.queryParameter("accountId"))
+        assertEquals("2026-11-01", first.queryParameter("dateFrom"))
+        val second = server.takeRequest().requestUrl!!
+        assertEquals("cur=2", second.queryParameter("after"))
+        assertEquals("2026-11-01", second.queryParameter("dateFrom"))
+    }
+
+    @Test fun itemReadsStatusAndConnector() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"id":"item-1","status":"LOGIN_ERROR","connector":{"name":"Banco Exemplo"}}"""))
+        assertEquals(PluggyItem("item-1", "LOGIN_ERROR", "Banco Exemplo"), client.item("item-1"))
+    }
+
+    @Test fun secretNeverInUrl() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[]}"""))
+        client.accounts("item-1")
+        repeat(server.requestCount) { assertFalse(server.takeRequest().requestUrl.toString().contains(secret)) }
+    }
+}

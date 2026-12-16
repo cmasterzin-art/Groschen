@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_ai_title">用 AI 推荐类别</string>
+    <string name="category_ai_disclosure">将以下收款方名称、交易方向和可选类别发送给 %1$s 以获取建议。金额、日期、备注和账户详情会留在此设备上。</string>
+    <string name="category_ai_options">可选类别</string>
+    <string name="category_ai_inflow">资金流入</string>
+    <string name="category_ai_outflow">资金流出</string>
+    <string name="category_ai_pair">%1$s · %2$s</string>
+    <string name="category_ai_review">选择要应用的建议。</string>
+    <string name="category_ai_select_all">选择所有建议</string>
+    <string name="category_ai_clear">清除选择</string>
+    <string name="category_ai_uncertain">暂无建议。请手动分类。</string>
+    <string name="category_ai_no_matches">未获得可靠建议。您仍可手动为这些交易分类。</string>
+    <string name="category_ai_limit">每次最多选择 %1$d 笔符合条件的交易。</string>
+    <string name="category_ai_unavailable">没有符合条件的交易或可见类别。</string>
+    <string name="category_ai_changed">所选数据已更改。请检查将发送的数据并重新确认。</string>
+    <string name="category_ai_waiting">正在查找类别…</string>
+    <string name="category_ai_failure">无法获取建议。请重试或手动分类。</string>
+    <string name="category_ai_apply">应用所选建议</string>
+    <string name="category_ai_applying">正在应用类别…</string>
+    <string name="category_ai_apply_failed">无法应用建议。请重试或手动分类。</string>
+    <string name="category_ai_outcome">已应用 %1$d 笔，已跳过 %2$d 笔。</string>
+</resources>

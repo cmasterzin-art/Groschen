@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext (HTTP) traffic is permitted at the OS level for every destination because the
+  app itself is the real gate: ActualServerClient.normalizeServerUrl()/isPrivateHost() only
+  ever build an http:// URL for localhost/.local/RFC1918/link-local/ULA addresses and require
+  https:// for everything else. All network calls to a user's Actual server funnel through
+  that single chokepoint, so this config previously hardcoding one developer's LAN IP
+  (192.168.68.109) blocked every other user's local server instead of adding any real
+  restriction Android could enforce (network-security-config can't express CIDR ranges).
+
+  Trust anchors include the user CA store (in addition to the system store, which is the
+  implicit default) because self-hosted Actual servers commonly run behind a self-signed or
+  private-CA certificate with no public CA, and a manually installed user CA is the only way
+  a non-rooted Android user can trust one. Without this, HTTPS connections to such servers
+  fail with CertPathValidatorException regardless of Android build (see #354).
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <!-- Intentional, see above. -->
+            <certificates src="user" tools:ignore="AcceptsUserCertificates" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

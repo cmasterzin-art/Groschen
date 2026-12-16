@@ -1,6 +1,6 @@
 # Passagem de trabalho (2026-12-16)
 
-Estado do Groschen ao sair da sessão local para a nuvem.
+Estado do Groschen ao fim da Parte 1 (branch `parte-1-base`), na nuvem.
 
 ## Decidido
 
@@ -13,20 +13,34 @@ Estado do Groschen ao sair da sessão local para a nuvem.
 - O design da Parte 1 está em
   `docs/superpowers/specs/2026-12-16-groschen-base-design.md`, aprovado para planejamento.
 
-## Próximo passo
+## Parte 1 — feito
 
-1. Escrever o plano de implementação da Parte 1 a partir do design (skill
-   `superpowers:writing-plans`).
-2. Preparar o código:
-   ```sh
-   git remote add upstream https://github.com/azimul-kabir/actua
-   git fetch upstream
-   git switch -c parte-1-base
-   git merge upstream/main --allow-unrelated-histories   # conflito trivial em README.md
-   ```
-3. Build e testes: o Actua exige JDK 25 para o daemon do Gradle (bytecode Java 17) e o
-   Android SDK 37. Comandos de validação estão no `AGENTS.md` do Actua; o flavor
-   `playstore` deixa de existir na Parte 1.
+Plano: `docs/superpowers/plans/2026-12-16-groschen-base.md`, executado tarefa por tarefa na branch
+`parte-1-base` (não mesclada em `main`).
+
+- Identidade: `applicationId` `io.github.cmasterzinart.groschen`, nome Groschen, versão 0.1.0 (1),
+  esquema `groschen://`, redirecionamento OAuth próprio; o Drive só funciona com client ID próprio.
+- Sem cobrança, avaliação na Play, fastlane nem fluxos de publicação. Créditos em `NOTICE.md` e em Ajustes.
+- Documentação: README em português, AGENTS.md e CLAUDE.md do Groschen.
+- Tela inicial: blocos Saldo geral, Receitas e despesas do mês, Contas, Cartões e Limites de gastos
+  (`GroschenHomeFigures`), que abrem o layout padrão de um orçamento de acompanhamento.
+- Orçamento novo criado no app começa em acompanhamento; a tela de orçamento mostra Limite / Restante
+  e uma barra gasto ÷ limite. Orçamentos importados ou baixados mantêm o tipo.
+- Textos, pastas de backup (WebDAV, Drive, pasta local, recibos) e nomes de arquivos exportados usam "Groschen".
+  Identificadores internos (pacote, preferências, chaves do Keystore, tarefas agendadas) continuam "actua".
+
+Verificação final (Tarefa 10), sem emulador:
+`./gradlew assembleDebug testInstrumentedUnitTest lintDebug compileInstrumentedAndroidTestKotlin` → sucesso;
+335 classes de teste JVM sem falha; lint com 0 erros. Os testes instrumentados novos e alterados compilam,
+mas **não foram executados**.
+
+## Pendente
+
+1. **Com emulador ou aparelho:** `./gradlew connectedInstrumentedAndroidTest` completo; instalar o APK de debug
+   ao lado do Actua e conferir que os dois abrem; capturas da tela inicial (orçamento novo), da tela de
+   orçamento e de Ajustes → Sobre em `docs/superpowers/captures/parte-1/`.
+2. Revisão final da branch e decisão de mesclar `parte-1-base` em `main`.
+3. Partes 2 a 5 (abaixo).
 
 ## Funções do Organizze que o Actua não tem (para as Partes 2 a 5)
 
@@ -36,3 +50,44 @@ realizado; equilíbrio financeiro (categorias essenciais × renda); investimento
 (patrimônio, posições, renda fixa, movimentações). O Actua já tem cartões com
 fechamento e vencimento, importação por notificação, Pluggy (pelo servidor Actual),
 etiquetas, anexos, relatórios, IA opcional e pt-BR.
+
+## Ferramentas e linha de base (Parte 1, Tarefa 1)
+
+- JDK 25: OpenJDK 25.0.5.1 do conda-forge (`conda.anaconda.org`), extraído em `/opt/jdk25`.
+  O download automático do Gradle (api.foojay.io) e os binários do GitHub não estão liberados na rede da nuvem.
+- Android SDK em `/opt/android-sdk`: `platforms;android-37.0`, `build-tools;37.0.0`, `platform-tools`
+  (exige o host `dl.google.com`, liberado no ambiente de nuvem "groschen").
+- `local.properties` com `sdk.dir=/opt/android-sdk` (ignorado pelo Git).
+- O Maven Central devolve 429 com muitos downloads paralelos. Rodar com
+  `--max-workers=2 -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000`
+  até o cache do Gradle estar cheio.
+- Linha de base no merge `e37ad5c3`, antes de qualquer mudança:
+  `./gradlew assembleDebug testPlaystoreInstrumentedUnitTest lintPlaystoreDebug` → sucesso;
+  2.366 testes JVM, 0 falhas; lint com 0 erros.
+- Sem emulador neste ambiente: testes instrumentados e capturas ficam para um aparelho ou um emulador fora daqui.
+
+## Pluggy sem servidor (branch `pluggy-direto`)
+
+Design: `docs/superpowers/specs/2026-12-16-groschen-pluggy-direto-design.md`.
+Plano: `docs/superpowers/plans/2026-12-16-groschen-pluggy-direto.md` (8 tarefas, todas feitas).
+
+- O app chama `api.pluggy.ai` direto (Meu Pluggy, credenciais do próprio usuário) e monta o mesmo JSON
+  do servidor Actual (`PluggyFeed`, tradução MIT de `app-pluggyai.ts`); leitor, regras, deduplicação e
+  writers são os de sempre. API conferida no SDK oficial `pluggy-sdk` 0.98 (docs.pluggy.ai não abre na nuvem):
+  transações por `/v2/transactions` com cursor.
+- Credenciais em `groschen_pluggy` (JSON criptografado com a chave `groschen_pluggy_secret` do Keystore),
+  fora dos backups do Android e do backup de ajustes.
+- `PluggyRouting`: aparelho quando há credenciais nele ou não há servidor; senão, servidor como antes.
+- Telas: seção Pluggy.ai em Sincronização Bancária mostra a nota "Guardado só neste aparelho", o link do
+  Meu Pluggy e "Remover do aparelho". Orçamento local sincroniza bancos ao abrir o app.
+- `PluggyDailySync` (`groschen-pluggy-daily`): 24 h, com rede, sem notificação.
+
+Verificação (sem emulador): `assembleDebug testInstrumentedUnitTest lintDebug compileInstrumentedAndroidTestKotlin`
+→ sucesso; 2.395 testes JVM, 0 falhas; lint 0 erros. APK de debug `groschen-0.1.0-pluggy-direto-debug.apk`
+(v2, `io.github.cmasterzinart.groschen.debug`).
+
+Precisa de aparelho:
+1. `connectedInstrumentedAndroidTest` (novos: `PluggyCredentialStoreTest`, `DevicePluggyBankSyncTest`,
+   `BankSyncPluggyDeviceTest`, `PluggyDailySyncTest`).
+2. Primeiro teste real com uma conta do Meu Pluggy: descobrir contas, vincular, sincronizar, conferir
+   valores de conta corrente e cartão (cartão: compras como saída).

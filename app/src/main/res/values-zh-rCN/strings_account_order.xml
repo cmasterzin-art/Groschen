@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_order_hint">拖动手柄或长按账户进行排序，也可以使用上/下箭头。</string>
+    <string name="account_order_sort_by_name">按名称排序</string>
+    <string name="account_order_sort_by_balance">按余额排序</string>
+    <string name="account_order_section_options">%1$s 选项</string>
+    <string name="account_order_sort_by_name_title">按名称排序%1$s？</string>
+    <string name="account_order_sort_by_balance_title">按余额排序%1$s？</string>
+    <string name="account_order_sort_message">这会更改这些账户的顺序。账户仍留在各自的分组中，之后可以立即撤销。</string>
+    <string name="account_order_sort">排序</string>
+    <string name="account_order_cancel">取消</string>
+    <string name="account_order_sorted_by_name">已按名称排序%1$s</string>
+    <string name="account_order_sorted_by_balance">已按余额排序%1$s</string>
+    <string name="account_order_undo">撤销</string>
+    <string name="account_order_menu_section">账户和分组</string>
+</resources>

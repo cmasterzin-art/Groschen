@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">AI でルールを作成</string>
+    <string name="rule_ai_title">AI でルールを作成</string>
+    <string name="rule_ai_disclosure">選択した取引の取引先名とこれらのカテゴリ名を %1$s に送信します。金額、メモ、日付、その他の取引はこの端末に残ります。</string>
+    <string name="rule_ai_payees">取引先名</string>
+    <string name="rule_ai_categories">カテゴリ名</string>
+    <string name="rule_ai_waiting">ルールを作成中…</string>
+    <string name="rule_ai_failure">ルールを作成できませんでした。もう一度試すか、手動でルールを作成してください。</string>
+    <string name="rule_ai_changed">選択内容が変更されました。更新されたデータを確認してから送信してください。</string>
+    <string name="rule_ai_review">この下書きを確認してください。ルールエディタで開き、変更したり、一致する取引の件数を確認したり、保存したりできます。</string>
+    <string name="rule_ai_empty">作成できるルールがありませんでした。手動でルールを作成してください。</string>
+    <string name="rule_ai_payees_line">取引先: %1$s</string>
+    <string name="rule_ai_category_line">カテゴリを設定: %1$s</string>
+    <string name="rule_ai_category_unset">カテゴリ: エディタで選択</string>
+    <string name="rule_ai_cleared">照合済みにする</string>
+    <string name="rule_ai_uncleared">未照合にする</string>
+    <string name="rule_ai_open_editor">ルールエディタで開く</string>
+    <string name="rule_ai_unavailable">取引先名のある取引を選択してください（異なる取引先は最大 %1$d 件）。</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="rule_ai_action">Draft a rule with AI</string>
+    <string name="rule_ai_title">Draft a rule with AI</string>
+    <string name="rule_ai_disclosure">Send the payee names of the selected transactions and these category names to %1$s. Amounts, notes, dates, and other transactions stay on this device.</string>
+    <string name="rule_ai_payees">Payee names</string>
+    <string name="rule_ai_categories">Category names</string>
+    <string name="rule_ai_waiting">Drafting the rule…</string>
+    <string name="rule_ai_failure">Could not draft a rule. Try again or create the rule manually.</string>
+    <string name="rule_ai_changed">The selection changed. Review the updated data before sending.</string>
+    <string name="rule_ai_review">Review this draft. It opens in the rule editor, where you can change it, see how many transactions it matches, and save it.</string>
+    <string name="rule_ai_empty">No rule could be drafted. Create the rule manually.</string>
+    <string name="rule_ai_payees_line">Payees: %1$s</string>
+    <string name="rule_ai_category_line">Set category: %1$s</string>
+    <string name="rule_ai_category_unset">Category: choose it in the editor</string>
+    <string name="rule_ai_cleared">Mark as cleared</string>
+    <string name="rule_ai_uncleared">Mark as not cleared</string>
+    <string name="rule_ai_open_editor">Open in rule editor</string>
+    <string name="rule_ai_unavailable">Select transactions with a named payee (up to %1$d different payees) to draft a rule.</string>
+</resources>

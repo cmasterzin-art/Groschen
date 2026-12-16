@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_renew_connection">Meu Pluggy で %1$s との接続を更新してください</string>
+    <string name="pluggy_unknown_bank">銀行</string>
+    <string name="pluggy_credentials_rejected">Pluggy が Client ID または Client Secret を拒否しました。</string>
+    <string name="bank_sync_needs_server">この口座の同期には Actual サーバーが必要です。</string>
+    <string name="pluggy_device_note">この端末にのみ保存されます。Meu Pluggy で接続を作成し、Item ID を貼り付けてください。</string>
+    <string name="pluggy_device_help">Meu Pluggy の使い方</string>
+    <string name="pluggy_device_remove">この端末から削除</string>
+    <string name="pluggy_device_removed">Pluggy の認証情報をこの端末から削除しました。</string>
+    <string name="pluggy_device_not_saved">先に Pluggy の Client ID、Client Secret、Item ID を保存してください。</string>
+    <string name="pluggy_account_missing">この口座は Meu Pluggy にもうありません。もう一度リンクしてください。</string>
+    <string name="pluggy_unreachable">Pluggy に接続できませんでした。後でもう一度お試しください。</string>
+    <string name="pluggy_refused">Pluggy がリクエストを拒否しました (HTTP %1$d)。</string>
+    <string name="pluggy_item_not_found">Meu Pluggy に Item ID %1$s が見つかりません</string>
+    <string name="pluggy_outdated">Pluggy は前回 %1$s を更新できませんでした</string>
+</resources>

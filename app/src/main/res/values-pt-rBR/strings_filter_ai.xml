@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">Descrever um filtro com IA</string>
+    <string name="filter_ai_chip">Filtro com IA</string>
+    <string name="filter_ai_title">Filtrar com IA</string>
+    <string name="filter_ai_hint">Descreva as transações que deseja encontrar</string>
+    <string name="filter_ai_disclosure">Envie seu pedido, a data de hoje (%2$s) e estes nomes de categorias e contas para %1$s. Transações, valores, saldos e notas ficam neste dispositivo.</string>
+    <string name="filter_ai_disclosure_no_accounts">Envie seu pedido, a data de hoje (%2$s) e estes nomes de categorias para %1$s. Nomes de contas, transações, valores, saldos e notas ficam neste dispositivo.</string>
+    <string name="filter_ai_categories">Nomes das categorias</string>
+    <string name="filter_ai_accounts">Nomes das contas</string>
+    <string name="filter_ai_waiting">Criando o filtro…</string>
+    <string name="filter_ai_failure">Não foi possível criar um filtro. Seu pedido foi mantido. Tente novamente ou defina o filtro manualmente.</string>
+    <string name="filter_ai_review">Revise as condições e desmarque as que não quiser. Aplicar substitui o filtro atual.</string>
+    <string name="filter_ai_empty">Nenhuma condição de filtro foi encontrada. Edite seu pedido ou defina o filtro manualmente.</string>
+    <string name="filter_ai_edit">Editar pedido</string>
+    <string name="filter_ai_text">Texto: %1$s</string>
+    <string name="filter_ai_status">Status: %1$s</string>
+    <string name="filter_ai_dates">Datas: %1$s</string>
+    <string name="filter_ai_amount_between">Valor: %1$s – %2$s</string>
+    <string name="filter_ai_amount_min">Valor: no mínimo %1$s</string>
+    <string name="filter_ai_amount_max">Valor: no máximo %1$s</string>
+    <string name="filter_ai_category">Categoria: %1$s</string>
+    <string name="filter_ai_account">Conta: %1$s</string>
+    <string name="filter_ai_choose">Escolha uma correspondência para “%1$s”</string>
+    <string name="filter_ai_apply">Aplicar filtro</string>
+    <string name="filter_amount">Valor</string>
+</resources>

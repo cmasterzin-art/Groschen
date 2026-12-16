@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_ai_action">Описать отчёт с помощью ИИ</string>
+    <string name="report_ai_title">Отчёт с ИИ</string>
+    <string name="report_ai_hint">Опишите нужный отчёт</string>
+    <string name="report_ai_disclosure">Отправьте запрос, сегодняшнюю дату (%2$s) и эти названия категорий, групп категорий и счетов в %1$s. Транзакции, суммы, остатки и заметки остаются на этом устройстве.</string>
+    <string name="report_ai_groups">Группы категорий</string>
+    <string name="report_ai_waiting">Создание отчёта…</string>
+    <string name="report_ai_failure">Не удалось создать отчёт. Запрос сохранён. Повторите попытку или создайте отчёт вручную.</string>
+    <string name="report_ai_unsupported">Пользовательские отчёты не могут это показать. Попробуйте итоги по категории, группе, получателю, счёту или периоду.</string>
+    <string name="report_ai_unmatched">Эти названия не совпали ни с одной категорией, группой или счётом и были пропущены: %1$s. Условия можно добавить в редакторе отчётов.</string>
+    <string name="report_ai_open">Открыть в редакторе</string>
+    <string name="receipt_ai_use_reports">Пользовательские отчёты</string>
+    <string name="receipt_ai_where_reports">В разделе %1$s нажмите + и выберите %2$s.</string>
+</resources>

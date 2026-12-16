@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="client_certificate">Certificado de cliente</string>
+    <string name="import_client_certificate">Importar certificado de cliente</string>
+    <string name="remove_client_certificate">Remover certificado de cliente</string>
+    <string name="client_certificate_description">Para servidores que exigem TLS mútuo (mTLS). Importe um arquivo .p12 ou .pfx. Ele é armazenado criptografado neste dispositivo e enviado em todas as solicitações ao seu servidor.</string>
+    <string name="client_certificate_password">Senha do certificado</string>
+    <string name="client_certificate_valid_until">Válido até %1$s</string>
+    <string name="client_certificate_imported">Certificado de cliente importado.</string>
+    <string name="client_certificate_wrong_password">A senha está incorreta.</string>
+    <string name="client_certificate_unreadable">Não foi possível ler este arquivo. Escolha um arquivo .p12 ou .pfx.</string>
+    <string name="client_certificate_no_key">Este arquivo não tem uma chave privada com certificado.</string>
+    <string name="client_certificate_expired">Este certificado expirou.</string>
+    <string name="client_certificate_not_yet_valid">Este certificado ainda não é válido.</string>
+    <string name="client_certificate_import">Importar</string>
+    <string name="choose_system_client_certificate">Escolher do repositório de chaves do sistema</string>
+    <string name="client_certificate_selected">Certificado selecionado.</string>
+    <string name="client_certificate_system_unavailable">Este certificado não está disponível. Escolha-o novamente ou instale-o antes nas configurações do Android.</string>
+</resources>

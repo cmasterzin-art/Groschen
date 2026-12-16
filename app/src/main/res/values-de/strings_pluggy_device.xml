@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_renew_connection">Erneuere die Verbindung mit %1$s in Meu Pluggy</string>
+    <string name="pluggy_unknown_bank">die Bank</string>
+    <string name="pluggy_credentials_rejected">Pluggy hat die Client-ID oder das Client-Secret abgelehnt.</string>
+    <string name="bank_sync_needs_server">dieses Konto braucht zum Synchronisieren einen Actual-Server.</string>
+    <string name="pluggy_device_note">Nur auf diesem Gerät gespeichert. Lege die Verbindungen in Meu Pluggy an und füge die Item-IDs ein.</string>
+    <string name="pluggy_device_help">So nutzt du Meu Pluggy</string>
+    <string name="pluggy_device_remove">Von diesem Gerät entfernen</string>
+    <string name="pluggy_device_removed">Pluggy-Zugangsdaten von diesem Gerät entfernt.</string>
+    <string name="pluggy_device_not_saved">Speichere zuerst Client-ID, Client-Secret und Item-IDs von Pluggy.</string>
+    <string name="pluggy_account_missing">Dieses Konto gibt es in Meu Pluggy nicht mehr. Verknüpfe es erneut.</string>
+    <string name="pluggy_unreachable">Pluggy ist nicht erreichbar. Versuche es später erneut.</string>
+    <string name="pluggy_refused">Pluggy hat die Anfrage abgelehnt (HTTP %1$d).</string>
+    <string name="pluggy_item_not_found">Item-ID %1$s wurde in Meu Pluggy nicht gefunden</string>
+    <string name="pluggy_outdated">Pluggy konnte %1$s beim letzten Versuch nicht aktualisieren</string>
+</resources>

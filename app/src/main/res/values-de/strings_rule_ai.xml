@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rule_ai_action">Regel mit KI entwerfen</string>
+    <string name="rule_ai_title">Regel mit KI entwerfen</string>
+    <string name="rule_ai_disclosure">Die Empfängernamen der ausgewählten Transaktionen und diese Kategorienamen an %1$s senden. Beträge, Notizen, Daten und andere Transaktionen bleiben auf diesem Gerät.</string>
+    <string name="rule_ai_payees">Empfängernamen</string>
+    <string name="rule_ai_categories">Kategorienamen</string>
+    <string name="rule_ai_waiting">Regel wird entworfen…</string>
+    <string name="rule_ai_failure">Es konnte keine Regel entworfen werden. Versuche es erneut oder erstelle die Regel manuell.</string>
+    <string name="rule_ai_changed">Die Auswahl hat sich geändert. Prüfe die aktualisierten Daten vor dem Senden.</string>
+    <string name="rule_ai_review">Prüfe diesen Entwurf. Er öffnet sich im Regeleditor, wo du ihn ändern, die Zahl der passenden Transaktionen sehen und ihn speichern kannst.</string>
+    <string name="rule_ai_empty">Es konnte keine Regel entworfen werden. Erstelle die Regel manuell.</string>
+    <string name="rule_ai_payees_line">Empfänger: %1$s</string>
+    <string name="rule_ai_category_line">Kategorie festlegen: %1$s</string>
+    <string name="rule_ai_category_unset">Kategorie: im Editor auswählen</string>
+    <string name="rule_ai_cleared">Als verbucht markieren</string>
+    <string name="rule_ai_uncleared">Als nicht verbucht markieren</string>
+    <string name="rule_ai_open_editor">Im Regeleditor öffnen</string>
+    <string name="rule_ai_unavailable">Wähle Transaktionen mit benanntem Empfänger (bis zu %1$d verschiedene Empfänger), um eine Regel zu entwerfen.</string>
+</resources>

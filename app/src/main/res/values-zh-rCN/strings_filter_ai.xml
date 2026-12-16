@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_ai_action">用 AI 描述筛选条件</string>
+    <string name="filter_ai_chip">AI 筛选</string>
+    <string name="filter_ai_title">用 AI 筛选</string>
+    <string name="filter_ai_hint">描述要查找的交易</string>
+    <string name="filter_ai_disclosure">将你的请求、今天的日期（%2$s）以及这些类别和账户名称发送给 %1$s。交易、金额、余额和备注会保留在此设备上。</string>
+    <string name="filter_ai_disclosure_no_accounts">将你的请求、今天的日期（%2$s）以及这些类别名称发送给 %1$s。账户名称、交易、金额、余额和备注会保留在此设备上。</string>
+    <string name="filter_ai_categories">类别名称</string>
+    <string name="filter_ai_accounts">账户名称</string>
+    <string name="filter_ai_waiting">正在生成筛选条件…</string>
+    <string name="filter_ai_failure">无法生成筛选条件。你的请求已保留。请重试或手动设置筛选条件。</string>
+    <string name="filter_ai_review">请检查条件，并取消不需要的条件。应用后将替换当前筛选条件。</string>
+    <string name="filter_ai_empty">未找到筛选条件。请修改请求或手动设置筛选条件。</string>
+    <string name="filter_ai_edit">编辑请求</string>
+    <string name="filter_ai_text">文本：%1$s</string>
+    <string name="filter_ai_status">状态：%1$s</string>
+    <string name="filter_ai_dates">日期：%1$s</string>
+    <string name="filter_ai_amount_between">金额：%1$s – %2$s</string>
+    <string name="filter_ai_amount_min">金额：至少 %1$s</string>
+    <string name="filter_ai_amount_max">金额：至多 %1$s</string>
+    <string name="filter_ai_category">类别：%1$s</string>
+    <string name="filter_ai_account">账户：%1$s</string>
+    <string name="filter_ai_choose">为“%1$s”选择匹配项</string>
+    <string name="filter_ai_apply">应用筛选</string>
+    <string name="filter_amount">金额</string>
+</resources>

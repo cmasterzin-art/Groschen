@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_order_edit">Изменить порядок</string>
+    <string name="category_order_groups">Изменить порядок групп</string>
+    <string name="category_order_done">Готово</string>
+    <string name="category_order_drag">Перетащите «%1$s» для изменения порядка</string>
+    <string name="category_order_hidden_group">Скрытая группа</string>
+    <string name="category_order_hidden_category">Скрытая категория</string>
+    <string name="category_order_move_to_group">Переместить «%1$s» в другую группу</string>
+    <string name="category_order_categories_tab">Категории</string>
+    <string name="category_order_groups_tab">Группы</string>
+</resources>

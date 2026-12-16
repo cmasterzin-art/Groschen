@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_ai_action">AIでレポートを説明</string>
+    <string name="report_ai_title">AIでレポート作成</string>
+    <string name="report_ai_hint">作成したいレポートを説明してください</string>
+    <string name="report_ai_disclosure">リクエスト、今日の日付（%2$s）、およびこれらのカテゴリ名・カテゴリグループ名・口座名を%1$sに送信します。取引、金額、残高、メモはこのデバイスに残ります。</string>
+    <string name="report_ai_groups">カテゴリグループ</string>
+    <string name="report_ai_waiting">レポートを作成しています…</string>
+    <string name="report_ai_failure">レポートを作成できませんでした。リクエストは保持されています。もう一度試すか、手動でレポートを作成してください。</string>
+    <string name="report_ai_unsupported">カスタムレポートではその内容を表示できません。カテゴリ、グループ、支払先、口座、期間ごとの合計をお試しください。</string>
+    <string name="report_ai_unmatched">次の名前はどのカテゴリ、グループ、口座にも一致しないため除外しました：%1$s。条件はレポートエディタで追加できます。</string>
+    <string name="report_ai_open">エディタで開く</string>
+    <string name="receipt_ai_use_reports">カスタムレポート</string>
+    <string name="receipt_ai_where_reports">%1$s で + をタップし、%2$s を選択します。</string>
+</resources>

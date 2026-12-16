@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_add_group">Ajouter un groupe</string>
+    <string name="categories_new_group">Nouveau groupe</string>
+    <string name="categories_add_category">Ajouter une catégorie</string>
+    <string name="categories_sort_ascending">Trier de A à Z</string>
+    <string name="categories_sort_descending">Trier de Z à A</string>
+    <string name="categories_delete_group">Supprimer le groupe</string>
+    <string name="categories_move_to_group">Déplacer vers un groupe</string>
+    <string name="categories_group_options">Options du groupe %1$s</string>
+    <string name="categories_category_options">Options de la catégorie %1$s</string>
+    <string name="categories_no_groups">Appuyez sur « Ajouter un groupe » pour créer votre premier groupe de catégories.</string>
+    <string name="categories_no_categories">Ouvrez les options d’un groupe et choisissez « Ajouter une catégorie ».</string>
+    <string name="categories_new_category">Nouvelle catégorie</string>
+    <string name="categories_group">Groupe</string>
+    <string name="categories_select_group">Sélectionner un groupe</string>
+    <string name="categories_move_named">Déplacer « %1$s »</string>
+    <string name="categories_delete_named">Supprimer « %1$s » ?</string>
+    <string name="categories_delete_permanent">Supprimer « %1$s » ? Cette action est irréversible.</string>
+    <string name="categories_transfer_income">Des transactions utilisent « %1$s ». Pour supprimer cette catégorie, choisissez une autre catégorie de revenus vers laquelle les déplacer.</string>
+    <string name="categories_transfer_expense">« %1$s » contient des transactions ou des montants budgétés. Pour supprimer cette catégorie, choisissez une autre catégorie vers laquelle les déplacer.</string>
+    <string name="categories_no_income_target">Aucune autre catégorie de revenus visible ne peut recevoir ces transactions.</string>
+    <string name="categories_no_expense_target">Aucune autre catégorie de dépenses visible ne peut recevoir ces transactions ou montants.</string>
+    <string name="categories_transfer_group">Pour supprimer « %1$s », choisissez un autre groupe de dépenses vers lequel déplacer ses catégories.</string>
+    <string name="categories_no_group_target">Aucun autre groupe de dépenses ne peut recevoir les catégories.</string>
+    <string name="categories_transfer_target">Déplacer les catégories vers :</string>
+    <string name="categories_duplicate_category_name">Contient une catégorie du même nom</string>
+</resources>

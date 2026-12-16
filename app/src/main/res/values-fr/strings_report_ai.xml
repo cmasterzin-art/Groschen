@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_ai_action">Décrire un rapport avec l’IA</string>
+    <string name="report_ai_title">Rapport avec l’IA</string>
+    <string name="report_ai_hint">Décrivez le rapport souhaité</string>
+    <string name="report_ai_disclosure">Envoyez votre demande, la date du jour (%2$s) et ces noms de catégories, de groupes de catégories et de comptes à %1$s. Les opérations, montants, soldes et notes restent sur cet appareil.</string>
+    <string name="report_ai_groups">Groupes de catégories</string>
+    <string name="report_ai_waiting">Création du rapport…</string>
+    <string name="report_ai_failure">Impossible de créer le rapport. Votre demande est conservée. Réessayez ou créez le rapport vous-même.</string>
+    <string name="report_ai_unsupported">Les rapports personnalisés ne peuvent pas afficher cela. Essayez des totaux par catégorie, groupe, bénéficiaire, compte ou période.</string>
+    <string name="report_ai_unmatched">Ces noms ne correspondent à aucune catégorie, aucun groupe ni aucun compte et ont été ignorés : %1$s. Vous pouvez ajouter des conditions dans l’éditeur de rapports.</string>
+    <string name="report_ai_open">Ouvrir dans l’éditeur</string>
+    <string name="receipt_ai_use_reports">Rapports personnalisés</string>
+    <string name="receipt_ai_where_reports">Dans %1$s, touchez + puis choisissez %2$s.</string>
+</resources>

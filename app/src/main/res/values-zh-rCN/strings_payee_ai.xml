@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payee_ai_more_actions">更多操作</string>
+    <string name="payee_ai_action">用 AI 建议清理</string>
+    <string name="payee_ai_title">用 AI 建议清理收款人</string>
+    <string name="payee_ai_disclosure">将所选收款人的名称发送到 %1$s。交易数量、金额、备注、账户和其他收款人都保留在此设备上。</string>
+    <string name="payee_ai_payees">收款人名称</string>
+    <string name="payee_ai_waiting">正在查找匹配项…</string>
+    <string name="payee_ai_failure">无法获取建议。请重试，或手动合并和重命名收款人。</string>
+    <string name="payee_ai_changed">所选内容已更改。请先查看更新后的数据再发送。</string>
+    <string name="payee_ai_review">请逐条查看建议。只有应用后才会更改，你也可以编辑名称或忽略。</string>
+    <string name="payee_ai_none">没有清理建议。你仍可手动合并和重命名收款人。</string>
+    <string name="payee_ai_name">收款人名称</string>
+    <string name="payee_ai_no_change">这不会产生任何更改。</string>
+    <string name="payee_ai_rename_line">将 %1$s 重命名为 %2$s</string>
+    <string name="payee_ai_merge_line">将 %1$s 合并到 %2$s</string>
+    <string name="payee_ai_then_rename">然后将保留的收款人重命名为 %1$s。</string>
+    <string name="payee_ai_impact">受影响的交易：%1$d · 受影响的规则：%2$d</string>
+    <string name="payee_ai_dismiss">忽略</string>
+    <string name="payee_ai_apply">应用</string>
+    <string name="payee_ai_unavailable">请选择 1 至 %1$d 个有名称的收款人以获取清理建议。</string>
+</resources>

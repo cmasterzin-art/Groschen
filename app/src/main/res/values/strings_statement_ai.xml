@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="import_review_before_saving">Review and confirm the transactions before importing them.</string>
+    <string name="import_ai_read">Read with AI</string>
+    <string name="import_ai_image_unreadable">Could not read transactions from this image.</string>
+    <string name="import_ai_page_limit">AI can read statements up to %1$d pages. Choose a shorter PDF.</string>
+    <string name="import_ai_shared_image_title">How do you want to use this image?</string>
+    <string name="import_ai_shared_image_statement">Import as statement</string>
+    <string name="import_ai_one_image">1 image</string>
+    <string name="import_ai_pages">PDF pages: %1$d</string>
+    <string name="import_ai_consent_text">Send only the statement text recognized on your device to %1$s at %2$s. The text may contain financial or personal information.</string>
+    <string name="import_ai_consent_images">Send compressed statement images to %1$s at %2$s. The images may contain financial or personal information.</string>
+    <string name="import_ai_estimated_cost">Estimated provider cost for this attachment: %1$s USD.</string>
+    <string name="import_ai_reading">Reading statement with AI</string>
+    <string name="import_ai_preparing">Preparing the attachment…</string>
+    <string name="import_ai_progress">Page %1$d of %2$d</string>
+    <string name="statement_format_image">Image</string>
+    <string name="receipt_ai_use_statements">Statement import</string>
+    <string name="receipt_ai_where_statements">%1$s → %2$s → %3$s for statement images or PDFs the device cannot read.</string>
+</resources>

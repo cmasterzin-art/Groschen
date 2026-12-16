@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payee_ai_more_actions">Plus d’actions</string>
+    <string name="payee_ai_action">Suggérer un nettoyage avec l’IA</string>
+    <string name="payee_ai_title">Suggérer un nettoyage des bénéficiaires avec l’IA</string>
+    <string name="payee_ai_disclosure">Envoyer les noms des bénéficiaires sélectionnés à %1$s. Le nombre de transactions, les montants, les notes, les comptes et les autres bénéficiaires restent sur cet appareil.</string>
+    <string name="payee_ai_payees">Noms des bénéficiaires</string>
+    <string name="payee_ai_waiting">Recherche de correspondances…</string>
+    <string name="payee_ai_failure">Impossible d’obtenir des suggestions. Réessayez ou fusionnez et renommez les bénéficiaires manuellement.</string>
+    <string name="payee_ai_changed">La sélection a changé. Vérifiez les données mises à jour avant l’envoi.</string>
+    <string name="payee_ai_review">Vérifiez chaque suggestion. Rien ne change tant que vous n’en appliquez pas une, et vous pouvez modifier le nom ou l’ignorer.</string>
+    <string name="payee_ai_none">Aucune suggestion de nettoyage. Vous pouvez toujours fusionner et renommer les bénéficiaires manuellement.</string>
+    <string name="payee_ai_name">Nom du bénéficiaire</string>
+    <string name="payee_ai_no_change">Cela ne changerait rien.</string>
+    <string name="payee_ai_rename_line">Renommer %1$s en %2$s</string>
+    <string name="payee_ai_merge_line">Fusionner %1$s dans %2$s</string>
+    <string name="payee_ai_then_rename">Puis renommer le bénéficiaire conservé en %1$s.</string>
+    <string name="payee_ai_impact">Transactions concernées : %1$d · Règles concernées : %2$d</string>
+    <string name="payee_ai_dismiss">Ignorer</string>
+    <string name="payee_ai_apply">Appliquer</string>
+    <string name="payee_ai_unavailable">Sélectionnez de un à %1$d bénéficiaires nommés pour obtenir des suggestions de nettoyage.</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="payee_ai_more_actions">More actions</string>
+    <string name="payee_ai_action">Suggest cleanup with AI</string>
+    <string name="payee_ai_title">Suggest payee cleanup with AI</string>
+    <string name="payee_ai_disclosure">Send the selected payee names to %1$s. Transaction counts, amounts, notes, accounts, and other payees stay on this device.</string>
+    <string name="payee_ai_payees">Payee names</string>
+    <string name="payee_ai_waiting">Looking for matches…</string>
+    <string name="payee_ai_failure">Could not get suggestions. Try again or merge and rename the payees manually.</string>
+    <string name="payee_ai_changed">The selection changed. Review the updated data before sending.</string>
+    <string name="payee_ai_review">Review each suggestion. Nothing changes until you apply one, and you can edit the name or dismiss it.</string>
+    <string name="payee_ai_none">No cleanup suggestions. You can still merge and rename payees manually.</string>
+    <string name="payee_ai_name">Payee name</string>
+    <string name="payee_ai_no_change">This would not change anything.</string>
+    <string name="payee_ai_rename_line">Rename %1$s to %2$s</string>
+    <string name="payee_ai_merge_line">Merge %1$s into %2$s</string>
+    <string name="payee_ai_then_rename">Then rename the kept payee to %1$s.</string>
+    <string name="payee_ai_impact">Transactions affected: %1$d · Rules affected: %2$d</string>
+    <string name="payee_ai_dismiss">Dismiss</string>
+    <string name="payee_ai_apply">Apply</string>
+    <string name="payee_ai_unavailable">Select between one and %1$d named payees to get cleanup suggestions.</string>
+</resources>

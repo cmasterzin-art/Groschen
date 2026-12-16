@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.azimulkabir.actua.widget.WidgetConfigurationActivity"
+    android:description="@string/widget_description_account_balances"
+    android:initialLayout="@layout/widget_account_balances"
+    android:minWidth="250dp" android:minHeight="180dp"
+    android:previewLayout="@layout/widget_preview_account_balances"
+    android:resizeMode="horizontal|vertical"
+    android:minResizeWidth="40dp" android:minResizeHeight="40dp"
+    android:targetCellWidth="4" android:targetCellHeight="3"
+    android:updatePeriodMillis="1800000"
+    android:widgetFeatures="configuration_optional|reconfigurable"
+    android:widgetCategory="home_screen" />
