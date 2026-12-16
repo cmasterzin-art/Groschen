@@ -487,9 +487,6 @@ fun AppNavigation(
     val languageTag = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
     val favoritePreferences = remember { FavoritePreferences(context) }
     val homePreferences = remember { HomePreferences(context) }
-    val homeLayoutState = rememberHomeLayoutState(homePreferences)
-    var homeLayout by homeLayoutState.homeLayout
-    var homeCollapsed by homeLayoutState.homeCollapsed
 
     val tabBarPreferences = remember { TabBarPreferences(context) }
     var tabBarLayout by remember { mutableStateOf(tabBarPreferences.layout()) }
@@ -600,6 +597,10 @@ fun AppNavigation(
     }
     val budgetHidesFraction = budgetSettings.hidesFraction
     val budgetType = budgetSettings.type
+    val homeTracking = budgetType == ActualBudgetDatabase.BUDGET_TYPE_TRACKING
+    val homeLayoutState = rememberHomeLayoutState(homePreferences, homeTracking)
+    var homeLayout by homeLayoutState.homeLayout
+    var homeCollapsed by homeLayoutState.homeCollapsed
     // Set during composition, before any amount below is formatted or parsed.
     CurrencyDisplay.decimalPlaces = budgetSettings.decimalPlaces
     // The shared account, category, payee, credit card and loan lists load together off the main
@@ -3078,10 +3079,11 @@ fun AppNavigation(
                 onSortAccounts = sortAccounts,
             )
             DetailDestination.CustomizeHome -> CustomizeHomeScreen(
-                layout = HomeLayoutPlanner.restrict(homeLayout, HomeLayoutPlanner.offered(true)),
+                tracking = homeTracking,
+                layout = HomeLayoutPlanner.restrict(homeLayout, homeTracking),
                 onBack = { detail = DetailDestination.Main },
                 onLayoutChange = { edited ->
-                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, HomeLayoutPlanner.offered(true))
+                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, homeTracking)
                     homePreferences.save(updated)
                     homeLayout = updated
                 },

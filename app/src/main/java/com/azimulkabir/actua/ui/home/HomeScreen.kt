@@ -228,6 +228,9 @@ fun HomeScreen(
                         projection.favoriteReports, onReportClick, onReportsClick)
                     HomeSection.RECENT_ACTIVITY -> RecentActivitySection(
                         projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
+                    // Drawn from Part 1, task 8 on; until then they render nothing.
+                    HomeSection.OVERALL_BALANCE, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.ACCOUNTS,
+                    HomeSection.CARDS, HomeSection.SPENDING_LIMITS -> Unit
                 }
                 }
             }

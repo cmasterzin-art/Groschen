@@ -15,7 +15,8 @@ import java.time.DayOfWeek
 class HomePreferences(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("home_preferences", Context.MODE_PRIVATE)
 
-    fun layout(): HomeLayout = HomeLayoutCodec.decode(preferences.getString(LAYOUT, null))
+    /** The saved layout read for a budget in [tracking] mode, or that mode's default when none is saved. */
+    fun layout(tracking: Boolean): HomeLayout = HomeLayoutCodec.decode(preferences.getString(LAYOUT, null), tracking)
 
     fun save(layout: HomeLayout) {
         preferences.edit().putString(LAYOUT, HomeLayoutCodec.encode(layout)).apply()
@@ -33,7 +34,7 @@ class HomePreferences(context: Context) {
         preferences.edit().putStringSet(COLLAPSED, names.toSet()).apply()
     }
 
-    fun restoreDefaults(): HomeLayout = HomeLayout.default().also { save(it) }
+    fun restoreDefaults(tracking: Boolean): HomeLayout = HomeLayout.default(tracking).also { save(it) }
 
     /** Start day (1–31) of the Home summary period for [budgetId]; 1 is the calendar month. */
     fun summaryStartDay(budgetId: String): Int =

@@ -324,6 +324,11 @@
     <string name="home_this_month">Questo mese</string>
     <string name="home_reports">Report</string>
     <string name="home_recent_activity">Attività recente</string>
+    <string name="home_overall_balance">Saldo complessivo</string>
+    <string name="home_month_income_expenses">Entrate e uscite del mese</string>
+    <string name="home_accounts">Conti</string>
+    <string name="home_cards">Carte</string>
+    <string name="home_spending_limits">Limiti di spesa</string>
     <string name="home_no_budget_month">Nessun mese di budget selezionato</string>
     <string name="home_no_favorite_categories">Ancora nessuna categoria preferita</string>
     <string name="home_no_favorite_accounts">Ancora nessun conto preferito</string>

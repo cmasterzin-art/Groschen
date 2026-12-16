@@ -16,8 +16,9 @@ internal class HomeLayoutState(
 )
 
 @Composable
-internal fun rememberHomeLayoutState(homePreferences: HomePreferences): HomeLayoutState =
+internal fun rememberHomeLayoutState(homePreferences: HomePreferences, tracking: Boolean): HomeLayoutState =
     HomeLayoutState(
-        homeLayout = remember { mutableStateOf(homePreferences.layout()) },
+        // Read again when the open budget's mode changes: the saved arrangement stays, the mode's rules apply.
+        homeLayout = remember(tracking) { mutableStateOf(homePreferences.layout(tracking)) },
         homeCollapsed = remember { mutableStateOf(homePreferences.collapsed()) },
     )

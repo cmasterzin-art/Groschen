@@ -70,9 +70,10 @@ fun CustomizeHomeScreen(
     onBack: () -> Unit,
     onLayoutChange: (HomeLayout) -> Unit,
     modifier: Modifier = Modifier,
+    tracking: Boolean = false,
 ) {
-    val sanitized = remember(layout) {
-        HomeLayoutPlanner.restrict(HomeLayoutPlanner.sanitize(layout), HomeLayoutPlanner.offered(true))
+    val sanitized = remember(layout, tracking) {
+        HomeLayoutPlanner.restrict(HomeLayoutPlanner.sanitize(layout, tracking), tracking)
     }
     var localOrder by remember(sanitized) { mutableStateOf(sanitized.order) }
     var localHidden by remember(sanitized) { mutableStateOf(sanitized.hidden) }
@@ -104,11 +105,11 @@ fun CustomizeHomeScreen(
 
     fun checkSwaps(section: HomeSection) {
         while (dragOffsetPx > rowHeightPx / 2) {
-            val stepped = HomeLayoutPlanner.moveSectionDown(localOrder, section)
+            val stepped = HomeLayoutPlanner.moveSectionDown(localOrder, section, tracking)
             if (stepped != null) { localOrder = stepped; dragOffsetPx -= rowHeightPx } else { dragOffsetPx = rowHeightPx / 2; break }
         }
         while (dragOffsetPx < -rowHeightPx / 2) {
-            val stepped = HomeLayoutPlanner.moveSectionUp(localOrder, section)
+            val stepped = HomeLayoutPlanner.moveSectionUp(localOrder, section, tracking)
             if (stepped != null) { localOrder = stepped; dragOffsetPx += rowHeightPx } else { dragOffsetPx = -rowHeightPx / 2; break }
         }
     }
@@ -151,8 +152,8 @@ fun CustomizeHomeScreen(
     }
 
     fun stepByButton(section: HomeSection, direction: Int) {
-        val stepped = if (direction < 0) HomeLayoutPlanner.moveSectionUp(localOrder, section)
-            else HomeLayoutPlanner.moveSectionDown(localOrder, section)
+        val stepped = if (direction < 0) HomeLayoutPlanner.moveSectionUp(localOrder, section, tracking)
+            else HomeLayoutPlanner.moveSectionDown(localOrder, section, tracking)
         if (stepped == null) return
         localOrder = stepped
         onLayoutChange(HomeLayout(stepped, localHidden))
@@ -169,7 +170,7 @@ fun CustomizeHomeScreen(
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.home_customize), onBack = onBack) {
             IconButton(onClick = {
-                val defaults = HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(true))
+                val defaults = HomeLayoutPlanner.restrict(HomeLayout.default(tracking), tracking)
                 localOrder = defaults.order
                 localHidden = defaults.hidden
                 onLayoutChange(defaults)

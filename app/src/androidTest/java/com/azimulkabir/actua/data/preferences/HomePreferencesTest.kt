@@ -19,7 +19,7 @@ class HomePreferencesTest {
         context.getSharedPreferences("home_preferences", Context.MODE_PRIVATE).edit().clear().commit()
 
         val fresh = HomePreferences(context)
-        assertEquals(HomeLayout.default(), fresh.layout())
+        assertEquals(HomeLayout.default(tracking = false), fresh.layout(tracking = false))
 
         val customized = HomeLayout(
             order = listOf(
@@ -40,10 +40,10 @@ class HomePreferencesTest {
 
         // Simulate a restart by reading the layout back through a new instance over the same store.
         val reloaded = HomePreferences(context)
-        assertEquals(customized, reloaded.layout())
+        assertEquals(customized, reloaded.layout(tracking = false))
 
-        assertEquals(HomeLayout.default(), reloaded.restoreDefaults())
-        assertEquals(HomeLayout.default(), reloaded.layout())
+        assertEquals(HomeLayout.default(tracking = false), reloaded.restoreDefaults(tracking = false))
+        assertEquals(HomeLayout.default(tracking = false), reloaded.layout(tracking = false))
     }
 
     @Test

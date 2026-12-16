@@ -32,7 +32,7 @@ class CustomizeHomeScreenTest {
     @Test fun greeting_has_controls_and_no_lock() {
         compose.setContent {
             MaterialTheme {
-                CustomizeHomeScreen(layout = HomeLayout.default(), onBack = {}, onLayoutChange = {})
+                CustomizeHomeScreen(layout = HomeLayout.default(tracking = false), onBack = {}, onLayoutChange = {})
             }
         }
         compose.onNodeWithText(sectionTitle(HomeSection.GREETING)).assertExists()
@@ -44,7 +44,7 @@ class CustomizeHomeScreenTest {
         var latest: HomeLayout? = null
         compose.setContent {
             MaterialTheme {
-                CustomizeHomeScreen(layout = HomeLayout.default(), onBack = {}, onLayoutChange = { latest = it })
+                CustomizeHomeScreen(layout = HomeLayout.default(tracking = false), onBack = {}, onLayoutChange = { latest = it })
             }
         }
         compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.GREETING))).performClick()
@@ -56,7 +56,7 @@ class CustomizeHomeScreenTest {
         var latest: HomeLayout? = null
         compose.setContent {
             MaterialTheme {
-                CustomizeHomeScreen(layout = HomeLayout.default(), onBack = {}, onLayoutChange = { latest = it })
+                CustomizeHomeScreen(layout = HomeLayout.default(tracking = false), onBack = {}, onLayoutChange = { latest = it })
             }
         }
 
@@ -69,7 +69,7 @@ class CustomizeHomeScreenTest {
     @Test fun ready_to_budget_has_no_switch_and_is_labeled_required() {
         compose.setContent {
             MaterialTheme {
-                CustomizeHomeScreen(layout = HomeLayout.default(), onBack = {}, onLayoutChange = {})
+                CustomizeHomeScreen(layout = HomeLayout.default(tracking = false), onBack = {}, onLayoutChange = {})
             }
         }
 
@@ -83,7 +83,7 @@ class CustomizeHomeScreenTest {
         var latest: HomeLayout? = null
         compose.setContent {
             MaterialTheme {
-                CustomizeHomeScreen(layout = HomeLayout.default(), onBack = {}, onLayoutChange = { latest = it })
+                CustomizeHomeScreen(layout = HomeLayout.default(tracking = false), onBack = {}, onLayoutChange = { latest = it })
             }
         }
 
@@ -91,13 +91,13 @@ class CustomizeHomeScreenTest {
             label(R.string.home_move_down, sectionTitle(HomeSection.FAVORITE_CATEGORIES)),
         ).performClick()
 
-        val expected = HomeLayoutPlanner.moveSectionDown(HomeSection.entries.toList(), HomeSection.FAVORITE_CATEGORIES)
+        val expected = HomeLayoutPlanner.moveSectionDown(HomeSection.entries.toList(), HomeSection.FAVORITE_CATEGORIES, tracking = false)
         assertEquals(expected, requireNotNull(latest).order)
     }
 
     @Test fun restore_defaults_resets_a_customized_layout() {
         var latest: HomeLayout? = null
-        val customized = HomeLayoutPlanner.setHidden(HomeLayout.default(), HomeSection.REPORTS, true)
+        val customized = HomeLayoutPlanner.setHidden(HomeLayout.default(tracking = false), HomeSection.REPORTS, true, tracking = false)
         compose.setContent {
             MaterialTheme {
                 CustomizeHomeScreen(layout = customized, onBack = {}, onLayoutChange = { latest = it })
@@ -106,7 +106,7 @@ class CustomizeHomeScreenTest {
 
         compose.onNodeWithContentDescription(label(R.string.home_restore_layout)).performClick()
 
-        assertEquals(HomeLayout.default(), latest)
+        assertEquals(HomeLayout.default(tracking = false), latest)
         assertFalse(HomeSection.REPORTS in requireNotNull(latest).hidden)
     }
 }

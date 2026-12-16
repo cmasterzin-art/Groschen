@@ -319,6 +319,11 @@
     <string name="home_this_month">This Month</string>
     <string name="home_reports">Reports</string>
     <string name="home_recent_activity">Recent Activity</string>
+    <string name="home_overall_balance">Overall balance</string>
+    <string name="home_month_income_expenses">Month\'s income and expenses</string>
+    <string name="home_accounts">Accounts</string>
+    <string name="home_cards">Cards</string>
+    <string name="home_spending_limits">Spending limits</string>
     <string name="home_no_budget_month">No budget month selected</string>
     <string name="home_no_favorite_categories">No favorite categories yet</string>
     <string name="home_no_favorite_accounts">No favorite accounts yet</string>

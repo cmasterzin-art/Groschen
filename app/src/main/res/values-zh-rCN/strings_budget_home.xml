@@ -308,6 +308,11 @@
     <string name="home_this_month">本月</string>
     <string name="home_reports">报表</string>
     <string name="home_recent_activity">最近活动</string>
+    <string name="home_overall_balance">总余额</string>
+    <string name="home_month_income_expenses">本月收入与支出</string>
+    <string name="home_accounts">账户</string>
+    <string name="home_cards">卡</string>
+    <string name="home_spending_limits">支出限额</string>
     <string name="home_no_budget_month">未选择预算月份</string>
     <string name="home_no_favorite_categories">还没有收藏的类别</string>
     <string name="home_no_favorite_accounts">还没有收藏的账户</string>
