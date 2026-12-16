@@ -36,7 +36,7 @@ Situações que o design implica, que nenhum teste cobriria sozinho, e onde fico
 
 ---
 
-### Tarefa 1: Ferramentas e linha de base
+### Task 1: Ferramentas e linha de base
 
 **Arquivos:** nenhum no código. Resultado registrado em `docs/superpowers/HANDOFF.md`.
 
@@ -47,7 +47,7 @@ Situações que o design implica, que nenhum teste cobriria sozinho, e onde fico
 - [ ] **Passo 3 (só se o Passo 1 falhar):** fazer push de `parte-1-base` e usar o `android-ci.yml` como linha de base. Conferir com `gh run list --branch parte-1-base`.
 - [ ] **Passo 4: Commit** do HANDOFF atualizado: `docs: registra ferramentas e linha de base da Parte 1`.
 
-### Tarefa 2: Identidade do Groschen e fim do flavor `playstore`
+### Task 2: Identidade do Groschen e fim do flavor `playstore`
 
 **Arquivos:**
 - Modificar: `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/debug/res/values/strings.xml` (ou onde estiver "Actua Debug"), `app/src/main/res/values*/strings*.xml` (`app_name` e textos visíveis com "Actua"), `macrobenchmark/` e `baselineprofile/` (applicationId alvo).
@@ -73,7 +73,7 @@ class BuildIdentityTest {
 - [ ] **Passo 4:** rodar `./gradlew assembleDebug testInstrumentedUnitTest lintDebug`. Esperado: PASSA, com os mesmos testes da linha de base (menos nenhum).
 - [ ] **Passo 5: Commit** `build: identidade Groschen e variante única`.
 
-### Tarefa 3: Google Drive sem client padrão
+### Task 3: Google Drive sem client padrão
 
 **Arquivos:**
 - Modificar: `app/src/main/java/com/azimulkabir/actua/data/budget/gdrive/GoogleDriveConfig.kt`, `GoogleDriveAuthManager.kt`, `GoogleDrivePreferences.kt`, `ui/settings/BackupsScreen.kt`, strings de backup (en, pt-BR).
@@ -88,7 +88,7 @@ class BuildIdentityTest {
 - [ ] **Passo 4:** rodar a validação completa. Esperado: PASSA.
 - [ ] **Passo 5: Commit** `feat(backup): Drive só com client ID próprio`.
 
-### Tarefa 4: Fora cobrança, avaliação e Play Store
+### Task 4: Fora cobrança, avaliação e Play Store
 
 **Arquivos:**
 - Apagar: `app/src/main/java/.../billing/` (inteiro), `app/src/playstore/` (o que restou), `ui/settings/SupportPrompt.kt`, `ui/settings/RatingPrompt.kt`, a nota "What's new"; testes `billing/SupportPurchaseStateTest.kt`, `ui/settings/RatingPromptTest.kt`.
@@ -105,7 +105,7 @@ class BuildIdentityTest {
 - [ ] **Passo 4:** rodar a validação e `git grep -nE "billing|BillingClient|play\.review|vending|SupportBilling|launchAppReview" -- app`. Esperado: build/testes PASSAM; o grep não acha nada.
 - [ ] **Passo 5: Commit** `refactor: remove cobrança, avaliação e fluxos da Play Store`.
 
-### Tarefa 5: Documentos do projeto
+### Task 5: Documentos do projeto
 
 **Arquivos:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `NOTICE.md`, `PRIVACY.md`, `TERMS.md`, `CONTRIBUTING.md`, `RELEASE_SMOKE_TEST.md`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/CODEOWNERS`, `.github/MAINTAINER_NOTES.md`.
 
@@ -113,7 +113,7 @@ class BuildIdentityTest {
 - [ ] **Passo 2:** verificar links: `git grep -n "\](" -- '*.md' | grep -v http` aponta só para arquivos que existem.
 - [ ] **Passo 3: Commit** `docs: documentos do Groschen`.
 
-### Tarefa 6: Números da tela inicial (lógica pura)
+### Task 6: Números da tela inicial (lógica pura)
 
 **Arquivos:**
 - Criar: `app/src/main/java/com/azimulkabir/actua/ui/home/GroschenHomeFigures.kt`
@@ -156,7 +156,7 @@ data class GroschenHomeFigures(
 - [ ] **Passo 4:** rodar o teste. Esperado: PASSA.
 - [ ] **Passo 5: Commit** `feat(home): números da tela inicial do Groschen`.
 
-### Tarefa 7: Layout padrão por tipo de orçamento
+### Task 7: Layout padrão por tipo de orçamento
 
 **Arquivos:**
 - Modificar: `app/src/main/java/com/azimulkabir/actua/data/home/HomeLayout.kt`, `data/preferences/HomePreferences.kt`, strings `home_*` (en, pt-BR).
@@ -180,7 +180,7 @@ data class GroschenHomeFigures(
 - [ ] **Passo 4:** rodar `--tests '*HomeLayout*'`. Esperado: PASSA.
 - [ ] **Passo 5: Commit** `feat(home): layout padrão do Groschen no modo de acompanhamento`.
 
-### Tarefa 8: Seções da tela inicial na interface
+### Task 8: Seções da tela inicial na interface
 
 **Arquivos:**
 - Criar: `app/src/main/java/com/azimulkabir/actua/ui/home/GroschenHomeSections.kt`
@@ -197,7 +197,7 @@ data class GroschenHomeFigures(
 - [ ] **Passo 4:** validação JVM completa + o teste do Passo 2 (se houver emulador). Esperado: PASSA.
 - [ ] **Passo 5: Commit** `feat(home): blocos de saldo, mês, contas, cartões e limites`.
 
-### Tarefa 9: Orçamento novo em modo de acompanhamento, com textos de limite
+### Task 9: Orçamento novo em modo de acompanhamento, com textos de limite
 
 **Arquivos:**
 - Modificar: `app/src/main/java/com/azimulkabir/actua/data/budget/BlankBudgetFactory.kt`, `data/budget/BudgetFileManager.kt`, `ui/budget/BudgetScreen.kt` (rótulos e barra por categoria), `res/values/strings_budget_home.xml`, `res/values-pt-rBR/strings_budget_home.xml`.
@@ -217,7 +217,7 @@ data class GroschenHomeFigures(
 - [ ] **Passo 4:** validação completa. Esperado: PASSA.
 - [ ] **Passo 5: Commit** `feat(budget): orçamento novo em acompanhamento, com limites`.
 
-### Tarefa 10: Verificação final
+### Task 10: Verificação final
 
 - [ ] **Passo 1:** `./gradlew assembleDebug testInstrumentedUnitTest lintDebug`. Esperado: PASSA; lint sem erro novo em relação à linha de base da Tarefa 1.
 - [ ] **Passo 2:** `git grep -niE "\bactua\b" -- app/src/main/res app/src/main/AndroidManifest.xml app/src/main/shortcuts` não acha texto visível nem identificador externo com "Actua", exceto créditos e o nome de pacote interno. Conferir também nomes de arquivos exportados (procurar `"actua-` e `Actua-` no Kotlin).
