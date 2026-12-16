@@ -1,3 +1,22 @@
+# Groschen attribution notice
+
+## Groschen
+
+Groschen is a modified fork of [Actua](https://github.com/azimul-kabir/actua) by
+Azimul Kabir, licensed under the [GNU General Public License v3.0](LICENSE).
+Changes made in Groschen are released under the same license. Actua was in turn
+based on [Actuali](https://github.com/MattFaz/actuali) by Matt Farrell and is a
+client for [Actual Budget](https://github.com/actualbudget/actual), created by
+James Long; the notices below for those projects are kept unchanged.
+
+Groschen is a personal project, maintained independently. It is not an official
+release of, or endorsed or supported by, Actua, Actuali or Actual Budget.
+Organizze was used only as a reference for which features a personal finance
+app offers; Groschen contains no Organizze code, text, artwork or other assets.
+
+The remaining sections are Actua's original attribution notice. "Actua" in
+them refers to the upstream project, whose code Groschen includes.
+
 # Actua attribution notice
 
 ## Actuali for iOS
@@ -30,7 +49,7 @@ Actual. They are covered by the same MIT license and copyright notice.
 
 ## Catppuccin
 
-The Catppuccin themes under Settings → Supporter extras are based on the
+The Catppuccin themes under Settings → Extras are based on the
 [Catppuccin](https://github.com/catppuccin/catppuccin) palette. Actua is not an
 official Catppuccin port and is not endorsed by Catppuccin. The color values come
 from the official palette source, [catppuccin/palette](https://github.com/catppuccin/palette)
@@ -75,7 +94,7 @@ Catppuccin is licensed under the MIT License:
 
 ## Lucide
 
-The icon pack under the category and account icon pickers (a Supporter extra) is a curated subset of
+The icon pack under the category and account icon pickers is a curated subset of
 [Lucide](https://lucide.dev/) icons, taken from `lucide-static` version 1.83.0 and converted to Android
 vector drawables by `docs/tools/lucide-icons/convert.py`. The list of bundled icons is
 `docs/tools/lucide-icons/icons.txt`. Actua is not affiliated with or endorsed by Lucide. Lucide's
@@ -159,12 +178,12 @@ WebDAV methods PROPFIND, MKCOL and MOVE.
 
 ## Google ML Kit
 
-The Google Play version of Actua uses [Google ML Kit](https://developers.google.com/ml-kit) text recognition
-(bundled Latin, Chinese, Japanese, Korean and Devanagari models, on-device) to read receipt photos. It is a proprietary dependency and is included in the
-`playstore` flavor, the only one, which is also the APK published on GitHub.
+Actua and Groschen use [Google ML Kit](https://developers.google.com/ml-kit) text recognition
+(bundled Latin, Chinese, Japanese, Korean and Devanagari models, on-device) to read receipt photos. It is a
+proprietary dependency and is included in every Groschen build.
 
 ## Trademarks and support
 
 Project names and logos remain the property of their respective owners. Issues
-specific to Actua should be filed in the [Actua repository](https://github.com/azimul-kabir/actua),
-not in the upstream iOS or Actual Budget issue trackers.
+specific to Groschen belong in the [Groschen repository](https://github.com/cmasterzin-art/groschen),
+not in the Actua, Actuali or Actual Budget issue trackers.
