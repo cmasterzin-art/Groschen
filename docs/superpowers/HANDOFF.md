@@ -16,7 +16,7 @@ Estado do Groschen ao fim da Parte 1 (branch `parte-1-base`), na nuvem.
 ## Parte 1 — feito
 
 Plano: `docs/superpowers/plans/2026-12-16-groschen-base.md`, executado tarefa por tarefa na branch
-`parte-1-base` (não mesclada em `main`).
+`parte-1-base` (mesclada em `main` em 2026-12-16, junto com `pluggy-direto`).
 
 - Identidade: `applicationId` `io.github.cmasterzinart.groschen`, nome Groschen, versão 0.1.0 (1),
   esquema `groschen://`, redirecionamento OAuth próprio; o Drive só funciona com client ID próprio.
@@ -39,7 +39,7 @@ mas **não foram executados**.
 1. **Com emulador ou aparelho:** `./gradlew connectedInstrumentedAndroidTest` completo; instalar o APK de debug
    ao lado do Actua e conferir que os dois abrem; capturas da tela inicial (orçamento novo), da tela de
    orçamento e de Ajustes → Sobre em `docs/superpowers/captures/parte-1/`.
-2. Revisão final da branch e decisão de mesclar `parte-1-base` em `main`.
+2. Feito: `parte-1-base` e `pluggy-direto` mescladas em `main` (2026-12-16).
 3. Partes 2 a 5 (abaixo).
 
 ## Funções do Organizze que o Actua não tem (para as Partes 2 a 5)
