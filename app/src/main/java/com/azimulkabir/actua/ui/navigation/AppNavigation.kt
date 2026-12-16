@@ -3235,7 +3235,7 @@ fun AppNavigation(
                     projection = rememberHomeProjection(
                         budgetData, accounts, schedules, transactions,
                         favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
-                        reportSnapshot, homeToday, homeMonthStart, budgetDisplay, hideIncomeGroupInBudget,
+                        reportSnapshot, homeToday, homeMonthStart, budgetDisplay, hideIncomeGroupInBudget, creditCards,
                     ),
                     budgetDisplay = budgetDisplay,
                     showAccountTypeLabels = showAccountTypeLabels,
@@ -4203,9 +4203,10 @@ private fun rememberHomeProjection(
     monthStart: MonthStartRule,
     budgetDisplay: BudgetDisplayOptions,
     hideIncomeGroup: Boolean,
+    creditCards: List<CreditCardStatus>,
 ): HomeDashboardProjection = remember(
     budgetData, accounts, schedules, transactions, favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
-    reportSnapshot, today, monthStart, budgetDisplay.showHidden, budgetDisplay.hideFullySpent, hideIncomeGroup,
+    reportSnapshot, today, monthStart, budgetDisplay.showHidden, budgetDisplay.hideFullySpent, hideIncomeGroup, creditCards,
 ) {
     HomeDashboardProjection.from(
         budgetOverview = budgetData.overview,
@@ -4223,6 +4224,7 @@ private fun rememberHomeProjection(
         showHiddenCategories = budgetDisplay.showHidden,
         hideFullySpentCategories = budgetDisplay.hideFullySpent,
         hideIncomeGroup = hideIncomeGroup,
+        creditCards = creditCards,
     )
 }
 

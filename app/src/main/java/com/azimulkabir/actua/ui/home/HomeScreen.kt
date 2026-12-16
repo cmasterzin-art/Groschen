@@ -170,6 +170,7 @@ fun HomeScreen(
             DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale),
         )
     }
+    val groschen = projection.groschen ?: EMPTY_GROSCHEN_FIGURES
     val listState = rememberLazyListState()
     RootRequestEffect(returnToRootRequest) { listState.animateScrollToItem(0) }
     LazyColumn(
@@ -228,9 +229,15 @@ fun HomeScreen(
                         projection.favoriteReports, onReportClick, onReportsClick)
                     HomeSection.RECENT_ACTIVITY -> RecentActivitySection(
                         projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
-                    // Drawn from Part 1, task 8 on; until then they render nothing.
-                    HomeSection.OVERALL_BALANCE, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.ACCOUNTS,
-                    HomeSection.CARDS, HomeSection.SPENDING_LIMITS -> Unit
+                    HomeSection.OVERALL_BALANCE -> OverallBalanceSection(
+                        groschen.overallBalanceCents, hideDecimalPlaces, onAccountsClick)
+                    HomeSection.MONTH_INCOME_EXPENSES -> MonthIncomeExpensesSection(
+                        groschen.monthIncomeCents, groschen.monthExpenseCents, hideDecimalPlaces, onTransactionsClick)
+                    HomeSection.ACCOUNTS -> AccountsSection(
+                        groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
+                    HomeSection.CARDS -> CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
+                    HomeSection.SPENDING_LIMITS -> SpendingLimitsSection(
+                        groschen.limits, hideDecimalPlaces, onBudgetClick, onCategoryClick)
                 }
                 }
             }
@@ -379,7 +386,7 @@ private fun FavoriteAccountsSection(accounts: List<Account>, hideDecimals: Boole
 }
 
 @Composable
-private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Boolean, showTypeLabel: Boolean, isCreditCard: Boolean, rowHeight: Dp, onClick: () -> Unit) {
+internal fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Boolean, showTypeLabel: Boolean, isCreditCard: Boolean, rowHeight: Dp, onClick: () -> Unit) {
     val nameStyle = MaterialTheme.typography.bodyLarge
     val icon = resolveAccountIcon(showTypeIcon, LocalAccountEmojis.current[account.id], account.type, isCreditCard = isCreditCard)
     DashboardRow(onClick, Modifier.height(rowHeight)) {
@@ -408,7 +415,7 @@ private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Bo
  * simply wraps its rows and doesn't scroll.
  */
 @Composable
-private fun FiveRowScroller(count: Int, tag: String, rowHeightSp: Int = ROW_HEIGHT_SP, row: @Composable (Int, Dp) -> Unit) {
+internal fun FiveRowScroller(count: Int, tag: String, rowHeightSp: Int = ROW_HEIGHT_SP, row: @Composable (Int, Dp) -> Unit) {
     val scroll = rememberScrollState()
     // Who owns a drag over the card, the card or the page, is decided once per gesture.
     val owner = remember(scroll) { ScrollOwnerConnection({ scroll.canScrollBackward }, { scroll.canScrollForward }) }
@@ -523,7 +530,7 @@ internal fun homeMonthActivity(transactions: List<Transaction>) =
     AccountMonthlySummaryCalculator.calculate(transactions)
 
 @Composable
-private fun MonthMetric(label: String, amount: Long, hideDecimals: Boolean, color: Color,
+internal fun MonthMetric(label: String, amount: Long, hideDecimals: Boolean, color: Color,
     modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelMedium,
@@ -534,7 +541,7 @@ private fun MonthMetric(label: String, amount: Long, hideDecimals: Boolean, colo
 }
 
 @Composable
-private fun MonthBar(label: String, fraction: Float, color: Color) {
+internal fun MonthBar(label: String, fraction: Float, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(58.dp))
         LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) },
@@ -739,7 +746,7 @@ private val LocalSectionCollapse = compositionLocalOf { SectionCollapse(null, fa
  * is one tap target with the cards' corner radius that collapses or expands the section.
  */
 @Composable
-private fun DashboardSectionHeader(title: String) {
+internal fun DashboardSectionHeader(title: String) {
     val collapse = LocalSectionCollapse.current
     val toggle = collapse.section?.let { section -> { collapse.onToggle(section) } }
     val label = stringResource(if (collapse.collapsed) R.string.home_expand_section else R.string.home_collapse_section, title)
@@ -759,7 +766,7 @@ private fun DashboardSectionHeader(title: String) {
 
 /** A section's body: it grows and shrinks with a fade as the section is expanded or collapsed. */
 @Composable
-private fun CollapsibleBody(content: @Composable ColumnScope.() -> Unit) {
+internal fun CollapsibleBody(content: @Composable ColumnScope.() -> Unit) {
     AnimatedVisibility(
         visible = !LocalSectionCollapse.current.collapsed,
         enter = expandVertically(tween(250)) + fadeIn(tween(250)),
@@ -769,20 +776,20 @@ private fun CollapsibleBody(content: @Composable ColumnScope.() -> Unit) {
 
 /** The shared form-card surface, inset to the screen gutter. */
 @Composable
-private fun DashboardSurface(content: @Composable ColumnScope.() -> Unit) {
+internal fun DashboardSurface(content: @Composable ColumnScope.() -> Unit) {
     ActuaSectionCard(content = content)
 }
 
 /** A tappable list row inside a [DashboardSurface], at the compact row height. */
 @Composable
-private fun DashboardRow(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+internal fun DashboardRow(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = Sizes.compactRowMinHeight).then(modifier).clickable(onClick = onClick)
         .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically, content = content)
 }
 
 @Composable
-private fun DashboardEmptyCard(label: String, onClick: () -> Unit) {
+internal fun DashboardEmptyCard(label: String, onClick: () -> Unit) {
     DashboardSurface {
         DashboardRow(onClick) {
             Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -805,7 +812,7 @@ private fun DashboardFooter(label: String, icon: ImageVector, onClick: () -> Uni
 }
 
 @Composable
-private fun DashboardDivider() {
+internal fun DashboardDivider() {
     ActuaCardDivider(inset = Spacing.lg)
 }
 
@@ -863,3 +870,5 @@ private fun scheduleLabel(item: ScheduleListItem): String {
     } ?: stringResource(R.string.home_scheduled)
     return listOfNotNull(due, item.accountName?.takeIf { it.isNotBlank() }).joinToString(" · ")
 }
+
+private val EMPTY_GROSCHEN_FIGURES = GroschenHomeFigures(0L, emptyList(), 0L, 0L, emptyList(), emptyList())

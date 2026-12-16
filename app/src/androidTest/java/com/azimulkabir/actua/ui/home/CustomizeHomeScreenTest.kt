@@ -109,4 +109,15 @@ class CustomizeHomeScreenTest {
         assertEquals(HomeLayout.default(tracking = false), latest)
         assertFalse(HomeSection.REPORTS in requireNotNull(latest).hidden)
     }
+
+    @Test fun tracking_lists_groschen_sections_and_not_ready_to_budget() {
+        compose.setContent {
+            MaterialTheme {
+                CustomizeHomeScreen(layout = HomeLayout.default(tracking = true), onBack = {}, onLayoutChange = {}, tracking = true)
+            }
+        }
+        compose.onNodeWithText(sectionTitle(HomeSection.READY_TO_BUDGET)).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.home_required)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.OVERALL_BALANCE))).assertExists()
+    }
 }

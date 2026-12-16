@@ -7,6 +7,8 @@ import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
+import com.azimulkabir.actua.model.CreditCardConfig
+import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.ReportDashboardPage
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
@@ -262,4 +264,37 @@ class HomeDashboardProjectionTest {
         amount = 0, cleared = true, amountCents = amountCents, type = type,
         categoryIsIncome = categoryIsIncome,
     )
+
+    @Test fun carries_groschen_figures_for_the_current_month() {
+        val checking = Account(name = "Checking", balance = 0, type = "checking", balanceCents = 80_000, id = "checking")
+        val card = Account(name = "Card", balance = 0, type = "credit", balanceCents = -12_000, id = "card")
+        val status = CreditCardStatus(
+            accountId = "card", accountName = "Card", balanceCents = -12_000, config = CreditCardConfig(statementDay = 5),
+            cycleSpendCents = 0, availableCreditCents = null, closed = false,
+        )
+        val salary = Transaction(id = "s", date = "2026-09-05", payee = "", category = "Salary", account = "Checking", amount = 0,
+            cleared = true, amountCents = 300_000, categoryIsIncome = true, accountId = "checking")
+        val groceries = Transaction(id = "g", date = "2026-09-07", payee = "", category = "Food", account = "Card", amount = 0,
+            cleared = true, amountCents = -4_500, categoryIsIncome = false, accountId = "card")
+        val projection = HomeDashboardProjection.from(
+            budgetOverview = BudgetOverview(null, 0, 0, 0),
+            budgetGroups = emptyList(),
+            accounts = listOf(checking, card),
+            reportDashboards = emptyList(),
+            schedules = emptyList(),
+            transactions = listOf(salary, groceries),
+            favoriteCategoryIds = emptySet(),
+            favoriteAccountIds = emptySet(),
+            favoriteReportIds = emptySet(),
+            month = "2026-09",
+            today = LocalDate.of(2026, 9, 20),
+            creditCards = listOf(status),
+        )
+        val figures = projection.groschen!!
+        assertEquals(80_000L, figures.overallBalanceCents)
+        assertEquals(listOf("checking"), figures.accounts.map { it.id })
+        assertEquals(300_000L, figures.monthIncomeCents)
+        assertEquals(4_500L, figures.monthExpenseCents)
+        assertEquals(listOf("card"), figures.cards.map { it.accountId })
+    }
 }

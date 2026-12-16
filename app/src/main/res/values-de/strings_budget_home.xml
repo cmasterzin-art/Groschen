@@ -321,6 +321,15 @@
     <string name="home_accounts">Konten</string>
     <string name="home_cards">Karten</string>
     <string name="home_spending_limits">Ausgabenlimits</string>
+    <string name="home_overall_balance_caption">Offene Konten, ohne Kreditkarten</string>
+    <string name="home_expenses">Ausgaben</string>
+    <string name="home_no_accounts">Noch keine offenen Konten</string>
+    <string name="home_no_cards">Noch keine Kreditkarten</string>
+    <string name="home_card_due">Fällig am %1$s</string>
+    <string name="home_card_no_due">Kein Fälligkeitsdatum</string>
+    <string name="home_no_limits">Noch keine Ausgabenlimits</string>
+    <string name="home_limit_spent_of">%1$s von %2$s</string>
+    <string name="home_limit_over">%1$s über dem Limit</string>
     <string name="home_no_budget_month">Kein Budgetmonat ausgewählt</string>
     <string name="home_no_favorite_categories">Noch keine Lieblingskategorien</string>
     <string name="home_no_favorite_accounts">Noch keine Lieblingskonten</string>

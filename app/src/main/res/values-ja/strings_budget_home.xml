@@ -313,6 +313,15 @@
     <string name="home_accounts">口座</string>
     <string name="home_cards">カード</string>
     <string name="home_spending_limits">支出の上限</string>
+    <string name="home_overall_balance_caption">開いている口座（クレジットカードを除く）</string>
+    <string name="home_expenses">支出</string>
+    <string name="home_no_accounts">開いている口座はまだありません</string>
+    <string name="home_no_cards">クレジットカードはまだありません</string>
+    <string name="home_card_due">支払期日 %1$s</string>
+    <string name="home_card_no_due">期日なし</string>
+    <string name="home_no_limits">支出の上限はまだありません</string>
+    <string name="home_limit_spent_of">%2$s 中 %1$s</string>
+    <string name="home_limit_over">上限を %1$s 超過</string>
     <string name="home_no_budget_month">予算の月が選択されていません</string>
     <string name="home_no_favorite_categories">お気に入りカテゴリはまだありません</string>
     <string name="home_no_favorite_accounts">お気に入り口座はまだありません</string>

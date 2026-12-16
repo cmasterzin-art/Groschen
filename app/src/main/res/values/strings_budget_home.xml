@@ -324,6 +324,15 @@
     <string name="home_accounts">Accounts</string>
     <string name="home_cards">Cards</string>
     <string name="home_spending_limits">Spending limits</string>
+    <string name="home_overall_balance_caption">Open accounts, without credit cards</string>
+    <string name="home_expenses">Expenses</string>
+    <string name="home_no_accounts">No open accounts yet</string>
+    <string name="home_no_cards">No credit cards yet</string>
+    <string name="home_card_due">Due %1$s</string>
+    <string name="home_card_no_due">No due date</string>
+    <string name="home_no_limits">No spending limits yet</string>
+    <string name="home_limit_spent_of">%1$s of %2$s</string>
+    <string name="home_limit_over">%1$s over the limit</string>
     <string name="home_no_budget_month">No budget month selected</string>
     <string name="home_no_favorite_categories">No favorite categories yet</string>
     <string name="home_no_favorite_accounts">No favorite accounts yet</string>

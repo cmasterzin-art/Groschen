@@ -10,6 +10,7 @@ import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
+import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.ReportDashboardPage
 import com.azimulkabir.actua.model.Transaction
 import java.time.LocalDate
@@ -37,6 +38,8 @@ data class HomeDashboardProjection(
     val topSpending: TopSpending = TopSpending(emptyList(), 0L),
     /** Cumulative spending through the summary period against the one before; see [spendingPace]. */
     val spendingPace: SpendingPace? = null,
+    /** Groschen's overall balance, month totals, accounts, cards and limits; null only in [empty]. */
+    val groschen: GroschenHomeFigures? = null,
 ) {
     companion object {
         fun empty(): HomeDashboardProjection = HomeDashboardProjection(
@@ -65,6 +68,7 @@ data class HomeDashboardProjection(
             showHiddenCategories: Boolean = false,
             hideFullySpentCategories: Boolean = false,
             hideIncomeGroup: Boolean = false,
+            creditCards: List<CreditCardStatus> = emptyList(),
         ): HomeDashboardProjection {
             val budgetMonth = YearMonth.parse(month)
             val monthDigits = month.replace("-", "")
@@ -100,6 +104,7 @@ data class HomeDashboardProjection(
                 topSpending = topSpending(visibleGroups, showHiddenCategories),
                 spendingPace = (period?.let { it to it.shiftedByMonths(monthStart, -1) } ?: calendarPeriods(budgetMonth))
                     .let { (current, previous) -> spendingPace(transactions, current, previous, today) },
+                groschen = GroschenHomeFigures.from(accounts, transactions, creditCards, budgetGroups, today),
             )
         }
 

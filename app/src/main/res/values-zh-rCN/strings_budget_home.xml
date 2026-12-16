@@ -313,6 +313,15 @@
     <string name="home_accounts">账户</string>
     <string name="home_cards">卡</string>
     <string name="home_spending_limits">支出限额</string>
+    <string name="home_overall_balance_caption">未关闭的账户，不含信用卡</string>
+    <string name="home_expenses">支出</string>
+    <string name="home_no_accounts">还没有未关闭的账户</string>
+    <string name="home_no_cards">还没有信用卡</string>
+    <string name="home_card_due">%1$s 到期</string>
+    <string name="home_card_no_due">无到期日</string>
+    <string name="home_no_limits">还没有支出限额</string>
+    <string name="home_limit_spent_of">%1$s / %2$s</string>
+    <string name="home_limit_over">超出限额 %1$s</string>
     <string name="home_no_budget_month">未选择预算月份</string>
     <string name="home_no_favorite_categories">还没有收藏的类别</string>
     <string name="home_no_favorite_accounts">还没有收藏的账户</string>

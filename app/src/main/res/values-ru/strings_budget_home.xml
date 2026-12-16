@@ -337,6 +337,15 @@
     <string name="home_accounts">Счета</string>
     <string name="home_cards">Карты</string>
     <string name="home_spending_limits">Лимиты расходов</string>
+    <string name="home_overall_balance_caption">Открытые счета, без кредитных карт</string>
+    <string name="home_expenses">Расходы</string>
+    <string name="home_no_accounts">Открытых счетов пока нет</string>
+    <string name="home_no_cards">Кредитных карт пока нет</string>
+    <string name="home_card_due">Срок %1$s</string>
+    <string name="home_card_no_due">Без срока</string>
+    <string name="home_no_limits">Лимитов расходов пока нет</string>
+    <string name="home_limit_spent_of">%1$s из %2$s</string>
+    <string name="home_limit_over">%1$s сверх лимита</string>
     <string name="home_no_budget_month">Месяц бюджета не выбран</string>
     <string name="home_no_favorite_categories">Пока нет избранных категорий</string>
     <string name="home_no_favorite_accounts">Пока нет избранных счетов</string>
