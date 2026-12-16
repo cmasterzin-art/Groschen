@@ -38,6 +38,7 @@ import com.azimulkabir.actua.data.bank.pluggy.DevicePluggySource
 import com.azimulkabir.actua.data.bank.pluggy.PluggyApiClient
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialStore
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialsRejected
+import com.azimulkabir.actua.data.bank.pluggy.PluggyDailySync
 import com.azimulkabir.actua.data.bank.pluggy.PluggyItemIds
 import com.azimulkabir.actua.data.bank.pluggy.PluggyRouting
 import com.azimulkabir.actua.data.network.ActualServerClient
@@ -1225,6 +1226,7 @@ class ActuaRepository(context: Context) {
     /** Forgets the Pluggy credentials saved on this device. */
     fun removeDevicePluggyCredentials() {
         PluggyCredentialStore(appContext).clear()
+        PluggyDailySync.cancel(appContext)
     }
 
     /** `simpleFin` or `goCardless` — whether the server has that provider's credentials configured. */
@@ -1259,6 +1261,7 @@ class ActuaRepository(context: Context) {
     fun setPluggyAiCredentials(clientId: String, clientSecret: String, itemIds: String, perBudget: Boolean = false) {
         if (pluggyOnDevice()) {
             PluggyCredentialStore(appContext).save(clientId, clientSecret, PluggyItemIds.parse(itemIds))
+            PluggyDailySync.schedule(appContext)
             return
         }
         val (server, serverUrl, token) = bankSyncClient()
