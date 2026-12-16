@@ -437,4 +437,16 @@
     <string name="home_pace_same">与上月同期持平</string>
     <string name="home_pace_chart_description">目前支出：%1$s。上月同日：%2$s。</string>
     <string name="home_view_all_categories">查看所有类别</string>
+    <string name="account_first_title">首个账户</string>
+    <string name="account_add">添加账户</string>
+    <string name="account_manual">手动创建账户</string>
+    <string name="account_manual_hint">离线记录余额和交易。</string>
+    <string name="account_connect_pluggy">通过 Meu Pluggy 连接</string>
+    <string name="account_pluggy_hint">联网导入巴西银行交易。</string>
+    <string name="account_starting_balance">初始余额</string>
+    <string name="account_kind">账户类型</string>
+    <string name="account_kind_other">其他</string>
+    <string name="account_on_budget">预算内</string>
+    <string name="account_closed_list">已关闭账户</string>
+    <string name="home_month_result">月度结余</string>
 </resources>

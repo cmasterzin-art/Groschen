@@ -297,4 +297,21 @@ class HomeDashboardProjectionTest {
         assertEquals(4_500L, figures.monthExpenseCents)
         assertEquals(listOf("card"), figures.cards.map { it.accountId })
     }
+
+    @Test fun trackingFiguresFollowTheSelectedMonthAcrossYearBoundaries() {
+        val deposit = Transaction("s", "20251231", "Salary", "Income", "Bank", 0, true,
+            amountCents = 1099L, categoryIsIncome = true)
+        val purchase = deposit.copy(id = "p", date = "2025-12-10", amountCents = -123L, categoryIsIncome = false)
+        val projection = HomeDashboardProjection.from(
+            budgetOverview = BudgetOverview(null, 0, 0, 0),
+            budgetGroups = emptyList(), accounts = emptyList(), reportDashboards = emptyList(), schedules = emptyList(),
+            transactions = listOf(deposit, purchase, deposit.copy(id = "jan", date = "20260101")),
+            favoriteCategoryIds = emptySet(), favoriteAccountIds = emptySet(), favoriteReportIds = emptySet(),
+            month = "2025-12", today = LocalDate.of(2026, 1, 1),
+        )
+        assertTrue(projection.isOffCurrentMonth)
+        val result = requireNotNull(projection.groschen)
+        assertEquals(1099L, result.monthIncomeCents)
+        assertEquals(123L, result.monthExpenseCents)
+    }
 }

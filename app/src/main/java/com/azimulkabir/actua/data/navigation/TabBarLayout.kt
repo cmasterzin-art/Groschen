@@ -36,6 +36,15 @@ data class TabBarLayout(val order: List<TabItem>, val hidden: Set<TabItem>) {
     val visibleTabs: List<TabItem> get() = order.filterNot { it in hidden }
 
     companion object {
+        /** New local budgets start on Home. Reports remain available from Manage. */
+        fun localStart(): TabBarLayout = TabBarLayout(
+            order = listOf(
+                TabItem.HOME, TabItem.ACCOUNTS, TabItem.ADD, TabItem.BUDGET,
+                TabItem.REPORTS, TabItem.TRANSACTIONS, TabItem.BILLS, TabItem.MANAGE,
+            ),
+            hidden = setOf(TabItem.REPORTS, TabItem.TRANSACTIONS, TabItem.BILLS),
+        )
+
         /**
          * Today's fixed bottom bar — Budget, Accounts, Add, Reports, Manage — with Home,
          * Transactions and Bills present but hidden. Every [TabItem] must appear in [order] (this is what

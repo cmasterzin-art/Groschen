@@ -3,6 +3,10 @@ package com.azimulkabir.actua.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import com.azimulkabir.actua.ui.accounts.FirstAccountCard
+import com.azimulkabir.actua.ui.components.NewAccountDialog
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
@@ -108,6 +112,7 @@ internal fun NavigationAccountsScreen(
     val accountGroups = state.snapshot.accountGroups
     val accountsForReorder = state.snapshot.accounts
     AccountsScreen(
+        localBudget = repository.activeMetadata?.isUserLocalOnly == true,
         reorderRevision = state.revision,
         savingOrder = state.saving,
         modifier = contentModifier,
@@ -176,4 +181,19 @@ internal fun NavigationAccountsScreen(
         monthStart = monthStart,
         onSortAccounts = onSortAccounts,
     )
+}
+
+@Composable
+internal fun FirstLocalAccount(
+    onPluggy: () -> Unit,
+    onCreate: (String, Boolean, String, String, String?) -> Unit,
+) {
+    val creating = remember { mutableStateOf(false) }
+    FirstAccountCard(onManual = { creating.value = true }, onPluggy = onPluggy)
+    if (creating.value) {
+        NewAccountDialog(onDismiss = { creating.value = false }) { name, offBudget, balance, type, group ->
+            onCreate(name, offBudget, balance, type, group)
+            creating.value = false
+        }
+    }
 }

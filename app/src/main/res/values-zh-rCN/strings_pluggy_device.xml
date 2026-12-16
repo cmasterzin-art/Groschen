@@ -14,4 +14,6 @@
     <string name="pluggy_refused">Pluggy 拒绝了请求 (HTTP %1$d)。</string>
     <string name="pluggy_item_not_found">在 Meu Pluggy 中找不到 Item ID %1$s</string>
     <string name="pluggy_outdated">Pluggy 上次未能更新 %1$s</string>
+    <string name="pluggy_remove_warning">将从此设备移除所有预算的凭据并停止每日导入。已有交易将保留。</string>
+    <string name="pluggy_instructions">1. 在 Pluggy 创建应用。\n2. 在 Meu Pluggy 连接银行。\n3. 保存凭据及每个 Item ID，然后查找并关联账户。</string>
 </resources>

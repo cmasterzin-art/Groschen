@@ -450,4 +450,16 @@
     <string name="home_pace_same">Same as last month at this point</string>
     <string name="home_pace_chart_description">Spending so far: %1$s. Last month by the same day: %2$s.</string>
     <string name="home_view_all_categories">View all categories</string>
+    <string name="account_first_title">Your first account</string>
+    <string name="account_add">Add account</string>
+    <string name="account_manual">Create a manual account</string>
+    <string name="account_manual_hint">Enter your balance and record transactions offline.</string>
+    <string name="account_connect_pluggy">Connect with Meu Pluggy</string>
+    <string name="account_pluggy_hint">Import Brazilian bank transactions. Internet required.</string>
+    <string name="account_starting_balance">Starting balance</string>
+    <string name="account_kind">Account type</string>
+    <string name="account_kind_other">Other</string>
+    <string name="account_on_budget">On budget</string>
+    <string name="account_closed_list">Closed accounts</string>
+    <string name="home_month_result">Net this month</string>
 </resources>

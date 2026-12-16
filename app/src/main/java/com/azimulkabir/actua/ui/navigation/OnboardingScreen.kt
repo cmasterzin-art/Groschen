@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +13,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -20,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,28 +51,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The steps of first-launch onboarding, in the order a new user meets them. */
-internal enum class OnboardingStep { Welcome, GetStarted, Server, Restore }
+internal enum class OnboardingStep { GetStarted, Server, Restore }
 
 /**
- * Shown in place of the main screens while no budget is open: an introduction, a choice between
- * the ways Actua can run: connect to an Actual Budget server, keep a standalone budget on this device,
- * restore or import a backup, or try the demo. Connecting continues into the server sign-in and the
- * server's budget list.
+ * Start locally, connect to an Actual Budget server, restore a backup or try the demo.
  */
 @Composable
 internal fun OnboardingScreen(
     onBeforeBudgetReplacement: () -> Unit,
     onBudgetInstalled: () -> Unit,
+    onLocalCreated: () -> Unit,
+    onManage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var step by rememberSaveable { mutableStateOf(OnboardingStep.Welcome) }
+    var step by rememberSaveable { mutableStateOf(OnboardingStep.GetStarted) }
     when (step) {
-        OnboardingStep.Welcome -> OnboardingWelcome(
-            onContinue = { step = OnboardingStep.GetStarted },
-            modifier = modifier,
-        )
         OnboardingStep.GetStarted -> OnboardingGetStarted(
             onConnect = { step = OnboardingStep.Server },
+            onLocalCreated = onLocalCreated,
+            onManage = onManage,
             onRestore = { step = OnboardingStep.Restore },
             onBeforeBudgetReplacement = onBeforeBudgetReplacement,
             onBudgetInstalled = onBudgetInstalled,
@@ -101,39 +103,13 @@ internal fun OnboardingScreen(
 }
 
 @Composable
-private fun OnboardingWelcome(onContinue: () -> Unit, modifier: Modifier = Modifier) {
-    OnboardingPage(modifier) {
-        Icon(
-            Icons.Outlined.AccountBalanceWallet,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(72.dp),
-        )
-        Text(
-            stringResource(R.string.onboarding_welcome_title),
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.onboarding_welcome_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Button(
-            onClick = onContinue,
-            shape = actuaButtonShape(),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) { Text(stringResource(R.string.onboarding_continue)) }
-    }
-}
-
-@Composable
 private fun OnboardingGetStarted(
     onConnect: () -> Unit,
     onRestore: () -> Unit,
     onBeforeBudgetReplacement: () -> Unit,
     onBudgetInstalled: () -> Unit,
+    onLocalCreated: () -> Unit,
+    onManage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -160,48 +136,59 @@ private fun OnboardingGetStarted(
 
     OnboardingPage(modifier) {
         Text(
-            stringResource(R.string.onboarding_get_started_title),
+            stringResource(R.string.onboarding_welcome_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.onboarding_get_started_subtitle),
+            stringResource(R.string.onboarding_welcome_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         OnboardingChoice(
-            title = stringResource(R.string.onboarding_connect_server),
-            description = stringResource(R.string.onboarding_connect_server_note),
-            onClick = onConnect,
-            enabled = !openingDemo,
+            icon = Icons.Outlined.AccountBalanceWallet,
             primary = true,
-        )
-        OnboardingChoice(
             title = stringResource(R.string.onboarding_standalone),
             description = stringResource(R.string.onboarding_standalone_note),
             onClick = { creatingStandalone = true },
             enabled = !openingDemo,
         )
         OnboardingChoice(
+            title = stringResource(R.string.onboarding_connect_server),
+            description = stringResource(R.string.onboarding_connect_server_note),
+            onClick = onConnect,
+            enabled = !openingDemo,
+            icon = Icons.Outlined.CloudSync,
+        )
+        OnboardingChoice(
             title = stringResource(R.string.onboarding_restore_backup),
             description = stringResource(R.string.onboarding_restore_backup_note),
+            icon = Icons.Outlined.Restore,
             onClick = onRestore,
             enabled = !openingDemo,
         )
         OnboardingChoice(
             title = stringResource(R.string.onboarding_try_demo),
             description = stringResource(R.string.onboarding_demo_note),
+            icon = Icons.Outlined.Explore,
             onClick = ::openDemo,
             enabled = !openingDemo,
             busy = openingDemo,
         )
         demoError?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
+        TextButton(onClick = onManage, enabled = !openingDemo) {
+            Text(stringResource(R.string.navigation_manage))
+        }
     }
     if (creatingStandalone) {
         CreateLocalBudgetDialog(
             onDismiss = { creatingStandalone = false },
-            onCreated = { creatingStandalone = false; onBudgetInstalled() },
+            onCreated = {
+                creatingStandalone = false
+                onLocalCreated()
+                onBudgetInstalled()
+            },
         )
     }
 }
@@ -209,6 +196,7 @@ private fun OnboardingGetStarted(
 /** One way to start: a button with a one-line explanation of what it does underneath. */
 @Composable
 private fun OnboardingChoice(
+    icon: ImageVector,
     title: String,
     description: String,
     onClick: () -> Unit,
@@ -219,9 +207,10 @@ private fun OnboardingChoice(
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
         val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
             if (busy) CircularProgressIndicator(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
-            Text(title)
+            else Icon(icon, contentDescription = null, modifier = Modifier.padding(end = Spacing.sm).size(20.dp))
+            Text(title, textAlign = TextAlign.Center)
         }
-        val buttonModifier = Modifier.fillMaxWidth().height(52.dp)
+        val buttonModifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
         if (primary) {
             Button(onClick = onClick, enabled = enabled, shape = actuaButtonShape(), modifier = buttonModifier, content = content)
         } else {

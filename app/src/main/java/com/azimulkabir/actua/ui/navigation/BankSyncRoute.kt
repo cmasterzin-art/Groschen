@@ -1,5 +1,11 @@
 package com.azimulkabir.actua.ui.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.ui.components.ActuaScreenHeader
+import com.azimulkabir.actua.ui.theme.Spacing
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.azimulkabir.actua.R
@@ -21,6 +27,13 @@ internal fun BankSyncRoute(
     onSyncOnOpenChange: (Boolean) -> Unit,
     mutate: (label: Int, action: () -> Boolean) -> Unit,
 ) {
+    if (repository.activeMetadata?.isDemo == true) {
+        Column(modifier) {
+            ActuaScreenHeader(title = stringResource(R.string.fs_bank_sync_title), onBack = onBack)
+            Text(stringResource(R.string.onboarding_demo_note), Modifier.padding(Spacing.lg))
+        }
+        return
+    }
     val enableBankingFlow = actions.enableBankingFlow
     BankSyncScreen(
         modifier = modifier,
@@ -68,7 +81,8 @@ internal fun BankSyncRoute(
             mutate(R.string.navigation_saving_sync_setting) { repository.setBankSyncMappings(account.id, payment, deposit) }
         },
         canStorePerBudgetCredentials = repository.canStorePerBudgetCredentials(),
-        pluggyAiOnDevice = state.pluggyAiOnDevice.value,
+        localBudget = !repository.isServerBacked,
+        pluggyAiOnDevice = !repository.isServerBacked || state.pluggyAiOnDevice.value,
         onRemovePluggyAiFromDevice = actions.removePluggyAiFromDevice,
         onLinkExisting = { discovered, account, source -> actions.linkBankAccount(discovered, account, source) },
         onCreateAndLink = { discovered, name, offBudget, source -> actions.createAndLinkBankAccount(discovered, name, offBudget, source) },

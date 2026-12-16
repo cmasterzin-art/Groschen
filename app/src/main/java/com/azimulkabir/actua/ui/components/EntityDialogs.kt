@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
@@ -78,6 +80,19 @@ fun MoveCategoryDialog(
 
 val AccountTypeOptions = listOf("Checking", "Savings", "Credit", "Investment", "Mortgage", "Debt", "Other")
 
+/** An account type's display name; unknown tokens fall back to the capitalized token itself. */
+@Composable
+internal fun accountTypeLabel(type: String): String = when (type.lowercase()) {
+    "checking" -> stringResource(R.string.home_account_checking)
+    "savings" -> stringResource(R.string.home_account_savings)
+    "credit" -> stringResource(R.string.home_account_credit)
+    "investment" -> stringResource(R.string.home_account_investment)
+    "mortgage" -> stringResource(R.string.home_account_mortgage)
+    "debt" -> stringResource(R.string.home_account_debt)
+    "other" -> stringResource(R.string.account_kind_other)
+    else -> type.replaceFirstChar { it.uppercase() }
+}
+
 @Composable
 fun NewAccountDialog(
     accountGroups: List<ActualAccountGroup> = emptyList(),
@@ -88,41 +103,46 @@ fun NewAccountDialog(
     var offBudget by remember { mutableStateOf(false) }
     var type by remember { mutableStateOf(AccountTypeOptions.first()) }
     var selectedGroupId by remember { mutableStateOf<String?>(null) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Add account") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(balance, { balance = it.filter { char -> char.isDigit() || char in ".-" } },
-                label = { Text("Starting balance") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+    val normalized = normalizeStartingBalance(balance)
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.account_add)) }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.fs_account_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(balance, { balance = it },
+                label = { Text(stringResource(R.string.account_starting_balance)) },
+                isError = normalized == null,
+                supportingText = if (normalized == null) {
+                    { Text(stringResource(R.string.import_problem_invalid_amount)) }
+                } else null, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             ActuaFormCard {
                 ActuaMenuRow(
                     icon = Icons.Outlined.AccountBalanceWallet,
-                    label = "Type",
-                    value = type,
-                    choices = AccountTypeOptions.map { it to it },
+                    label = stringResource(R.string.account_kind),
+                    value = accountTypeLabel(type),
+                    choices = AccountTypeOptions.map { accountTypeLabel(it) to it },
                 ) { type = it }
                 if (accountGroups.isNotEmpty()) {
                     ActuaCardDivider()
-                    val groupChoices = listOf("None" to "") + accountGroups.map { it.name to it.id }
+                    val groupChoices = listOf(stringResource(R.string.common_none) to "") + accountGroups.map { it.name to it.id }
                     ActuaMenuRow(
                         icon = Icons.Outlined.Folder,
-                        label = "Group",
-                        value = accountGroups.firstOrNull { it.id == selectedGroupId }?.name ?: "None",
+                        label = stringResource(R.string.categories_group),
+                        value = accountGroups.firstOrNull { it.id == selectedGroupId }?.name ?: stringResource(R.string.common_none),
                         choices = groupChoices,
                     ) { selectedGroupId = it.ifEmpty { null } }
                 }
                 ActuaCardDivider()
                 ActuaFormRow(
                     icon = Icons.Outlined.VisibilityOff,
-                    label = "Off budget",
+                    label = stringResource(R.string.entity_off_budget),
                     value = null,
                     checked = offBudget,
                     onClick = { offBudget = !offBudget },
                 )
             }
         }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }, confirmButton = {
-        TextButton(enabled = name.trim().isNotEmpty(), onClick = { onSave(name.trim(), offBudget, balance, type, selectedGroupId) }) { Text("Add") }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }, confirmButton = {
+        TextButton(enabled = name.isNotBlank() && normalized != null, onClick = { onSave(name.trim(), offBudget, normalized ?: return@TextButton, type, selectedGroupId) }) { Text(stringResource(R.string.action_add)) }
     })
 }
 

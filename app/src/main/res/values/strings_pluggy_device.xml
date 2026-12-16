@@ -4,7 +4,7 @@
     <string name="pluggy_unknown_bank">the bank</string>
     <string name="pluggy_credentials_rejected">Pluggy rejected the Client ID or Client Secret.</string>
     <string name="bank_sync_needs_server">this account needs an Actual server to sync.</string>
-    <string name="pluggy_device_note">Saved only on this device. Create the connections in Meu Pluggy and paste the Item IDs.</string>
+    <string name="pluggy_device_note">Your credentials are encrypted on this device. Meu Pluggy offers a free personal plan. Sync requires internet.</string>
     <string name="pluggy_device_help">How to use Meu Pluggy</string>
     <string name="pluggy_device_remove">Remove from this device</string>
     <string name="pluggy_device_removed">Pluggy credentials removed from this device.</string>
@@ -14,4 +14,6 @@
     <string name="pluggy_refused">Pluggy refused the request (HTTP %1$d).</string>
     <string name="pluggy_item_not_found">Item ID %1$s was not found in Meu Pluggy</string>
     <string name="pluggy_outdated">Pluggy could not update %1$s on its last attempt</string>
+    <string name="pluggy_remove_warning">This removes the credentials from this device for all budgets and stops daily imports. Existing transactions stay in your budgets.</string>
+    <string name="pluggy_instructions">1. Create an app in the Pluggy dashboard.\n2. Connect your banks in Meu Pluggy.\n3. Save your credentials and each Item ID, then discover and link your accounts.</string>
 </resources>

@@ -331,6 +331,8 @@ class DisplayPreferences(context: Context) {
         return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
+    val hasSavedStartPage: Boolean get() = preferences.contains(START_PAGE)
+
     var startPage: String
         get() {
             val stored = preferences.getString(START_PAGE, "Budget") ?: "Budget"

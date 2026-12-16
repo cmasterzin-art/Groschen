@@ -8,6 +8,8 @@ import com.azimulkabir.actua.data.navigation.TabBarLayoutCodec
 class TabBarPreferences(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("tab_bar_preferences", Context.MODE_PRIVATE)
 
+    val hasSavedLayout: Boolean get() = preferences.contains(LAYOUT)
+
     fun layout(): TabBarLayout = TabBarLayoutCodec.decode(preferences.getString(LAYOUT, null))
 
     fun save(layout: TabBarLayout) {

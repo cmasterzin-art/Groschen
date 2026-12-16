@@ -3,9 +3,6 @@
 <resources>
     <string name="onboarding_welcome_title">欢迎使用 Groschen</string>
     <string name="onboarding_welcome_subtitle">Android 上的 Actual Budget。可使用服务器，也可将一切保存在此设备上。</string>
-    <string name="onboarding_continue">继续</string>
-    <string name="onboarding_get_started_title">开始使用</string>
-    <string name="onboarding_get_started_subtitle">选择你想如何使用 Groschen。</string>
     <string name="onboarding_connect_server">连接到我的服务器</string>
     <string name="onboarding_connect_server_note">与你自建的 Actual Budget 服务器同步。</string>
     <string name="onboarding_standalone">创建独立预算</string>

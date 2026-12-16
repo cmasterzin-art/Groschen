@@ -60,6 +60,7 @@ class BankSyncService(
     private val noServerMessage: String = "this account needs an Actual server to sync.",
     /** Translated messages for device-side Pluggy failures. */
     private val pluggyMessages: DevicePluggyMessages = DevicePluggyMessages(),
+    private val missingPluggyCredentials: String = "Save Pluggy credentials on this device first.",
 ) {
     fun sync(serverUrl: String?, token: String?, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult =
         BankSyncLock.withLock { syncLocked(serverUrl, token, accountId, onlyAccountIds) }
@@ -137,6 +138,7 @@ class BankSyncService(
                     runCatching { device.download(account.externalId, startDateFor(account.id)) }
                         .recoverCatching { throw devicePluggyFailure(it, pluggyMessages) }
                 } ?: runCatching {
+                    if (server == null) throw BankSyncFailure(missingPluggyCredentials, status = null)
                     withServer { client, url, key ->
                         client.downloadPluggyAiTransactions(url, key, account.externalId, startDateFor(account.id), cloudFileId)
                     }

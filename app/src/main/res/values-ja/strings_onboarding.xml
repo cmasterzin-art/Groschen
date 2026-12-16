@@ -3,9 +3,6 @@
 <resources>
     <string name="onboarding_welcome_title">Actuaへようこそ</string>
     <string name="onboarding_welcome_subtitle">AndroidでActual Budgetを。サーバーを使うことも、すべてをこのデバイスに保存することもできます。</string>
-    <string name="onboarding_continue">続ける</string>
-    <string name="onboarding_get_started_title">はじめる</string>
-    <string name="onboarding_get_started_subtitle">Actuaの使い方を選んでください。</string>
     <string name="onboarding_connect_server">自分のサーバーに接続</string>
     <string name="onboarding_connect_server_note">セルフホストのActual Budgetサーバーと同期します。</string>
     <string name="onboarding_standalone">スタンドアロン予算を始める</string>

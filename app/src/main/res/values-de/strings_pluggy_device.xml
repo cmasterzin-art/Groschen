@@ -14,4 +14,6 @@
     <string name="pluggy_refused">Pluggy hat die Anfrage abgelehnt (HTTP %1$d).</string>
     <string name="pluggy_item_not_found">Item-ID %1$s wurde in Meu Pluggy nicht gefunden</string>
     <string name="pluggy_outdated">Pluggy konnte %1$s beim letzten Versuch nicht aktualisieren</string>
+    <string name="pluggy_remove_warning">Die Zugangsdaten werden für alle Budgets auf diesem Gerät entfernt. Tägliche Importe stoppen. Buchungen bleiben erhalten.</string>
+    <string name="pluggy_instructions">1. Erstelle eine App bei Pluggy.\n2. Verbinde deine Banken in Meu Pluggy.\n3. Speichere Zugangsdaten und Item IDs. Suche und verknüpfe deine Konten.</string>
 </resources>

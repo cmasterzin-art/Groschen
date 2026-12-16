@@ -14,4 +14,6 @@
     <string name="pluggy_refused">Pluggy がリクエストを拒否しました (HTTP %1$d)。</string>
     <string name="pluggy_item_not_found">Meu Pluggy に Item ID %1$s が見つかりません</string>
     <string name="pluggy_outdated">Pluggy は前回 %1$s を更新できませんでした</string>
+    <string name="pluggy_remove_warning">全予算の認証情報をこの端末から削除し、毎日の取り込みを停止します。既存の取引は残ります。</string>
+    <string name="pluggy_instructions">1. Pluggy でアプリを作成します。\n2. Meu Pluggy で銀行を接続します。\n3. 認証情報と各 Item ID を保存し、口座を検索して連携します。</string>
 </resources>

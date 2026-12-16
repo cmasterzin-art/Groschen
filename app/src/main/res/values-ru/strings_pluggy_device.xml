@@ -14,4 +14,6 @@
     <string name="pluggy_refused">Pluggy отклонил запрос (HTTP %1$d).</string>
     <string name="pluggy_item_not_found">Item ID %1$s не найден в Meu Pluggy</string>
     <string name="pluggy_outdated">Pluggy не смог обновить %1$s при последней попытке</string>
+    <string name="pluggy_remove_warning">Данные доступа будут удалены с устройства для всех бюджетов. Ежедневный импорт остановится. Операции сохранятся.</string>
+    <string name="pluggy_instructions">1. Создайте приложение в Pluggy.\n2. Подключите банки в Meu Pluggy.\n3. Сохраните данные доступа и все Item ID, затем найдите и привяжите счета.</string>
 </resources>

@@ -3,9 +3,6 @@
 <resources>
     <string name="onboarding_welcome_title">Willkommen bei Groschen</string>
     <string name="onboarding_welcome_subtitle">Dein Actual Budget auf Android. Nutze einen Server oder behalte alles auf diesem Gerät.</string>
-    <string name="onboarding_continue">Weiter</string>
-    <string name="onboarding_get_started_title">Los geht’s</string>
-    <string name="onboarding_get_started_subtitle">Wähle, wie du Groschen nutzen möchtest.</string>
     <string name="onboarding_connect_server">Mit meinem Server verbinden</string>
     <string name="onboarding_connect_server_note">Synchronisiere mit deinem selbst gehosteten Actual-Budget-Server.</string>
     <string name="onboarding_standalone">Eigenständiges Budget starten</string>

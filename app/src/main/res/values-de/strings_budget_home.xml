@@ -450,4 +450,16 @@
     <string name="home_pace_same">Gleich viel wie im Vormonat zum selben Zeitpunkt</string>
     <string name="home_pace_chart_description">Bisherige Ausgaben: %1$s. Vormonat bis zum selben Tag: %2$s.</string>
     <string name="home_view_all_categories">Alle Kategorien anzeigen</string>
+    <string name="account_first_title">Dein erstes Konto</string>
+    <string name="account_add">Konto hinzufügen</string>
+    <string name="account_manual">Manuelles Konto erstellen</string>
+    <string name="account_manual_hint">Erfasse deinen Saldo und Buchungen offline.</string>
+    <string name="account_connect_pluggy">Mit Meu Pluggy verbinden</string>
+    <string name="account_pluggy_hint">Importiere Umsätze brasilianischer Banken über das Internet.</string>
+    <string name="account_starting_balance">Anfangssaldo</string>
+    <string name="account_kind">Kontotyp</string>
+    <string name="account_kind_other">Sonstiges</string>
+    <string name="account_on_budget">Im Budget</string>
+    <string name="account_closed_list">Geschlossene Konten</string>
+    <string name="home_month_result">Monatsergebnis</string>
 </resources>

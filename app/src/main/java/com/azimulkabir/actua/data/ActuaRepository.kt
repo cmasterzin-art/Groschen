@@ -1155,7 +1155,8 @@ class ActuaRepository(context: Context) {
 
     fun syncBanks(accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult {
         val database = actualDatabase ?: error("Open an Actual budget before syncing banks.")
-        // A local budget has no server: Pluggy then syncs straight from the device.
+        if (activeMetadata?.isDemo == true) return BankSyncResult(0, 0, problems = emptyList())
+        // Local budgets sync Pluggy directly, regardless of other saved server sessions.
         val client = serverBankSyncClientOrNull()
         val result = runCatching {
             BankSyncService(
@@ -1163,6 +1164,7 @@ class ActuaRepository(context: Context) {
                 cloudFileId = serverBudgetFileId(),
                 pluggy = if (pluggyOnDevice()) devicePluggySource() else null,
                 noServerMessage = appContext.getString(R.string.bank_sync_needs_server),
+                missingPluggyCredentials = appContext.getString(R.string.pluggy_device_not_saved),
                 pluggyMessages = DevicePluggyMessages(
                     rejected = appContext.getString(R.string.pluggy_credentials_rejected),
                     accountMissing = appContext.getString(R.string.pluggy_account_missing),
@@ -1195,6 +1197,7 @@ class ActuaRepository(context: Context) {
     private data class BankSyncClient(val server: ActualServerClient, val serverUrl: String, val token: String)
 
     private fun bankSyncClient(): BankSyncClient {
+        check(isServerBacked) { appContext.getString(R.string.bank_sync_needs_server) }
         val credentials = CredentialStore(appContext)
         val token = credentials.token() ?: error("Connect to your Actual server before configuring bank sync.")
         val serverUrl = credentials.serverUrl.takeIf(String::isNotBlank)
@@ -1205,8 +1208,9 @@ class ActuaRepository(context: Context) {
         return BankSyncClient(server, serverUrl, token)
     }
 
-    /** The connected Actual server, or null for a local budget with no server. */
+    /** A saved session for another budget must never route a local bank request to Actual. */
     private fun serverBankSyncClientOrNull(): BankSyncClient? {
+        if (!isServerBacked) return null
         val credentials = CredentialStore(appContext)
         if (credentials.serverUrl.isBlank() || credentials.token() == null) return null
         return bankSyncClient()
@@ -1218,6 +1222,7 @@ class ActuaRepository(context: Context) {
     /** Whether Pluggy goes straight from this device instead of through the Actual server. */
     fun pluggyOnDevice(): Boolean = PluggyRouting.useDevice(
         deviceConfigured = pluggyStoredOnDevice,
+        serverBackedBudget = isServerBacked,
         serverConnected = serverBankSyncClientOrNull() != null,
     )
 
@@ -1269,7 +1274,11 @@ class ActuaRepository(context: Context) {
      */
     fun setPluggyAiCredentials(clientId: String, clientSecret: String, itemIds: String, perBudget: Boolean = false) {
         if (pluggyOnDevice()) {
-            PluggyCredentialStore(appContext).save(clientId, clientSecret, PluggyItemIds.parse(itemIds))
+            val ids = PluggyItemIds.parse(itemIds)
+            require(clientId.isNotBlank() && clientSecret.isNotBlank() && ids.isNotEmpty()) {
+                appContext.getString(R.string.pluggy_device_not_saved)
+            }
+            PluggyCredentialStore(appContext).save(clientId, clientSecret, ids)
             PluggyDailySync.schedule(appContext)
             return
         }
@@ -1296,6 +1305,8 @@ class ActuaRepository(context: Context) {
                 source.accounts()
             } catch (rejected: PluggyCredentialsRejected) {
                 ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_credentials_rejected))
+            } catch (_: java.io.IOException) {
+                ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_unreachable))
             }
         }
         val (server, serverUrl, token) = bankSyncClient()

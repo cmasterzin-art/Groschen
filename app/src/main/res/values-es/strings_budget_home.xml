@@ -463,4 +463,16 @@
     <string name="home_pace_same">Igual que el mes pasado a esta altura</string>
     <string name="home_pace_chart_description">Gasto hasta ahora: %1$s. Mes pasado hasta el mismo día: %2$s.</string>
     <string name="home_view_all_categories">Ver todas las categorías</string>
+    <string name="account_first_title">Tu primera cuenta</string>
+    <string name="account_add">Añadir cuenta</string>
+    <string name="account_manual">Crear cuenta manual</string>
+    <string name="account_manual_hint">Introduce tu saldo y registra movimientos sin conexión.</string>
+    <string name="account_connect_pluggy">Conectar con Meu Pluggy</string>
+    <string name="account_pluggy_hint">Importa movimientos de bancos brasileños con internet.</string>
+    <string name="account_starting_balance">Saldo inicial</string>
+    <string name="account_kind">Tipo de cuenta</string>
+    <string name="account_kind_other">Otra</string>
+    <string name="account_on_budget">En el presupuesto</string>
+    <string name="account_closed_list">Cuentas cerradas</string>
+    <string name="home_month_result">Resultado del mes</string>
 </resources>

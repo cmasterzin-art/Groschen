@@ -427,9 +427,9 @@
     <string name="fs_provider_pluggyai" translatable="false">Pluggy.ai</string>
     <string name="fs_provider_akahu" translatable="false">Akahu</string>
     <string name="fs_pluggyai_note">Pluggy.ai (América Latina). Informe o ID e o segredo do cliente Pluggy e os IDs dos itens dos bancos conectados, separados por vírgulas. O servidor os guarda; o Groschen não guarda nada.</string>
-    <string name="fs_pluggyai_client_id">ID do cliente</string>
-    <string name="fs_pluggyai_client_secret">Segredo do cliente</string>
-    <string name="fs_pluggyai_item_ids">IDs dos itens (separados por vírgula)</string>
+    <string name="fs_pluggyai_client_id">Client ID</string>
+    <string name="fs_pluggyai_client_secret">Client Secret</string>
+    <string name="fs_pluggyai_item_ids">Item IDs separados por vírgulas</string>
     <string name="fs_akahu_note">Akahu (Nova Zelândia). Informe seu token de usuário e o token do app do Akahu em my.akahu.nz. O servidor os guarda; o Groschen não guarda nada.</string>
     <string name="fs_akahu_user_token">Token de usuário</string>
     <string name="fs_akahu_app_token">Token do app</string>

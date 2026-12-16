@@ -14,4 +14,6 @@
     <string name="pluggy_refused">Pluggy a refusé la requête (HTTP %1$d).</string>
     <string name="pluggy_item_not_found">Item ID %1$s introuvable dans Meu Pluggy</string>
     <string name="pluggy_outdated">Pluggy n’a pas pu mettre à jour %1$s lors de la dernière tentative</string>
+    <string name="pluggy_remove_warning">Les identifiants seront supprimés de cet appareil pour tous les budgets et les imports quotidiens cesseront. Les opérations sont conservées.</string>
+    <string name="pluggy_instructions">1. Créez une application dans Pluggy.\n2. Connectez vos banques dans Meu Pluggy.\n3. Enregistrez les identifiants et chaque Item ID, puis recherchez et liez vos comptes.</string>
 </resources>

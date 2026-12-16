@@ -476,4 +476,16 @@
     <string name="home_pace_same">Столько же, сколько в прошлом месяце к этому дню</string>
     <string name="home_pace_chart_description">Расходы на сегодня: %1$s. Прошлый месяц к тому же дню: %2$s.</string>
     <string name="home_view_all_categories">Все категории</string>
+    <string name="account_first_title">Ваш первый счёт</string>
+    <string name="account_add">Добавить счёт</string>
+    <string name="account_manual">Создать счёт вручную</string>
+    <string name="account_manual_hint">Вводите остаток и операции без интернета.</string>
+    <string name="account_connect_pluggy">Подключить через Meu Pluggy</string>
+    <string name="account_pluggy_hint">Импортируйте операции бразильских банков онлайн.</string>
+    <string name="account_starting_balance">Начальный остаток</string>
+    <string name="account_kind">Тип счёта</string>
+    <string name="account_kind_other">Другой</string>
+    <string name="account_on_budget">В бюджете</string>
+    <string name="account_closed_list">Закрытые счета</string>
+    <string name="home_month_result">Итог за месяц</string>
 </resources>

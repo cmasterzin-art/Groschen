@@ -437,4 +437,16 @@
     <string name="home_pace_same">先月の同時点と同じ</string>
     <string name="home_pace_chart_description">これまでの支出: %1$s。先月の同日まで: %2$s。</string>
     <string name="home_view_all_categories">すべてのカテゴリを表示</string>
+    <string name="account_first_title">最初の口座</string>
+    <string name="account_add">口座を追加</string>
+    <string name="account_manual">手動で口座を作成</string>
+    <string name="account_manual_hint">残高と取引をオフラインで入力します。</string>
+    <string name="account_connect_pluggy">Meu Pluggy で接続</string>
+    <string name="account_pluggy_hint">ブラジルの銀行の取引をオンラインで取り込みます。</string>
+    <string name="account_starting_balance">開始残高</string>
+    <string name="account_kind">口座の種類</string>
+    <string name="account_kind_other">その他</string>
+    <string name="account_on_budget">予算内</string>
+    <string name="account_closed_list">解約済み口座</string>
+    <string name="home_month_result">月間収支</string>
 </resources>

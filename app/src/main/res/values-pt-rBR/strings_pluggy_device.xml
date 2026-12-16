@@ -4,7 +4,7 @@
     <string name="pluggy_unknown_bank">o banco</string>
     <string name="pluggy_credentials_rejected">O Pluggy recusou o Client ID ou o Client Secret.</string>
     <string name="bank_sync_needs_server">esta conta precisa de um servidor Actual para sincronizar.</string>
-    <string name="pluggy_device_note">Guardado só neste aparelho. Crie as conexões no Meu Pluggy e cole os Item IDs.</string>
+    <string name="pluggy_device_note">As credenciais ficam criptografadas neste aparelho. O Meu Pluggy oferece um plano pessoal gratuito. A sincronização precisa de internet.</string>
     <string name="pluggy_device_help">Como usar o Meu Pluggy</string>
     <string name="pluggy_device_remove">Remover do aparelho</string>
     <string name="pluggy_device_removed">Credenciais do Pluggy removidas deste aparelho.</string>
@@ -14,4 +14,6 @@
     <string name="pluggy_refused">O Pluggy recusou o pedido (HTTP %1$d).</string>
     <string name="pluggy_item_not_found">Item ID %1$s não encontrado no Meu Pluggy</string>
     <string name="pluggy_outdated">O Pluggy não conseguiu atualizar %1$s na última tentativa</string>
+    <string name="pluggy_remove_warning">Isso remove as credenciais deste aparelho para todos os orçamentos e interrompe a importação diária. Os lançamentos já importados permanecem.</string>
+    <string name="pluggy_instructions">1. Crie um aplicativo no painel do Pluggy.\n2. Conecte seus bancos no Meu Pluggy.\n3. Salve as credenciais e o Item ID de cada conexão. Depois, toque em Descobrir contas e escolha quais vincular.</string>
 </resources>

@@ -214,6 +214,7 @@ import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.HolidayCodec
 import com.azimulkabir.actua.data.home.MonthStartRule
+import com.azimulkabir.actua.data.navigation.TabBarLayout
 import com.azimulkabir.actua.data.navigation.TabItem
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.data.schedules.SchedulePrefill
@@ -782,7 +783,7 @@ fun AppNavigation(
     var transactionsRefreshing by transactionNavigationState.transactionsRefreshing
     var accountsRefreshing by transactionNavigationState.accountsRefreshing
     var budgetRefreshing by remember { mutableStateOf(false) }
-    val bankSyncProviderState = rememberBankSyncProviderState()
+    val bankSyncProviderState = key(repository) { rememberBankSyncProviderState() }
     var syncBanksOnOpenEnabled by remember { mutableStateOf(BankSyncOnOpenPreferences(appContext).enabled) }
     var simpleFinConfigured by bankSyncProviderState.simpleFinConfigured
     var goCardlessConfigured by bankSyncProviderState.goCardlessConfigured
@@ -1827,8 +1828,9 @@ fun AppNavigation(
     }
     val tabBarBackdrop = rememberTabBarBackdrop()
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
+    val onboarding = detail == DetailDestination.Main && !repository.isUsingActualBudget && destination != MainDestination.Manage
     val regularTabBar = tabBarScroll.useRegularBar
-    val blurTabBar = !regularTabBar && tabBarScroll.blur && BackdropBlurSupported
+    val blurTabBar = !onboarding && !regularTabBar && tabBarScroll.blur && BackdropBlurSupported
     // Left and right are physical, so the position flips with the layout direction.
     val fabAtStart = tabBarScroll.buttonOnLeft == (LocalLayoutDirection.current == LayoutDirection.Ltr)
     Scaffold(
@@ -1876,7 +1878,7 @@ fun AppNavigation(
         },
         bottomBar = {
             AnimatedVisibility(
-                visible = tabBarScroll.visible && detail != DetailDestination.EditTransaction,
+                visible = !onboarding && tabBarScroll.visible && detail != DetailDestination.EditTransaction,
                 enter = slideInVertically { it } + expandVertically(),
                 // Opening the editor covers the screen, so the bar goes at once instead of sliding down behind it.
                 exit = if (detail == DetailDestination.EditTransaction) ExitTransition.None
@@ -2007,7 +2009,7 @@ fun AppNavigation(
         },
     ) { innerPadding ->
         CompositionLocalProvider(
-            LocalFloatingTabBar provides !regularTabBar,
+            LocalFloatingTabBar provides (!onboarding && !regularTabBar),
             LocalBudgetAddTransaction provides ::openAddTransactionFromBudgetRow,
             LocalScaffoldBottomInset provides innerPadding.calculateBottomPadding(),
             LocalCategoryEmojis provides if (budgetDisplay.showCategoryIcons) categoryEmojis else emptyMap(),
@@ -2018,7 +2020,7 @@ fun AppNavigation(
         Box(Modifier.fillMaxSize().then(if (blurTabBar) Modifier.recordsBackdrop(tabBarBackdrop, MaterialTheme.colorScheme.background) else Modifier)) {
         // Root list screens run behind the transparent area around the floating pill and clear it
         // with their own bottom padding; every other screen still ends above the bar.
-        val drawsBehindTabBar = !regularTabBar && (detail == DetailDestination.Main || detail in DetailsBehindTabBar)
+        val drawsBehindTabBar = !onboarding && !regularTabBar && (detail == DetailDestination.Main || detail in DetailsBehindTabBar)
         val contentModifier = when {
             drawsBehindTabBar -> Modifier.padding(top = innerPadding.calculateTopPadding())
             regularTabBar -> Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
@@ -3174,8 +3176,22 @@ fun AppNavigation(
                 scheduleReminderLeadDays = scheduleReminderLeadDays,
                 onScheduleReminderLeadDaysChange = { scheduleReminderLeadDays = it },
             )
-            DetailDestination.Main -> if (!repository.isUsingActualBudget && destination != MainDestination.Manage) {
+            DetailDestination.Main -> if (onboarding) {
                 OnboardingScreen(
+                    onManage = {
+                        selectedTab = MainDestination.Manage
+                        destination = MainDestination.Manage
+                    },
+                    onLocalCreated = {
+                        if (!tabBarPreferences.hasSavedLayout && !displayPreferences.hasSavedStartPage) {
+                            val layout = TabBarLayout.localStart()
+                            tabBarPreferences.save(layout)
+                            tabBarLayout = layout
+                            settingsStartPageChange(MainDestination.Home.label)
+                            destination = MainDestination.Home
+                            selectedTab = MainDestination.Home
+                        }
+                    },
                     onBeforeBudgetReplacement = {
                         if (!budgetReplacementInProgress) {
                             budgetReplacementInProgress = true
@@ -3192,6 +3208,18 @@ fun AppNavigation(
                 )
             } else when (shownDestination) {
                 MainDestination.Home -> HomeScreen(
+                    firstAccount = if (accounts.isEmpty() && repository.activeMetadata?.isUserLocalOnly == true) {
+                        {
+                            FirstLocalAccount(
+                                onPluggy = settingsBankSyncClick,
+                                onCreate = { name, offBudget, balance, type, group ->
+                                    mutate(R.string.navigation_creating_account) {
+                                        repository.createAccount(name, offBudget, balance, type, group)
+                                    }
+                                },
+                            )
+                        }
+                    } else null,
                     modifier = contentModifier,
                     creditCardAccountIds = rememberCreditCardAccountIds(creditCards),
                     projection = rememberHomeProjection(

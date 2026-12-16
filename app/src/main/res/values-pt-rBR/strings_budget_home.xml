@@ -463,4 +463,16 @@
     <string name="home_pace_same">Igual ao mês passado neste ponto</string>
     <string name="home_pace_chart_description">Gastos até agora: %1$s. Mês passado até o mesmo dia: %2$s.</string>
     <string name="home_view_all_categories">Ver todas as categorias</string>
+    <string name="account_first_title">Sua primeira conta</string>
+    <string name="account_add">Adicionar conta</string>
+    <string name="account_manual">Criar conta manual</string>
+    <string name="account_manual_hint">Informe o saldo e registre lançamentos offline.</string>
+    <string name="account_connect_pluggy">Conectar pelo Meu Pluggy</string>
+    <string name="account_pluggy_hint">Importe lançamentos de bancos brasileiros. Requer internet.</string>
+    <string name="account_starting_balance">Saldo inicial</string>
+    <string name="account_kind">Tipo de conta</string>
+    <string name="account_kind_other">Outra</string>
+    <string name="account_on_budget">No orçamento</string>
+    <string name="account_closed_list">Contas encerradas</string>
+    <string name="home_month_result">Resultado do mês</string>
 </resources>

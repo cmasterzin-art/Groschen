@@ -68,7 +68,15 @@ internal fun bankSyncNavigationActions(
     fun mutate(label: Int, onChanged: () -> Unit = {}, action: () -> Boolean) = onMutate(label, onChanged, action)
 
     fun loadBankSyncProviderStatus() {
+        if (repository.activeMetadata?.isDemo == true) return
         coroutineScope.launch {
+            pluggyAiConfigured = repository.withBackgroundOperation {
+                runCatching { repository.bankSyncProviderConfigured("pluggyai") }.getOrDefault(false)
+            }
+            pluggyAiOnDevice = repository.withBackgroundOperation {
+                runCatching { repository.pluggyOnDevice() }.getOrDefault(false)
+            }
+            if (!repository.isServerBacked) return@launch
             simpleFinConfigured = repository.withBackgroundOperation {
                 runCatching { repository.bankSyncProviderConfigured("simpleFin") }.getOrDefault(false)
             }
@@ -77,12 +85,6 @@ internal fun bankSyncNavigationActions(
             }
             enableBankingConfigured = repository.withBackgroundOperation {
                 runCatching { repository.bankSyncProviderConfigured("enableBanking") }.getOrDefault(false)
-            }
-            pluggyAiConfigured = repository.withBackgroundOperation {
-                runCatching { repository.bankSyncProviderConfigured("pluggyai") }.getOrDefault(false)
-            }
-            pluggyAiOnDevice = repository.withBackgroundOperation {
-                runCatching { repository.pluggyOnDevice() }.getOrDefault(false)
             }
             akahuConfigured = repository.withBackgroundOperation {
                 runCatching { repository.bankSyncProviderConfigured("akahu") }.getOrDefault(false)
@@ -135,6 +137,7 @@ internal fun bankSyncNavigationActions(
             suspendRunCatching { repository.withBackgroundOperation { repository.setPluggyAiCredentials(clientId, clientSecret, itemIds, perBudget) } }
                 .onSuccess {
                     loadBankSyncProviderStatus()
+                    pluggyAiDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
                     snackbarHostState.showSnackbar(pluggyAiSavedMessage)
                 }
                 .onFailure { errorMessage = it.message?.takeIf(String::isNotBlank) ?: pluggyAiSaveFailedMessage }

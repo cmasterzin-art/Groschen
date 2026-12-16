@@ -14,6 +14,16 @@ O objetivo é ter no celular as funções de um app de controle financeiro compl
 - Conexão com bancos brasileiros pelo Pluggy direto do celular, sem servidor (veja abaixo).
 - Orçamentos novos podem começar no modo de acompanhamento (receitas, despesas e limites por categoria), e a tela inicial ganha seções no estilo de um app de controle de gastos. Orçamentos existentes ou importados nunca mudam de tipo.
 
+## Começar sem servidor
+
+Toque em **Começar neste aparelho** e dê um nome ao orçamento. No primeiro uso, o Groschen abre o **Início** e oferece duas opções. Com **Criar conta manual**, você informa o saldo inicial e já pode registrar gastos sem internet. Com **Conectar pelo Meu Pluggy**, você importa lançamentos quando houver conexão. Dá para vincular uma conta manual ao banco depois.
+
+O saldo geral reúne as contas abertas, sem os cartões. O resultado do mês mostra receitas menos despesas no mês selecionado. Uma compra no cartão entra na data da compra. A transferência que paga a fatura não conta como outra despesa. Os relatórios ficam em **Gerenciar** na configuração inicial local. Quem já escolheu as abas ou a página inicial mantém sua configuração.
+
+Para proteger um orçamento local em caso de perda do aparelho, faça backups periódicos. A conexão bancária não é um backup do orçamento.
+
+Veja a [análise de usabilidade e o roteiro de validação](docs/EXPERIENCIA_LOCAL.md).
+
 ## Conectar seu banco (Pluggy, grátis)
 
 O Groschen baixa os lançamentos das suas contas e cartões direto da API do [Pluggy](https://pluggy.ai), pelo **Meu Pluggy** (uso pessoal, grátis, até 5 conexões). Não precisa de servidor Actual nem de computador ligado.
@@ -21,14 +31,14 @@ O Groschen baixa os lançamentos das suas contas e cartões direto da API do [Pl
 1. Crie uma conta grátis em [dashboard.pluggy.ai](https://dashboard.pluggy.ai).
 2. No painel, crie uma aplicação e copie o **Client ID** e o **Client Secret**.
 3. Conecte cada banco pelo conector **Meu Pluggy** (o [guia do Pluggy](https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-personal-use) mostra o caminho) e copie o **Item ID** de cada conexão.
-4. No Groschen: Contas → Adicionar conta → Configurar sincronização bancária → Pluggy.ai. Cole o Client ID, o Client Secret e os Item IDs (separados por vírgula) e salve.
+4. No orçamento local, escolha **Conectar pelo Meu Pluggy** no Início se for sua primeira conta ou em **Contas → +**. Cole o Client ID, o Client Secret e os Item IDs separados por vírgulas e salve.
 5. Toque em "Descobrir contas" e vincule cada conta do banco a uma conta do Groschen.
 
-Depois disso, os lançamentos chegam quando você sincroniza, ao abrir o app (se ligado) e uma vez por dia em segundo plano com internet.
+Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app também tenta sincronizar ao abrir (se ativado) e diariamente em segundo plano com internet.
 
-- O Client Secret fica só neste aparelho, criptografado pelo Android Keystore. Não vai para backups, logs nem para o Git. "Remover do aparelho" apaga as credenciais.
+- No modo local, o Groschen criptografa as credenciais com uma chave do Android Keystore e as envia diretamente ao Pluggy para autenticação. Elas ficam fora dos backups. **Remover do aparelho** apaga as credenciais compartilhadas pelos orçamentos deste dispositivo e cancela a importação diária. Os lançamentos importados permanecem.
 - Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
-- Se você também usa um servidor Actual com credenciais do Pluggy guardadas nele, ele continua funcionando como antes até você salvar credenciais no aparelho.
+- Orçamentos locais nunca usam uma sessão do Actual para conectar bancos. Em um orçamento sincronizado com o Actual, as credenciais do aparelho têm prioridade. Sem elas, o app pode usar as credenciais do servidor conectado.
 
 ## Funções herdadas do Actua
 

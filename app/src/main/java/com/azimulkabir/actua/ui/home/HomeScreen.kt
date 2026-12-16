@@ -121,6 +121,7 @@ import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.CategoryStatusDot
 import com.azimulkabir.actua.ui.components.categoryIconSlotWidth
 import com.azimulkabir.actua.ui.components.categoryStatusDotsShown
+import com.azimulkabir.actua.ui.components.accountTypeLabel
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
@@ -141,6 +142,7 @@ import com.azimulkabir.actua.ui.navigation.bottomContentInset
 fun HomeScreen(
     modifier: Modifier = Modifier,
     projection: HomeDashboardProjection = HomeDashboardProjection.empty(),
+    firstAccount: (@Composable () -> Unit)? = null,
     sections: List<HomeSection> = HomeSection.entries,
     collapsedSections: Set<HomeSection> = emptySet(),
     onToggleCollapsed: (HomeSection) -> Unit = {},
@@ -200,6 +202,7 @@ fun HomeScreen(
                 }
             }
         }
+        if (firstAccount != null) item(key = "first-account") { firstAccount() }
         sections.forEach { section ->
             item(key = section.name) {
                 CompositionLocalProvider(
@@ -824,18 +827,6 @@ private fun categoryProgressColor(category: BudgetCategory): Color =
 private fun categoryProgressLabel(category: BudgetCategory, percent: Int): String =
     if (category.usesGoalProgress) stringResource(R.string.home_goal_progress, percent)
     else stringResource(R.string.home_spending_progress, stringResource(category.progressState.labelRes), percent)
-
-/** An account type's display name; unknown tokens fall back to the capitalized token itself. */
-@Composable
-private fun accountTypeLabel(type: String): String = when (type) {
-    "checking" -> stringResource(R.string.home_account_checking)
-    "savings" -> stringResource(R.string.home_account_savings)
-    "credit" -> stringResource(R.string.home_account_credit)
-    "investment" -> stringResource(R.string.home_account_investment)
-    "mortgage" -> stringResource(R.string.home_account_mortgage)
-    "debt" -> stringResource(R.string.home_account_debt)
-    else -> type.replaceFirstChar { it.uppercase() }
-}
 
 /** The row's clearing state: a lock when reconciled, a check when cleared, an empty circle when not yet. */
 @Composable

@@ -141,8 +141,10 @@ lists what was ported, what was only checked by reading, and what is not ported.
   does. Each linked account's Bank Sync toggles (import pending, import notes, import
   transactions, update dates, reimport deleted) and its payment/deposit field mappings
   (`custom-sync-mappings-<id>`) can be changed from Manage → Bank Sync.
-- Groschen only: Pluggy.ai without a server. With no Actual server connected, or once Pluggy
-  credentials are saved on the device, the app calls `api.pluggy.ai` itself (`/auth`, `/items`,
+- Groschen only: local budgets always use device-side Pluggy, even with an Actual session saved
+  for another budget. The demo does not offer bank connections. For server-backed budgets the device
+  route takes precedence when credentials are saved on the device or there is no connected server.
+  In device mode the app calls `api.pluggy.ai` itself (`/auth`, `/items`,
   `/accounts`, `/v2/transactions`) and builds the same JSON `/pluggyai/accounts` and
   `/pluggyai/transactions` return, translated from Actual's `app-pluggyai.ts`; the rest of the
   pipeline (normalization, rules, matching, writers) is unchanged. Linked accounts keep

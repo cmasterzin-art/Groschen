@@ -14,4 +14,6 @@
     <string name="pluggy_refused">Pluggy rechazó la solicitud (HTTP %1$d).</string>
     <string name="pluggy_item_not_found">No se encontró el Item ID %1$s en Meu Pluggy</string>
     <string name="pluggy_outdated">Pluggy no pudo actualizar %1$s en el último intento</string>
+    <string name="pluggy_remove_warning">Se borrarán las credenciales del dispositivo para todos los presupuestos y se detendrán las importaciones diarias. Se conservarán los movimientos.</string>
+    <string name="pluggy_instructions">1. Crea una app en Pluggy.\n2. Conecta tus bancos en Meu Pluggy.\n3. Guarda las credenciales y cada Item ID. Busca y vincula las cuentas.</string>
 </resources>

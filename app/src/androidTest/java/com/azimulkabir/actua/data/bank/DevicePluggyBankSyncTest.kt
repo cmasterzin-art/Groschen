@@ -43,6 +43,18 @@ class DevicePluggyBankSyncTest {
         assertNull(database.fetchBankSyncAccounts().single { it.id == "checking" }.status)
     }
 
+    @Test fun localPluggyWithoutCredentialsDoesNotAskForAnActualServer() = withDatabase { database ->
+        val result = BankSyncService(
+            database = database,
+            transactions = ActualTransactionWriter(database = database, nodeId = "5252525252525252", nowMillis = { FIXED }),
+            entities = ActualEntityWriter(database = database, nodeId = "6363636363636363", nowMillis = { FIXED }),
+            server = null,
+            missingPluggyCredentials = "save credentials on this device",
+        ).sync(serverUrl = null, token = null, accountId = "nubank")
+        assertEquals(listOf("Nubank: save credentials on this device"), result.problems)
+        assertNull(database.fetchBankSyncAccounts().single { it.id == "nubank" }.status)
+    }
+
     private fun withDatabase(block: (ActualBudgetDatabase) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = File(context.cacheDir, "device-pluggy-${UUID.randomUUID()}.sqlite")

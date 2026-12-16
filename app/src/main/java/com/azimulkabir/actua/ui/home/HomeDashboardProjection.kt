@@ -104,7 +104,7 @@ data class HomeDashboardProjection(
                 topSpending = topSpending(visibleGroups, showHiddenCategories),
                 spendingPace = (period?.let { it to it.shiftedByMonths(monthStart, -1) } ?: calendarPeriods(budgetMonth))
                     .let { (current, previous) -> spendingPace(transactions, current, previous, today) },
-                groschen = GroschenHomeFigures.from(accounts, transactions, creditCards, budgetGroups, today),
+                groschen = GroschenHomeFigures.from(accounts, transactions, creditCards, budgetGroups, today, budgetMonth),
             )
         }
 

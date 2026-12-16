@@ -47,10 +47,10 @@ data class GroschenHomeFigures(
             cards: List<CreditCardStatus>,
             groups: List<BudgetGroup>,
             today: LocalDate,
+            month: YearMonth = YearMonth.from(today),
         ): GroschenHomeFigures {
             val cardIds = cards.mapTo(HashSet()) { it.accountId }
             val open = accounts.filter { !it.closed && it.id !in cardIds }
-            val month = YearMonth.from(today)
             var income = 0L
             var expense = 0L
             fun add(amountCents: Long, categoryIsIncome: Boolean?) {

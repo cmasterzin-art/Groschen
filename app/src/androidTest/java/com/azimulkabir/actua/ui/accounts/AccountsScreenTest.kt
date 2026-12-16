@@ -53,6 +53,19 @@ class AccountsScreenTest {
         context.getSharedPreferences("active_budget", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test fun emptyLocalBudgetOffersManualAndBankEntryWithoutOpeningTheMenu() {
+        var bankClicked = false
+        compose.setContent {
+            MaterialTheme {
+                AccountsScreen(accounts = emptyList(), localBudget = true, onSetUpBankSync = { bankClicked = true })
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.account_connect_pluggy)).performClick()
+        compose.runOnIdle { assertTrue(bankClicked) }
+        compose.onNodeWithText(context.getString(R.string.account_manual)).performClick()
+        compose.onNodeWithText(context.getString(R.string.account_starting_balance)).assertExists()
+    }
+
     @Test fun accountBalanceUsesSemanticColorUnlessAccentIsEnabled() {
         val positive = Account("Checking", 12_345, "checking", id = "checking")
         val negative = Account("Credit card", -6_789, "credit", id = "credit")
@@ -181,8 +194,8 @@ class AccountsScreenTest {
     }
 
     @Test fun chosenAndTypeIconsCanBothBeTurnedOffFromTheDisplayOptionsMenu() {
-        val checking = Account("Checking", 10_000, "checking", id = "checking")
-        val savings = Account("Savings", 20_000, "savings", id = "savings")
+        val checking = Account("Daily account", 10_000, "checking", id = "checking")
+        val savings = Account("Reserve", 20_000, "savings", id = "savings")
         var showIcons by mutableStateOf(true)
         var fontScale by mutableStateOf(1f)
 
@@ -204,8 +217,8 @@ class AccountsScreenTest {
 
         compose.onAllNodesWithTag(ACCOUNT_TYPE_ICON_TAG, useUnmergedTree = true).assertCountEquals(1)
         compose.onAllNodesWithTag(ACCOUNT_EMOJI_ICON_TAG, useUnmergedTree = true).assertCountEquals(1)
-        val checkingName = compose.onNodeWithText("Checking", useUnmergedTree = true)
-        val savingsName = compose.onNodeWithText("Savings", useUnmergedTree = true)
+        val checkingName = compose.onNodeWithText("Daily account", useUnmergedTree = true)
+        val savingsName = compose.onNodeWithText("Reserve", useUnmergedTree = true)
         val shownNameStart = checkingName.getUnclippedBoundsInRoot().left
         assertEquals(shownNameStart, savingsName.getUnclippedBoundsInRoot().left)
 
@@ -237,11 +250,11 @@ class AccountsScreenTest {
             }
         }
 
-        compose.onNodeWithText("checking", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(context.getString(R.string.home_account_checking), useUnmergedTree = true).assertExists()
         compose.onNodeWithContentDescription("Account display options").performClick()
         compose.onNodeWithText(context.getString(R.string.account_show_type_labels)).performClick()
 
-        compose.onNodeWithText("checking", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.home_account_checking), useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithText("Daily spending", useUnmergedTree = true).assertExists()
         compose.onAllNodesWithTag(ACCOUNT_TYPE_ICON_TAG, useUnmergedTree = true).assertCountEquals(1)
     }

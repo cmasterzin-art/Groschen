@@ -463,4 +463,16 @@
     <string name="home_pace_same">Autant que le mois dernier à la même date</string>
     <string name="home_pace_chart_description">Dépenses jusqu’ici : %1$s. Mois dernier au même jour : %2$s.</string>
     <string name="home_view_all_categories">Voir toutes les catégories</string>
+    <string name="account_first_title">Votre premier compte</string>
+    <string name="account_add">Ajouter un compte</string>
+    <string name="account_manual">Créer un compte manuel</string>
+    <string name="account_manual_hint">Saisissez le solde et les opérations hors ligne.</string>
+    <string name="account_connect_pluggy">Connexion via Meu Pluggy</string>
+    <string name="account_pluggy_hint">Importez les opérations des banques brésiliennes en ligne.</string>
+    <string name="account_starting_balance">Solde initial</string>
+    <string name="account_kind">Type de compte</string>
+    <string name="account_kind_other">Autre</string>
+    <string name="account_on_budget">Dans le budget</string>
+    <string name="account_closed_list">Comptes clôturés</string>
+    <string name="home_month_result">Solde du mois</string>
 </resources>

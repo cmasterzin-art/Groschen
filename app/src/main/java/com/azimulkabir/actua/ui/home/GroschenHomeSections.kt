@@ -9,7 +9,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -76,22 +84,46 @@ fun MonthIncomeExpensesSection(incomeCents: Long, expenseCents: Long, hideDecima
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 Column(Modifier.padding(Spacing.lg)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                        MonthMetric(stringResource(R.string.home_income), incomeCents, hideDecimals,
-                            MaterialTheme.colorScheme.success, Modifier.weight(1f))
-                        MonthMetric(stringResource(R.string.home_expenses), expenseCents, hideDecimals,
-                            MaterialTheme.colorScheme.error, Modifier.weight(1f))
-                        MonthMetric(stringResource(R.string.home_net), net, hideDecimals,
-                            if (net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
-                            Modifier.weight(1f))
-                    }
+                    CashFlowRow(stringResource(R.string.home_income), incomeCents, hideDecimals,
+                        MaterialTheme.colorScheme.success, incomeCents / scale, incoming = true)
                     Spacer(Modifier.height(Spacing.lg))
-                    MonthBar(stringResource(R.string.home_income), incomeCents / scale, MaterialTheme.colorScheme.success)
-                    Spacer(Modifier.height(Spacing.sm))
-                    MonthBar(stringResource(R.string.home_expenses), expenseCents / scale, MaterialTheme.colorScheme.error)
+                    CashFlowRow(stringResource(R.string.home_expenses), expenseCents, hideDecimals,
+                        MaterialTheme.colorScheme.error, expenseCents / scale, incoming = false)
+                    HorizontalDivider(Modifier.padding(vertical = Spacing.md))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.home_month_result), Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.width(Spacing.sm))
+                        Text(formatMoneyCents(net, hideDecimals, showPositiveSign = true),
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                            color = if (!BalanceVisibility.hidden && net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                    }
                 }
             }
         }
+    }
+}
+
+/** Full-width rows keep each amount beside its label, even when currency symbols take more space. */
+@Composable
+private fun CashFlowRow(label: String, cents: Long, hideDecimals: Boolean, color: Color, share: Float, incoming: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(if (incoming) Icons.Outlined.ArrowDownward else Icons.Outlined.ArrowUpward,
+            contentDescription = null, tint = color)
+        Spacer(Modifier.width(Spacing.sm))
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.width(Spacing.sm))
+        Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold, color = color)
+    }
+    if (!BalanceVisibility.hidden) {
+        Spacer(Modifier.height(Spacing.sm))
+        LinearProgressIndicator(
+            progress = { share.coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(actuaPillShape()),
+            color = color, trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            gapSize = 0.dp, drawStopIndicator = {},
+        )
     }
 }
 

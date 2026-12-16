@@ -205,6 +205,7 @@ fun AccountsScreen(
     onReorderAccounts: () -> Unit = {},
     onSearch: () -> Unit = {},
     onSetUpBankSync: () -> Unit = {},
+    localBudget: Boolean = false,
     isRefreshing: Boolean = false,
     onRefresh: () -> Unit = {},
     favoriteAccountIds: Set<String> = emptySet(),
@@ -319,7 +320,7 @@ fun AccountsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         ActuaScreenHeader(
-            title = if (isEditMode) "Reorder accounts" else "Accounts",
+            title = if (isEditMode) "Reorder accounts" else stringResource(R.string.navigation_accounts),
             onBack = if (isEditMode) { { isEditMode = false } } else null,
         ) {
             if (isEditMode) {
@@ -344,7 +345,7 @@ fun AccountsScreen(
                             Icon(Icons.Outlined.Search, contentDescription = "Search Groschen")
                         }
                         IconButton(onClick = { showAddSheet = true }) {
-                            Icon(Icons.Outlined.Add, contentDescription = "Add account")
+                            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.account_add))
                         }
                         Box {
                             IconButton(onClick = { accountMenuExpanded = true }) {
@@ -435,7 +436,11 @@ fun AccountsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = bottomContentInset(hasFab)),
                 ) {
-                    item { AccountsSummary(accounts, transactions, onAllAccountsClick, hideDecimalPlaces, showMonthlySummary, monthStart) }
+                    if (localBudget && accounts.isEmpty()) {
+                        item { FirstAccountCard(onManual = { showNewAccountDialog = true }, onPluggy = onSetUpBankSync) }
+                    } else {
+                        item { AccountsSummary(accounts, transactions, onAllAccountsClick, hideDecimalPlaces, showMonthlySummary, monthStart) }
+                    }
                     accountSections.forEach { section ->
                         val collapsed = section.title in collapsedSections
                         // Long-press sorts On budget and Off budget (#1969); Favorites and Closed have no sort.
@@ -559,6 +564,7 @@ fun AccountsScreen(
         )
     }
     if (showAddSheet) AddAccountSheet(
+        localBudget = localBudget,
         onDismiss = { showAddSheet = false },
         onCreateLocal = { showAddSheet = false; showNewAccountDialog = true },
         onSetUpBankSync = { showAddSheet = false; onSetUpBankSync() },
@@ -634,12 +640,11 @@ private fun AccountsSummary(
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm)) {
         ActuaHeroAmount(
             amount = totalText,
-            caption = "All accounts",
+            caption = stringResource(R.string.transactions_all_accounts),
             captionColor = MaterialTheme.colorScheme.onSurfaceVariant,
             amountColor = accountBalanceColor(total),
             size = ActuaHeroSize.Medium,
-            contentDescription = "All accounts, $totalText",
-            onClickLabel = "View all transactions",
+            onClickLabel = stringResource(R.string.budget_all_transactions),
             onClick = onClick,
         )
         if (summary != null) {
@@ -660,9 +665,9 @@ private fun AccountsSummary(
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        SummaryStat("Income", stats.incomeCents, hideDecimalPlaces = hideDecimalPlaces)
-                        SummaryStat("Expenses", stats.expenseCents, Alignment.CenterHorizontally, hideDecimalPlaces)
-                        SummaryStat("Net", stats.netCents, Alignment.End, hideDecimalPlaces)
+                        SummaryStat(stringResource(R.string.home_income), stats.incomeCents, hideDecimalPlaces = hideDecimalPlaces)
+                        SummaryStat(stringResource(R.string.home_expenses), stats.expenseCents, Alignment.CenterHorizontally, hideDecimalPlaces)
+                        SummaryStat(stringResource(R.string.home_net), stats.netCents, Alignment.End, hideDecimalPlaces)
                     }
                 }
             }
@@ -695,6 +700,13 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
     onSort: (AccountSort.Key) -> Unit = {}) {
     val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "account section")
     val total = section.accounts.sumOf { it.balanceCents }
+    val sectionLabel = when (section.title) {
+        "Favorites" -> stringResource(R.string.budget_favorites)
+        "On budget" -> stringResource(R.string.account_on_budget)
+        "Off budget" -> stringResource(R.string.entity_off_budget)
+        "Closed accounts" -> stringResource(R.string.account_closed_list)
+        else -> section.title
+    }
     val canSort = sortableAccounts.size > 1
     var sortMenuExpanded by remember { mutableStateOf(false) }
     val flat = isFlatLayout()
@@ -712,7 +724,7 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
                 .combinedClickable(
                     role = Role.Button,
                     onClick = onClick,
-                    onLongClickLabel = if (canSort) stringResource(R.string.account_order_section_options, section.title) else null,
+                    onLongClickLabel = if (canSort) stringResource(R.string.account_order_section_options, sectionLabel) else null,
                     onLongClick = { if (canSort) sortMenuExpanded = true },
                 )
                 // End inset matches an account row (4dp + its 24dp chevron) so the totals line up with
@@ -720,11 +732,11 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
                 .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(section.title, style = MaterialTheme.typography.titleMedium,
+            Text(sectionLabel, style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
             MonetaryText(total, hideDecimalPlaces, color = accountBalanceColor(total))
             Icon(Icons.Outlined.KeyboardArrowDown,
-                contentDescription = if (collapsed) "Expand ${section.title}" else "Collapse ${section.title}",
+                contentDescription = stringResource(if (collapsed) R.string.home_expand_section else R.string.home_collapse_section, sectionLabel),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.rotate(rotation))
         }
@@ -844,7 +856,7 @@ private fun AccountRow(
                 if (newTransactions > 0) Text(newBankTransactionsLabel(newTransactions),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 val subtitle = creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · Spend ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
-                    ?: account.type.takeIf { showTypeLabel }
+                    ?: if (showTypeLabel) com.azimulkabir.actua.ui.components.accountTypeLabel(account.type) else null
                 if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
             }
             MonetaryText(
@@ -908,14 +920,14 @@ private fun AccountActionsSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddAccountSheet(onDismiss: () -> Unit, onCreateLocal: () -> Unit, onSetUpBankSync: () -> Unit) {
+private fun AddAccountSheet(localBudget: Boolean, onDismiss: () -> Unit, onCreateLocal: () -> Unit, onSetUpBankSync: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
-            ActuaSheetTitle("Add account")
+            ActuaSheetTitle(stringResource(R.string.account_add))
             ActuaSheetCard {
-                AccountSheetAction(Icons.Outlined.AccountBalanceWallet, "Create a local account", onCreateLocal)
+                AccountSheetAction(Icons.Outlined.AccountBalanceWallet, stringResource(R.string.account_manual), onCreateLocal)
                 ActuaCardDivider()
-                AccountSheetAction(Icons.Outlined.Sync, "Set up bank sync", onSetUpBankSync)
+                AccountSheetAction(Icons.Outlined.Sync, stringResource(if (localBudget) R.string.account_connect_pluggy else R.string.fs_bank_sync_title), onSetUpBankSync)
             }
         }
     }

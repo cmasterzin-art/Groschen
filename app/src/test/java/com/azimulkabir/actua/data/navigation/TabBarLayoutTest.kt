@@ -7,6 +7,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TabBarLayoutTest {
+    @Test fun localStartKeepsHomeAndAccountsVisibleWithAddInTheMiddle() {
+        val layout = TabBarLayout.localStart()
+        assertEquals(listOf(TabItem.HOME, TabItem.ACCOUNTS, TabItem.ADD, TabItem.BUDGET, TabItem.MANAGE), layout.visibleTabs)
+        assertEquals(layout, TabBarLayoutPlanner.sanitize(layout))
+        assertEquals(layout, TabBarLayoutCodec.decode(TabBarLayoutCodec.encode(layout)))
+    }
+
     @Test fun default_layout_visible_tabs_match_todays_fixed_bottom_bar() {
         val default = TabBarLayout.default()
         assertEquals(

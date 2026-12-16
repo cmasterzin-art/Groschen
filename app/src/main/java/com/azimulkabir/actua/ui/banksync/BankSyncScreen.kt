@@ -22,7 +22,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import com.azimulkabir.actua.data.bank.pluggy.PluggyItemIds
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -151,12 +155,13 @@ fun BankSyncScreen(
     canStorePerBudgetCredentials: Boolean = false,
     /** Pluggy credentials live on this device (no server, or already saved here). */
     pluggyAiOnDevice: Boolean = false,
+    localBudget: Boolean = false,
     onRemovePluggyAiFromDevice: () -> Unit = {},
     onLinkExisting: (DiscoveredBankAccount, Account, source: String) -> Unit,
     onCreateAndLink: (DiscoveredBankAccount, name: String, offBudget: Boolean, source: String) -> Unit,
     onUnlink: (Account) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf<String?>(null) }
+    var expanded by remember(localBudget) { mutableStateOf(if (localBudget) "pluggyai" else null) }
     var linkingSource by remember { mutableStateOf<Pair<DiscoveredBankAccount, String>?>(null) }
     var settingsAccount by remember { mutableStateOf<Account?>(null) }
 
@@ -175,52 +180,54 @@ fun BankSyncScreen(
             }
             SectionLabel(stringResource(R.string.fs_bank_sync_providers))
             ActuaSectionCard {
-                ProviderRow(
-                    name = stringResource(R.string.fs_provider_simplefin), configured = simpleFinConfigured,
-                    expanded = expanded == "simpleFin",
-                    onClick = { expanded = if (expanded == "simpleFin") null else "simpleFin" },
-                ) {
-                    SimpleFinSetup(
-                        configured = simpleFinConfigured,
-                        onSaveToken = onSaveSimpleFinToken,
-                        discovery = simpleFinDiscovery,
-                        onDiscover = onDiscoverSimpleFin,
-                        onLink = { linkingSource = it to "simpleFin" },
-                    )
+                if (!localBudget) {
+                    ProviderRow(
+                        name = stringResource(R.string.fs_provider_simplefin), configured = simpleFinConfigured,
+                        expanded = expanded == "simpleFin",
+                        onClick = { expanded = if (expanded == "simpleFin") null else "simpleFin" },
+                    ) {
+                        SimpleFinSetup(
+                            configured = simpleFinConfigured,
+                            onSaveToken = onSaveSimpleFinToken,
+                            discovery = simpleFinDiscovery,
+                            onDiscover = onDiscoverSimpleFin,
+                            onLink = { linkingSource = it to "simpleFin" },
+                        )
+                    }
+                    ActuaCardDivider(inset = Spacing.screenHorizontal)
+                    ProviderRow(
+                        name = stringResource(R.string.fs_provider_gocardless), configured = goCardlessConfigured,
+                        expanded = expanded == "goCardless",
+                        onClick = { expanded = if (expanded == "goCardless") null else "goCardless" },
+                    ) {
+                        GoCardlessSetup(
+                            configured = goCardlessConfigured,
+                            onSaveCredentials = onSaveGoCardlessCredentials,
+                            institutions = goCardlessInstitutions,
+                            institutionsLoading = goCardlessInstitutionsLoading,
+                            onLoadInstitutions = onLoadGoCardlessInstitutions,
+                            onAuthorize = onStartGoCardlessAuthorization,
+                            discovery = goCardlessDiscovery,
+                            onCheckAccounts = onCheckGoCardlessAccounts,
+                            onLink = { linkingSource = it to "goCardless" },
+                        )
+                    }
+                    ActuaCardDivider(inset = Spacing.screenHorizontal)
+                    ProviderRow(
+                        name = stringResource(R.string.fs_provider_enable_banking), configured = enableBanking.configured,
+                        expanded = expanded == "enableBanking",
+                        onClick = { expanded = if (expanded == "enableBanking") null else "enableBanking" },
+                    ) {
+                        EnableBankingSetup(
+                            state = enableBanking,
+                            onSaveCredentials = onSaveEnableBankingCredentials,
+                            onLoadBanks = onLoadEnableBankingBanks,
+                            onAuthorize = onAuthorizeEnableBanking,
+                            onLink = { linkingSource = it to "enableBanking" },
+                        )
+                    }
+                    ActuaCardDivider(inset = Spacing.screenHorizontal)
                 }
-                ActuaCardDivider(inset = Spacing.screenHorizontal)
-                ProviderRow(
-                    name = stringResource(R.string.fs_provider_gocardless), configured = goCardlessConfigured,
-                    expanded = expanded == "goCardless",
-                    onClick = { expanded = if (expanded == "goCardless") null else "goCardless" },
-                ) {
-                    GoCardlessSetup(
-                        configured = goCardlessConfigured,
-                        onSaveCredentials = onSaveGoCardlessCredentials,
-                        institutions = goCardlessInstitutions,
-                        institutionsLoading = goCardlessInstitutionsLoading,
-                        onLoadInstitutions = onLoadGoCardlessInstitutions,
-                        onAuthorize = onStartGoCardlessAuthorization,
-                        discovery = goCardlessDiscovery,
-                        onCheckAccounts = onCheckGoCardlessAccounts,
-                        onLink = { linkingSource = it to "goCardless" },
-                    )
-                }
-                ActuaCardDivider(inset = Spacing.screenHorizontal)
-                ProviderRow(
-                    name = stringResource(R.string.fs_provider_enable_banking), configured = enableBanking.configured,
-                    expanded = expanded == "enableBanking",
-                    onClick = { expanded = if (expanded == "enableBanking") null else "enableBanking" },
-                ) {
-                    EnableBankingSetup(
-                        state = enableBanking,
-                        onSaveCredentials = onSaveEnableBankingCredentials,
-                        onLoadBanks = onLoadEnableBankingBanks,
-                        onAuthorize = onAuthorizeEnableBanking,
-                        onLink = { linkingSource = it to "enableBanking" },
-                    )
-                }
-                ActuaCardDivider(inset = Spacing.screenHorizontal)
                 ProviderRow(
                     name = stringResource(R.string.fs_provider_pluggyai), configured = pluggyAiConfigured,
                     expanded = expanded == "pluggyai",
@@ -228,8 +235,8 @@ fun BankSyncScreen(
                 ) {
                     PluggyAiSetup(
                         configured = pluggyAiConfigured,
-                        canStorePerBudget = canStorePerBudgetCredentials && !pluggyAiOnDevice,
-                        onDevice = pluggyAiOnDevice,
+                        canStorePerBudget = canStorePerBudgetCredentials && !pluggyAiOnDevice && !localBudget,
+                        onDevice = localBudget || pluggyAiOnDevice,
                         onRemoveFromDevice = onRemovePluggyAiFromDevice,
                         onSaveCredentials = onSavePluggyAiCredentials,
                         discovery = pluggyAiDiscovery,
@@ -237,19 +244,21 @@ fun BankSyncScreen(
                         onLink = { linkingSource = it to "pluggyai" },
                     )
                 }
-                ActuaCardDivider(inset = Spacing.screenHorizontal)
-                ProviderRow(
-                    name = stringResource(R.string.fs_provider_akahu), configured = akahuConfigured,
-                    expanded = expanded == "akahu",
-                    onClick = { expanded = if (expanded == "akahu") null else "akahu" },
-                ) {
-                    AkahuSetup(
-                        configured = akahuConfigured,
-                        onSaveCredentials = onSaveAkahuCredentials,
-                        discovery = akahuDiscovery,
-                        onDiscover = onDiscoverAkahu,
-                        onLink = { linkingSource = it to "akahu" },
-                    )
+                if (!localBudget) {
+                    ActuaCardDivider(inset = Spacing.screenHorizontal)
+                    ProviderRow(
+                        name = stringResource(R.string.fs_provider_akahu), configured = akahuConfigured,
+                        expanded = expanded == "akahu",
+                        onClick = { expanded = if (expanded == "akahu") null else "akahu" },
+                    ) {
+                        AkahuSetup(
+                            configured = akahuConfigured,
+                            onSaveCredentials = onSaveAkahuCredentials,
+                            discovery = akahuDiscovery,
+                            onDiscover = onDiscoverAkahu,
+                            onLink = { linkingSource = it to "akahu" },
+                        )
+                    }
                 }
             }
 
@@ -453,29 +462,91 @@ private fun PluggyAiSetup(
     onDiscover: () -> Unit,
     onLink: (DiscoveredBankAccount) -> Unit,
 ) {
+    var editing by remember(configured, onDevice) { mutableStateOf(false) }
+    var confirmRemoval by remember { mutableStateOf(false) }
+    val busy = discovery == DiscoveryState.Loading
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        if (onDevice) {
+            Text(stringResource(R.string.pluggy_device_note),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Text(stringResource(R.string.fs_pluggyai_note),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SharedCredentialsNote(perBudgetAvailable = canStorePerBudget)
+        }
+        if (configured && !editing) {
+            Button(shape = actuaButtonShape(), modifier = Modifier.fillMaxWidth(), onClick = onDiscover, enabled = !busy) {
+                Text(stringResource(R.string.fs_discover_accounts))
+            }
+            DiscoveryResults(discovery, onLink)
+            TextButton(onClick = { editing = true }, enabled = !busy) { Text(stringResource(R.string.fs_edit)) }
+            if (onDevice) {
+                TextButton(onClick = { confirmRemoval = true }, enabled = !busy) {
+                    Text(stringResource(R.string.pluggy_device_remove), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        } else {
+            if (onDevice) PluggyInstructions()
+            PluggyCredentialForm(onDevice, canStorePerBudget) { id, secret, items, scope ->
+                onSaveCredentials(id, secret, items, scope)
+                editing = false
+            }
+            if (configured) {
+                TextButton(onClick = { editing = false }) { Text(stringResource(R.string.fs_cancel)) }
+            }
+        }
+    }
+    if (confirmRemoval && configured && onDevice) {
+        AlertDialog(
+            onDismissRequest = { confirmRemoval = false },
+            title = { Text(stringResource(R.string.pluggy_device_remove)) },
+            text = { Text(stringResource(R.string.pluggy_remove_warning)) },
+            confirmButton = {
+                TextButton(onClick = { confirmRemoval = false; onRemoveFromDevice() }) {
+                    Text(stringResource(R.string.pluggy_device_remove))
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmRemoval = false }) { Text(stringResource(R.string.fs_cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun PluggyInstructions() {
+    val uriHandler = LocalUriHandler.current
+    var unavailable by remember { mutableStateOf<String?>(null) }
+    fun open(url: String) {
+        try {
+            uriHandler.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            unavailable = url
+        }
+    }
+    Text(stringResource(R.string.pluggy_instructions), style = MaterialTheme.typography.bodyMedium)
+    TextButton(onClick = { open("https://dashboard.pluggy.ai/") }) { Text("dashboard.pluggy.ai") }
+    TextButton(onClick = { open(MEU_PLUGGY_GUIDE) }) { Text(stringResource(R.string.pluggy_device_help)) }
+    unavailable?.let { androidx.compose.foundation.text.selection.SelectionContainer { Text(it) } }
+}
+
+@Composable
+private fun PluggyCredentialForm(
+    onDevice: Boolean,
+    canStorePerBudget: Boolean,
+    onSaveCredentials: (String, String, String, Boolean) -> Unit,
+) {
+    // Credentials deliberately stay out of saved instance state.
     var clientId by remember { mutableStateOf("") }
     var clientSecret by remember { mutableStateOf("") }
     var itemIds by remember { mutableStateOf("") }
     var perBudget by remember { mutableStateOf(false) }
+    val ids = remember(itemIds) { PluggyItemIds.parse(itemIds) }
     Column {
-        Text(
-            stringResource(R.string.fs_pluggyai_note),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(Spacing.sm))
-        if (onDevice) {
-            val uriHandler = LocalUriHandler.current
-            Text(
-                stringResource(R.string.pluggy_device_note),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(onClick = { uriHandler.openUri(MEU_PLUGGY_GUIDE) }) { Text(stringResource(R.string.pluggy_device_help)) }
-        } else SharedCredentialsNote(perBudgetAvailable = canStorePerBudget)
         OutlinedTextField(clientId, { clientId = it }, label = { Text(stringResource(R.string.fs_pluggyai_client_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(
             clientSecret, { clientSecret = it }, label = { Text(stringResource(R.string.fs_pluggyai_client_secret)) },
-            singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
+            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(itemIds, { itemIds = it }, label = { Text(stringResource(R.string.fs_pluggyai_item_ids)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -493,21 +564,13 @@ private fun PluggyAiSetup(
             }
         }
         Spacer(Modifier.height(Spacing.sm))
-        Button(shape = actuaButtonShape(), 
+        Button(shape = actuaButtonShape(),
             onClick = {
-                onSaveCredentials(clientId.trim(), clientSecret.trim(), itemIds.trim(), perBudget && canStorePerBudget)
+                onSaveCredentials(clientId.trim(), clientSecret.trim(), if (onDevice) ids.joinToString(",") else itemIds.trim(), perBudget && canStorePerBudget)
                 clientId = ""; clientSecret = ""; itemIds = ""
             },
-            enabled = clientId.isNotBlank() && clientSecret.isNotBlank() && itemIds.isNotBlank(),
+            enabled = clientId.isNotBlank() && clientSecret.isNotBlank() && ids.isNotEmpty(),
         ) { Text(stringResource(R.string.fs_save)) }
-        if (configured) {
-            Spacer(Modifier.height(Spacing.sm))
-            Button(shape = actuaButtonShape(), onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
-            DiscoveryResults(discovery, onLink)
-            if (onDevice) {
-                TextButton(onClick = onRemoveFromDevice) { Text(stringResource(R.string.pluggy_device_remove)) }
-            }
-        }
     }
 }
 
