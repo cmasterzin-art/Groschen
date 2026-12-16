@@ -15,6 +15,7 @@ class BackupRulesTest {
         "trusted_server_certificates.xml",
         "client_certificate.xml",
         "actua_gdrive_auth.xml",
+        "groschen_pluggy.xml",
         "gdrive_backup_encryption.xml",
         "webdav_backup.xml",
     )
