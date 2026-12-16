@@ -1,0 +1,93 @@
+package com.azimulkabir.actua.data.bank.pluggy
+
+import com.azimulkabir.actua.data.network.BankSyncDownload
+import com.azimulkabir.actua.data.network.BankSyncFeedParsing
+import com.azimulkabir.actua.data.network.ProviderAccountsResult
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Synthetic Pluggy rows only. Expected values follow Actual's app-pluggyai.ts. */
+class PluggyFeedTest {
+    private fun account(type: String = "BANK", balance: Double = 100.0) = JSONObject(
+        """{"id":"acc","type":"$type","balance":$balance,"currencyCode":"BRL","owner":"Fulano",
+        "updatedAt":"2026-12-12T15:00:00.000Z","itemId":"item"}""",
+    )
+
+    private fun tx(id: String, amount: Double, date: String = "2026-12-10T12:00:00.000Z", extra: String = "") = JSONObject(
+        """{"id":"$id","date":"$date","amount":$amount,"status":"POSTED","description":"DESC $id",
+        "currencyCode":"BRL","type":"${if (amount < 0) "DEBIT" else "CREDIT"}"$extra}""",
+    )
+
+    private fun download(account: JSONObject, vararg rows: JSONObject, start: String = "2026-11-01"): BankSyncDownload =
+        BankSyncFeedParsing.singleDownload(PluggyFeed.transactionsResponse(account, rows.toList(), start), "acc")
+
+    @Test fun bankDebitIsOutflow() {
+        val row = download(account(), tx("t1", -50.0)).transactions.single()
+        assertEquals(-5000L, row.amountCents)
+        assertEquals("t1", row.financialId)
+        assertEquals("DESC t1", row.notes)
+        assertTrue(row.booked)
+    }
+
+    @Test fun creditCardPurchaseBecomesOutflowAndBalanceNegative() {
+        val result = download(account(type = "CREDIT", balance = 800.0), tx("c1", 120.0))
+        assertEquals(-12000L, result.transactions.single().amountCents)
+        assertEquals(-80000L, result.balanceCents)
+    }
+
+    @Test fun pendingIsNotBooked() {
+        val pending = JSONObject(tx("p1", -10.0).toString()).put("status", "PENDING")
+        assertFalse(download(account(), pending).transactions.single().booked)
+    }
+
+    @Test fun prefersAmountInAccountCurrency() {
+        val row = download(account(), tx("x1", -10.0, extra = ""","amountInAccountCurrency":-52.34""")).transactions.single()
+        assertEquals(-5234L, row.amountCents)
+    }
+
+    @Test fun installmentDateClampsToMonthEnd() {
+        fun installment(n: Int) = tx(
+            "i$n", -100.0, date = "2026-0${n}-05T12:00:00.000Z",
+            extra = ""","creditCardMetadata":{"installmentNumber":$n,"purchaseDate":"2026-01-31T12:00:00.000Z"}""",
+        )
+        val dates = download(account(type = "CREDIT"), installment(2), installment(3), start = "2026-01-01")
+            .transactions.associate { it.financialId to it.date }
+        assertEquals(20260228, dates["i2"])
+        assertEquals(20260331, dates["i3"])
+    }
+
+    @Test fun payeeFromMerchantThenPaymentData() {
+        val rows = listOf(
+            tx("m1", -1.0, extra = ""","merchant":{"name":"Padaria","businessName":"Padaria LTDA"}"""),
+            tx("m2", -1.0, extra = ""","merchant":{"businessName":"Mercado SA"}"""),
+            tx("d1", -1.0, extra = ""","paymentData":{"receiver":{"name":"Maria"}}"""),
+            tx("k1", 1.0, extra = ""","paymentData":{"payer":{"documentNumber":{"value":"123.456"}}}"""),
+            tx("n1", -1.0),
+        )
+        val payees = download(account(), *rows.toTypedArray()).transactions.associate { it.financialId to it.payeeName }
+        assertEquals(mapOf("m1" to "Padaria", "m2" to "Mercado SA", "d1" to "Maria", "k1" to "123.456", "n1" to ""), payees)
+    }
+
+    @Test fun skipsRowsBeforeStartDate() {
+        val rows = download(account(), tx("old", -1.0, date = "2026-10-31T12:00:00.000Z"), tx("new", -1.0)).transactions
+        assertEquals(listOf("new"), rows.map { it.financialId })
+    }
+
+    @Test fun utcDayIsUsed() {
+        assertEquals(20261210, download(account(), tx("u1", -1.0, date = "2026-12-10T02:00:00.000Z")).transactions.single().date)
+    }
+
+    @Test fun rawRowIsFlattenedWithoutAmount() {
+        val raw = JSONObject(download(account(), tx("r1", -1.0, extra = ""","merchant":{"name":"Loja"}""")).transactions.single().rawJson!!)
+        assertEquals("Loja", raw.getString("merchant.name"))
+        assertFalse(raw.has("amount"))
+    }
+
+    @Test fun accountsResponseFeedsPluggyAccountsParser() {
+        val parsed = BankSyncFeedParsing.pluggyAccounts(PluggyFeed.accountsResponse(listOf(account(type = "CREDIT"))))
+        assertEquals(listOf("acc"), (parsed as ProviderAccountsResult.Available).accounts.map { it.id })
+    }
+}
