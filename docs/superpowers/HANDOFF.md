@@ -83,7 +83,7 @@ Plano: `docs/superpowers/plans/2026-12-16-groschen-pluggy-direto.md` (8 tarefas,
 - `PluggyDailySync` (`groschen-pluggy-daily`): 24 h, com rede, sem notificação.
 
 Verificação (sem emulador): `assembleDebug testInstrumentedUnitTest lintDebug compileInstrumentedAndroidTestKotlin`
-→ sucesso; 2.384 testes JVM, 0 falhas; lint 0 erros. APK de debug `groschen-0.1.0-pluggy-direto-debug.apk`
+→ sucesso; 2.395 testes JVM, 0 falhas; lint 0 erros. APK de debug `groschen-0.1.0-pluggy-direto-debug.apk`
 (v2, `io.github.cmasterzinart.groschen.debug`).
 
 Precisa de aparelho:
