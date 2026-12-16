@@ -9,4 +9,9 @@
     <string name="pluggy_device_remove">Von diesem Gerät entfernen</string>
     <string name="pluggy_device_removed">Pluggy-Zugangsdaten von diesem Gerät entfernt.</string>
     <string name="pluggy_device_not_saved">Speichere zuerst Client-ID, Client-Secret und Item-IDs von Pluggy.</string>
+    <string name="pluggy_account_missing">Dieses Konto gibt es in Meu Pluggy nicht mehr. Verknüpfe es erneut.</string>
+    <string name="pluggy_unreachable">Pluggy ist nicht erreichbar. Versuche es später erneut.</string>
+    <string name="pluggy_refused">Pluggy hat die Anfrage abgelehnt (HTTP %1$d).</string>
+    <string name="pluggy_item_not_found">Item-ID %1$s wurde in Meu Pluggy nicht gefunden</string>
+    <string name="pluggy_outdated">Pluggy konnte %1$s beim letzten Versuch nicht aktualisieren</string>
 </resources>

@@ -18,7 +18,8 @@ data class PluggyItem(val id: String, val status: String, val connectorName: Str
 class PluggyCredentialsRejected : Exception("Pluggy rejected the Client ID or Client Secret")
 
 /** Any other unsuccessful Pluggy answer. */
-class PluggyHttpException(val status: Int) : IOException("Pluggy answered HTTP $status")
+/** Pluggy answered with an HTTP error; not an [IOException], so it is never mistaken for a lost connection. */
+class PluggyHttpException(val status: Int) : Exception("Pluggy answered HTTP $status")
 
 /**
  * Talks to Pluggy's API from the device, with the person's own Meu Pluggy credentials. Endpoints

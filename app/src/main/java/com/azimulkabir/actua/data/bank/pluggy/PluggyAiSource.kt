@@ -22,15 +22,25 @@ class DevicePluggySource(
     private val itemIds: List<String>,
     private val renewMessage: (bank: String) -> String = { "Renove a conexão com $it no Meu Pluggy" },
     private val unknownBank: String = "o banco",
+    private val itemNotFound: (itemId: String) -> String = { "Item ID $it não encontrado no Meu Pluggy" },
+    private val outdatedMessage: (bank: String) -> String = { "O Pluggy não conseguiu atualizar $it na última tentativa" },
+    private val refused: (status: Int) -> String = { "O Pluggy recusou o pedido (HTTP $it)" },
 ) : PluggyAiSource {
     override fun accounts(): ProviderAccountsResult {
         val problems = mutableListOf<String>()
+        // A mistyped or deleted Item ID is named; the other banks stay listable. Refused
+        // credentials and a lost connection still fail the whole listing.
         val accounts = itemIds.flatMap { itemId ->
-            val item = client.item(itemId)
-            if (item.needsRenewal()) {
-                problems += renewMessage(item.connectorName ?: unknownBank)
+            try {
+                val item = client.item(itemId)
+                if (item.needsRenewal()) {
+                    problems += renewMessage(item.connectorName ?: unknownBank)
+                    emptyList()
+                } else client.accounts(itemId)
+            } catch (error: PluggyHttpException) {
+                problems += if (error.status == 404) itemNotFound(itemId) else refused(error.status)
                 emptyList()
-            } else client.accounts(itemId)
+            }
         }
         if (accounts.isEmpty() && problems.isNotEmpty()) return ProviderAccountsResult.Error(problems.joinToString("\n"))
         return when (val parsed = BankSyncFeedParsing.pluggyAccounts(PluggyFeed.accountsResponse(accounts))) {
@@ -41,17 +51,23 @@ class DevicePluggySource(
 
     override fun download(accountId: String, startDate: String): BankSyncDownload {
         val account = client.account(accountId)
-        account.optString("itemId").takeIf(String::isNotBlank)?.let(client::item)?.takeIf { it.needsRenewal() }?.let { item ->
-            return BankSyncDownload(accountId, emptyList(), "failed", renewMessage(item.connectorName ?: unknownBank))
+        val item = account.optString("itemId").takeIf(String::isNotBlank)?.let(client::item)
+        if (item != null && item.needsRenewal()) {
+            return BankSyncDownload(accountId, emptyList(), "reauth-required", renewMessage(item.connectorName ?: unknownBank))
         }
         val feed = PluggyFeed.transactionsResponse(account, client.transactions(accountId, startDate), startDate)
-        return BankSyncFeedParsing.singleDownload(feed, accountId)
+        val download = BankSyncFeedParsing.singleDownload(feed, accountId)
+        // OUTDATED: the last refresh failed but can be retried; Pluggy still has the earlier rows.
+        return if (item?.status == "OUTDATED" && download.problem == null) {
+            download.copy(problem = outdatedMessage(item.connectorName ?: unknownBank))
+        } else download
     }
 
     private fun PluggyItem.needsRenewal(): Boolean = status in RENEWAL_STATUSES
 
     private companion object {
-        val RENEWAL_STATUSES = setOf("LOGIN_ERROR", "OUTDATED", "WAITING_USER_INPUT")
+        /** The user has to act in Meu Pluggy (Pluggy's item statuses; OUTDATED only needs a retry). */
+        val RENEWAL_STATUSES = setOf("LOGIN_ERROR", "WAITING_USER_INPUT", "WAITING_USER_ACTION")
     }
 }
 

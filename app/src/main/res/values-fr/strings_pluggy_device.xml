@@ -9,4 +9,9 @@
     <string name="pluggy_device_remove">Supprimer de cet appareil</string>
     <string name="pluggy_device_removed">Identifiants Pluggy supprimés de cet appareil.</string>
     <string name="pluggy_device_not_saved">Enregistre d’abord le Client ID, le Client Secret et les Item IDs de Pluggy.</string>
+    <string name="pluggy_account_missing">Ce compte n’existe plus dans Meu Pluggy. Associe-le à nouveau.</string>
+    <string name="pluggy_unreachable">Impossible de joindre Pluggy. Réessaie plus tard.</string>
+    <string name="pluggy_refused">Pluggy a refusé la requête (HTTP %1$d).</string>
+    <string name="pluggy_item_not_found">Item ID %1$s introuvable dans Meu Pluggy</string>
+    <string name="pluggy_outdated">Pluggy n’a pas pu mettre à jour %1$s lors de la dernière tentative</string>
 </resources>

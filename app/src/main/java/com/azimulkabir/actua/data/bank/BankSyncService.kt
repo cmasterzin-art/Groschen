@@ -1,7 +1,9 @@
 package com.azimulkabir.actua.data.bank
 
+import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyMessages
 import com.azimulkabir.actua.data.bank.pluggy.PluggyAiSource
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialsRejected
+import com.azimulkabir.actua.data.bank.pluggy.PluggyHttpException
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.schedules.formatIsoDay
 import com.azimulkabir.actua.data.budget.ActualEntityWriter
@@ -56,10 +58,13 @@ class BankSyncService(
     private val pluggy: PluggyAiSource? = null,
     /** Shown for an account whose provider needs an Actual server when there is none. */
     private val noServerMessage: String = "this account needs an Actual server to sync.",
-    /** Shown when Pluggy refuses the Client ID or Client Secret saved on this device. */
-    private val pluggyRejectedMessage: String = "Pluggy rejected the Client ID or Client Secret.",
+    /** Translated messages for device-side Pluggy failures. */
+    private val pluggyMessages: DevicePluggyMessages = DevicePluggyMessages(),
 ) {
-    fun sync(serverUrl: String?, token: String?, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult {
+    fun sync(serverUrl: String?, token: String?, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult =
+        BankSyncLock.withLock { syncLocked(serverUrl, token, accountId, onlyAccountIds) }
+
+    private fun syncLocked(serverUrl: String?, token: String?, accountId: String?, onlyAccountIds: Set<String>?): BankSyncResult {
         /** The server, its URL and token, or a failure that names why this account needs one. */
         fun <T> withServer(block: (ActualServerClient, String, String) -> T): T {
             if (server == null || serverUrl == null || token == null) throw BankSyncFailure(noServerMessage, status = null)
@@ -130,7 +135,7 @@ class BankSyncService(
                 }.recoverCatching { throw failureOf(it) }
                 "pluggyai" -> pluggy?.let { device ->
                     runCatching { device.download(account.externalId, startDateFor(account.id)) }
-                        .recoverCatching { throw devicePluggyFailure(it) }
+                        .recoverCatching { throw devicePluggyFailure(it, pluggyMessages) }
                 } ?: runCatching {
                     withServer { client, url, key ->
                         client.downloadPluggyAiTransactions(url, key, account.externalId, startDateFor(account.id), cloudFileId)
@@ -447,20 +452,24 @@ class BankSyncService(
 
     private fun failureOf(error: Throwable): BankSyncFailure = error as? BankSyncFailure ?: downloadFailure(error)
 
-    /**
-     * Pluggy on the device: refused credentials fail the account; a network problem (no signal,
-     * Pluggy down) is reported without storing a status, since the bank link itself is fine.
-     */
-    private fun devicePluggyFailure(error: Throwable): BankSyncFailure = when (error) {
-        is PluggyCredentialsRejected -> BankSyncFailure(pluggyRejectedMessage, status = "failed")
-        is IOException -> BankSyncFailure(error.message ?: "Pluggy could not be reached.", status = null)
-        else -> failureOf(error)
-    }
-
     /** Why an account could not be downloaded, and the `bank_sync_status` to store (null leaves it unchanged). */
     internal class BankSyncFailure(val problem: String, val status: String?) : Exception(problem)
 
     internal companion object {
+        /**
+         * Pluggy on the device: refused credentials fail the account; a network problem (no signal,
+         * Pluggy down) is reported without storing a status, since the bank link itself is fine.
+         */
+        fun devicePluggyFailure(error: Throwable, messages: DevicePluggyMessages): BankSyncFailure = when (error) {
+            is PluggyCredentialsRejected -> BankSyncFailure(messages.rejected, status = "failed")
+            // The account is gone from Meu Pluggy (connection deleted or recreated): relink it.
+            is PluggyHttpException if error.status == 404 -> BankSyncFailure(messages.accountMissing, status = "account-missing")
+            is PluggyHttpException if error.status == 429 || error.status >= 500 -> BankSyncFailure(messages.unreachable, status = null)
+            is PluggyHttpException -> BankSyncFailure(messages.refused(error.status), status = "failed")
+            is IOException -> BankSyncFailure(messages.unreachable, status = null)
+            else -> error as? BankSyncFailure ?: downloadFailure(error)
+        }
+
         /**
          * Actual's `amountToInteger` (`Math.round(amount * 100)`), which upstream #9612 now uses for a
          * SimpleFIN amount instead of `parseInt(text.replace('.', ''))`, so `12.5`, `12` and `12.250` are

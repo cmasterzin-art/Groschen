@@ -9,4 +9,9 @@
     <string name="pluggy_device_remove">Remove from this device</string>
     <string name="pluggy_device_removed">Pluggy credentials removed from this device.</string>
     <string name="pluggy_device_not_saved">Save the Pluggy Client ID, Client Secret and Item IDs first.</string>
+    <string name="pluggy_account_missing">This account no longer exists in Meu Pluggy. Link it again.</string>
+    <string name="pluggy_unreachable">Pluggy could not be reached. Try again later.</string>
+    <string name="pluggy_refused">Pluggy refused the request (HTTP %1$d).</string>
+    <string name="pluggy_item_not_found">Item ID %1$s was not found in Meu Pluggy</string>
+    <string name="pluggy_outdated">Pluggy could not update %1$s on its last attempt</string>
 </resources>

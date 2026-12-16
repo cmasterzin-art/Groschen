@@ -61,7 +61,7 @@ class DevicePluggySourceTest {
 
         val download = source("item-1").download("acc-1", "2026-12-01")
 
-        assertEquals("failed", download.status)
+        assertEquals("reauth-required", download.status)
         assertEquals("Renove a conexão com Banco Teste no Meu Pluggy", download.problem)
         assertTrue(download.transactions.isEmpty())
         assertTrue(server.requestCount < 5)
@@ -80,7 +80,7 @@ class DevicePluggySourceTest {
     }
 
     @Test fun oneBrokenItemDoesNotHideOthers() {
-        item("item-1", "OUTDATED", "Banco A")
+        item("item-1", "LOGIN_ERROR", "Banco A")
         item("item-2", "UPDATED", "Banco B")
         routes["/accounts?itemId=item-2"] = 200 to """{"results":[${bankAccount("b1", "item-2")}]}"""
 
@@ -96,5 +96,46 @@ class DevicePluggySourceTest {
         val result = source("item-1").accounts()
 
         assertEquals(ProviderAccountsResult.Error("Renove a conexão com Banco A no Meu Pluggy"), result)
+    }
+
+    @Test fun waitingUserActionAsksToRenew() {
+        item("item-1", "WAITING_USER_ACTION", "Banco Teste")
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1")
+
+        val download = source("item-1").download("acc-1", "2026-12-01")
+
+        assertEquals("reauth-required", download.status)
+    }
+
+    @Test fun outdatedItemStillDownloadsWithANote() {
+        item("item-1", "OUTDATED", "Banco Teste")
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1")
+        routes["/v2/transactions?accountId=acc-1&dateFrom=2026-12-01"] = 200 to
+            """{"results":[{"id":"t1","date":"2026-12-05T10:00:00.000Z","amount":-1,"status":"POSTED"}],"next":null}"""
+
+        val download = source("item-1").download("acc-1", "2026-12-01")
+
+        assertEquals("ok", download.status)
+        assertEquals(1, download.transactions.size)
+        assertEquals("O Pluggy não conseguiu atualizar Banco Teste na última tentativa", download.problem)
+    }
+
+    @Test fun outdatedItemStillListsItsAccounts() {
+        item("item-1", "OUTDATED", "Banco A")
+        routes["/accounts?itemId=item-1"] = 200 to """{"results":[${bankAccount("a1", "item-1")}]}"""
+
+        val result = source("item-1").accounts() as ProviderAccountsResult.Available
+
+        assertEquals(listOf("a1"), result.accounts.map { it.id })
+    }
+
+    @Test fun unknownItemIdDoesNotBlockOtherBanks() {
+        item("item-2", "UPDATED", "Banco B")
+        routes["/accounts?itemId=item-2"] = 200 to """{"results":[${bankAccount("b1", "item-2")}]}"""
+
+        val result = source("item-x", "item-2").accounts() as ProviderAccountsResult.Available
+
+        assertEquals(listOf("b1"), result.accounts.map { it.id })
+        assertEquals(listOf("Item ID item-x não encontrado no Meu Pluggy"), result.problems)
     }
 }

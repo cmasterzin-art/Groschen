@@ -9,4 +9,9 @@
     <string name="pluggy_device_remove">この端末から削除</string>
     <string name="pluggy_device_removed">Pluggy の認証情報をこの端末から削除しました。</string>
     <string name="pluggy_device_not_saved">先に Pluggy の Client ID、Client Secret、Item ID を保存してください。</string>
+    <string name="pluggy_account_missing">この口座は Meu Pluggy にもうありません。もう一度リンクしてください。</string>
+    <string name="pluggy_unreachable">Pluggy に接続できませんでした。後でもう一度お試しください。</string>
+    <string name="pluggy_refused">Pluggy がリクエストを拒否しました (HTTP %1$d)。</string>
+    <string name="pluggy_item_not_found">Meu Pluggy に Item ID %1$s が見つかりません</string>
+    <string name="pluggy_outdated">Pluggy は前回 %1$s を更新できませんでした</string>
 </resources>

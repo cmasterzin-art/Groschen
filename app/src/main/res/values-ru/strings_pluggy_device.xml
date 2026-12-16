@@ -9,4 +9,9 @@
     <string name="pluggy_device_remove">Удалить с этого устройства</string>
     <string name="pluggy_device_removed">Данные Pluggy удалены с этого устройства.</string>
     <string name="pluggy_device_not_saved">Сначала сохраните Client ID, Client Secret и Item ID Pluggy.</string>
+    <string name="pluggy_account_missing">Этого счёта больше нет в Meu Pluggy. Привяжите его снова.</string>
+    <string name="pluggy_unreachable">Не удалось связаться с Pluggy. Повторите попытку позже.</string>
+    <string name="pluggy_refused">Pluggy отклонил запрос (HTTP %1$d).</string>
+    <string name="pluggy_item_not_found">Item ID %1$s не найден в Meu Pluggy</string>
+    <string name="pluggy_outdated">Pluggy не смог обновить %1$s при последней попытке</string>
 </resources>

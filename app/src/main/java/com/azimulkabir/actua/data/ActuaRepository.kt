@@ -34,6 +34,7 @@ import com.azimulkabir.actua.data.bank.BankSyncResult
 import com.azimulkabir.actua.data.bank.BankSyncService
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyMessages
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggySource
 import com.azimulkabir.actua.data.bank.pluggy.PluggyApiClient
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialStore
@@ -1162,7 +1163,12 @@ class ActuaRepository(context: Context) {
                 cloudFileId = serverBudgetFileId(),
                 pluggy = if (pluggyOnDevice()) devicePluggySource() else null,
                 noServerMessage = appContext.getString(R.string.bank_sync_needs_server),
-                pluggyRejectedMessage = appContext.getString(R.string.pluggy_credentials_rejected),
+                pluggyMessages = DevicePluggyMessages(
+                    rejected = appContext.getString(R.string.pluggy_credentials_rejected),
+                    accountMissing = appContext.getString(R.string.pluggy_account_missing),
+                    unreachable = appContext.getString(R.string.pluggy_unreachable),
+                    refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
+                ),
             ).sync(client?.serverUrl, client?.token, accountId, onlyAccountIds)
         }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
         // Diagnostics get counts and each synced account's status code, never account names (#225).
@@ -1220,6 +1226,9 @@ class ActuaRepository(context: Context) {
             PluggyApiClient(it.clientId, it.clientSecret), it.itemIds,
             renewMessage = { bank -> appContext.getString(R.string.pluggy_renew_connection, bank) },
             unknownBank = appContext.getString(R.string.pluggy_unknown_bank),
+            itemNotFound = { id -> appContext.getString(R.string.pluggy_item_not_found, id) },
+            outdatedMessage = { bank -> appContext.getString(R.string.pluggy_outdated, bank) },
+            refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
         )
     }
 
