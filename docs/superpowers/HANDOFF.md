@@ -36,3 +36,18 @@ realizado; equilíbrio financeiro (categorias essenciais × renda); investimento
 (patrimônio, posições, renda fixa, movimentações). O Actua já tem cartões com
 fechamento e vencimento, importação por notificação, Pluggy (pelo servidor Actual),
 etiquetas, anexos, relatórios, IA opcional e pt-BR.
+
+## Ferramentas e linha de base (Parte 1, Tarefa 1)
+
+- JDK 25: OpenJDK 25.0.5.1 do conda-forge (`conda.anaconda.org`), extraído em `/opt/jdk25`.
+  O download automático do Gradle (api.foojay.io) e os binários do GitHub não estão liberados na rede da nuvem.
+- Android SDK em `/opt/android-sdk`: `platforms;android-37.0`, `build-tools;37.0.0`, `platform-tools`
+  (exige o host `dl.google.com`, liberado no ambiente de nuvem "groschen").
+- `local.properties` com `sdk.dir=/opt/android-sdk` (ignorado pelo Git).
+- O Maven Central devolve 429 com muitos downloads paralelos. Rodar com
+  `--max-workers=2 -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000`
+  até o cache do Gradle estar cheio.
+- Linha de base no merge `e37ad5c3`, antes de qualquer mudança:
+  `./gradlew assembleDebug testPlaystoreInstrumentedUnitTest lintPlaystoreDebug` → sucesso;
+  2.366 testes JVM, 0 falhas; lint com 0 erros.
+- Sem emulador neste ambiente: testes instrumentados e capturas ficam para um aparelho ou um emulador fora daqui.
