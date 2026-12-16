@@ -141,6 +141,13 @@ lists what was ported, what was only checked by reading, and what is not ported.
   does. Each linked account's Bank Sync toggles (import pending, import notes, import
   transactions, update dates, reimport deleted) and its payment/deposit field mappings
   (`custom-sync-mappings-<id>`) can be changed from Manage → Bank Sync.
+- Groschen only: Pluggy.ai without a server. With no Actual server connected, or once Pluggy
+  credentials are saved on the device, the app calls `api.pluggy.ai` itself (`/auth`, `/items`,
+  `/accounts`, `/v2/transactions`) and builds the same JSON `/pluggyai/accounts` and
+  `/pluggyai/transactions` return, translated from Actual's `app-pluggyai.ts`; the rest of the
+  pipeline (normalization, rules, matching, writers) is unchanged. Linked accounts keep
+  `account_sync_source = 'pluggyai'` and Pluggy's account id, so a budget stays compatible with
+  Actual's own Pluggy sync. Other providers still need the server; in a local budget they report so.
 - Enable Banking (EU banks) bank sync, which graduated out of Actua's former experimental switch
   (#1154; upstream still gates it behind its `enableBanking` flag)
   ([`59fe126f`](https://github.com/actualbudget/actual/tree/59fe126f637d858c061e1eeedbef5436c8f2225a),

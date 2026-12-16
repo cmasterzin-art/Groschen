@@ -11,7 +11,24 @@ O objetivo é ter no celular as funções de um app de controle financeiro compl
 - Identidade própria: `io.github.cmasterzinart.groschen`, nome "Groschen", esquema `groschen://`. Instala ao lado do Actua sem conflito.
 - Sem Google Play: sem cobrança, sem avaliação no app, sem prompts de apoio. Ícones do app, cores de destaque, temas Catppuccin, estilos de widget, ícones Lucide, saudação e comemorações ficam liberados para todos.
 - Backup no Google Drive só com um client ID OAuth seu (Configurações → Backups); o Groschen não traz um client ID próprio.
+- Conexão com bancos brasileiros pelo Pluggy direto do celular, sem servidor (veja abaixo).
 - Orçamentos novos podem começar no modo de acompanhamento (receitas, despesas e limites por categoria), e a tela inicial ganha seções no estilo de um app de controle de gastos. Orçamentos existentes ou importados nunca mudam de tipo.
+
+## Conectar seu banco (Pluggy, grátis)
+
+O Groschen baixa os lançamentos das suas contas e cartões direto da API do [Pluggy](https://pluggy.ai), pelo **Meu Pluggy** (uso pessoal, grátis, até 5 conexões). Não precisa de servidor Actual nem de computador ligado.
+
+1. Crie uma conta grátis em [dashboard.pluggy.ai](https://dashboard.pluggy.ai).
+2. No painel, crie uma aplicação e copie o **Client ID** e o **Client Secret**.
+3. Conecte cada banco pelo conector **Meu Pluggy** (o [guia do Pluggy](https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-personal-use) mostra o caminho) e copie o **Item ID** de cada conexão.
+4. No Groschen: Contas → Adicionar conta → Configurar sincronização bancária → Pluggy.ai. Cole o Client ID, o Client Secret e os Item IDs (separados por vírgula) e salve.
+5. Toque em "Descobrir contas" e vincule cada conta do banco a uma conta do Groschen.
+
+Depois disso, os lançamentos chegam quando você sincroniza, ao abrir o app (se ligado) e uma vez por dia em segundo plano com internet.
+
+- O Client Secret fica só neste aparelho, criptografado pelo Android Keystore. Não vai para backups, logs nem para o Git. "Remover do aparelho" apaga as credenciais.
+- Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
+- Se você também usa um servidor Actual com credenciais do Pluggy guardadas nele, ele continua funcionando como antes até você salvar credenciais no aparelho.
 
 ## Funções herdadas do Actua
 
@@ -46,7 +63,7 @@ Orientações para quem mexe no código (inclusive agentes): [AGENTS.md](AGENTS.
 
 - [Actua](https://github.com/azimul-kabir/actua), de Azimul Kabir (GPL-3.0), base direta deste fork.
 - [Actuali](https://github.com/MattFaz/actuali), de Matt Farrell (MIT).
-- [Actual Budget](https://github.com/actualbudget/actual), de James Long e colaboradores (MIT).
+- [Actual Budget](https://github.com/actualbudget/actual), de James Long e colaboradores (MIT). A conversão dos dados do Pluggy é uma tradução do código do servidor do Actual (veja `NOTICE.md`).
 
 Os demais créditos estão em [NOTICE.md](NOTICE.md). O Groschen não é afiliado nem endossado por nenhum desses projetos.
 

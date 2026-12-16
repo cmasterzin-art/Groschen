@@ -65,3 +65,29 @@ etiquetas, anexos, relatórios, IA opcional e pt-BR.
   `./gradlew assembleDebug testPlaystoreInstrumentedUnitTest lintPlaystoreDebug` → sucesso;
   2.366 testes JVM, 0 falhas; lint com 0 erros.
 - Sem emulador neste ambiente: testes instrumentados e capturas ficam para um aparelho ou um emulador fora daqui.
+
+## Pluggy sem servidor (branch `pluggy-direto`)
+
+Design: `docs/superpowers/specs/2026-12-16-groschen-pluggy-direto-design.md`.
+Plano: `docs/superpowers/plans/2026-12-16-groschen-pluggy-direto.md` (8 tarefas, todas feitas).
+
+- O app chama `api.pluggy.ai` direto (Meu Pluggy, credenciais do próprio usuário) e monta o mesmo JSON
+  do servidor Actual (`PluggyFeed`, tradução MIT de `app-pluggyai.ts`); leitor, regras, deduplicação e
+  writers são os de sempre. API conferida no SDK oficial `pluggy-sdk` 0.98 (docs.pluggy.ai não abre na nuvem):
+  transações por `/v2/transactions` com cursor.
+- Credenciais em `groschen_pluggy` (JSON criptografado com a chave `groschen_pluggy_secret` do Keystore),
+  fora dos backups do Android e do backup de ajustes.
+- `PluggyRouting`: aparelho quando há credenciais nele ou não há servidor; senão, servidor como antes.
+- Telas: seção Pluggy.ai em Sincronização Bancária mostra a nota "Guardado só neste aparelho", o link do
+  Meu Pluggy e "Remover do aparelho". Orçamento local sincroniza bancos ao abrir o app.
+- `PluggyDailySync` (`groschen-pluggy-daily`): 24 h, com rede, sem notificação.
+
+Verificação (sem emulador): `assembleDebug testInstrumentedUnitTest lintDebug compileInstrumentedAndroidTestKotlin`
+→ sucesso; 2.384 testes JVM, 0 falhas; lint 0 erros. APK de debug `groschen-0.1.0-pluggy-direto-debug.apk`
+(v2, `io.github.cmasterzinart.groschen.debug`).
+
+Precisa de aparelho:
+1. `connectedInstrumentedAndroidTest` (novos: `PluggyCredentialStoreTest`, `DevicePluggyBankSyncTest`,
+   `BankSyncPluggyDeviceTest`, `PluggyDailySyncTest`).
+2. Primeiro teste real com uma conta do Meu Pluggy: descobrir contas, vincular, sincronizar, conferir
+   valores de conta corrente e cartão (cartão: compras como saída).
