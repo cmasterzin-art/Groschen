@@ -32,8 +32,51 @@ correção acima.
    botão "Igualar ao banco". Esse botão cria, depois de confirmação, o lançamento de ajuste de
    conciliação que já existe (`createReconciliationAdjustment`), compatível com o Actual. Nada é
    gravado sem um toque do usuário.
-3. **Fora do escopo.** Cofrinhos e outros investimentos (`/investments` do Pluggy) ficam para outra
-   versão.
+3. **Cofrinhos** (pedido do usuário em 2026-12-18): ver a seção 1b.
+
+## 1b. Cofrinhos e outros investimentos
+
+O Pluggy expõe cofrinhos como investimentos (SDK 0.98). `GET /investments?itemId=` traz `name`,
+`balance` (valor atual líquido), `amountOriginal`, `amountProfit` e `status`.
+`GET /investments/{id}/transactions` traz as movimentações, com `type` (`BUY`, `SELL`, `TAX`,
+`TRANSFER`), `amount` e `movementType`. `CREDIT` é dinheiro entrando no investimento e `DEBIT` é
+dinheiro saindo. As duas rotas são paginadas por `page`/`totalPages`.
+
+Decisões:
+
+1. **Descoberta.** "Descobrir contas" lista também os investimentos ativos de cada Item
+   (`status` diferente de `TOTAL_WITHDRAWAL`), marcados como "Cofrinho/investimento". Cada um pode
+   ser vinculado a uma conta nova ou existente. Na criação, a conta já vem como fora do orçamento:
+   é dinheiro guardado, não dinheiro do mês. O usuário pode trocar.
+2. **Vínculo.** A fonte continua `pluggyai` e o `account_id` é `investment:<id do investimento>`. O
+   prefixo diz ao Groschen que é um cofrinho. No Actual, só essa conta falha ao sincronizar: o
+   servidor não reconhece o id. O orçamento continua válido. Fica registrado em `BACKEND_PARITY.md`.
+3. **Movimentações.** Cada movimentação vira um lançamento. O valor é `+|amount|` em `CREDIT`
+   (entrou no cofrinho) e `−|amount|` em `DEBIT` (saiu). O favorecido é a descrição ou, sem ela,
+   "Aplicação", "Resgate" ou "Imposto" conforme o tipo. O saldo inicial segue a mesma regra das
+   contas: valor atual menos a soma das movimentações baixadas.
+4. **Transferências.** A aplicação aparece como saída na conta corrente e como entrada no
+   cofrinho. Ela não é gasto. Depois de cada sincronização, um lançamento novo do cofrinho é
+   pareado com um lançamento da conta corrente vinculada ao Pluggy que:
+   - tenha valor oposto exato;
+   - esteja a até 3 dias de distância;
+   - ainda não seja transferência;
+   - seja o único candidato.
+
+   O par vira transferência pelo `linkAsTransfer` existente. Com dois ou mais candidatos, nada é
+   pareado.
+5. **Rendimento.** O rendimento não vem como movimentação; aparece como aumento de saldo. Depois
+   de importar as movimentações, a diferença entre o saldo do Pluggy e o saldo no Groschen é
+   registrada automaticamente como "Rendimento", num lançamento por conta e por dia, quando é
+   positiva e de no máximo 1% do saldo. Fora disso, aparece o aviso da seção 1 com o botão
+   "Igualar ao banco", sem gravação automática. Assim, um resgate ainda não listado nunca vira
+   rendimento.
+6. **Resumo.** Início ganha a seção "Cofrinhos": total guardado e, no mês selecionado, quanto
+   entrou, quanto saiu e quanto rendeu.
+7. **Limite honesto.** Se o conector do Mercado Pago no Meu Pluggy não devolver investimentos, o
+   app diz "Nenhum cofrinho encontrado para este banco". Só o primeiro teste real confirma o que
+   o conector entrega.
+
 
 ## 2. Design
 
