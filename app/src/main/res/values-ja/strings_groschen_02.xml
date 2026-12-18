@@ -4,4 +4,5 @@
     <string name="bank_balance_match">銀行に合わせる</string>
     <string name="bank_balance_match_confirm">銀行に合わせるため %1$s の調整を作成しますか？</string>
     <string name="bank_balance_bank_line">銀行: %1$s</string>
+    <string name="investment_yield_payee">運用益</string>
 </resources>

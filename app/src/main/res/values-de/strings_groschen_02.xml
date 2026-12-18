@@ -4,4 +4,5 @@
     <string name="bank_balance_match">An Bank angleichen</string>
     <string name="bank_balance_match_confirm">Eine Anpassung von %1$s erstellen, um an die Bank anzugleichen?</string>
     <string name="bank_balance_bank_line">Bank: %1$s</string>
+    <string name="investment_yield_payee">Rendite</string>
 </resources>

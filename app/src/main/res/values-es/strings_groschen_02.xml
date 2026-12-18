@@ -4,4 +4,5 @@
     <string name="bank_balance_match">Igualar al banco</string>
     <string name="bank_balance_match_confirm">¿Crear un ajuste de %1$s para igualar al banco?</string>
     <string name="bank_balance_bank_line">Banco: %1$s</string>
+    <string name="investment_yield_payee">Rendimiento</string>
 </resources>

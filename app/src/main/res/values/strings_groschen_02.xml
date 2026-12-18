@@ -4,4 +4,5 @@
     <string name="bank_balance_match">Match the bank</string>
     <string name="bank_balance_match_confirm">Create a %1$s adjustment to match the bank?</string>
     <string name="bank_balance_bank_line">Bank: %1$s</string>
+    <string name="investment_yield_payee">Yield</string>
 </resources>

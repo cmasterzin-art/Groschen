@@ -32,7 +32,10 @@ import com.azimulkabir.actua.data.bank.BankSyncMappings
 import com.azimulkabir.actua.data.bank.BankSyncOnOpen
 import com.azimulkabir.actua.data.bank.BankSyncResult
 import com.azimulkabir.actua.data.bank.BankSyncService
+import com.azimulkabir.actua.data.bank.InvestmentSync
 import com.azimulkabir.actua.data.bank.NewBankTransactions
+import com.azimulkabir.actua.data.bank.TransferCandidate
+import com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyMessages
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggySource
@@ -1171,8 +1174,10 @@ class ActuaRepository(context: Context) {
                     unreachable = appContext.getString(R.string.pluggy_unreachable),
                     refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
                 ),
+                yieldPayee = appContext.getString(R.string.investment_yield_payee),
             ).sync(client?.serverUrl, client?.token, accountId, onlyAccountIds)
         }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
+        linkInvestmentTransfers(database, result.added)
         // Diagnostics get counts and each synced account's status code, never account names (#225).
         val statuses = database.fetchBankSyncAccounts()
             .filter { !it.closed && (accountId == null || it.id == accountId) && (onlyAccountIds == null || it.id in onlyAccountIds) }
@@ -1180,6 +1185,31 @@ class ActuaRepository(context: Context) {
         DiagnosticsLog.bankSync(result.accountsSynced, result.imported, result.matched, result.updated, statuses)
         ActiveBudgetStore(appContext).budgetId?.let { NewBankTransactions(appContext).record(it, result.added) }
         return result
+    }
+
+    /**
+     * Groschen only: money moved into or out of a cofrinho shows up in the cofrinho and in the
+     * checking account. Each new cofrinho row with exactly one opposite row in another Pluggy
+     * account (see [InvestmentSync.pairTransfers]) becomes a transfer, so it is not an expense.
+     */
+    private fun linkInvestmentTransfers(database: ActualBudgetDatabase, added: Map<String, List<String>>) {
+        val pluggyAccounts = database.fetchBankSyncAccounts().filter { it.source == "pluggyai" && !it.closed }
+        val (investments, others) = pluggyAccounts.partition { it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) }
+        fun ActualTransaction.candidate() = TransferCandidate(id, accountId, date, amountCents)
+        val newRows = investments.flatMap { account -> added[account.id].orEmpty() }
+            .mapNotNull(database::fetchTransactionRow)
+            .filter { it.transferId == null && !it.isParent && it.parentId == null && !it.tombstone }
+            .map { it.candidate() }
+        if (newRows.isEmpty() || others.isEmpty()) return
+        val from = newRows.minOf { it.date }.let { InvestmentSync.shiftDays(it, -3) }
+        val to = newRows.maxOf { it.date }.let { InvestmentSync.shiftDays(it, 3) }
+        val checkingRows = others.flatMap { account ->
+            database.fetchTransactions(accountId = account.id, limit = 1000, startDate = from, endDate = to)
+        }.filter { it.transferId == null && !it.isParent && it.parentId == null }.map { it.candidate() }
+        InvestmentSync.pairTransfers(newRows, checkingRows).forEach { (investmentRow, checkingRow) ->
+            runCatching { linkAsTransfer(checkingRow, investmentRow) }
+                .onFailure { DiagnosticsLog.bankSyncFailed(it) }
+        }
     }
 
     /** Linked accounts whose last bank sync is older than the app-open cooldown (see [BankSyncOnOpen]). */

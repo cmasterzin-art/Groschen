@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data.bank
 
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyMessages
 import com.azimulkabir.actua.data.bank.pluggy.PluggyAiSource
+import com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialsRejected
 import com.azimulkabir.actua.data.bank.pluggy.PluggyHttpException
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
@@ -61,6 +62,8 @@ class BankSyncService(
     /** Translated messages for device-side Pluggy failures. */
     private val pluggyMessages: DevicePluggyMessages = DevicePluggyMessages(),
     private val missingPluggyCredentials: String = "Save Pluggy credentials on this device first.",
+    /** Payee of the daily yield row on a Pluggy investment (cofrinho). */
+    private val yieldPayee: String = "Yield",
 ) {
     fun sync(serverUrl: String?, token: String?, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult =
         BankSyncLock.withLock { syncLocked(serverUrl, token, accountId, onlyAccountIds) }
@@ -360,11 +363,38 @@ class BankSyncService(
             ))
             batch.commit()
             if (addedIds.isNotEmpty()) added[account.id] = addedIds
+            if (!newAccount && download.status == "ok" && account.source == "pluggyai" &&
+                account.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
+            ) recordYield(account.id, download.balanceCents, todayDay)
         }
         return BankSyncResult(
             accountsSynced = outcomes.size, imported = imported, matched = matched, updated = updated, problems = problems,
             added = added,
         )
+    }
+
+    /**
+     * Groschen only: a cofrinho's yield shows up as a higher balance, not as a movement. A small
+     * gain (see [InvestmentSync.yieldCents]) becomes one cleared row a day under
+     * `groschen-yield-<YYYYMMDD>`; a row the user deleted under that id is not recreated.
+     */
+    private fun recordYield(accountId: String, bankCents: Long?, todayDay: Int) {
+        val bank = bankCents ?: return
+        val groschen = database.fetchAccounts().firstOrNull { it.id == accountId }?.balanceCents ?: return
+        val cents = InvestmentSync.yieldCents(bank, groschen) ?: return
+        val financialId = InvestmentSync.YIELD_ID_PREFIX + todayDay
+        if (database.financialIdRows(accountId, setOf(financialId)).isNotEmpty()) return
+        val batch = transactions.importBatch()
+        batch.insert(ActualTransaction(
+            id = idFactory(), accountId = accountId, date = todayDay,
+            amountCents = cents, payeeId = batch.payee(yieldPayee), payeeName = null,
+            categoryId = null, categoryName = null, notes = null,
+            cleared = true, reconciled = false, transferId = null,
+            isParent = false, parentId = null, tombstone = false, sortOrder = System.currentTimeMillis().toDouble(),
+            importedPayee = yieldPayee, scheduleId = null, transferAccountId = null,
+            financialId = financialId, pending = false, rawSyncedData = null,
+        ))
+        batch.commit()
     }
 
     /**
