@@ -25,7 +25,7 @@ fun ActuaTheme(
     dynamicColor: Boolean = false,
     // A supporter's accent palette. Choosing one in Settings turns Material You off, so the flag
     // alone decides between them.
-    accent: AccentPalette = AccentPalette.Violet,
+    accent: AccentPalette = AccentPalette.Groschen,
     // The ARGB a supporter picked for the Custom accent; only used when [accent] is Custom.
     customAccent: Int? = null,
     // A supporter's Catppuccin theme (Play build). It replaces the accent palette's scheme, and choosing it in
