@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">銀行のカテゴリ</string>
     <string name="settings_bank_categories_description">Pluggy のカテゴリを予算のカテゴリに結び付けます</string>
     <string name="navigation_saving_bank_categories">銀行のカテゴリを保存中</string>
+    <string name="cofrinhos_empty">貯金箱が見つかりません。銀行同期で連携するか、明細の語句を調整してください。</string>
+    <string name="cofrinhos_previous_month">前の月</string>
+    <string name="cofrinhos_next_month">次の月</string>
+    <string name="cofrinhos_statement_title">%1$s · 明細より</string>
+    <string name="cofrinhos_saved">貯めた額</string>
+    <string name="cofrinhos_withdrawn">引き出した額</string>
+    <string name="cofrinhos_saved_since">%1$s 以降の貯金</string>
+    <string name="cofrinhos_statement_note">取り込んだ期間の合計で、銀行の残高ではありません。</string>
+    <string name="cofrinhos_show_movements">入出金を表示</string>
+    <string name="cofrinhos_hide_movements">入出金を隠す</string>
+    <string name="cofrinhos_rendendo">銀行が運用中と報告</string>
+    <string name="cofrinhos_rendendo_note">%1$s に更新。0.2.0 以降、口座残高に含まれています。</string>
+    <string name="cofrinhos_keywords_title">明細の語句</string>
+    <string name="cofrinhos_keywords_off">オフ：明細の行を貯金箱として扱いません。</string>
+    <string name="cofrinhos_keywords_help">説明にこれらの語句（カンマ区切り）のいずれかを含む明細の行は、貯金箱の入出金として扱われます。空欄にするとオフになります。</string>
+    <string name="navigation_saving_cofrinho_keywords">明細の語句を保存中</string>
 </resources>

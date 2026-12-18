@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">Categorías del banco</string>
     <string name="settings_bank_categories_description">Vincula las categorías de Pluggy con las de tu presupuesto</string>
     <string name="navigation_saving_bank_categories">Guardando categorías del banco</string>
+    <string name="cofrinhos_empty">No se encontraron huchas. Vincúlalas en Sincronización bancaria o ajusta las palabras del extracto.</string>
+    <string name="cofrinhos_previous_month">Mes anterior</string>
+    <string name="cofrinhos_next_month">Mes siguiente</string>
+    <string name="cofrinhos_statement_title">%1$s · por el extracto</string>
+    <string name="cofrinhos_saved">Guardado</string>
+    <string name="cofrinhos_withdrawn">Retirado</string>
+    <string name="cofrinhos_saved_since">Guardado desde %1$s</string>
+    <string name="cofrinhos_statement_note">Suma del período importado, no es el saldo del banco.</string>
+    <string name="cofrinhos_show_movements">Ver movimientos</string>
+    <string name="cofrinhos_hide_movements">Ocultar movimientos</string>
+    <string name="cofrinhos_rendendo">El banco informa como rindiendo</string>
+    <string name="cofrinhos_rendendo_note">Actualizado el %1$s. Ya se suma al saldo de la cuenta desde la 0.2.0.</string>
+    <string name="cofrinhos_keywords_title">Palabras del extracto</string>
+    <string name="cofrinhos_keywords_off">Desactivado: ninguna línea del extracto se trata como hucha.</string>
+    <string name="cofrinhos_keywords_help">Las líneas del extracto cuya descripción contiene una de estas palabras, separadas por comas, cuentan como movimiento de hucha. Déjalo vacío para desactivarlo.</string>
+    <string name="navigation_saving_cofrinho_keywords">Guardando palabras del extracto</string>
 </resources>

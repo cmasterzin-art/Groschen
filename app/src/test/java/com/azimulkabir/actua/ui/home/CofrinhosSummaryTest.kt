@@ -14,10 +14,20 @@ class CofrinhosSummaryTest {
         name = id, balance = 0, type = "checking", balanceCents = cents, id = id, closed = closed, isCofrinho = cofrinho,
     )
 
-    private fun tx(id: String, accountId: String, date: String, cents: Long, isYield: Boolean = false) = Transaction(
+    private fun tx(id: String, accountId: String, date: String, cents: Long, isYield: Boolean = false, statement: Boolean = false) = Transaction(
         id = id, date = date, payee = "", category = "", account = accountId, amount = 0, cleared = true,
-        amountCents = cents, accountId = accountId, isYield = isYield,
+        amountCents = cents, accountId = accountId, isYield = isYield, isCofrinhoStatement = statement,
     )
+
+    /** Only statement-recognized movements: the block shows what was saved, without a total. */
+    @Test fun statementOnlyShowsSummaryWithoutTotal() {
+        val summary = cofrinhosSummary(
+            listOf(account("mp", 50_000, cofrinho = false)),
+            listOf(tx("m1", "mp", "20261203", -30_000, statement = true), tx("m2", "mp", "20261206", 5_000, statement = true)),
+            december,
+        )
+        assertEquals(CofrinhosSummary(totalCents = null, inCents = 30_000, outCents = 5_000, yieldCents = 0), summary)
+    }
 
     @Test fun noCofrinhoIsNull() = assertNull(cofrinhosSummary(listOf(account("conta", 500, cofrinho = false)), emptyList(), december))
 

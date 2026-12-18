@@ -157,6 +157,7 @@ fun HomeScreen(
     onBudgetClick: () -> Unit = {},
     onCategoryClick: (String) -> Unit = {},
     onAccountsClick: () -> Unit = {},
+    onCofrinhosClick: () -> Unit = onAccountsClick,
     onAccountClick: (String) -> Unit = {},
     onSchedulesClick: () -> Unit = {},
     onTransactionsClick: () -> Unit = {},
@@ -239,7 +240,7 @@ fun HomeScreen(
                     HomeSection.ACCOUNTS -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         AccountsSection(
                             groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
-                        groschen.cofrinhos?.let { CofrinhosSection(it, hideDecimalPlaces, onAccountsClick) }
+                        groschen.cofrinhos?.let { CofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
                     }
                     HomeSection.CARDS -> CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
                     HomeSection.SPENDING_LIMITS -> SpendingLimitsSection(

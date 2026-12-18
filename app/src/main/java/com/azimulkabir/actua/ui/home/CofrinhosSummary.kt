@@ -17,41 +17,55 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
 import java.time.YearMonth
 
-/** What the cofrinhos hold and, in one month, how much went in, came out and was earned. */
-data class CofrinhosSummary(val totalCents: Long, val inCents: Long, val outCents: Long, val yieldCents: Long)
+/**
+ * What the listed cofrinhos hold ([totalCents], null when the bank lists none) and, in one month,
+ * how much went in, came out and was earned. Statement-recognized movements add what was saved to
+ * money in and what was withdrawn to money out.
+ */
+data class CofrinhosSummary(val totalCents: Long?, val inCents: Long, val outCents: Long, val yieldCents: Long)
 
 /**
- * Null without an open cofrinho. Yield rows (see [Transaction.isYield]) count as yield; other rows
- * count as money in when positive and money out when negative. The opening balance is neither.
+ * Null without an open cofrinho and without statement movements in the month. Yield rows (see
+ * [Transaction.isYield]) count as yield; other cofrinho rows count as money in when positive and
+ * money out when negative. The opening balance is neither.
  */
 fun cofrinhosSummary(accounts: List<Account>, transactions: List<Transaction>, month: YearMonth): CofrinhosSummary? {
     val cofrinhos = accounts.filter { it.isCofrinho && !it.closed }
-    if (cofrinhos.isEmpty()) return null
     val ids = cofrinhos.mapTo(HashSet()) { it.id }
     val prefix = "%04d%02d".format(month.year, month.monthValue)
     var moneyIn = 0L
     var moneyOut = 0L
     var earned = 0L
+    var statementSeen = false
     transactions.asSequence()
-        .filter { it.accountId in ids && !it.isUpcoming && !it.startingBalance && it.date.filter(Char::isDigit).startsWith(prefix) }
+        .filter { !it.isUpcoming && !it.startingBalance && it.date.filter(Char::isDigit).startsWith(prefix) }
         .forEach {
             when {
-                it.isYield -> earned += it.amountCents
-                it.amountCents >= 0 -> moneyIn += it.amountCents
-                else -> moneyOut -= it.amountCents
+                it.accountId in ids -> when {
+                    it.isYield -> earned += it.amountCents
+                    it.amountCents >= 0 -> moneyIn += it.amountCents
+                    else -> moneyOut -= it.amountCents
+                }
+                it.isCofrinhoStatement -> {
+                    statementSeen = true
+                    if (it.amountCents < 0) moneyIn -= it.amountCents else moneyOut += it.amountCents
+                }
             }
         }
-    return CofrinhosSummary(cofrinhos.sumOf { it.balanceCents }, moneyIn, moneyOut, earned)
+    if (cofrinhos.isEmpty() && !statementSeen) return null
+    return CofrinhosSummary(cofrinhos.takeIf { it.isNotEmpty() }?.sumOf { it.balanceCents }, moneyIn, moneyOut, earned)
 }
 
-/** Home's cofrinhos block: total saved, then this month's in, out and yield. A tap opens Accounts. */
+/** Home's cofrinhos block: total saved (when the bank lists cofrinhos), then this month's in, out and yield. A tap opens Cofrinhos. */
 @Composable
 fun CofrinhosSection(summary: CofrinhosSummary, hideDecimals: Boolean, onAccountsClick: () -> Unit) {
     Column(Modifier.testTag(COFRINHOS_SECTION_TAG)) {
         DashboardSectionHeader(stringResource(R.string.cofrinhos_title))
         DashboardSurface {
-            CofrinhoLine(stringResource(R.string.cofrinhos_total), summary.totalCents, hideDecimals, bold = true, onAccountsClick)
-            DashboardDivider()
+            summary.totalCents?.let { total ->
+                CofrinhoLine(stringResource(R.string.cofrinhos_total), total, hideDecimals, bold = true, onAccountsClick)
+                DashboardDivider()
+            }
             CofrinhoLine(stringResource(R.string.cofrinhos_in), summary.inCents, hideDecimals, bold = false, onAccountsClick)
             CofrinhoLine(stringResource(R.string.cofrinhos_out), summary.outCents, hideDecimals, bold = false, onAccountsClick)
             CofrinhoLine(stringResource(R.string.cofrinhos_yield), summary.yieldCents, hideDecimals, bold = false, onAccountsClick)

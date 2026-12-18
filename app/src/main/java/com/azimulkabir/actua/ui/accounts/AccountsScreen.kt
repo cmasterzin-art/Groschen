@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
@@ -205,6 +206,7 @@ fun AccountsScreen(
     onReorderAccounts: () -> Unit = {},
     onSearch: () -> Unit = {},
     onSetUpBankSync: () -> Unit = {},
+    onCofrinhosClick: () -> Unit = {},
     localBudget: Boolean = false,
     isRefreshing: Boolean = false,
     onRefresh: () -> Unit = {},
@@ -357,6 +359,11 @@ fun AccountsScreen(
                                 expanded = accountMenuExpanded,
                                 onDismissRequest = { accountMenuExpanded = false },
                             ) {
+                                ActuaMenuItem(stringResource(R.string.cofrinhos_title), Icons.Outlined.Savings) {
+                                    accountMenuExpanded = false
+                                    onCofrinhosClick()
+                                }
+                                HorizontalDivider()
                                 ActuaSwitchMenuItem(
                                     label = "Monthly summary",
                                     checked = showMonthlySummary,

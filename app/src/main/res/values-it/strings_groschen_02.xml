@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">Categorie della banca</string>
     <string name="settings_bank_categories_description">Collega le categorie di Pluggy a quelle del tuo budget</string>
     <string name="navigation_saving_bank_categories">Salvataggio delle categorie della banca</string>
+    <string name="cofrinhos_empty">Nessun salvadanaio trovato. Collegali in Sincronizzazione bancaria o modifica le parole dell\'estratto.</string>
+    <string name="cofrinhos_previous_month">Mese precedente</string>
+    <string name="cofrinhos_next_month">Mese successivo</string>
+    <string name="cofrinhos_statement_title">%1$s · dall\'estratto</string>
+    <string name="cofrinhos_saved">Messo da parte</string>
+    <string name="cofrinhos_withdrawn">Prelevato</string>
+    <string name="cofrinhos_saved_since">Messo da parte dal %1$s</string>
+    <string name="cofrinhos_statement_note">Somma del periodo importato, non il saldo della banca.</string>
+    <string name="cofrinhos_show_movements">Mostra movimenti</string>
+    <string name="cofrinhos_hide_movements">Nascondi movimenti</string>
+    <string name="cofrinhos_rendendo">La banca indica come fruttifero</string>
+    <string name="cofrinhos_rendendo_note">Aggiornato il %1$s. Già incluso nel saldo del conto dalla 0.2.0.</string>
+    <string name="cofrinhos_keywords_title">Parole dell\'estratto</string>
+    <string name="cofrinhos_keywords_off">Disattivato: nessuna riga dell\'estratto è trattata come salvadanaio.</string>
+    <string name="cofrinhos_keywords_help">Le righe dell\'estratto la cui descrizione contiene una di queste parole, separate da virgole, contano come movimento del salvadanaio. Lascia vuoto per disattivare.</string>
+    <string name="navigation_saving_cofrinho_keywords">Salvataggio delle parole dell\'estratto</string>
 </resources>

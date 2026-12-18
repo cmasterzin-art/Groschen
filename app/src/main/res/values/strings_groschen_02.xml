@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">Bank categories</string>
     <string name="settings_bank_categories_description">Link Pluggy\'s categories to your budget\'s</string>
     <string name="navigation_saving_bank_categories">Saving bank categories</string>
+    <string name="cofrinhos_empty">No cofrinhos found. Link them in Bank sync, or adjust the statement words.</string>
+    <string name="cofrinhos_previous_month">Previous month</string>
+    <string name="cofrinhos_next_month">Next month</string>
+    <string name="cofrinhos_statement_title">%1$s · from the statement</string>
+    <string name="cofrinhos_saved">Saved</string>
+    <string name="cofrinhos_withdrawn">Withdrawn</string>
+    <string name="cofrinhos_saved_since">Saved since %1$s</string>
+    <string name="cofrinhos_statement_note">Sum of the imported period, not the bank\'s balance.</string>
+    <string name="cofrinhos_show_movements">Show movements</string>
+    <string name="cofrinhos_hide_movements">Hide movements</string>
+    <string name="cofrinhos_rendendo">The bank reports as earning</string>
+    <string name="cofrinhos_rendendo_note">Updated on %1$s. Already included in the account balance since 0.2.0.</string>
+    <string name="cofrinhos_keywords_title">Statement words</string>
+    <string name="cofrinhos_keywords_off">Off: no statement row is treated as a cofrinho.</string>
+    <string name="cofrinhos_keywords_help">Statement rows whose description contains one of these words, separated by commas, count as cofrinho movements. Leave it empty to turn this off.</string>
+    <string name="navigation_saving_cofrinho_keywords">Saving statement words</string>
 </resources>

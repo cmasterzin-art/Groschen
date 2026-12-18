@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">银行分类</string>
     <string name="settings_bank_categories_description">将 Pluggy 的分类关联到你的预算分类</string>
     <string name="navigation_saving_bank_categories">正在保存银行分类</string>
+    <string name="cofrinhos_empty">未找到存钱罐。请在银行同步中关联，或调整账单关键词。</string>
+    <string name="cofrinhos_previous_month">上个月</string>
+    <string name="cofrinhos_next_month">下个月</string>
+    <string name="cofrinhos_statement_title">%1$s · 来自账单</string>
+    <string name="cofrinhos_saved">存入</string>
+    <string name="cofrinhos_withdrawn">取出</string>
+    <string name="cofrinhos_saved_since">自 %1$s 起存入</string>
+    <string name="cofrinhos_statement_note">为已导入期间的合计，并非银行余额。</string>
+    <string name="cofrinhos_show_movements">查看明细</string>
+    <string name="cofrinhos_hide_movements">隐藏明细</string>
+    <string name="cofrinhos_rendendo">银行显示的生息金额</string>
+    <string name="cofrinhos_rendendo_note">更新于 %1$s。自 0.2.0 起已计入账户余额。</string>
+    <string name="cofrinhos_keywords_title">账单关键词</string>
+    <string name="cofrinhos_keywords_off">已关闭：账单中的行不会被视为存钱罐。</string>
+    <string name="cofrinhos_keywords_help">描述中包含这些关键词（以逗号分隔）之一的账单行将计为存钱罐收支。留空即可关闭。</string>
+    <string name="navigation_saving_cofrinho_keywords">正在保存账单关键词</string>
 </resources>

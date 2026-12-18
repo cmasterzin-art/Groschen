@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">Bankkategorien</string>
     <string name="settings_bank_categories_description">Pluggy-Kategorien mit deinem Budget verknüpfen</string>
     <string name="navigation_saving_bank_categories">Bankkategorien werden gespeichert</string>
+    <string name="cofrinhos_empty">Keine Sparschweine gefunden. Verknüpfe sie in der Banksynchronisierung oder passe die Auszugswörter an.</string>
+    <string name="cofrinhos_previous_month">Vorheriger Monat</string>
+    <string name="cofrinhos_next_month">Nächster Monat</string>
+    <string name="cofrinhos_statement_title">%1$s · aus dem Auszug</string>
+    <string name="cofrinhos_saved">Gespart</string>
+    <string name="cofrinhos_withdrawn">Entnommen</string>
+    <string name="cofrinhos_saved_since">Gespart seit %1$s</string>
+    <string name="cofrinhos_statement_note">Summe des importierten Zeitraums, nicht der Banksaldo.</string>
+    <string name="cofrinhos_show_movements">Bewegungen anzeigen</string>
+    <string name="cofrinhos_hide_movements">Bewegungen ausblenden</string>
+    <string name="cofrinhos_rendendo">Laut Bank verzinst</string>
+    <string name="cofrinhos_rendendo_note">Aktualisiert am %1$s. Seit 0.2.0 bereits im Kontosaldo enthalten.</string>
+    <string name="cofrinhos_keywords_title">Auszugswörter</string>
+    <string name="cofrinhos_keywords_off">Aus: Keine Auszugszeile gilt als Sparschwein.</string>
+    <string name="cofrinhos_keywords_help">Auszugszeilen, deren Beschreibung eines dieser kommagetrennten Wörter enthält, gelten als Sparschwein-Bewegung. Leer lassen zum Ausschalten.</string>
+    <string name="navigation_saving_cofrinho_keywords">Auszugswörter werden gespeichert</string>
 </resources>

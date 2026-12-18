@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">Catégories de la banque</string>
     <string name="settings_bank_categories_description">Reliez les catégories de Pluggy à celles de votre budget</string>
     <string name="navigation_saving_bank_categories">Enregistrement des catégories de la banque</string>
+    <string name="cofrinhos_empty">Aucune tirelire trouvée. Liez-les dans Synchronisation bancaire ou ajustez les mots du relevé.</string>
+    <string name="cofrinhos_previous_month">Mois précédent</string>
+    <string name="cofrinhos_next_month">Mois suivant</string>
+    <string name="cofrinhos_statement_title">%1$s · d\'après le relevé</string>
+    <string name="cofrinhos_saved">Mis de côté</string>
+    <string name="cofrinhos_withdrawn">Retiré</string>
+    <string name="cofrinhos_saved_since">Mis de côté depuis le %1$s</string>
+    <string name="cofrinhos_statement_note">Somme de la période importée, pas le solde de la banque.</string>
+    <string name="cofrinhos_show_movements">Voir les mouvements</string>
+    <string name="cofrinhos_hide_movements">Masquer les mouvements</string>
+    <string name="cofrinhos_rendendo">La banque indique comme rémunéré</string>
+    <string name="cofrinhos_rendendo_note">Mis à jour le %1$s. Déjà inclus dans le solde du compte depuis la 0.2.0.</string>
+    <string name="cofrinhos_keywords_title">Mots du relevé</string>
+    <string name="cofrinhos_keywords_off">Désactivé : aucune ligne du relevé n\'est traitée comme tirelire.</string>
+    <string name="cofrinhos_keywords_help">Les lignes du relevé dont la description contient l\'un de ces mots, séparés par des virgules, comptent comme mouvement de tirelire. Laissez vide pour désactiver.</string>
+    <string name="navigation_saving_cofrinho_keywords">Enregistrement des mots du relevé</string>
 </resources>

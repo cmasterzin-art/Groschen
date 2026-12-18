@@ -28,4 +28,20 @@
     <string name="settings_bank_categories">Категории банка</string>
     <string name="settings_bank_categories_description">Свяжите категории Pluggy с категориями бюджета</string>
     <string name="navigation_saving_bank_categories">Сохранение категорий банка</string>
+    <string name="cofrinhos_empty">Копилки не найдены. Привяжите их в синхронизации с банком или измените слова выписки.</string>
+    <string name="cofrinhos_previous_month">Предыдущий месяц</string>
+    <string name="cofrinhos_next_month">Следующий месяц</string>
+    <string name="cofrinhos_statement_title">%1$s · по выписке</string>
+    <string name="cofrinhos_saved">Отложено</string>
+    <string name="cofrinhos_withdrawn">Снято</string>
+    <string name="cofrinhos_saved_since">Отложено с %1$s</string>
+    <string name="cofrinhos_statement_note">Сумма за импортированный период, а не остаток в банке.</string>
+    <string name="cofrinhos_show_movements">Показать операции</string>
+    <string name="cofrinhos_hide_movements">Скрыть операции</string>
+    <string name="cofrinhos_rendendo">Банк сообщает как доходный</string>
+    <string name="cofrinhos_rendendo_note">Обновлено %1$s. С версии 0.2.0 уже входит в остаток счёта.</string>
+    <string name="cofrinhos_keywords_title">Слова выписки</string>
+    <string name="cofrinhos_keywords_off">Выключено: строки выписки не считаются копилкой.</string>
+    <string name="cofrinhos_keywords_help">Строки выписки, описание которых содержит одно из этих слов (через запятую), считаются операциями копилки. Оставьте пустым, чтобы выключить.</string>
+    <string name="navigation_saving_cofrinho_keywords">Сохранение слов выписки</string>
 </resources>

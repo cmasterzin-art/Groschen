@@ -3061,7 +3061,21 @@ fun AppNavigation(
                 onBack = { detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
             )
-            DetailDestination.Cofrinhos -> Unit
+            DetailDestination.Cofrinhos -> CofrinhosRoute(
+                modifier = contentModifier,
+                repository = repository,
+                dataVersion = dataVersion,
+                accounts = accounts,
+                transactions = transactions,
+                hideDecimals = hideDecimalPlaces,
+                onOpenAccount = { account ->
+                    transactionAccount = account.id; transactionCategory = null; transactionMonth = null
+                    transactionSearch = ""
+                    destination = MainDestination.Accounts; detail = DetailDestination.Transactions
+                },
+                onBack = { detail = DetailDestination.Main },
+                mutate = { label, action -> mutate(label) { action() } },
+            )
             DetailDestination.ReceiptAccountMappings -> ReceiptAccountMappingsScreen(
                 mappings = receiptAccountMappings,
                 accounts = remember(accounts) {
@@ -3257,6 +3271,7 @@ fun AppNavigation(
                         destination = MainDestination.Budget
                     },
                     onAccountsClick = { destination = MainDestination.Accounts },
+                    onCofrinhosClick = { detail = DetailDestination.Cofrinhos },
                     onAccountClick = { account ->
                         transactionAccount = account; transactionCategory = null; transactionMonth = null
                         transactionSearch = ""
@@ -3535,6 +3550,7 @@ fun AppNavigation(
                     newTransactionCounts = newBankTransactionCounts,
                     onSearch = { detail = DetailDestination.Search },
                     onSetUpBankSync = { loadBankSyncProviderStatus(); detail = DetailDestination.BankSync },
+                    onCofrinhosClick = { detail = DetailDestination.Cofrinhos },
                     isRefreshing = accountsRefreshing,
                     onRefresh = ::refreshAccounts,
                     favoriteAccountIds = favoriteAccountIds,
