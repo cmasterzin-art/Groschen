@@ -32,6 +32,12 @@ import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -169,5 +175,30 @@ class GroschenScreenshots {
             val scheme = com.azimulkabir.actua.ui.theme.AccentPalette.Groschen.colorScheme(dark)
             assertEquals(scheme.onTertiaryContainer, com.azimulkabir.actua.ui.transactions.bankNoticeContentColor(scheme))
         }
+    }
+
+    /** The default launcher icon's layers under a round and a rounded-square mask. */
+    @Test fun icone() {
+        compose.setContent {
+            androidx.compose.foundation.layout.Row(
+                Modifier.background(androidx.compose.ui.graphics.Color.White).padding(24.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
+            ) {
+                listOf(androidx.compose.foundation.shape.CircleShape, androidx.compose.foundation.shape.RoundedCornerShape(28)).forEach { shape ->
+                    Box(Modifier.size(144.dp).clip(shape)) {
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(com.azimulkabir.actua.R.drawable.groschen_launcher_background),
+                            null, Modifier.fillMaxSize().scale(1.5f),
+                        )
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(com.azimulkabir.actua.R.drawable.groschen_launcher_foreground),
+                            null, Modifier.fillMaxSize().scale(1.5f),
+                        )
+                    }
+                }
+            }
+        }
+        val dir = System.getProperty("groschen.captures.dir") ?: "build/captures"
+        compose.onRoot().captureRoboImage(File(dir, "icone.png").path)
     }
 }
