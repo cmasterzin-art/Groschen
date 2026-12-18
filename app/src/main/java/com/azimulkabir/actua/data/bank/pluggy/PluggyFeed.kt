@@ -21,6 +21,19 @@ internal object PluggyFeed {
     fun accountsResponse(accounts: List<JSONObject>): JSONObject =
         JSONObject().put("status", "ok").put("data", JSONObject().put("accounts", JSONArray(accounts)))
 
+    /**
+     * The account's balance in cents. A bank account also counts the money its bank invests
+     * automatically (`bankData.automaticallyInvestedBalance`, Mercado Pago's "rendendo"), which
+     * Pluggy leaves out of `balance`; Actual's server uses `balance` alone. A card is negated.
+     */
+    fun accountTotalCents(account: JSONObject): Long {
+        val balance = account.optDouble("balance", 0.0).takeIf { it.isFinite() } ?: 0.0
+        if (account.optString("type") == "CREDIT") return -roundHalfUp(balance * 100)
+        val invested = account.optJSONObject("bankData")?.optDouble("automaticallyInvestedBalance", 0.0)
+            ?.takeIf { it.isFinite() } ?: 0.0
+        return roundHalfUp((balance + invested) * 100)
+    }
+
     /** [startDate] is `YYYY-MM-DD`; rows dated (UTC) before it are left out, as Actual does. */
     fun transactionsResponse(account: JSONObject, transactions: List<JSONObject>, startDate: String): JSONObject {
         val credit = account.optString("type") == "CREDIT"
@@ -30,8 +43,7 @@ internal object PluggyFeed {
         val sandbox = account.optString("owner") == SANDBOX_OWNER
         val start = LocalDate.parse(startDate)
 
-        var startingBalance = roundHalfUp(account.optDouble("balance", 0.0) * 100)
-        if (credit) startingBalance = -startingBalance
+        val startingBalance = accountTotalCents(account)
         val balances = JSONArray().put(
             JSONObject()
                 .put("balanceAmount", JSONObject().put("amount", startingBalance).put("currency", account.opt("currencyCode")))

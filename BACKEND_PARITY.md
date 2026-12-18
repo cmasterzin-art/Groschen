@@ -150,6 +150,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   pipeline (normalization, rules, matching, writers) is unchanged. Linked accounts keep
   `account_sync_source = 'pluggyai'` and Pluggy's account id, so a budget stays compatible with
   Actual's own Pluggy sync. Other providers still need the server; in a local budget they report so.
+  Difference: on the device a bank account's balance (starting balance and `balance_current`) is
+  `balance + bankData.automaticallyInvestedBalance`, so money a bank invests automatically
+  (Mercado Pago's "rendendo") counts; Actual's server uses `balance` alone. Cards are unchanged.
 - Enable Banking (EU banks) bank sync, which graduated out of Actua's former experimental switch
   (#1154; upstream still gates it behind its `enableBanking` flag)
   ([`59fe126f`](https://github.com/actualbudget/actual/tree/59fe126f637d858c061e1eeedbef5436c8f2225a),

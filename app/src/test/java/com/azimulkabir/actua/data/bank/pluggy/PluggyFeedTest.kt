@@ -24,6 +24,31 @@ class PluggyFeedTest {
     private fun download(account: JSONObject, vararg rows: JSONObject, start: String = "2026-11-01"): BankSyncDownload =
         BankSyncFeedParsing.singleDownload(PluggyFeed.transactionsResponse(account, rows.toList(), start), "acc")
 
+    private fun withInvested(account: JSONObject, invested: Any?) =
+        account.put("bankData", JSONObject().put("automaticallyInvestedBalance", invested ?: JSONObject.NULL))
+
+    private fun startingBalance(account: JSONObject): Long =
+        PluggyFeed.transactionsResponse(account, emptyList(), "2026-11-01").getJSONObject("data").getLong("startingBalance")
+
+    @Test fun mercadoPagoInvestedMoneyCounts() {
+        val account = withInvested(account(balance = 0.0), 1523.45)
+        assertEquals(152345L, startingBalance(account))
+        assertEquals(152345L, download(account).balanceCents)
+    }
+
+    @Test fun investedAddsToAvailable() {
+        assertEquals(15010L, startingBalance(withInvested(account(balance = 100.10), 50.0)))
+    }
+
+    @Test fun missingInvestedIsZero() {
+        assertEquals(10000L, startingBalance(account(balance = 100.0)))
+        assertEquals(10000L, startingBalance(withInvested(account(balance = 100.0), null)))
+    }
+
+    @Test fun creditCardIgnoresInvested() {
+        assertEquals(-30000L, startingBalance(withInvested(account(type = "CREDIT", balance = 300.0), 10.0)))
+    }
+
     @Test fun bankDebitIsOutflow() {
         val row = download(account(), tx("t1", -50.0)).transactions.single()
         assertEquals(-5000L, row.amountCents)
