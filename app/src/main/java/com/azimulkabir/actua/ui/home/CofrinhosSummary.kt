@@ -46,7 +46,8 @@ fun cofrinhosSummary(accounts: List<Account>, transactions: List<Transaction>, m
                     it.amountCents >= 0 -> moneyIn += it.amountCents
                     else -> moneyOut -= it.amountCents
                 }
-                it.isCofrinhoStatement -> {
+                // With listed cofrinhos, their own rows are the record; a statement row is not counted again.
+                it.isCofrinhoStatement && cofrinhos.isEmpty() -> {
                     statementSeen = true
                     if (it.amountCents < 0) moneyIn -= it.amountCents else moneyOut += it.amountCents
                 }

@@ -29,6 +29,16 @@ class CofrinhosSummaryTest {
         assertEquals(CofrinhosSummary(totalCents = null, inCents = 30_000, outCents = 5_000, yieldCents = 0), summary)
     }
 
+    /** When the bank lists cofrinhos, their own rows count; an unpaired statement row is not counted again. */
+    @Test fun statementRowsIgnoredWhenBankListsCofrinhos() {
+        val summary = cofrinhosSummary(
+            listOf(account("cofre", 50_000), account("mp", 9_999, cofrinho = false)),
+            listOf(tx("a", "cofre", "20261203", 30_000), tx("m", "mp", "20261203", -30_000, statement = true)),
+            december,
+        )
+        assertEquals(CofrinhosSummary(totalCents = 50_000, inCents = 30_000, outCents = 0, yieldCents = 0), summary)
+    }
+
     @Test fun noCofrinhoIsNull() = assertNull(cofrinhosSummary(listOf(account("conta", 500, cofrinho = false)), emptyList(), december))
 
     @Test fun splitsInOutAndYield() {

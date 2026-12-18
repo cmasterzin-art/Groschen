@@ -164,7 +164,7 @@ class GroschenScreenshots {
 
     @Composable private fun Cofrinhos() = CofrinhosScreen(
         model = cofrinhosScreenModel(accounts, transactions, statementRows, YearMonth.of(2026, 12)),
-        rendendo = listOf(RendendoLine(mercadoPago.name, InvestedBalance(152_345, 20261217))),
+        rendendo = listOf(RendendoLine(mercadoPago.id, mercadoPago.name, InvestedBalance(152_345, 20261217))),
         keywords = listOf("cofrinho", "reserva", "reservado", "caixinha", "dinheiro guardado"),
         month = YearMonth.of(2026, 12), hideDecimals = false,
         onMonthChange = {}, onOpenAccount = {}, onSaveKeywords = {}, onBack = {},

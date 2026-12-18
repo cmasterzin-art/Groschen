@@ -1187,7 +1187,7 @@ class ActuaRepository(context: Context) {
                 yieldPayee = appContext.getString(R.string.investment_yield_payee),
             ).sync(client?.serverUrl, client?.token, accountId, onlyAccountIds)
         }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
-        linkInvestmentTransfers(database, result.added)
+        linkInvestmentTransfers(database, result.added, result.mapped)
         // Diagnostics get counts and each synced account's status code, never account names (#225).
         val statuses = database.fetchBankSyncAccounts()
             .filter { !it.closed && (accountId == null || it.id == accountId) && (onlyAccountIds == null || it.id in onlyAccountIds) }
@@ -1205,7 +1205,7 @@ class ActuaRepository(context: Context) {
      * checking account. Each new cofrinho row with exactly one opposite row in another Pluggy
      * account (see [InvestmentSync.pairTransfers]) becomes a transfer, so it is not an expense.
      */
-    private fun linkInvestmentTransfers(database: ActualBudgetDatabase, added: Map<String, List<String>>) {
+    private fun linkInvestmentTransfers(database: ActualBudgetDatabase, added: Map<String, List<String>>, mapped: Set<String> = emptySet()) {
         val pluggyAccounts = database.fetchBankSyncAccounts().filter { it.source == "pluggyai" && !it.closed }
         val (investments, others) = pluggyAccounts.partition { it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) }
         fun ActualTransaction.candidate() = TransferCandidate(id, accountId, date, amountCents)
@@ -1219,10 +1219,13 @@ class ActuaRepository(context: Context) {
         val checkingRows = others.flatMap { account ->
             database.fetchTransactions(accountId = account.id, limit = 1000, startDate = from, endDate = to)
         }.filter { it.transferId == null && !it.isParent && it.parentId == null }.map { it.candidate() }
-        InvestmentSync.pairTransfers(newRows, checkingRows).forEach { (investmentRow, checkingRow) ->
+        val linked = InvestmentSync.pairTransfers(newRows, checkingRows).filter { (investmentRow, checkingRow) ->
             runCatching { linkAsTransfer(checkingRow, investmentRow) }
-                .onFailure { DiagnosticsLog.bankSyncFailed(it) }
+                .onFailure { DiagnosticsLog.bankSyncFailed(it) }.isSuccess
         }
+        // A transfer is never mapped: a category the bank map gave the checking row on this sync goes.
+        val toClear = BankCategoryMap.mappedToClear(linked, mapped)
+        if (toClear.isNotEmpty()) runCatching { actualWriter?.clearCategories(toClear) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }
     }
 
     /** Linked accounts whose last bank sync is older than the app-open cooldown (see [BankSyncOnOpen]). */
@@ -3256,7 +3259,6 @@ class ActuaRepository(context: Context) {
         return true
     }
 
-    /** Link two existing transactions in different accounts as a transfer (Actual's "Make transfer"). */
     /** Groschen only: the Pluggy categories seen in this budget and the budget categories to map them to. */
     fun bankCategoriesState(): BankCategoriesState {
         val db = actualDatabase ?: return BankCategoriesState(emptyList(), emptyList())
@@ -3295,6 +3297,7 @@ class ActuaRepository(context: Context) {
         return writer.setCategories(bankCategoryChanges(map))
     }
 
+    /** Link two existing transactions in different accounts as a transfer (Actual's "Make transfer"). */
     fun linkAsTransfer(firstId: String, secondId: String): Boolean {
         val writer = actualWriter ?: return false
         writer.linkAsTransfer(firstId, secondId)

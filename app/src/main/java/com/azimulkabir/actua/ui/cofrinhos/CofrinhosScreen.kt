@@ -60,7 +60,7 @@ internal fun keywordsFromText(text: String): List<String> =
 internal fun keywordsToText(keywords: List<String>): String = keywords.joinToString(", ")
 
 /** A checking account's "rendendo" figure from Pluggy, with the account it belongs to. */
-data class RendendoLine(val accountName: String, val balance: InvestedBalance)
+data class RendendoLine(val accountId: String, val accountName: String, val balance: InvestedBalance)
 
 /**
  * "Cofrinhos": the cofrinhos the bank lists, the movements recognized in statements, and what the
@@ -101,7 +101,7 @@ fun CofrinhosScreen(
             }
             items(model.listed, key = { "listed-" + it.account.id }) { ListedCard(it, hideDecimals, onOpenAccount) }
             items(model.statement, key = { "statement-" + it.accountId }) { StatementCard(it, hideDecimals) }
-            items(rendendo, key = { "rendendo-" + it.accountName }) { RendendoCard(it, hideDecimals) }
+            items(rendendo, key = { "rendendo-" + it.accountId }) { RendendoCard(it, hideDecimals) }
             item {
                 CofrinhoCard(onClick = { editingKeywords = true }) {
                     Text(stringResource(R.string.cofrinhos_keywords_title), style = MaterialTheme.typography.titleMedium)

@@ -404,6 +404,21 @@ class ActualTransactionWriter(
     }
 
     /**
+     * Groschen only: take the category off each row in [ids] that still has one, in one batch (a
+     * mapped bank category on a row that became a cofrinho transfer). Returns how many rows changed.
+     */
+    @Synchronized
+    fun clearCategories(ids: Collection<String>): Int {
+        val updates = ids.mapNotNull { id ->
+            val row = database.fetchTransactionRow(id) ?: return@mapNotNull null
+            if (row.tombstone || row.categoryId == null) return@mapNotNull null
+            row to row.copy(categoryId = null)
+        }
+        if (updates.isNotEmpty()) mutate(updates = updates)
+        return updates.size
+    }
+
+    /**
      * Link two existing transactions in different accounts as one transfer in a single batch (the
      * desktop "Make transfer" action, see [TransactionTransferLink]). No row is inserted.
      */

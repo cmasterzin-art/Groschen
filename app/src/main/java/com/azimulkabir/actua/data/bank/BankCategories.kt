@@ -39,7 +39,17 @@ object BankCategoryMap {
      */
     fun shouldApply(
         source: String?, offBudget: Boolean, categoryId: String?, transferId: String?, isParent: Boolean, parentId: String?,
-    ): Boolean = source == "pluggyai" && !offBudget && categoryId == null && transferId == null && !isParent && parentId == null
+        transferPayee: Boolean = false,
+    ): Boolean = source == "pluggyai" && !offBudget && categoryId == null && transferId == null && !isParent &&
+        parentId == null && !transferPayee
+
+    /**
+     * Checking rows ([pairs] are investment id → checking id) that got their category from the map on
+     * this sync and then became a cofrinho transfer: the mapped category is taken back, since a transfer
+     * is never mapped. Categories set by the user or a rule are not in [mappedIds].
+     */
+    fun mappedToClear(pairs: List<Pair<String, String>>, mappedIds: Set<String>): Set<String> =
+        pairs.mapNotNullTo(HashSet()) { (_, checking) -> checking.takeIf { it in mappedIds } }
 
     /** The budget category mapped to the row's Pluggy category, if it still exists in [liveCategoryIds]. */
     fun categoryFor(rawSyncedData: String?, map: Map<String, String>, liveCategoryIds: Set<String>): String? =

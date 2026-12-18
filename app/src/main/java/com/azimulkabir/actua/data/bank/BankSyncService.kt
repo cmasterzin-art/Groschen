@@ -33,6 +33,8 @@ data class BankSyncResult(
     val added: Map<String, List<String>> = emptyMap(),
     /** Groschen only: the bank's "rendendo" cents per account id, for Pluggy on the device (never synced). */
     val invested: Map<String, Long> = emptyMap(),
+    /** Groschen only: ids of rows that got their category from the bank category map on this sync. */
+    val mapped: Set<String> = emptySet(),
 ) {
     val summary: String get() = buildList {
         if (imported > 0) add("Imported $imported ${if (imported == 1) "transaction" else "transactions"}.")
@@ -163,6 +165,7 @@ class BankSyncService(
         var updated = 0
         val added = mutableMapOf<String, List<String>>()
         val invested = mutableMapOf<String, Long>()
+        val mappedIds = mutableSetOf<String>()
         val ruleInputs by lazy { database.fetchRules() to database.ruleContext() }
         // Groschen only: the saved Pluggy → budget category map and the categories it may point to.
         val bankCategoryMap by lazy {
@@ -170,6 +173,7 @@ class BankSyncService(
         }
         val liveCategoryIds by lazy { if (bankCategoryMap.isEmpty()) emptySet() else database.fetchLiveCategoryIds() }
         val offBudgetIds by lazy { database.fetchAccounts().filter { it.offBudget }.mapTo(HashSet()) { it.id } }
+        val transferPayeeIds by lazy { database.fetchTransferPayeeIds() }
         accounts.forEach { account ->
             val download = outcomes.getValue(account.id).getOrElse { error ->
                 val failure = error as BankSyncFailure
@@ -336,7 +340,9 @@ class BankSyncService(
                         if (prepared.splitChildren.isEmpty()) {
                             val mapped = if (bankCategoryMap.isEmpty() || !BankCategoryMap.shouldApply(
                                     account.source, account.id in offBudgetIds, bank.categoryId, bank.transferId, bank.isParent, bank.parentId,
+                                    transferPayee = prepared.createPayeeName == null && bank.payeeId in transferPayeeIds,
                                 )) null else BankCategoryMap.categoryFor(bank.rawSyncedData, bankCategoryMap, liveCategoryIds)
+                            if (bank.categoryId == null && mapped != null) mappedIds += bank.id
                             batch.insert(bank.copy(
                                 payeeId = payeeId(prepared), sortOrder = nextSortOrder(), categoryId = bank.categoryId ?: mapped,
                             ))
@@ -390,7 +396,7 @@ class BankSyncService(
         }
         return BankSyncResult(
             accountsSynced = outcomes.size, imported = imported, matched = matched, updated = updated, problems = problems,
-            added = added, invested = invested,
+            added = added, invested = invested, mapped = mappedIds,
         )
     }
 

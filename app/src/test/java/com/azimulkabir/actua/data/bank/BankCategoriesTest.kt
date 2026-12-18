@@ -44,6 +44,16 @@ class BankCategoriesTest {
 
     @Test fun otherProvidersNotMapped() = assertFalse(BankCategoryMap.shouldApply("simpleFin", false, null, null, false, null))
 
+    /** A rule that set a transfer payee makes the row a transfer on insert: no mapped category. */
+    @Test fun ruledTransferPayeeNotMapped() =
+        assertFalse(BankCategoryMap.shouldApply("pluggyai", false, null, null, false, null, transferPayee = true))
+
+    /** A checking row the map categorized and that then pairs with a cofrinho row loses that category. */
+    @Test fun pairedMappedRowsAreCleared() {
+        val pairs = listOf("inv1" to "chk1", "inv2" to "chk2")
+        assertEquals(setOf("chk1"), BankCategoryMap.mappedToClear(pairs, mappedIds = setOf("chk1", "chk9")))
+    }
+
     @Test fun ruleCategoryWins() = assertFalse(BankCategoryMap.shouldApply("pluggyai", false, "rule-cat", null, false, null))
 
     @Test fun transferAndSplitSkipped() {

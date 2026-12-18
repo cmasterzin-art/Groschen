@@ -332,6 +332,12 @@ class ActualBudgetDatabase private constructor(
         }
     }
 
+    /** Groschen only: every payee that stands for an account (choosing one makes a transfer). */
+    @Synchronized
+    fun fetchTransferPayeeIds(): Set<String> = database.rawQuery(
+        "SELECT id FROM payees WHERE transfer_acct IS NOT NULL", null,
+    ).use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+
     /** Actual's `SELECT id FROM payees WHERE transfer_acct = ?`, preferring a live payee. */
     @Synchronized
     fun transferPayeeId(accountId: String): String? = database.rawQuery(
@@ -1498,12 +1504,13 @@ class ActualBudgetDatabase private constructor(
         }
     }
 
-    @Synchronized
     /** Ids of categories that are not deleted (Groschen's bank category map only uses live ones). */
+    @Synchronized
     fun fetchLiveCategoryIds(): Set<String> = database.rawQuery(
         "SELECT id FROM categories WHERE tombstone = 0 OR tombstone IS NULL", null,
     ).use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
 
+    @Synchronized
     fun fetchCategoryGroups(): List<ActualCategoryGroup> {
         val categories = mutableListOf<ActualCategory>()
         database.rawQuery(
@@ -1721,15 +1728,16 @@ class ActualBudgetDatabase private constructor(
         arrayOf(id),
     ).use { it.moveToFirst() }
 
-    /** A live row by id, split children included (loot-core's `db.getTransaction`). */
-    @Synchronized
     /** Groschen only: live rows of Pluggy-linked accounts that keep the bank's raw data. */
+    @Synchronized
     fun fetchPluggyRawRows(): List<ActualTransaction> = database.rawQuery(
         transactionChildSelect + """ AND t.raw_synced_data IS NOT NULL
             AND t.acct IN (SELECT id FROM accounts WHERE account_sync_source = 'pluggyai')""",
         emptyArray(),
     ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toActualTransaction()) } }
 
+    /** A live row by id, split children included (loot-core's `db.getTransaction`). */
+    @Synchronized
     fun fetchTransactionRow(id: String): ActualTransaction? = database.rawQuery(
         transactionChildSelect + " AND t.id = ?", arrayOf(id),
     ).use { cursor -> if (cursor.moveToFirst()) cursor.toActualTransaction() else null }

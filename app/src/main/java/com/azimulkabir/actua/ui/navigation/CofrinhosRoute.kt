@@ -42,7 +42,7 @@ internal fun CofrinhosRoute(
     }
     val rendendo = remember(accounts, loaded) {
         val byId = accounts.filter { !it.closed }.associateBy { it.id }
-        loaded.invested.mapNotNull { (id, balance) -> byId[id]?.let { RendendoLine(it.name, balance) } }
+        loaded.invested.mapNotNull { (id, balance) -> byId[id]?.let { RendendoLine(id, it.name, balance) } }
             .filter { it.balance.cents != 0L }
             .sortedBy { it.accountName }
     }
