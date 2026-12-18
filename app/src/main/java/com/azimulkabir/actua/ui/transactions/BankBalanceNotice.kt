@@ -22,15 +22,20 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
 
 /**
- * How far the account is from what its bank last reported (`balance_current` minus the Groschen
- * balance), or null when there is nothing to compare or nothing to fix. Both sides keep their sign,
- * so a card whose debt matches the bank has no difference.
+ * How far the account is from what its bank last reported (`balance_current` minus the cleared
+ * Groschen balance, as Actual's reconcile compares), or null when there is nothing to compare or
+ * nothing to fix. Hand-entered rows stay uncleared until the bank posts them, so they never invite
+ * an adjustment. Both sides keep their sign, so a card whose debt matches the bank has no difference.
  */
 internal fun bankBalanceDifference(account: Account): Long? {
     if (account.bankSyncSource == null || account.closed) return null
     val bank = account.lastSyncedBalanceCents ?: return null
-    return (bank - account.balanceCents).takeIf { it != 0L }
+    return (bank - account.clearedCents).takeIf { it != 0L }
 }
+
+/** (bank figure, cleared Groschen figure) the notice states for [difference]. */
+internal fun bankNoticeAmounts(account: Account, difference: Long): Pair<Long, Long> =
+    (account.clearedCents + difference) to account.clearedCents
 
 /** Text and button color on the notice's copper container, so the action reads in light and dark. */
 internal fun bankNoticeContentColor(scheme: androidx.compose.material3.ColorScheme) = scheme.onTertiaryContainer
@@ -45,7 +50,7 @@ fun BankBalanceNotice(
     modifier: Modifier = Modifier,
 ) {
     var confirming by rememberSaveable(account.id) { mutableStateOf(false) }
-    val bank = account.balanceCents + difference
+    val (bank, groschen) = bankNoticeAmounts(account, difference)
     Card(
         modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
@@ -55,7 +60,7 @@ fun BankBalanceNotice(
                 stringResource(
                     R.string.bank_balance_differs,
                     formatMoneyCents(bank, hideDecimalPlaces),
-                    formatMoneyCents(account.balanceCents, hideDecimalPlaces),
+                    formatMoneyCents(groschen, hideDecimalPlaces),
                 ),
                 color = bankNoticeContentColor(MaterialTheme.colorScheme),
                 style = MaterialTheme.typography.bodyMedium,

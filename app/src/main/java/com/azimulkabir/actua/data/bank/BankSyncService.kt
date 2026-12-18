@@ -365,7 +365,13 @@ class BankSyncService(
             if (addedIds.isNotEmpty()) added[account.id] = addedIds
             if (!newAccount && download.status == "ok" && account.source == "pluggyai" &&
                 account.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
-            ) recordYield(account.id, download.balanceCents, todayDay)
+            ) {
+                val lastSyncDay = account.lastSync?.toLongOrNull()?.let(::localDay)
+                if (InvestmentSync.mayRecordYield(settings.importTransactions, lastSyncDay, todayDay, download.transactions.map { it.date })) {
+                    val days = lastSyncDay?.let { java.time.temporal.ChronoUnit.DAYS.between(dayOf(it), today()) } ?: 1L
+                    recordYield(account.id, download.balanceCents, todayDay, days)
+                }
+            }
         }
         return BankSyncResult(
             accountsSynced = outcomes.size, imported = imported, matched = matched, updated = updated, problems = problems,
@@ -378,10 +384,10 @@ class BankSyncService(
      * gain (see [InvestmentSync.yieldCents]) becomes one cleared row a day under
      * `groschen-yield-<YYYYMMDD>`; a row the user deleted under that id is not recreated.
      */
-    private fun recordYield(accountId: String, bankCents: Long?, todayDay: Int) {
+    private fun recordYield(accountId: String, bankCents: Long?, todayDay: Int, days: Long) {
         val bank = bankCents ?: return
         val groschen = database.fetchAccounts().firstOrNull { it.id == accountId }?.balanceCents ?: return
-        val cents = InvestmentSync.yieldCents(bank, groschen) ?: return
+        val cents = InvestmentSync.yieldCents(bank, groschen, days) ?: return
         val financialId = InvestmentSync.YIELD_ID_PREFIX + todayDay
         if (database.financialIdRows(accountId, setOf(financialId)).isNotEmpty()) return
         val batch = transactions.importBatch()
@@ -396,6 +402,12 @@ class BankSyncService(
         ))
         batch.commit()
     }
+
+    /** `YYYYMMDD` of [millis] in the device's time zone. */
+    private fun localDay(millis: Long): Int = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault())
+        .toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE).toInt()
+
+    private fun dayOf(day: Int): java.time.LocalDate = java.time.LocalDate.of(day / 10000, day / 100 % 100, day % 100)
 
     /**
      * The opening balance for an account's first sync, from `processBankSyncDownload`. The server's

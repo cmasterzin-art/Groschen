@@ -57,12 +57,12 @@ class GroschenScreenshots {
     @get:Rule val compose = createComposeRule()
 
     private val mercadoPago = Account(
-        name = "Mercado Pago", balance = 0, type = "Checking", id = "mp", balanceCents = 84_210,
+        name = "Mercado Pago", balance = 0, type = "Checking", id = "mp", balanceCents = 84_210, clearedCents = 84_210,
         bankSyncSource = "pluggyai", bankSyncStatus = "ok", lastSyncedBalanceCents = 236_555,
     )
     private val carteira = Account(name = "Carteira", balance = 0, type = "Other", id = "cash", balanceCents = 12_000)
     private val cofrinho = Account(
-        name = "Cofrinho Viagem", balance = 0, type = "Savings", id = "cofre", balanceCents = 152_345, offBudget = true,
+        name = "Cofrinho Viagem", balance = 0, type = "Savings", id = "cofre", balanceCents = 152_345, clearedCents = 152_345, offBudget = true,
         bankSyncSource = "pluggyai", isCofrinho = true, lastSyncedBalanceCents = 152_345,
     )
     private val cartao = Account(name = "Cartão Mercado Pago", balance = 0, type = "Credit", id = "card", balanceCents = -48_990)

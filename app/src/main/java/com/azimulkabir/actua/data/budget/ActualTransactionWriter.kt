@@ -394,7 +394,10 @@ class ActualTransactionWriter(
         val first = database.fetchTransactionRow(firstId)
         val second = database.fetchTransactionRow(secondId)
         TransactionTransferLink.invalidReason(first, second)?.let { throw IllegalArgumentException(it) }
-        mutate(updates = TransactionTransferLink.plan(requireNotNull(first), requireNotNull(second), database::transferPayeeId))
+        val offBudget = database.fetchAccounts().filter { it.offBudget }.map { it.id }.toSet()
+        mutate(updates = TransactionTransferLink.plan(
+            requireNotNull(first), requireNotNull(second), database::transferPayeeId, offBudgetOf = { it in offBudget },
+        ))
     }
 
     /**

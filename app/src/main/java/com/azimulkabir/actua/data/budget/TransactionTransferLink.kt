@@ -25,21 +25,26 @@ object TransactionTransferLink {
     }
 
     /**
-     * `onSetTransfer`: each row takes the other account's transfer payee, links to the other row and
-     * loses its category; nothing else changes, and no other leg is created (`runTransfers: false`).
-     * [transferPayeeOf] is an account's transfer payee id. Each update is (as read, as linked).
+     * `onSetTransfer`: each row takes the other account's transfer payee and links to the other row;
+     * nothing else changes, and no other leg is created (`runTransfers: false`). As in current
+     * Actual (`clearCategory` in `transactions/transfer.ts`), categories are cleared only when both
+     * accounts are on budget or both off budget: money entering or leaving the budget keeps them.
+     * [transferPayeeOf] is an account's transfer payee id, [offBudgetOf] whether it is off budget.
+     * Each update is (as read, as linked).
      */
     fun plan(
         a: ActualTransaction,
         b: ActualTransaction,
         transferPayeeOf: (accountId: String) -> String?,
+        offBudgetOf: (accountId: String) -> Boolean = { false },
     ): List<Pair<ActualTransaction, ActualTransaction>> {
         invalidReason(a, b)?.let { throw IllegalArgumentException(it) }
         val payeeForA = requireNotNull(transferPayeeOf(b.accountId)) { "That account has no transfer payee" }
         val payeeForB = requireNotNull(transferPayeeOf(a.accountId)) { "That account has no transfer payee" }
+        val clear = offBudgetOf(a.accountId) == offBudgetOf(b.accountId)
         return listOf(
-            a to a.copy(payeeId = payeeForA, transferId = b.id, categoryId = null),
-            b to b.copy(payeeId = payeeForB, transferId = a.id, categoryId = null),
+            a to a.copy(payeeId = payeeForA, transferId = b.id, categoryId = a.categoryId.takeUnless { clear }),
+            b to b.copy(payeeId = payeeForB, transferId = a.id, categoryId = b.categoryId.takeUnless { clear }),
         )
     }
 }

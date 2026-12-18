@@ -79,6 +79,30 @@ class DevicePluggyBankSyncTest {
         assertEquals(100_050L, database.fetchAccounts().single { it.id == "cofre" }.balanceCents)
     }
 
+    /** A R$6 deposit on R$1,000 a day after the last sync is not recorded as yield. */
+    @Test fun unlistedDepositIsNotYield() = withDatabase(
+        "INSERT INTO accounts(id,name,type,account_id,account_sync_source,last_sync) VALUES " +
+            "('cofre','Cofrinho','checking','investment:inv-1','pluggyai','" +
+            java.time.LocalDate.of(2026, 9, 15).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() + "')",
+        "INSERT INTO transactions(id,acct,date,amount,cleared,tombstone) VALUES ('seed','cofre',20260901,100000,1,0)",
+    ) { database ->
+        val bank = object : PluggyAiSource {
+            override fun accounts() = ProviderAccountsResult.Available(emptyList())
+            override fun download(accountId: String, startDate: String) =
+                BankSyncDownload(accountId, emptyList(), "ok", balanceCents = 100_600)
+        }
+        BankSyncService(
+            database = database,
+            transactions = ActualTransactionWriter(database = database, nodeId = "5252525252525252", nowMillis = { FIXED }),
+            entities = ActualEntityWriter(database = database, nodeId = "6363636363636363", nowMillis = { FIXED }),
+            server = null,
+            today = { java.time.LocalDate.of(2026, 9, 16) },
+            pluggy = bank,
+            yieldPayee = "Rendimento",
+        ).sync(serverUrl = null, token = null, accountId = "cofre")
+        assertEquals(100_000L, database.fetchAccounts().single { it.id == "cofre" }.balanceCents)
+    }
+
     private fun withDatabase(vararg extraSql: String, block: (ActualBudgetDatabase) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = File(context.cacheDir, "device-pluggy-${UUID.randomUUID()}.sqlite")

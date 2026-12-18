@@ -11,4 +11,6 @@
     <string name="cofrinhos_out">本月取出</string>
     <string name="cofrinhos_yield">本月收益</string>
     <string name="settings_accent_groschen">Groschen</string>
+    <string name="pluggy_no_investments">未找到 %1$s 的存钱罐</string>
+    <string name="discovered_cofrinho_label">存钱罐/投资</string>
 </resources>

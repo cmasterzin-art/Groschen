@@ -42,18 +42,18 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 
 ### Mercado Pago e dinheiro rendendo
 
-No Mercado Pago, o dinheiro que rende na conta fica num campo separado do saldo disponível. Desde a versão 0.2, o Groschen soma esse valor ao saldo da conta. Se a conta já estava vinculada antes, sincronize uma vez: quando o saldo do banco for diferente do saldo no Groschen, a conta mostra um aviso com os dois valores. Toque em **Igualar ao banco** para criar um único ajuste. Nada é gravado sem a sua confirmação.
+No Mercado Pago, o dinheiro que rende na conta fica num campo separado do saldo disponível. Desde a versão 0.2, o Groschen soma esse valor ao saldo da conta. Se a conta já estava vinculada antes, sincronize uma vez: quando o saldo do banco for diferente do saldo compensado no Groschen, a conta mostra um aviso com os dois valores. Lançamentos que você digitou e o banco ainda não mostrou não entram nessa conta. Toque em **Igualar ao banco** para criar um único ajuste. Nada é gravado sem a sua confirmação.
 
 ### Cofrinhos
 
-**Descobrir contas** também lista os cofrinhos e outros investimentos de cada banco, marcados pelo nome. Ao vincular, o cofrinho vira uma conta fora do orçamento:
+**Descobrir contas** também lista os cofrinhos e outros investimentos de cada banco, marcados como "Cofrinho/investimento". Ao vincular, o cofrinho vira uma conta fora do orçamento:
 
 - cada aplicação entra como dinheiro que entrou e cada resgate como dinheiro que saiu;
-- quando a mesma movimentação aparece na conta corrente, as duas viram uma transferência e não contam como gasto;
-- o rendimento do dia é registrado sozinho como "Rendimento" quando é pequeno (até 1% do saldo). Diferenças maiores aparecem no aviso **Igualar ao banco**;
+- quando a mesma movimentação aparece na conta corrente, as duas viram uma transferência e não contam como gasto. A categoria da conta corrente é mantida, como no Actual, porque o dinheiro sai do orçamento;
+- o rendimento é registrado sozinho como "Rendimento" quando é pequeno: até 0,1% do saldo por dia desde a última sincronização, no máximo 1%. Isso só acontece se nenhuma movimentação nova chegou nessa sincronização. Diferenças maiores aparecem no aviso **Igualar ao banco**;
 - o Início mostra o total guardado e quanto entrou, saiu e rendeu no mês.
 
-Se o seu banco não oferecer investimentos pelo Meu Pluggy, nenhum cofrinho aparece. As outras contas continuam normais.
+Se o seu banco não oferecer investimentos pelo Meu Pluggy, a busca diz "Nenhum cofrinho encontrado para" e o nome do banco. As outras contas continuam normais.
 
 ### Visual
 

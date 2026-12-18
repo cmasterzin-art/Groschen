@@ -58,6 +58,27 @@ class TransactionTransferLinkTest {
             ActualTransactionWriter.changedFields(b, linkedB))
     }
 
+    /** Actual keeps categories when money enters or leaves the budget (`clearCategory`, transfer.ts). */
+    @Test
+    fun planKeepsCategoriesBetweenOnBudgetAndOffBudgetAccounts() {
+        val checking = row("a", categoryId = "savings-goal")
+        val cofrinho = row("b", accountId = "card", amountCents = 2500, categoryId = "income")
+
+        val plan = TransactionTransferLink.plan(checking, cofrinho, payees::get, offBudgetOf = { it == "card" })
+
+        val (linkedA, linkedB) = plan.map { it.second }
+        assertEquals("savings-goal", linkedA.categoryId)
+        assertEquals("income", linkedB.categoryId)
+        assertEquals("b", linkedA.transferId)
+    }
+
+    @Test
+    fun planClearsCategoriesBetweenTwoOffBudgetAccounts() {
+        val plan = TransactionTransferLink.plan(row("a", categoryId = "x"), row("b", accountId = "card", amountCents = 2500,
+            categoryId = "y"), payees::get, offBudgetOf = { true })
+        assertEquals(listOf(null, null), plan.map { it.second.categoryId })
+    }
+
     @Test
     fun planRefusesInvalidPairsAndMissingTransferPayees() {
         val error = assertThrows(IllegalArgumentException::class.java) {
@@ -65,7 +86,7 @@ class TransactionTransferLinkTest {
         }
         assertEquals("Transfer transactions must be in different accounts", error.message)
         assertThrows(IllegalArgumentException::class.java) {
-            TransactionTransferLink.plan(row("a"), row("b", accountId = "card", amountCents = 2500)) { null }
+            TransactionTransferLink.plan(row("a"), row("b", accountId = "card", amountCents = 2500), transferPayeeOf = { null })
         }
     }
 

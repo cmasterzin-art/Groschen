@@ -25,9 +25,12 @@ class DevicePluggySource(
     private val itemNotFound: (itemId: String) -> String = { "Item ID $it não encontrado no Meu Pluggy" },
     private val outdatedMessage: (bank: String) -> String = { "O Pluggy não conseguiu atualizar $it na última tentativa" },
     private val refused: (status: Int) -> String = { "O Pluggy recusou o pedido (HTTP $it)" },
+    private val noInvestments: (bank: String) -> String = { "Nenhum cofrinho encontrado para $it" },
 ) : PluggyAiSource {
     override fun accounts(): ProviderAccountsResult {
         val problems = mutableListOf<String>()
+        val listedBanks = mutableListOf<String>()
+        var investmentsFound = false
         // A mistyped or deleted Item ID is named; the other banks stay listable. Refused
         // credentials and a lost connection still fail the whole listing.
         val accounts = itemIds.flatMap { itemId ->
@@ -36,7 +39,12 @@ class DevicePluggySource(
                 if (item.needsRenewal()) {
                     problems += renewMessage(item.connectorName ?: unknownBank)
                     emptyList()
-                } else client.accounts(itemId) + investmentAccounts(itemId)
+                } else {
+                    val investments = investmentAccounts(itemId)
+                    investmentsFound = investmentsFound || investments.isNotEmpty()
+                    listedBanks += item.connectorName ?: unknownBank
+                    client.accounts(itemId) + investments
+                }
             } catch (error: PluggyHttpException) {
                 problems += if (error.status == 404) itemNotFound(itemId) else refused(error.status)
                 emptyList()
@@ -44,7 +52,11 @@ class DevicePluggySource(
         }
         if (accounts.isEmpty() && problems.isNotEmpty()) return ProviderAccountsResult.Error(problems.joinToString("\n"))
         return when (val parsed = BankSyncFeedParsing.pluggyAccounts(PluggyFeed.accountsResponse(accounts))) {
-            is ProviderAccountsResult.Available -> parsed.copy(problems = problems)
+            // Spec 1b.7: say plainly when no linked bank lists a cofrinho, so a first real test can tell.
+            is ProviderAccountsResult.Available -> parsed.copy(
+                problems = problems,
+                notes = if (investmentsFound) emptyList() else listedBanks.distinct().map(noInvestments),
+            )
             is ProviderAccountsResult.Error -> parsed
         }
     }

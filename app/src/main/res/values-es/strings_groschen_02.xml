@@ -11,4 +11,6 @@
     <string name="cofrinhos_out">Salió este mes</string>
     <string name="cofrinhos_yield">Rindió este mes</string>
     <string name="settings_accent_groschen">Groschen</string>
+    <string name="pluggy_no_investments">No se encontró ninguna alcancía para %1$s</string>
+    <string name="discovered_cofrinho_label">Alcancía/inversión</string>
 </resources>

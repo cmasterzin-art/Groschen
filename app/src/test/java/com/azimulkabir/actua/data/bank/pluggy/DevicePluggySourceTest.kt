@@ -154,6 +154,19 @@ class DevicePluggySourceTest {
         assertEquals(listOf("a1", "investment:inv-1"), result.accounts.map { it.id })
         assertEquals("Cofrinho inv-1", result.accounts[1].name)
         assertEquals(250.0, result.accounts[1].balance!!, 0.0)
+        assertEquals(emptyList<String>(), result.notes)
+    }
+
+    /** Spec 1b.7: the first real Mercado Pago test must say when the connector lists no cofrinho. */
+    @Test fun noInvestmentAnywhereIsANoteNamingTheBank() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts?itemId=item-1"] = 200 to """{"results":[${bankAccount("a1", "item-1")}]}"""
+        routes["/investments?itemId=item-1&page=1"] = 200 to """{"page":1,"totalPages":1,"results":[]}"""
+
+        val result = source("item-1").accounts() as ProviderAccountsResult.Available
+
+        assertEquals(listOf("Nenhum cofrinho encontrado para Mercado Pago"), result.notes)
+        assertEquals(emptyList<String>(), result.problems)
     }
 
     @Test fun withdrawnInvestmentIsHidden() {
@@ -176,6 +189,7 @@ class DevicePluggySourceTest {
 
         assertEquals(listOf("a1"), result.accounts.map { it.id })
         assertEquals(emptyList<String>(), result.problems)
+        assertEquals(listOf("Nenhum cofrinho encontrado para Mercado Pago"), result.notes)
     }
 
     @Test fun investmentDownloadUsesMovements() {

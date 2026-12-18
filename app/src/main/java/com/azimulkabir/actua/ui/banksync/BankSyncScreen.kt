@@ -82,11 +82,19 @@ data class DiscoveredBankAccount(
 internal fun startsOffBudget(discovered: DiscoveredBankAccount): Boolean =
     discovered.id.startsWith(com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed.INVESTMENT_PREFIX)
 
+/** The discovered row's subtitle: a cofrinho is marked as one (spec 1b.1), before its bank. */
+internal fun discoveredSubtitle(discovered: DiscoveredBankAccount, cofrinhoLabel: String): String? =
+    if (startsOffBudget(discovered)) listOfNotNull(cofrinhoLabel, discovered.subtitle).joinToString(" · ") else discovered.subtitle
+
 sealed class DiscoveryState {
     data object Idle : DiscoveryState()
     data object Loading : DiscoveryState()
     /** [problems]: e.g. a Pluggy bank whose consent must be renewed while the others list fine. */
-    data class Available(val accounts: List<DiscoveredBankAccount>, val problems: List<String> = emptyList()) : DiscoveryState()
+    data class Available(
+        val accounts: List<DiscoveredBankAccount>,
+        val problems: List<String> = emptyList(),
+        val notes: List<String> = emptyList(),
+    ) : DiscoveryState()
     /** e.g. GoCardless still awaiting the user's bank authorization. */
     data class Pending(val message: String) : DiscoveryState()
     data class Error(val message: String) : DiscoveryState()
@@ -729,12 +737,16 @@ private fun DiscoveryResults(discovery: DiscoveryState, onLink: (DiscoveredBankA
             discovery.problems.forEach {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
+            discovery.notes.forEach {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            val cofrinhoLabel = stringResource(R.string.discovered_cofrinho_label)
             if (discovery.accounts.isEmpty()) {
                 Text(stringResource(R.string.fs_no_accounts_found), style = MaterialTheme.typography.bodySmall)
             } else discovery.accounts.forEach { account ->
                 ActuaListRow(
                     title = { Text(account.label) },
-                    subtitle = account.subtitle?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
+                    subtitle = discoveredSubtitle(account, cofrinhoLabel)?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
                     trailing = { TextButton(onClick = { onLink(account) }) { Text(stringResource(R.string.fs_link)) } },
                 )
             }

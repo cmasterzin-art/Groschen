@@ -1267,6 +1267,7 @@ class ActuaRepository(context: Context) {
             itemNotFound = { id -> appContext.getString(R.string.pluggy_item_not_found, id) },
             outdatedMessage = { bank -> appContext.getString(R.string.pluggy_outdated, bank) },
             refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
+            noInvestments = { bank -> appContext.getString(R.string.pluggy_no_investments, bank) },
         )
     }
 

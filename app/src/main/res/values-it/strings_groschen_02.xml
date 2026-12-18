@@ -11,4 +11,6 @@
     <string name="cofrinhos_out">Uscito questo mese</string>
     <string name="cofrinhos_yield">Reso questo mese</string>
     <string name="settings_accent_groschen">Groschen</string>
+    <string name="pluggy_no_investments">Nessun salvadanaio trovato per %1$s</string>
+    <string name="discovered_cofrinho_label">Salvadanaio/investimento</string>
 </resources>

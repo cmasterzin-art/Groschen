@@ -11,4 +11,6 @@
     <string name="cofrinhos_out">Came out this month</string>
     <string name="cofrinhos_yield">Earned this month</string>
     <string name="settings_accent_groschen">Groschen</string>
+    <string name="pluggy_no_investments">No cofrinho found for %1$s</string>
+    <string name="discovered_cofrinho_label">Cofrinho/investment</string>
 </resources>

@@ -2,20 +2,22 @@ package com.azimulkabir.actua.data.bank
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class InvestmentSyncTest {
-    @Test fun smallGainIsYield() = assertEquals(100L, InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 99_900))
+    @Test fun smallGainIsYield() = assertEquals(100L, InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 99_900, days = 30))
 
-    @Test fun onePercentIsStillYield() = assertEquals(1_000L, InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 99_000))
+    @Test fun onePercentIsStillYield() = assertEquals(1_000L, InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 99_000, days = 30))
 
-    @Test fun lossIsNotYield() = assertNull(InvestmentSync.yieldCents(bankCents = 99_000, groschenCents = 100_000))
+    @Test fun lossIsNotYield() = assertNull(InvestmentSync.yieldCents(bankCents = 99_000, groschenCents = 100_000, days = 30))
 
-    @Test fun bigJumpIsNotYield() = assertNull(InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 90_000))
+    @Test fun bigJumpIsNotYield() = assertNull(InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 90_000, days = 30))
 
-    @Test fun equalIsNull() = assertNull(InvestmentSync.yieldCents(bankCents = 5_000, groschenCents = 5_000))
+    @Test fun equalIsNull() = assertNull(InvestmentSync.yieldCents(bankCents = 5_000, groschenCents = 5_000, days = 30))
 
-    @Test fun emptyInvestmentHasNoYield() = assertNull(InvestmentSync.yieldCents(bankCents = 0, groschenCents = 0))
+    @Test fun emptyInvestmentHasNoYield() = assertNull(InvestmentSync.yieldCents(bankCents = 0, groschenCents = 0, days = 30))
 
     private fun row(id: String, account: String, date: Int, cents: Long) = TransferCandidate(id, account, date, cents)
 
@@ -61,5 +63,32 @@ class InvestmentSyncTest {
     @Test fun shiftDaysCrossesMonthAndYear() {
         assertEquals(20270102, InvestmentSync.shiftDays(20261230, 3))
         assertEquals(20261128, InvestmentSync.shiftDays(20261201, -3))
+    }
+
+    /** A R$300 deposit Pluggy has not listed yet, one day after the last sync, is not yield. */
+    @Test fun unlistedDepositOneDayLaterIsNotYield() =
+        assertNull(InvestmentSync.yieldCents(bankCents = 5_030_000, groschenCents = 5_000_000, days = 1))
+
+    @Test fun oneDayOfRealYieldIsYield() =
+        assertEquals(2_000L, InvestmentSync.yieldCents(bankCents = 5_002_000, groschenCents = 5_000_000, days = 1))
+
+    @Test fun capGrowsWithDaysUpToOnePercent() {
+        assertEquals(500L, InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 99_500, days = 5))
+        assertNull(InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 99_400, days = 5))
+        assertNull(InvestmentSync.yieldCents(bankCents = 100_000, groschenCents = 98_900, days = 365))
+    }
+
+    @Test fun noYieldWhenImportIsOff() =
+        assertFalse(InvestmentSync.mayRecordYield(importTransactions = false, lastSyncDay = 20260910, todayDay = 20260916, downloadedDates = emptyList()))
+
+    @Test fun noYieldWhenTheDownloadHasMovementsSinceTheLastSync() =
+        assertFalse(InvestmentSync.mayRecordYield(importTransactions = true, lastSyncDay = 20260910, todayDay = 20260916, downloadedDates = listOf(20260801, 20260910)))
+
+    @Test fun yieldWhenOnlyOlderMovementsWereDownloaded() =
+        assertTrue(InvestmentSync.mayRecordYield(importTransactions = true, lastSyncDay = 20260910, todayDay = 20260916, downloadedDates = listOf(20260801, 20260909)))
+
+    @Test fun neverSyncedCountsFromToday() {
+        assertTrue(InvestmentSync.mayRecordYield(importTransactions = true, lastSyncDay = null, todayDay = 20260916, downloadedDates = listOf(20260915)))
+        assertFalse(InvestmentSync.mayRecordYield(importTransactions = true, lastSyncDay = null, todayDay = 20260916, downloadedDates = listOf(20260916)))
     }
 }

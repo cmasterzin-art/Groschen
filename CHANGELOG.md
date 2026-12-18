@@ -6,6 +6,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- The bank balance notice compares with the cleared balance, so hand-entered rows the bank has not posted yet do not invite an adjustment.
+- Automatic cofrinho pairing keeps the checking account's category, as Actual does for money entering or leaving the budget.
+- Daily yield is capped at 0.1% per day since the last sync and skipped while new movements arrive, so an unlisted deposit is not booked as yield.
+- Discovery marks investments as "Cofrinho/investimento" and says when no bank lists a cofrinho.
 - Mercado Pago (Pluggy on the device): money the bank invests automatically now counts in the account balance
 
 ### Added

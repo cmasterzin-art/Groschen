@@ -176,6 +176,7 @@ internal fun bankSyncNavigationActions(
                 )
             },
             problems = result.problems,
+            notes = result.notes,
         )
         is com.azimulkabir.actua.data.network.ProviderAccountsResult.Error -> com.azimulkabir.actua.ui.banksync.DiscoveryState.Error(result.reason)
     }

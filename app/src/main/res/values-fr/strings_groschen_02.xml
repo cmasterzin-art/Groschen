@@ -11,4 +11,6 @@
     <string name="cofrinhos_out">Sorti ce mois-ci</string>
     <string name="cofrinhos_yield">Rapporté ce mois-ci</string>
     <string name="settings_accent_groschen">Groschen</string>
+    <string name="pluggy_no_investments">Aucune tirelire trouvée pour %1$s</string>
+    <string name="discovered_cofrinho_label">Tirelire/placement</string>
 </resources>

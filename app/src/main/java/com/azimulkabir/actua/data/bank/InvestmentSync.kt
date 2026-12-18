@@ -15,13 +15,26 @@ object InvestmentSync {
     private const val MAX_TRANSFER_DAYS = 3L
 
     /**
-     * The yield to record when the investment is worth [bankCents] and Groschen shows
-     * [groschenCents]: only a gain of at most 1% of the value. A drop, or a jump larger than that
-     * (likely a deposit Pluggy has not listed yet), is left to the "match the bank" notice.
+     * The yield to record when the investment is worth [bankCents], Groschen shows [groschenCents]
+     * and the last sync was [days] days ago: a gain of at most 0.1% of the value per day (well above
+     * any real cofrinho yield) and never more than 1%. A drop, or a jump larger than that (likely a
+     * deposit Pluggy has not listed yet), is left to the "match the bank" notice.
      */
-    fun yieldCents(bankCents: Long, groschenCents: Long): Long? {
+    fun yieldCents(bankCents: Long, groschenCents: Long, days: Long): Long? {
         val gain = bankCents - groschenCents
-        return gain.takeIf { it > 0 && it <= bankCents / 100 }
+        val cap = minOf(bankCents / 100, bankCents * days.coerceIn(1, 10) / 1000)
+        return gain.takeIf { it > 0 && it <= cap }
+    }
+
+    /**
+     * Whether a sync may record yield at all: only when movements are imported for the account and
+     * the download holds none dated on or after the last sync ([lastSyncDay], or today if never
+     * synced). Otherwise a gap can be a deposit that is still being listed, so it is left alone.
+     */
+    fun mayRecordYield(importTransactions: Boolean, lastSyncDay: Int?, todayDay: Int, downloadedDates: List<Int>): Boolean {
+        if (!importTransactions) return false
+        val since = lastSyncDay ?: todayDay
+        return downloadedDates.none { it >= since }
     }
 
     /**
