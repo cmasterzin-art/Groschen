@@ -1723,6 +1723,13 @@ class ActualBudgetDatabase private constructor(
 
     /** A live row by id, split children included (loot-core's `db.getTransaction`). */
     @Synchronized
+    /** Groschen only: live rows of Pluggy-linked accounts that keep the bank's raw data. */
+    fun fetchPluggyRawRows(): List<ActualTransaction> = database.rawQuery(
+        transactionChildSelect + """ AND t.raw_synced_data IS NOT NULL
+            AND t.acct IN (SELECT id FROM accounts WHERE account_sync_source = 'pluggyai')""",
+        emptyArray(),
+    ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toActualTransaction()) } }
+
     fun fetchTransactionRow(id: String): ActualTransaction? = database.rawQuery(
         transactionChildSelect + " AND t.id = ?", arrayOf(id),
     ).use { cursor -> if (cursor.moveToFirst()) cursor.toActualTransaction() else null }

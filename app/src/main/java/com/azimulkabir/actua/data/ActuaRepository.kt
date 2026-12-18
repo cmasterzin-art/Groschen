@@ -33,6 +33,10 @@ import com.azimulkabir.actua.data.bank.BankSyncOnOpen
 import com.azimulkabir.actua.data.bank.BankSyncResult
 import com.azimulkabir.actua.data.bank.BankSyncService
 import com.azimulkabir.actua.data.bank.InvestmentSync
+import com.azimulkabir.actua.data.bank.ApplyRow
+import com.azimulkabir.actua.data.bank.BankCategoriesState
+import com.azimulkabir.actua.data.bank.BankCategoryMap
+import com.azimulkabir.actua.data.bank.BankCategoryScreenData
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.bank.TransferCandidate
 import com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed
@@ -3204,6 +3208,44 @@ class ActuaRepository(context: Context) {
     }
 
     /** Link two existing transactions in different accounts as a transfer (Actual's "Make transfer"). */
+    /** Groschen only: the Pluggy categories seen in this budget and the budget categories to map them to. */
+    fun bankCategoriesState(): BankCategoriesState {
+        val db = actualDatabase ?: return BankCategoriesState(emptyList(), emptyList())
+        val budget = db.fetchCategoryGroups().flatMap { group -> group.categories }
+            .filter { !it.hidden }.map { it.id to it.name }
+        return BankCategoriesState(BankCategoryScreenData.rows(db.fetchPluggyRawRows().map { it.rawSyncedData }, savedBankCategoryMap(db), budget), budget)
+    }
+
+    private fun savedBankCategoryMap(db: ActualBudgetDatabase): Map<String, String> =
+        BankCategoryMap.parse(db.fetchPreferences(listOf(BankCategoryMap.PREFERENCE_ID))[BankCategoryMap.PREFERENCE_ID])
+
+    /** Saves the Pluggy → budget category map (a synced preference Actual ignores). */
+    fun saveBankCategoryMap(map: Map<String, String>): Boolean {
+        val entities = actualEntities ?: return false
+        entities.setPreference(BankCategoryMap.PREFERENCE_ID, BankCategoryMap.serialize(map))
+        return true
+    }
+
+    private fun bankCategoryChanges(map: Map<String, String>): Map<String, String> {
+        val db = actualDatabase ?: return emptyMap()
+        val accounts = db.fetchAccounts().associateBy { it.id }
+        val sources = db.fetchBankSyncAccounts().associate { it.id to it.source }
+        val rows = db.fetchPluggyRawRows().map {
+            ApplyRow(it.id, sources[it.accountId], accounts[it.accountId]?.offBudget == true, it.categoryId, it.transferId,
+                it.isParent, it.parentId, it.rawSyncedData)
+        }
+        return BankCategoryScreenData.applyCandidates(rows, map, db.fetchLiveCategoryIds())
+    }
+
+    /** How many stored rows "Aplicar às transações sem categoria" would categorize with [map]. */
+    fun bankCategoryApplyCount(map: Map<String, String>): Int = bankCategoryChanges(map).size
+
+    /** Categorizes the stored uncategorized Pluggy rows with [map]; returns the rows written. */
+    fun applyBankCategories(map: Map<String, String>): Int {
+        val writer = actualWriter ?: return 0
+        return writer.setCategories(bankCategoryChanges(map))
+    }
+
     fun linkAsTransfer(firstId: String, secondId: String): Boolean {
         val writer = actualWriter ?: return false
         writer.linkAsTransfer(firstId, secondId)

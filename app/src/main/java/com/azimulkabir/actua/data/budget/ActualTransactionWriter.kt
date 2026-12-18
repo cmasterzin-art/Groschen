@@ -386,6 +386,24 @@ class ActualTransactionWriter(
     }
 
     /**
+     * Groschen only: give each row in [changes] (transaction id → category id) its category in one
+     * batch, skipping any row that meanwhile has a category or became a transfer or split. No
+     * category learning runs. Returns how many rows were written.
+     */
+    @Synchronized
+    fun setCategories(changes: Map<String, String>): Int {
+        val updates = changes.mapNotNull { (id, categoryId) ->
+            val row = database.fetchTransactionRow(id) ?: return@mapNotNull null
+            if (row.tombstone || row.categoryId != null || row.transferId != null || row.isParent || row.parentId != null) {
+                return@mapNotNull null
+            }
+            row to row.copy(categoryId = categoryId)
+        }
+        if (updates.isNotEmpty()) mutate(updates = updates)
+        return updates.size
+    }
+
+    /**
      * Link two existing transactions in different accounts as one transfer in a single batch (the
      * desktop "Make transfer" action, see [TransactionTransferLink]). No row is inserted.
      */
