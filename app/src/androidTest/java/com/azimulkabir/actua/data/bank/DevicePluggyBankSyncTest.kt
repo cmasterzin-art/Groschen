@@ -9,6 +9,7 @@ import com.azimulkabir.actua.data.budget.ActualTransactionWriter
 import com.azimulkabir.actua.data.network.BankSyncDownload
 import com.azimulkabir.actua.data.network.BankSyncTransaction
 import com.azimulkabir.actua.data.network.ProviderAccountsResult
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -101,6 +102,45 @@ class DevicePluggyBankSyncTest {
             yieldPayee = "Rendimento",
         ).sync(serverUrl = null, token = null, accountId = "cofre")
         assertEquals(100_000L, database.fetchAccounts().single { it.id == "cofre" }.balanceCents)
+    }
+
+    /** A saved Pluggy → budget category map categorizes a new uncategorized Pluggy row. */
+    @Test fun pluggyCategoryMapCategorizesNewRows() = categoryMapSync(offBudget = false) { database ->
+        val rows = database.fetchTransactions(accountId = "nubank", limit = 10)
+        assertEquals("c-food", rows.single { it.amountCents == -1000L }.categoryId)
+        assertNull(rows.single { it.amountCents == -2000L }.categoryId)
+    }
+
+    @Test fun offBudgetPluggyRowStaysUncategorized() = categoryMapSync(offBudget = true) { database ->
+        assertTrue(database.fetchTransactions(accountId = "nubank", limit = 10).all { it.categoryId == null })
+    }
+
+    private fun categoryMapSync(offBudget: Boolean, check: (ActualBudgetDatabase) -> Unit) = withDatabase(
+        "UPDATE accounts SET offbudget = ${if (offBudget) 1 else 0} WHERE id = 'nubank'",
+        "INSERT INTO transactions(id,acct,date,amount,cleared,tombstone) VALUES ('seed','nubank',20260901,0,1,0)",
+        "INSERT INTO categories(id,name,cat_group,tombstone) VALUES ('c-food','Alimentação','g1',0)",
+        "CREATE TABLE IF NOT EXISTS preferences (id TEXT PRIMARY KEY, value TEXT)",
+        "INSERT INTO preferences(id,value) VALUES ('groschen-bank-category-map','{\"11000000\":\"c-food\"}')",
+    ) { database ->
+        fun row(id: String, cents: Long, category: String) = BankSyncTransaction(
+            financialId = id, date = 20260915, amountCents = cents, payeeName = "Loja $id", notes = null, booked = true,
+            rawJson = """{"id":"$id","categoryId":"$category","category":"Synthetic"}""",
+        )
+        val bank = object : PluggyAiSource {
+            override fun accounts() = ProviderAccountsResult.Available(emptyList())
+            override fun download(accountId: String, startDate: String) = BankSyncDownload(
+                accountId, listOf(row("t1", -1000, "11000000"), row("t2", -2000, "99000000")), "ok", balanceCents = 0,
+            )
+        }
+        BankSyncService(
+            database = database,
+            transactions = ActualTransactionWriter(database = database, nodeId = "5252525252525252", nowMillis = { FIXED }),
+            entities = ActualEntityWriter(database = database, nodeId = "6363636363636363", nowMillis = { FIXED }),
+            server = null,
+            today = { java.time.LocalDate.of(2026, 9, 16) },
+            pluggy = bank,
+        ).sync(serverUrl = null, token = null, accountId = "nubank")
+        check(database)
     }
 
     private fun withDatabase(vararg extraSql: String, block: (ActualBudgetDatabase) -> Unit) {

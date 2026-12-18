@@ -1499,6 +1499,11 @@ class ActualBudgetDatabase private constructor(
     }
 
     @Synchronized
+    /** Ids of categories that are not deleted (Groschen's bank category map only uses live ones). */
+    fun fetchLiveCategoryIds(): Set<String> = database.rawQuery(
+        "SELECT id FROM categories WHERE tombstone = 0 OR tombstone IS NULL", null,
+    ).use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+
     fun fetchCategoryGroups(): List<ActualCategoryGroup> {
         val categories = mutableListOf<ActualCategory>()
         database.rawQuery(

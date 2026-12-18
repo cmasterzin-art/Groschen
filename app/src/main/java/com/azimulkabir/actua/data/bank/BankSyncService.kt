@@ -161,6 +161,12 @@ class BankSyncService(
         var updated = 0
         val added = mutableMapOf<String, List<String>>()
         val ruleInputs by lazy { database.fetchRules() to database.ruleContext() }
+        // Groschen only: the saved Pluggy → budget category map and the categories it may point to.
+        val bankCategoryMap by lazy {
+            BankCategoryMap.parse(database.fetchPreferences(listOf(BankCategoryMap.PREFERENCE_ID))[BankCategoryMap.PREFERENCE_ID])
+        }
+        val liveCategoryIds by lazy { if (bankCategoryMap.isEmpty()) emptySet() else database.fetchLiveCategoryIds() }
+        val offBudgetIds by lazy { database.fetchAccounts().filter { it.offBudget }.mapTo(HashSet()) { it.id } }
         accounts.forEach { account ->
             val download = outcomes.getValue(account.id).getOrElse { error ->
                 val failure = error as BankSyncFailure
@@ -325,7 +331,12 @@ class BankSyncService(
                         // A row a rule deleted is not imported (Actual skips a tombstoned new row).
                         if (prepared.deleted) return@forEach
                         if (prepared.splitChildren.isEmpty()) {
-                            batch.insert(bank.copy(payeeId = payeeId(prepared), sortOrder = nextSortOrder()))
+                            val mapped = if (bankCategoryMap.isEmpty() || !BankCategoryMap.shouldApply(
+                                    account.source, account.id in offBudgetIds, bank.categoryId, bank.transferId, bank.isParent, bank.parentId,
+                                )) null else BankCategoryMap.categoryFor(bank.rawSyncedData, bankCategoryMap, liveCategoryIds)
+                            batch.insert(bank.copy(
+                                payeeId = payeeId(prepared), sortOrder = nextSortOrder(), categoryId = bank.categoryId ?: mapped,
+                            ))
                             addedIds += bank.id
                         } else {
                             val offBudget = database.fetchAccounts().any { it.id == bank.accountId && it.offBudget }
