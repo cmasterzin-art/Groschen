@@ -103,9 +103,10 @@ class AccentPaletteTest {
     }
 
     @Test
-    fun anUnknownStoredNameFallsBackToViolet() {
-        assertEquals(AccentPalette.Violet, AccentPalette.fromName(null))
-        assertEquals(AccentPalette.Violet, AccentPalette.fromName("Chartreuse"))
+    fun anUnknownStoredNameFallsBackToGroschen() {
+        // Groschen 0.2: the Groschen palette is the default; Violet stays selectable.
+        assertEquals(AccentPalette.Groschen, AccentPalette.fromName(null))
+        assertEquals(AccentPalette.Groschen, AccentPalette.fromName("Chartreuse"))
         assertEquals(AccentPalette.Teal, AccentPalette.fromName("Teal"))
     }
 }

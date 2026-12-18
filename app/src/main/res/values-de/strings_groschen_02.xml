@@ -10,4 +10,5 @@
     <string name="cofrinhos_in">Diesen Monat eingezahlt</string>
     <string name="cofrinhos_out">Diesen Monat entnommen</string>
     <string name="cofrinhos_yield">Diesen Monat erwirtschaftet</string>
+    <string name="settings_accent_groschen">Groschen</string>
 </resources>

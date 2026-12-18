@@ -148,12 +148,29 @@ class AccentColors(
 )
 
 /**
- * Accent palettes a supporter can choose (Play build). [Violet] is Actua's own default scheme; the
+ * Accent palettes. [Groschen] is the default; [Violet] is Actua's own scheme; the
  * others override the primary, secondary and tertiary roles and tint the card and container
  * surfaces to match, keeping the neutral page background and the error colors.
  * Every on-color is at least 4.5:1 against its color (checked by AccentPaletteTest).
  */
 enum class AccentPalette(private val light: AccentColors?, private val dark: AccentColors?) {
+    /** Groschen's own palette and the default: deep green with a copper accent, after the coin. */
+    Groschen(
+        light = AccentColors(
+            Color(0xFF1E6B50), Color(0xFFFFFFFF), Color(0xFFC8EBDA), Color(0xFF002116),
+            Color(0xFF4D6357), Color(0xFFFFFFFF), Color(0xFFCFE9D9), Color(0xFF0A1F15),
+            Color(0xFF9A4F24), Color(0xFFFFFFFF), Color(0xFFFFDBC9), Color(0xFF341100),
+            Color(0xFFDCE5DD), Color(0xFF404943), Color(0xFF707973), Color(0xFFC0C9C1),
+            Color(0xFFF1F7F2), Color(0xFFEBF2EC), Color(0xFFE5ECE6), Color(0xFFDFE6E0),
+        ),
+        dark = AccentColors(
+            Color(0xFF8FD5B4), Color(0xFF003826), Color(0xFF00513A), Color(0xFFABF2CF),
+            Color(0xFFB3CCBE), Color(0xFF1F352A), Color(0xFF354B40), Color(0xFFCFE9D9),
+            Color(0xFFFFB68E), Color(0xFF552100), Color(0xFF783410), Color(0xFFFFDBC9),
+            Color(0xFF404943), Color(0xFFC0C9C1), Color(0xFF8A938C), Color(0xFF404943),
+            Color(0xFF1A1F1C), Color(0xFF1E2421), Color(0xFF282E2B), Color(0xFF333936),
+        ),
+    ),
     Violet(null, null),
     Teal(
         light = AccentColors(
@@ -292,7 +309,8 @@ enum class AccentPalette(private val light: AccentColors?, private val dark: Acc
         /** The id the accent registers its supporter-status reset under. */
         const val RESET_ID = "accent"
 
-        fun fromName(name: String?): AccentPalette = entries.firstOrNull { it.name == name } ?: Violet
+        /** The stored palette; Groschen when none was chosen (Violet, Actua's scheme, stays selectable). */
+        fun fromName(name: String?): AccentPalette = entries.firstOrNull { it.name == name } ?: Groschen
     }
 }
 

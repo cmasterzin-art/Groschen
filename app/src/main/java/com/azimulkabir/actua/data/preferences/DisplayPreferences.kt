@@ -227,7 +227,7 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(USE_DYNAMIC_COLOR, false)
         set(value) { preferences.edit().putBoolean(USE_DYNAMIC_COLOR, value).apply() }
 
-    /** A supporter's accent palette (Play build); Violet, Actua's own scheme, until one is chosen. */
+    /** The accent palette; Groschen until one is chosen. */
     var accent: AccentPalette
         get() = AccentPalette.fromName(preferences.getString(ACCENT, null))
         set(value) { preferences.edit().putString(ACCENT, value.name).apply() }

@@ -10,4 +10,5 @@
     <string name="cofrinhos_in">Entré ce mois-ci</string>
     <string name="cofrinhos_out">Sorti ce mois-ci</string>
     <string name="cofrinhos_yield">Rapporté ce mois-ci</string>
+    <string name="settings_accent_groschen">Groschen</string>
 </resources>

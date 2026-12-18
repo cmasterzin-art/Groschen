@@ -10,9 +10,13 @@ import androidx.compose.ui.unit.sp
 // headings, row text, supporting text, labels) uses equivalent typography
 // everywhere in the app, instead of one-off fontSize/fontWeight overrides
 // scattered across screens.
+// Tabular figures: every digit has the same width, so amounts line up in lists and don't jump while typing.
+private const val MONEY_DIGITS = "tnum"
+
 val Typography = Typography(
     displaySmall = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Normal,
         fontSize = 36.sp,
         lineHeight = 44.sp,
@@ -20,6 +24,7 @@ val Typography = Typography(
     ),
     headlineLarge = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
@@ -27,6 +32,7 @@ val Typography = Typography(
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         lineHeight = 36.sp,
@@ -34,6 +40,7 @@ val Typography = Typography(
     ),
     headlineSmall = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
@@ -41,6 +48,7 @@ val Typography = Typography(
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
@@ -48,6 +56,7 @@ val Typography = Typography(
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 24.sp,
@@ -55,6 +64,7 @@ val Typography = Typography(
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
@@ -62,6 +72,7 @@ val Typography = Typography(
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
@@ -69,6 +80,7 @@ val Typography = Typography(
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
@@ -76,6 +88,7 @@ val Typography = Typography(
     ),
     bodySmall = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
@@ -83,6 +96,7 @@ val Typography = Typography(
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
@@ -90,6 +104,7 @@ val Typography = Typography(
     ),
     labelMedium = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
@@ -97,6 +112,7 @@ val Typography = Typography(
     ),
     labelSmall = TextStyle(
         fontFamily = FontFamily.Default,
+        fontFeatureSettings = MONEY_DIGITS,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 16.sp,

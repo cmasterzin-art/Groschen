@@ -10,4 +10,5 @@
     <string name="cofrinhos_in">Entrou no mês</string>
     <string name="cofrinhos_out">Saiu no mês</string>
     <string name="cofrinhos_yield">Rendeu no mês</string>
+    <string name="settings_accent_groschen">Groschen</string>
 </resources>

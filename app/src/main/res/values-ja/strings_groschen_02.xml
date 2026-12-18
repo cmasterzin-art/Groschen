@@ -10,4 +10,5 @@
     <string name="cofrinhos_in">今月の入金</string>
     <string name="cofrinhos_out">今月の出金</string>
     <string name="cofrinhos_yield">今月の運用益</string>
+    <string name="settings_accent_groschen">Groschen</string>
 </resources>

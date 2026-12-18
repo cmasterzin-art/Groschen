@@ -10,4 +10,5 @@
     <string name="cofrinhos_in">本月存入</string>
     <string name="cofrinhos_out">本月取出</string>
     <string name="cofrinhos_yield">本月收益</string>
+    <string name="settings_accent_groschen">Groschen</string>
 </resources>

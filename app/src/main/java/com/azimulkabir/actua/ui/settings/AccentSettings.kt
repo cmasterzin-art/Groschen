@@ -67,6 +67,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 
 @StringRes
 internal fun accentLabelRes(accent: AccentPalette): Int = when (accent) {
+    AccentPalette.Groschen -> R.string.settings_accent_groschen
     AccentPalette.Violet -> R.string.settings_accent_violet
     AccentPalette.Teal -> R.string.settings_accent_teal
     AccentPalette.Amber -> R.string.settings_accent_amber
