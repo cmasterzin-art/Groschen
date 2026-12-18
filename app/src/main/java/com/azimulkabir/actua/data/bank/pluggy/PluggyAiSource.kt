@@ -36,7 +36,7 @@ class DevicePluggySource(
                 if (item.needsRenewal()) {
                     problems += renewMessage(item.connectorName ?: unknownBank)
                     emptyList()
-                } else client.accounts(itemId)
+                } else client.accounts(itemId) + investmentAccounts(itemId)
             } catch (error: PluggyHttpException) {
                 problems += if (error.status == 404) itemNotFound(itemId) else refused(error.status)
                 emptyList()
@@ -49,7 +49,30 @@ class DevicePluggySource(
         }
     }
 
+    /** Not every connector offers investments: a refusal only leaves this item's out. */
+    private fun investmentAccounts(itemId: String): List<org.json.JSONObject> = try {
+        client.investments(itemId).filter(PluggyInvestmentFeed::isActive).map(PluggyInvestmentFeed::asAccount)
+    } catch (_: PluggyHttpException) {
+        emptyList()
+    }
+
+    private fun downloadInvestment(accountId: String, startDate: String): BankSyncDownload {
+        val investment = client.investment(accountId.removePrefix(PluggyInvestmentFeed.INVESTMENT_PREFIX))
+        val item = investment.optString("itemId").takeIf(String::isNotBlank)?.let(client::item)
+        if (item != null && item.needsRenewal()) {
+            return BankSyncDownload(accountId, emptyList(), "reauth-required", renewMessage(item.connectorName ?: unknownBank))
+        }
+        val movements = client.investmentTransactions(investment.optString("id"))
+        val download = BankSyncFeedParsing.singleDownload(
+            PluggyInvestmentFeed.transactionsResponse(investment, movements, startDate), accountId,
+        )
+        return if (item?.status == "OUTDATED" && download.problem == null) {
+            download.copy(problem = outdatedMessage(item.connectorName ?: unknownBank))
+        } else download
+    }
+
     override fun download(accountId: String, startDate: String): BankSyncDownload {
+        if (accountId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)) return downloadInvestment(accountId, startDate)
         val account = client.account(accountId)
         val item = account.optString("itemId").takeIf(String::isNotBlank)?.let(client::item)
         if (item != null && item.needsRenewal()) {

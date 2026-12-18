@@ -153,6 +153,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
   Difference: on the device a bank account's balance (starting balance and `balance_current`) is
   `balance + bankData.automaticallyInvestedBalance`, so money a bank invests automatically
   (Mercado Pago's "rendendo") counts; Actual's server uses `balance` alone. Cards are unchanged.
+  Groschen only: device-side discovery also lists each item's active investments (`/investments`,
+  e.g. Mercado Pago's cofrinhos). They link with `account_sync_source = 'pluggyai'` and
+  `account_id = 'investment:<id>'`; their rows come from `/investments/{id}/transactions` (CREDIT
+  in, DEBIT out) and their balance is the investment's current value. Actual's server does not know
+  that id, so in Actual only those accounts fail to sync; the budget itself stays compatible.
 - Enable Banking (EU banks) bank sync, which graduated out of Actua's former experimental switch
   (#1154; upstream still gates it behind its `enableBanking` flag)
   ([`59fe126f`](https://github.com/actualbudget/actual/tree/59fe126f637d858c061e1eeedbef5436c8f2225a),

@@ -123,14 +123,14 @@ internal object PluggyFeed {
         return into
     }
 
-    private fun roundHalfUp(value: Double): Long = floor(value + 0.5).toLong()
+    internal fun roundHalfUp(value: Double): Long = floor(value + 0.5).toLong()
 
-    private fun utcDay(instant: Instant): LocalDate = instant.atOffset(ZoneOffset.UTC).toLocalDate()
+    internal fun utcDay(instant: Instant): LocalDate = instant.atOffset(ZoneOffset.UTC).toLocalDate()
 
-    private fun JSONObject.nonBlank(key: String): String? =
+    internal fun JSONObject.nonBlank(key: String): String? =
         if (has(key) && !isNull(key)) optString(key).takeIf(String::isNotEmpty) else null
 
-    private fun JSONObject.optInstant(key: String): Instant? {
+    internal fun JSONObject.optInstant(key: String): Instant? {
         val text = nonBlank(key) ?: return null
         return runCatching { Instant.parse(text) }
             .recoverCatching { OffsetDateTime.parse(text).toInstant() }

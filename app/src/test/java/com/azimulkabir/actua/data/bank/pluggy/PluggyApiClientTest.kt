@@ -79,6 +79,27 @@ class PluggyApiClientTest {
         assertEquals("2026-11-01", second.queryParameter("dateFrom"))
     }
 
+    @Test fun investmentsFollowPages() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"page":1,"totalPages":2,"results":[{"id":"i1"}]}"""))
+        server.enqueue(json("""{"page":2,"totalPages":2,"results":[{"id":"i2"}]}"""))
+        assertEquals(listOf("i1", "i2"), client.investments("item-1").map { it.getString("id") })
+        server.takeRequest()
+        val first = server.takeRequest().requestUrl!!
+        assertEquals("/investments", first.encodedPath)
+        assertEquals("item-1", first.queryParameter("itemId"))
+        assertEquals("1", first.queryParameter("page"))
+        assertEquals("2", server.takeRequest().requestUrl!!.queryParameter("page"))
+    }
+
+    @Test fun investmentTransactionsFollowPages() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"page":1,"totalPages":1,"results":[{"id":"m1"}]}"""))
+        assertEquals(listOf("m1"), client.investmentTransactions("inv-1").map { it.getString("id") })
+        server.takeRequest()
+        assertEquals("/investments/inv-1/transactions", server.takeRequest().requestUrl!!.encodedPath)
+    }
+
     @Test fun itemReadsStatusAndConnector() {
         server.enqueue(auth())
         server.enqueue(json("""{"id":"item-1","status":"LOGIN_ERROR","connector":{"name":"Banco Exemplo"}}"""))

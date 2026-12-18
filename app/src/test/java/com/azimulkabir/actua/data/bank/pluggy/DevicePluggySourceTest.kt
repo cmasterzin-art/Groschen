@@ -138,4 +138,66 @@ class DevicePluggySourceTest {
         assertEquals(listOf("b1"), result.accounts.map { it.id })
         assertEquals(listOf("Item ID item-x não encontrado no Meu Pluggy"), result.problems)
     }
+
+    private fun investment(id: String, itemId: String, status: String = "ACTIVE") =
+        """{"id":"$id","itemId":"$itemId","name":"Cofrinho $id","type":"FIXED_INCOME","balance":250.0,""" +
+            """"currencyCode":"BRL","status":"$status"}"""
+
+    @Test fun investmentsAreListedAsAccounts() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts?itemId=item-1"] = 200 to """{"results":[${bankAccount("a1", "item-1")}]}"""
+        routes["/investments?itemId=item-1&page=1"] = 200 to
+            """{"page":1,"totalPages":1,"results":[${investment("inv-1", "item-1")}]}"""
+
+        val result = source("item-1").accounts() as ProviderAccountsResult.Available
+
+        assertEquals(listOf("a1", "investment:inv-1"), result.accounts.map { it.id })
+        assertEquals("Cofrinho inv-1", result.accounts[1].name)
+        assertEquals(250.0, result.accounts[1].balance!!, 0.0)
+    }
+
+    @Test fun withdrawnInvestmentIsHidden() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts?itemId=item-1"] = 200 to """{"results":[]}"""
+        routes["/investments?itemId=item-1&page=1"] = 200 to
+            """{"page":1,"totalPages":1,"results":[${investment("inv-1", "item-1", "TOTAL_WITHDRAWAL")},${investment("inv-2", "item-1")}]}"""
+
+        val result = source("item-1").accounts() as ProviderAccountsResult.Available
+
+        assertEquals(listOf("investment:inv-2"), result.accounts.map { it.id })
+    }
+
+    @Test fun investmentsRefusedKeepsBankAccounts() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts?itemId=item-1"] = 200 to """{"results":[${bankAccount("a1", "item-1")}]}"""
+        routes["/investments?itemId=item-1&page=1"] = 403 to "{}"
+
+        val result = source("item-1").accounts() as ProviderAccountsResult.Available
+
+        assertEquals(listOf("a1"), result.accounts.map { it.id })
+        assertEquals(emptyList<String>(), result.problems)
+    }
+
+    @Test fun investmentDownloadUsesMovements() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/investments/inv-1"] = 200 to investment("inv-1", "item-1")
+        routes["/investments/inv-1/transactions?page=1"] = 200 to
+            """{"page":1,"totalPages":1,"results":[{"id":"m1","amount":100.0,"movementType":"CREDIT","type":"BUY","date":"2026-12-05T10:00:00.000Z"}]}"""
+
+        val download = source("item-1").download("investment:inv-1", "2026-12-01")
+
+        assertEquals("ok", download.status)
+        assertEquals(25000L, download.balanceCents)
+        assertEquals(10000L, download.transactions.single().amountCents)
+        assertEquals("Aplicação", download.transactions.single().payeeName)
+    }
+
+    @Test fun investmentDownloadAsksToRenewExpiredItem() {
+        item("item-1", "LOGIN_ERROR", "Mercado Pago")
+        routes["/investments/inv-1"] = 200 to investment("inv-1", "item-1")
+
+        val download = source("item-1").download("investment:inv-1", "2026-12-01")
+
+        assertEquals("reauth-required", download.status)
+    }
 }

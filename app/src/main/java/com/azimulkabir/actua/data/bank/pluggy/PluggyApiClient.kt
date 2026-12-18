@@ -54,6 +54,26 @@ class PluggyApiClient(
         } while (after != null)
     }
 
+    /** The item's investments (Mercado Pago's cofrinhos among them), every page. */
+    fun investments(itemId: String): List<JSONObject> = pages(listOf("investments"), mapOf("itemId" to itemId))
+
+    fun investment(investmentId: String): JSONObject = get(listOf("investments", investmentId))
+
+    /** Every movement of [investmentId] (BUY, SELL, TAX, TRANSFER), every page. */
+    fun investmentTransactions(investmentId: String): List<JSONObject> =
+        pages(listOf("investments", investmentId, "transactions"))
+
+    /** Pluggy's page-numbered lists: `page` from 1 up to `totalPages`. */
+    private fun pages(segments: List<String>, query: Map<String, String> = emptyMap()): List<JSONObject> = buildList {
+        var page = 1
+        do {
+            val answer = get(segments, query + ("page" to page.toString()))
+            addAll(answer.optJSONArray("results").objects())
+            val total = answer.optInt("totalPages", 1)
+            page++
+        } while (page <= total && page <= MAX_PAGES)
+    }
+
     fun item(itemId: String): PluggyItem {
         val item = get(listOf("items", itemId))
         return PluggyItem(
@@ -113,5 +133,8 @@ class PluggyApiClient(
 
     private companion object {
         val JSON = "application/json".toMediaType()
+
+        /** A guard against a server that never stops paging. */
+        const val MAX_PAGES = 100
     }
 }
