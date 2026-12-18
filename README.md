@@ -40,6 +40,27 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 - Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
 - Orçamentos locais nunca usam uma sessão do Actual para conectar bancos. Em um orçamento sincronizado com o Actual, as credenciais do aparelho têm prioridade. Sem elas, o app pode usar as credenciais do servidor conectado.
 
+### Mercado Pago e dinheiro rendendo
+
+No Mercado Pago, o dinheiro que rende na conta fica num campo separado do saldo disponível. Desde a versão 0.2, o Groschen soma esse valor ao saldo da conta. Se a conta já estava vinculada antes, sincronize uma vez: quando o saldo do banco for diferente do saldo no Groschen, a conta mostra um aviso com os dois valores. Toque em **Igualar ao banco** para criar um único ajuste. Nada é gravado sem a sua confirmação.
+
+### Cofrinhos
+
+**Descobrir contas** também lista os cofrinhos e outros investimentos de cada banco, marcados pelo nome. Ao vincular, o cofrinho vira uma conta fora do orçamento:
+
+- cada aplicação entra como dinheiro que entrou e cada resgate como dinheiro que saiu;
+- quando a mesma movimentação aparece na conta corrente, as duas viram uma transferência e não contam como gasto;
+- o rendimento do dia é registrado sozinho como "Rendimento" quando é pequeno (até 1% do saldo). Diferenças maiores aparecem no aviso **Igualar ao banco**;
+- o Início mostra o total guardado e quanto entrou, saiu e rendeu no mês.
+
+Se o seu banco não oferecer investimentos pelo Meu Pluggy, nenhum cofrinho aparece. As outras contas continuam normais.
+
+### Visual
+
+A versão 0.2 traz paleta própria, em verde e cobre, com contraste AA no claro e no escuro. Ela também traz algarismos de largura fixa nos valores e um ícone novo. A paleta violeta do Actua continua em **Ajustes → Cor de destaque**.
+
+<img src="docs/superpowers/captures/0.2/inicio-claro.png" width="240" alt="Início em modo claro"> <img src="docs/superpowers/captures/0.2/lancamentos-conta-escuro.png" width="240" alt="Conta com aviso do banco, modo escuro">
+
 ## Funções herdadas do Actua
 
 - Conexão com um servidor Actual (senha ou OpenID), com orçamentos offline e sincronização criptografada, ou orçamentos locais sem servidor.

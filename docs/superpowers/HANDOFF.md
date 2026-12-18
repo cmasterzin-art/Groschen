@@ -91,3 +91,17 @@ Precisa de aparelho:
    `BankSyncPluggyDeviceTest`, `PluggyDailySyncTest`).
 2. Primeiro teste real com uma conta do Meu Pluggy: descobrir contas, vincular, sincronizar, conferir
    valores de conta corrente e cartão (cartão: compras como saída).
+
+## Versão 0.2.0 (branch `versao-0-2`, 2026-12-18)
+
+- Saldo do Pluggy no aparelho: `PluggyFeed.accountTotalCents` soma `bankData.automaticallyInvestedBalance` (Mercado Pago).
+- Aviso "Igualar ao banco" (`BankBalanceNotice`, `bankBalanceDifference`) com ajuste de conciliação confirmado.
+- Cofrinhos: `PluggyInvestmentFeed`, contas `investment:<id>` com fonte `pluggyai`; rendimento diário
+  (`InvestmentSync.yieldCents`, `groschen-yield-<data>`), pareamento de transferências
+  (`InvestmentSync.pairTransfers` em `ActuaRepository.linkInvestmentTransfers`), seção Cofrinhos no Início.
+- Design: `AccentPalette.Groschen` padrão, `tnum` na tipografia, ícone `groschen_launcher_*`, capturas
+  Robolectric em `docs/superpowers/captures/0.2` (`-Pcapturas` regrava).
+
+Precisa de aparelho: `DevicePluggyBankSyncTest.investmentYieldRecordedOncePerDay` e `BankBalanceNoticeTest`
+(só compilados aqui), e o primeiro teste real com o Mercado Pago: conferir o saldo, se os cofrinhos aparecem
+em "Descobrir contas" e se a aplicação vira transferência.

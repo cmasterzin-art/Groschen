@@ -2,6 +2,18 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.2.0 - 2026-12-18
+
+### Fixed
+
+- Mercado Pago (Pluggy on the device): money the bank invests automatically now counts in the account balance
+
+### Added
+
+- "Match the bank" notice on a linked account whose balance differs from the bank's, with a confirmed adjustment
+- Cofrinhos: Pluggy investments as linked accounts with money in, money out, transfers to and from checking, daily yield and a Home summary
+- Groschen green-and-copper palette as the default, tabular digits and a new app icon
+
 ## Unreleased
 
 ### Fixed
