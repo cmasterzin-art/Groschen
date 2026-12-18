@@ -2,6 +2,18 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.3.0 - 2026-12-18
+
+### Added
+
+- Bank categories (Settings): choose the budget category for each category Pluggy sends; new uncategorized Pluggy rows get it, and "Apply to uncategorized transactions" fills older ones after a confirmation
+- Cofrinhos screen (Home's cofrinhos block or the Accounts menu): each listed cofrinho with balance and the month's money in, out and yield, plus cofrinho movements recognized in the checking statement by editable words
+- The amount Pluggy reports as "rendendo" is shown per account on Cofrinhos, with the day it was updated
+
+### Changed
+
+- Home's cofrinhos block also counts statement-recognized movements and opens the Cofrinhos screen
+
 ## Groschen 0.2.0 - 2026-12-18
 
 ### Fixed

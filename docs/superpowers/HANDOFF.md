@@ -105,3 +105,18 @@ Precisa de aparelho:
 Precisa de aparelho: `DevicePluggyBankSyncTest.investmentYieldRecordedOncePerDay` e `BankBalanceNoticeTest`
 (só compilados aqui), e o primeiro teste real com o Mercado Pago: conferir o saldo, se os cofrinhos aparecem
 em "Descobrir contas" e se a aplicação vira transferência.
+
+## Versão 0.3.0 (branch `versao-0-3`, 2026-12-18)
+
+- Categorias do banco: `BankCategories.fromRaw` lê `categoryId`/`category` do `raw_synced_data`;
+  `BankCategoryMap` (preferência `groschen-bank-category-map`) é aplicado em `BankSyncService` na inserção,
+  depois das regras; `ActualTransactionWriter.setCategories` faz o "Aplicar" em lote; tela em Ajustes.
+- Cofrinhos pelo extrato: `CofrinhoStatement` (preferência `groschen-cofrinho-keywords`, padrões quando ausente,
+  `[]` desliga), marca `Transaction.isCofrinhoStatement` em contas correntes do Pluggy.
+- Valor rendendo: `PluggyFeed.investedCents` → `InvestedBalanceStore` (só no aparelho, fora de backups).
+- Tela `CofrinhosScreen` (`DetailDestination.Cofrinhos`), aberta pelo Início e pelo menu de Contas;
+  capturas em `docs/superpowers/captures/0.3`.
+
+Precisa de aparelho: `DevicePluggyBankSyncTest.pluggyCategoryMapCategorizesNewRows`,
+`offBudgetPluggyRowStaysUncategorized` e `BankCategoryApplyTest` (só compilados aqui), e conferir com o Mercado Pago
+real quais categorias chegam e se os cofrinhos aparecem em "Descobrir contas" ou só no extrato.

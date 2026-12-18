@@ -158,6 +158,13 @@ lists what was ported, what was only checked by reading, and what is not ported.
   `account_id = 'investment:<id>'`; their rows come from `/investments/{id}/transactions` (CREDIT
   in, DEBIT out) and their balance is the investment's current value. Actual's server does not know
   that id, so in Actual only those accounts fail to sync; the budget itself stays compatible.
+  Groschen 0.3: the Pluggy category (`categoryId`, `category`) is read from each row's stored
+  `raw_synced_data`; the user's map is the synced preference `groschen-bank-category-map` (JSON
+  `{pluggyCategoryId: budgetCategoryId}`) and is applied on insert, after rules, to uncategorized
+  on-budget non-transfer non-split rows only. Statement words for cofrinho recognition are the synced
+  preference `groschen-cofrinho-keywords` (JSON array). Actual ignores both preferences. The
+  "rendendo" figure (`automaticallyInvestedBalance`) is kept only on the device
+  (`groschen_invested_balance`), outside backups and diagnostics.
 - Enable Banking (EU banks) bank sync, which graduated out of Actua's former experimental switch
   (#1154; upstream still gates it behind its `enableBanking` flag)
   ([`59fe126f`](https://github.com/actualbudget/actual/tree/59fe126f637d858c061e1eeedbef5436c8f2225a),

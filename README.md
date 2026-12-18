@@ -55,6 +55,22 @@ No Mercado Pago, o dinheiro que rende na conta fica num campo separado do saldo 
 
 Se o seu banco não oferecer investimentos pelo Meu Pluggy, a busca diz "Nenhum cofrinho encontrado para" e o nome do banco. As outras contas continuam normais.
 
+### Categorias do banco (0.3)
+
+O Pluggy manda uma categoria em inglês para cada transação (por exemplo "Food and drinks" ou "Transfer - PIX"). Em **Ajustes → Categorias do banco**, escolha a categoria do orçamento para cada uma. O app já sugere uma quando o nome combina. Depois de **Salvar**, as transações novas que chegam sem categoria recebem a escolhida. Suas regras continuam valendo primeiro, e nada que já tem categoria é trocado. Contas fora do orçamento, transferências e divisões ficam de fora. **Aplicar às transações sem categoria** preenche as antigas, depois de mostrar quantas são.
+
+### Tela Cofrinhos (0.3)
+
+Toque no bloco Cofrinhos do Início, ou em **Contas → ⋮ → Cofrinhos**. A tela mostra, mês a mês:
+
+- cada cofrinho vinculado, com saldo e quanto entrou, saiu e rendeu;
+- os cofrinhos reconhecidos pelo extrato da conta corrente: quanto você guardou e retirou no mês, e o total guardado desde a transação mais antiga importada. Esse total é a soma do que foi importado, não o saldo do banco;
+- o valor que o banco informa como rendendo, com a data da última sincronização. Ele já está somado ao saldo da conta desde a 0.2.
+
+O extrato é lido por palavras: por padrão cofrinho, reserva, reservado, caixinha e dinheiro guardado, sem diferença entre maiúsculas e acentos. Mude em **Palavras do extrato**; deixar vazio desliga.
+
+<img src="docs/superpowers/captures/0.3/cofrinhos-claro.png" width="240" alt="Tela Cofrinhos em modo claro"> <img src="docs/superpowers/captures/0.3/categorias-do-banco-escuro.png" width="240" alt="Categorias do banco, modo escuro">
+
 ### Visual
 
 A versão 0.2 traz paleta própria, em verde e cobre, com contraste AA no claro e no escuro. Ela também traz algarismos de largura fixa nos valores e um ícone novo. A paleta violeta do Actua continua em **Ajustes → Cor de destaque**.
