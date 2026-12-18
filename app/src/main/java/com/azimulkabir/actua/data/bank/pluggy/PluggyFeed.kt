@@ -34,6 +34,18 @@ internal object PluggyFeed {
         return roundHalfUp((balance + invested) * 100)
     }
 
+    /**
+     * The bank's "rendendo" figure (`bankData.automaticallyInvestedBalance`) in cents, already part of
+     * [accountTotalCents]; null for cards and when Pluggy sends none.
+     */
+    fun investedCents(account: JSONObject): Long? {
+        if (account.optString("type") == "CREDIT") return null
+        val bankData = account.optJSONObject("bankData") ?: return null
+        if (!bankData.has("automaticallyInvestedBalance") || bankData.isNull("automaticallyInvestedBalance")) return null
+        val invested = bankData.optDouble("automaticallyInvestedBalance").takeIf { it.isFinite() } ?: return null
+        return roundHalfUp(invested * 100)
+    }
+
     /** [startDate] is `YYYY-MM-DD`; rows dated (UTC) before it are left out, as Actual does. */
     fun transactionsResponse(account: JSONObject, transactions: List<JSONObject>, startDate: String): JSONObject {
         val credit = account.optString("type") == "CREDIT"

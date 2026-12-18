@@ -20,9 +20,12 @@ class BackupRulesTest {
         "webdav_backup.xml",
     )
 
-    /** Also device-local: the receipt photo folder grant, the account/category icon choices and payment account mappings. */
+    /**
+     * Also device-local: the receipt photo folder grant, the account/category icon choices, payment account
+     * mappings and the bank's "rendendo" figure (a financial value that stays on this device).
+     */
     private val deviceBoundStores = credentialStores +
-        setOf("actua-receipt-photo-folder.xml", "icon_preferences.xml", "receipt_account_mappings.xml")
+        setOf("actua-receipt-photo-folder.xml", "icon_preferences.xml", "receipt_account_mappings.xml", "groschen_invested_balance.xml")
 
     @Test
     fun `credential stores are excluded from cloud backup and device transfer`() {

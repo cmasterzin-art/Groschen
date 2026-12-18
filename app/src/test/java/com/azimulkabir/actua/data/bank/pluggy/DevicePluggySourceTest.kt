@@ -39,6 +39,16 @@ class DevicePluggySourceTest {
         """{"id":"$id","type":"BANK","name":"Conta $id","balance":100.5,"currencyCode":"BRL","taxNumber":"000",""" +
             """"itemId":"$itemId","updatedAt":"2026-12-10T12:00:00.000Z","bankData":{"closingBalance":100.5}}"""
 
+    @Test fun downloadCarriesInvestedCents() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1").replace(
+            """"bankData":{"closingBalance":100.5}""", """"bankData":{"closingBalance":100.5,"automaticallyInvestedBalance":10.5}""",
+        )
+        routes["/v2/transactions?accountId=acc-1&dateFrom=2026-12-01"] = 200 to """{"results":[],"next":null}"""
+
+        assertEquals(1050L, source("item-1").download("acc-1", "2026-12-01").investedCents)
+    }
+
     @Test fun downloadConvertsThroughFeed() {
         item("item-1", "UPDATED", "Banco Teste")
         routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1")

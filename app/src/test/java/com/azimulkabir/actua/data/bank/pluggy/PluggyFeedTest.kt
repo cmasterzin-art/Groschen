@@ -5,6 +5,7 @@ import com.azimulkabir.actua.data.network.BankSyncFeedParsing
 import com.azimulkabir.actua.data.network.ProviderAccountsResult
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +45,17 @@ class PluggyFeedTest {
         assertEquals(10000L, startingBalance(account(balance = 100.0)))
         assertEquals(10000L, startingBalance(withInvested(account(balance = 100.0), null)))
     }
+
+    @Test fun investedCentsIsTheRendendoFigure() =
+        assertEquals(152345L, PluggyFeed.investedCents(withInvested(account(balance = 0.0), 1523.45)))
+
+    @Test fun investedCentsAbsentIsNull() {
+        assertNull(PluggyFeed.investedCents(account(balance = 100.0)))
+        assertNull(PluggyFeed.investedCents(withInvested(account(balance = 100.0), null)))
+    }
+
+    @Test fun creditAccountHasNoInvested() =
+        assertNull(PluggyFeed.investedCents(withInvested(account(type = "CREDIT", balance = 300.0), 10.0)))
 
     @Test fun creditCardIgnoresInvested() {
         assertEquals(-30000L, startingBalance(withInvested(account(type = "CREDIT", balance = 300.0), 10.0)))

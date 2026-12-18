@@ -37,6 +37,8 @@ import com.azimulkabir.actua.data.bank.ApplyRow
 import com.azimulkabir.actua.data.bank.BankCategoriesState
 import com.azimulkabir.actua.data.bank.BankCategoryMap
 import com.azimulkabir.actua.data.bank.CofrinhoStatement
+import com.azimulkabir.actua.data.bank.InvestedBalance
+import com.azimulkabir.actua.data.bank.InvestedBalanceStore
 import com.azimulkabir.actua.data.bank.BankCategoryScreenData
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.bank.TransferCandidate
@@ -1191,7 +1193,10 @@ class ActuaRepository(context: Context) {
             .filter { !it.closed && (accountId == null || it.id == accountId) && (onlyAccountIds == null || it.id in onlyAccountIds) }
             .map { it.status ?: "none" }
         DiagnosticsLog.bankSync(result.accountsSynced, result.imported, result.matched, result.updated, statuses)
-        ActiveBudgetStore(appContext).budgetId?.let { NewBankTransactions(appContext).record(it, result.added) }
+        ActiveBudgetStore(appContext).budgetId?.let {
+            NewBankTransactions(appContext).record(it, result.added)
+            InvestedBalanceStore(appContext).record(it, result.invested, DayDate.today().yyyymmdd)
+        }
         return result
     }
 
@@ -1694,6 +1699,10 @@ class ActuaRepository(context: Context) {
         entities.setPreference(CofrinhoStatement.PREFERENCE_ID, CofrinhoStatement.serialize(keywords))
         return true
     }
+
+    /** Groschen only: the bank's last "rendendo" figure per account of the open budget, kept on this device. */
+    fun investedBalances(): Map<String, InvestedBalance> =
+        ActiveBudgetStore(appContext).budgetId?.let { InvestedBalanceStore(appContext).read(it) } ?: emptyMap()
 
     /** Every recognized cofrinho movement in Pluggy checking accounts, all dates, newest first. */
     fun cofrinhoStatementRows(): List<Transaction> {

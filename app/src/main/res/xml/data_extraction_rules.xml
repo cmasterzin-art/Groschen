@@ -19,6 +19,7 @@
         <exclude domain="sharedpref" path="actua-receipt-photo-folder.xml" />
         <exclude domain="sharedpref" path="icon_preferences.xml" />
         <exclude domain="sharedpref" path="receipt_account_mappings.xml" />
+        <exclude domain="sharedpref" path="groschen_invested_balance.xml" />
         <exclude domain="file" path="ReceiptPhotos" />
     </cloud-backup>
     <device-transfer>
@@ -34,6 +35,7 @@
         <exclude domain="sharedpref" path="actua-receipt-photo-folder.xml" />
         <exclude domain="sharedpref" path="icon_preferences.xml" />
         <exclude domain="sharedpref" path="receipt_account_mappings.xml" />
+        <exclude domain="sharedpref" path="groschen_invested_balance.xml" />
         <exclude domain="file" path="ReceiptPhotos" />
     </device-transfer>
 </data-extraction-rules>

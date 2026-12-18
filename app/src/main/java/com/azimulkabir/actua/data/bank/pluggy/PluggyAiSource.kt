@@ -91,7 +91,7 @@ class DevicePluggySource(
             return BankSyncDownload(accountId, emptyList(), "reauth-required", renewMessage(item.connectorName ?: unknownBank))
         }
         val feed = PluggyFeed.transactionsResponse(account, client.transactions(accountId, startDate), startDate)
-        val download = BankSyncFeedParsing.singleDownload(feed, accountId)
+        val download = BankSyncFeedParsing.singleDownload(feed, accountId).copy(investedCents = PluggyFeed.investedCents(account))
         // OUTDATED: the last refresh failed but can be retried; Pluggy still has the earlier rows.
         return if (item?.status == "OUTDATED" && download.problem == null) {
             download.copy(problem = outdatedMessage(item.connectorName ?: unknownBank))

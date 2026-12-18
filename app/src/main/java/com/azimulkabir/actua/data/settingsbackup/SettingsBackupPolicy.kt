@@ -40,6 +40,7 @@ object SettingsBackupPolicy {
         "actua-sync-status", "actua-sync-work", "actua-synced-log", "actua-schedule-poster",
         "active_budget", "bank_sync_new", "schedule_reminders", "credit_card_notifications",
         "rating_prompt", "whats_new", "support_prompt", "supporter_perks", "groschen_pluggy",
+        "groschen_invested_balance",
     )
 
     fun isIncluded(file: String, key: String): Boolean {

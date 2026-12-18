@@ -51,6 +51,8 @@ data class BankSyncDownload(
     val problem: String? = null,
     /** The server's `startingBalance`, which is the account's current balance in integer cents. */
     val balanceCents: Long? = null,
+    /** Groschen only: Pluggy on the device, the bank's automatically invested ("rendendo") cents. */
+    val investedCents: Long? = null,
 )
 
 /** A SimpleFIN account; Actual keys its `banks` row on [orgDomain] ?? [orgId] and names it [orgName]. */

@@ -31,6 +31,8 @@ data class BankSyncResult(
     val updated: Int = 0,
     /** Ids of the transactions this sync added (split parents, not children), by account id (#1066). */
     val added: Map<String, List<String>> = emptyMap(),
+    /** Groschen only: the bank's "rendendo" cents per account id, for Pluggy on the device (never synced). */
+    val invested: Map<String, Long> = emptyMap(),
 ) {
     val summary: String get() = buildList {
         if (imported > 0) add("Imported $imported ${if (imported == 1) "transaction" else "transactions"}.")
@@ -160,6 +162,7 @@ class BankSyncService(
         var matched = 0
         var updated = 0
         val added = mutableMapOf<String, List<String>>()
+        val invested = mutableMapOf<String, Long>()
         val ruleInputs by lazy { database.fetchRules() to database.ruleContext() }
         // Groschen only: the saved Pluggy → budget category map and the categories it may point to.
         val bankCategoryMap by lazy {
@@ -374,6 +377,7 @@ class BankSyncService(
             ))
             batch.commit()
             if (addedIds.isNotEmpty()) added[account.id] = addedIds
+            if (download.status == "ok") download.investedCents?.let { invested[account.id] = it }
             if (!newAccount && download.status == "ok" && account.source == "pluggyai" &&
                 account.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
             ) {
@@ -386,7 +390,7 @@ class BankSyncService(
         }
         return BankSyncResult(
             accountsSynced = outcomes.size, imported = imported, matched = matched, updated = updated, problems = problems,
-            added = added,
+            added = added, invested = invested,
         )
     }
 
