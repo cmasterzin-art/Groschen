@@ -32,6 +32,9 @@ internal fun bankBalanceDifference(account: Account): Long? {
     return (bank - account.balanceCents).takeIf { it != 0L }
 }
 
+/** Text and button color on the notice's copper container, so the action reads in light and dark. */
+internal fun bankNoticeContentColor(scheme: androidx.compose.material3.ColorScheme) = scheme.onTertiaryContainer
+
 /** Says the bank reports another balance and offers a confirmed reconciliation adjustment for the gap. */
 @Composable
 fun BankBalanceNotice(
@@ -54,10 +57,15 @@ fun BankBalanceNotice(
                     formatMoneyCents(bank, hideDecimalPlaces),
                     formatMoneyCents(account.balanceCents, hideDecimalPlaces),
                 ),
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                color = bankNoticeContentColor(MaterialTheme.colorScheme),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            TextButton(onClick = { confirming = true }) { Text(stringResource(R.string.bank_balance_match)) }
+            TextButton(
+                onClick = { confirming = true },
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = bankNoticeContentColor(MaterialTheme.colorScheme),
+                ),
+            ) { Text(stringResource(R.string.bank_balance_match), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) }
         }
     }
     if (confirming) {

@@ -276,7 +276,11 @@ fun BankSyncScreen(
                             title = { Text(account.name) },
                             subtitle = {
                                 Text(
-                                    statusLabel ?: (account.bankSyncSource.orEmpty().ifBlank {
+                                    statusLabel ?: ((when {
+                                        account.isCofrinho -> stringResource(R.string.cofrinhos_title)
+                                        account.bankSyncSource == "pluggyai" -> stringResource(R.string.fs_provider_pluggyai)
+                                        else -> account.bankSyncSource.orEmpty()
+                                    }).ifBlank {
                                         stringResource(R.string.fs_bank_sync_linked)
                                     } + " · " + stringResource(R.string.fs_sync_settings)),
                                     color = if (statusLabel != null) MaterialTheme.colorScheme.error

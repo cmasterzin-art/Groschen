@@ -20,6 +20,18 @@ import com.azimulkabir.actua.ui.home.HomeScreen
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
 import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.text.TextLayoutResult
+import com.azimulkabir.actua.data.home.HomeLayout
+import com.azimulkabir.actua.ui.components.formatMoneyCents
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,7 +54,7 @@ class GroschenScreenshots {
         name = "Mercado Pago", balance = 0, type = "Checking", id = "mp", balanceCents = 84_210,
         bankSyncSource = "pluggyai", bankSyncStatus = "ok", lastSyncedBalanceCents = 236_555,
     )
-    private val carteira = Account(name = "Carteira", balance = 0, type = "Cash", id = "cash", balanceCents = 12_000)
+    private val carteira = Account(name = "Carteira", balance = 0, type = "Other", id = "cash", balanceCents = 12_000)
     private val cofrinho = Account(
         name = "Cofrinho Viagem", balance = 0, type = "Savings", id = "cofre", balanceCents = 152_345, offBudget = true,
         bankSyncSource = "pluggyai", isCofrinho = true, lastSyncedBalanceCents = 152_345,
@@ -81,19 +93,23 @@ class GroschenScreenshots {
         ),
     )
 
-    private fun capture(name: String, dark: Boolean, content: @Composable () -> Unit) {
+    private fun capture(name: String, dark: Boolean, fontScale: Float = 1f, content: @Composable () -> Unit) {
         compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
             ActuaTheme(appearance = if (dark) "Dark" else "Light") {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxSize()) { content() }
                 }
             }
+            }
         }
         val dir = System.getProperty("groschen.captures.dir") ?: "build/captures"
-        compose.onRoot().captureRoboImage(File(dir, "$name-${if (dark) "escuro" else "claro"}.png").path)
+        val suffix = (if (dark) "escuro" else "claro") + (if (fontScale != 1f) "-fonte130" else "")
+        compose.onRoot().captureRoboImage(File(dir, "$name-$suffix.png").path)
     }
 
-    @Composable private fun Inicio() = HomeScreen(projection = home)
+    @Composable private fun Inicio() = HomeScreen(projection = home, sections = HomeLayout.default(tracking = true).visibleSections)
 
     @Composable private fun Contas() = AccountsScreen(accounts = accounts, transactions = transactions)
 
@@ -121,4 +137,37 @@ class GroschenScreenshots {
     @Test fun lancamentosContaEscuro() = capture("lancamentos-conta", dark = true) { LancamentosConta() }
     @Test fun sincronizacaoClaro() = capture("sincronizacao-bancaria", dark = false) { Sincronizacao() }
     @Test fun sincronizacaoEscuro() = capture("sincronizacao-bancaria", dark = true) { Sincronizacao() }
+
+    @Test fun inicioFonteGrande() = capture("inicio", dark = false, fontScale = 1.3f) { Inicio() }
+    @Test fun contasFonteGrande() = capture("contas", dark = false, fontScale = 1.3f) { Contas() }
+    @Test fun lancamentosContaFonteGrande() = capture("lancamentos-conta", dark = false, fontScale = 1.3f) { LancamentosConta() }
+    @Test fun sincronizacaoFonteGrande() = capture("sincronizacao-bancaria", dark = false, fontScale = 1.3f) { Sincronizacao() }
+
+    /**
+     * Criterion (d): at 1.3× text the overall balance on Home is shown whole, inside the screen. The amount sits
+     * in a one-line horizontal scroller (infinite width), so its layout's overflow flag is not meaningful; its
+     * measured width against the screen is.
+     */
+    @Test fun overallBalanceIsNotClippedAtLargeFont() {
+        capture("inicio", dark = false, fontScale = 1.3f) { Inicio() }
+        val balance = formatMoneyCents(home.groschen!!.overallBalanceCents, false)
+        val node = compose.onAllNodesWithText(balance, substring = true, useUnmergedTree = true).onFirst()
+        node.assertIsDisplayed()
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val textWidth = layouts.single().let { it.getLineRight(0) - it.getLineLeft(0) }
+        val bounds = node.fetchSemanticsNode().boundsInRoot
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        // 2% slack: under Robolectric the layout size and its own line metrics differ slightly at infinite width.
+        assertTrue("balance ${textWidth}px wider than its box ${bounds.width}px", textWidth <= bounds.width * 1.02f)
+        assertTrue("balance outside the screen: $bounds vs $screen", bounds.left >= screen.left && bounds.right <= screen.right)
+    }
+
+    /** The "match the bank" button reads on the notice's copper container in both themes. */
+    @Test fun bankNoticeButtonUsesNoticeContentColor() {
+        for (dark in listOf(false, true)) {
+            val scheme = com.azimulkabir.actua.ui.theme.AccentPalette.Groschen.colorScheme(dark)
+            assertEquals(scheme.onTertiaryContainer, com.azimulkabir.actua.ui.transactions.bankNoticeContentColor(scheme))
+        }
+    }
 }
