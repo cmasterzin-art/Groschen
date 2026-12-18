@@ -38,6 +38,8 @@ data class Transaction(
     val transferTransactionId: String? = null,
     /** Actual's `starting_balance_flag`: the account's opening balance, not income or spending. */
     val startingBalance: Boolean = false,
+    /** Groschen only: the daily yield row bank sync adds to a cofrinho. */
+    val isYield: Boolean = false,
 )
 
 data class SplitLine(

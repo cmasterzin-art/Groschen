@@ -5,4 +5,9 @@
     <string name="bank_balance_match_confirm">Creare una rettifica di %1$s per allineare alla banca?</string>
     <string name="bank_balance_bank_line">Banca: %1$s</string>
     <string name="investment_yield_payee">Rendimento</string>
+    <string name="cofrinhos_title">Salvadanai</string>
+    <string name="cofrinhos_total">Totale risparmiato</string>
+    <string name="cofrinhos_in">Entrato questo mese</string>
+    <string name="cofrinhos_out">Uscito questo mese</string>
+    <string name="cofrinhos_yield">Reso questo mese</string>
 </resources>

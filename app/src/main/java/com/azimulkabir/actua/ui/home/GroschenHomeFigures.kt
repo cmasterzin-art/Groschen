@@ -39,6 +39,8 @@ data class GroschenHomeFigures(
     val monthExpenseCents: Long,
     val cards: List<CardSummary>,
     val limits: List<LimitUsage>,
+    /** The cofrinhos' total and this month's money in, out and yield; null without a cofrinho. */
+    val cofrinhos: CofrinhosSummary? = null,
 ) {
     companion object {
         fun from(
@@ -81,6 +83,7 @@ data class GroschenHomeFigures(
                 monthExpenseCents = expense,
                 cards = cards.filter { !it.closed }.map { it.summary(DayDate.from(today)) },
                 limits = limitUsages(groups),
+                cofrinhos = cofrinhosSummary(accounts, monthTransactions, month),
             )
         }
 

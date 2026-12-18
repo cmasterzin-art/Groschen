@@ -5,4 +5,9 @@
     <string name="bank_balance_match_confirm">Create a %1$s adjustment to match the bank?</string>
     <string name="bank_balance_bank_line">Bank: %1$s</string>
     <string name="investment_yield_payee">Yield</string>
+    <string name="cofrinhos_title">Savings pots</string>
+    <string name="cofrinhos_total">Total saved</string>
+    <string name="cofrinhos_in">Went in this month</string>
+    <string name="cofrinhos_out">Came out this month</string>
+    <string name="cofrinhos_yield">Earned this month</string>
 </resources>

@@ -5,4 +5,9 @@
     <string name="bank_balance_match_confirm">Criar um ajuste de %1$s para igualar ao banco?</string>
     <string name="bank_balance_bank_line">Banco: %1$s</string>
     <string name="investment_yield_payee">Rendimento</string>
+    <string name="cofrinhos_title">Cofrinhos</string>
+    <string name="cofrinhos_total">Total guardado</string>
+    <string name="cofrinhos_in">Entrou no mês</string>
+    <string name="cofrinhos_out">Saiu no mês</string>
+    <string name="cofrinhos_yield">Rendeu no mês</string>
 </resources>

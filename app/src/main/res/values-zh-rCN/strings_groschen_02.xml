@@ -5,4 +5,9 @@
     <string name="bank_balance_match_confirm">创建 %1$s 的调整以与银行一致？</string>
     <string name="bank_balance_bank_line">银行：%1$s</string>
     <string name="investment_yield_payee">收益</string>
+    <string name="cofrinhos_title">存钱罐</string>
+    <string name="cofrinhos_total">已存总额</string>
+    <string name="cofrinhos_in">本月存入</string>
+    <string name="cofrinhos_out">本月取出</string>
+    <string name="cofrinhos_yield">本月收益</string>
 </resources>

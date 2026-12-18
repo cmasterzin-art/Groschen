@@ -5,4 +5,9 @@
     <string name="bank_balance_match_confirm">Создать корректировку на %1$s, чтобы сверить с банком?</string>
     <string name="bank_balance_bank_line">Банк: %1$s</string>
     <string name="investment_yield_payee">Доход</string>
+    <string name="cofrinhos_title">Копилки</string>
+    <string name="cofrinhos_total">Всего отложено</string>
+    <string name="cofrinhos_in">Внесено за месяц</string>
+    <string name="cofrinhos_out">Снято за месяц</string>
+    <string name="cofrinhos_yield">Доход за месяц</string>
 </resources>

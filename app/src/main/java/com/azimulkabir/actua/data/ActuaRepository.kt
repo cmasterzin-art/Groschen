@@ -1150,6 +1150,9 @@ class ActuaRepository(context: Context) {
                     groupSortOrder = group?.sortOrder ?: 0.0,
                     lastReconciled = it.lastReconciled,
                     lastSyncedBalanceCents = it.balanceCurrentCents,
+                    isCofrinho = bankLinks[it.id]?.let { link ->
+                        link.source == "pluggyai" && link.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
+                    } == true,
                 )
             }
         }
@@ -1703,6 +1706,7 @@ class ActuaRepository(context: Context) {
             transferReconciled = it.transferId != null && it.transferId in reconciledPartnerIds,
             transferTransactionId = it.transferId,
             startingBalance = it.startingBalance,
+            isYield = it.financialId?.startsWith(InvestmentSync.YIELD_ID_PREFIX) == true,
             splits = it.splitPortions.map { part ->
                 SplitLine(
                     category = part.categoryName.orEmpty(),

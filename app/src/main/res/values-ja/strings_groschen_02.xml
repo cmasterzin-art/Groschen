@@ -5,4 +5,9 @@
     <string name="bank_balance_match_confirm">銀行に合わせるため %1$s の調整を作成しますか？</string>
     <string name="bank_balance_bank_line">銀行: %1$s</string>
     <string name="investment_yield_payee">運用益</string>
+    <string name="cofrinhos_title">貯金箱</string>
+    <string name="cofrinhos_total">貯金合計</string>
+    <string name="cofrinhos_in">今月の入金</string>
+    <string name="cofrinhos_out">今月の出金</string>
+    <string name="cofrinhos_yield">今月の運用益</string>
 </resources>

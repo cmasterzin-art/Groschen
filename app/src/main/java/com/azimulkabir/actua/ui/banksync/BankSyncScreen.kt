@@ -78,6 +78,10 @@ data class DiscoveredBankAccount(
     val bankId: String? = null, val bankName: String? = null,
 )
 
+/** A cofrinho is money set aside, not this month's money, so its new account starts off budget. */
+internal fun startsOffBudget(discovered: DiscoveredBankAccount): Boolean =
+    discovered.id.startsWith(com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed.INVESTMENT_PREFIX)
+
 sealed class DiscoveryState {
     data object Idle : DiscoveryState()
     data object Loading : DiscoveryState()
@@ -768,7 +772,7 @@ private fun LinkAccountSheet(
                 }
                 Column(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
                     Button(
-                        onClick = { onCreateNew(name.trim(), false) },
+                        onClick = { onCreateNew(name.trim(), startsOffBudget(discovered)) },
                         enabled = name.isNotBlank(),
                         shape = MaterialTheme.shapes.large,
                         modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.primaryButtonHeight),

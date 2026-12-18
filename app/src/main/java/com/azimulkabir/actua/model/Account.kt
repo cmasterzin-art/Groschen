@@ -22,4 +22,6 @@ data class Account(
     val lastReconciled: String? = null,
     /** The bank's last synced balance (Actual's `balance_current`), in cents, if any. */
     val lastSyncedBalanceCents: Long? = null,
+    /** Groschen only: linked to a Pluggy investment (a cofrinho) rather than a bank account. */
+    val isCofrinho: Boolean = false,
 )

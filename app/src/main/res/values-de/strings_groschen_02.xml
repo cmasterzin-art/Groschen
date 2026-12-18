@@ -5,4 +5,9 @@
     <string name="bank_balance_match_confirm">Eine Anpassung von %1$s erstellen, um an die Bank anzugleichen?</string>
     <string name="bank_balance_bank_line">Bank: %1$s</string>
     <string name="investment_yield_payee">Rendite</string>
+    <string name="cofrinhos_title">Sparschweine</string>
+    <string name="cofrinhos_total">Gespart insgesamt</string>
+    <string name="cofrinhos_in">Diesen Monat eingezahlt</string>
+    <string name="cofrinhos_out">Diesen Monat entnommen</string>
+    <string name="cofrinhos_yield">Diesen Monat erwirtschaftet</string>
 </resources>

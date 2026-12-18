@@ -236,8 +236,11 @@ fun HomeScreen(
                         groschen.overallBalanceCents, hideDecimalPlaces, onAccountsClick)
                     HomeSection.MONTH_INCOME_EXPENSES -> MonthIncomeExpensesSection(
                         groschen.monthIncomeCents, groschen.monthExpenseCents, hideDecimalPlaces, onTransactionsClick)
-                    HomeSection.ACCOUNTS -> AccountsSection(
-                        groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
+                    HomeSection.ACCOUNTS -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        AccountsSection(
+                            groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
+                        groschen.cofrinhos?.let { CofrinhosSection(it, hideDecimalPlaces, onAccountsClick) }
+                    }
                     HomeSection.CARDS -> CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
                     HomeSection.SPENDING_LIMITS -> SpendingLimitsSection(
                         groschen.limits, hideDecimalPlaces, onBudgetClick, onCategoryClick)
