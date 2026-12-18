@@ -1,0 +1,47 @@
+package com.azimulkabir.actua.data.bank
+
+import org.json.JSONObject
+
+/** A Pluggy transaction category: its stable numeric id and the name Pluggy sends (in English). */
+data class BankCategory(val id: String, val label: String)
+
+/** Groschen only: reads the Pluggy category that `raw_synced_data` already keeps for each imported row. */
+object BankCategories {
+    /** The flattened row's `categoryId`/`category`, or null without a usable id or JSON. */
+    fun fromRaw(rawSyncedData: String?): BankCategory? {
+        val json = rawSyncedData?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val id = json.optString("categoryId").takeIf { json.has("categoryId") && !json.isNull("categoryId") && it.isNotBlank() }
+            ?: return null
+        val label = json.optString("category").takeIf { json.has("category") && !json.isNull("category") && it.isNotBlank() } ?: id
+        return BankCategory(id, label)
+    }
+}
+
+/**
+ * Groschen only: the user's Pluggy category → budget category choices, kept in the synced
+ * preference [PREFERENCE_ID] as `{pluggyCategoryId: budgetCategoryId}`. Actual ignores the key.
+ */
+object BankCategoryMap {
+    const val PREFERENCE_ID = "groschen-bank-category-map"
+
+    fun parse(json: String?): Map<String, String> {
+        val obj = json?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return emptyMap()
+        return obj.keys().asSequence().mapNotNull { key ->
+            obj.optString(key).takeIf { !obj.isNull(key) && it.isNotBlank() }?.let { key to it }
+        }.toMap()
+    }
+
+    fun serialize(map: Map<String, String>): String = JSONObject(map.toSortedMap() as Map<*, *>).toString()
+
+    /**
+     * Whether a row may take a mapped category: a Pluggy row in an on-budget account that is not a
+     * transfer or split and has no category yet (the user, a rule or learning always win).
+     */
+    fun shouldApply(
+        source: String?, offBudget: Boolean, categoryId: String?, transferId: String?, isParent: Boolean, parentId: String?,
+    ): Boolean = source == "pluggyai" && !offBudget && categoryId == null && transferId == null && !isParent && parentId == null
+
+    /** The budget category mapped to the row's Pluggy category, if it still exists in [liveCategoryIds]. */
+    fun categoryFor(rawSyncedData: String?, map: Map<String, String>, liveCategoryIds: Set<String>): String? =
+        BankCategories.fromRaw(rawSyncedData)?.id?.let(map::get)?.takeIf { it in liveCategoryIds }
+}
