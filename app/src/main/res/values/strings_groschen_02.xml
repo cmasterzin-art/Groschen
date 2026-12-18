@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="bank_balance_differs">The bank reports %1$s. In Groschen: %2$s.</string>
+    <string name="bank_balance_match">Match the bank</string>
+    <string name="bank_balance_match_confirm">Create a %1$s adjustment to match the bank?</string>
+    <string name="bank_balance_bank_line">Bank: %1$s</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_balance_differs">銀行の残高は %1$s です。Groschen では %2$s です。</string>
+    <string name="bank_balance_match">銀行に合わせる</string>
+    <string name="bank_balance_match_confirm">銀行に合わせるため %1$s の調整を作成しますか？</string>
+    <string name="bank_balance_bank_line">銀行: %1$s</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_balance_differs">Банк сообщает %1$s. В Groschen: %2$s.</string>
+    <string name="bank_balance_match">Сверить с банком</string>
+    <string name="bank_balance_match_confirm">Создать корректировку на %1$s, чтобы сверить с банком?</string>
+    <string name="bank_balance_bank_line">Банк: %1$s</string>
+</resources>

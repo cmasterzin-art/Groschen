@@ -858,6 +858,13 @@ private fun AccountRow(
                 val subtitle = creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · Spend ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
                     ?: if (showTypeLabel) com.azimulkabir.actua.ui.components.accountTypeLabel(account.type) else null
                 if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
+                if (com.azimulkabir.actua.ui.transactions.bankBalanceDifference(account) != null) {
+                    Text(
+                        stringResource(R.string.bank_balance_bank_line, formatMoneyCents(account.lastSyncedBalanceCents ?: 0L, hideDecimalPlaces)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
             }
             MonetaryText(
                 account.balanceCents,

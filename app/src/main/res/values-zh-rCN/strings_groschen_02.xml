@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_balance_differs">银行显示 %1$s。Groschen 中为 %2$s。</string>
+    <string name="bank_balance_match">与银行一致</string>
+    <string name="bank_balance_match_confirm">创建 %1$s 的调整以与银行一致？</string>
+    <string name="bank_balance_bank_line">银行：%1$s</string>
+</resources>

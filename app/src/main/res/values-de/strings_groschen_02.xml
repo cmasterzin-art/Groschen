@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_balance_differs">Die Bank meldet %1$s. In Groschen: %2$s.</string>
+    <string name="bank_balance_match">An Bank angleichen</string>
+    <string name="bank_balance_match_confirm">Eine Anpassung von %1$s erstellen, um an die Bank anzugleichen?</string>
+    <string name="bank_balance_bank_line">Bank: %1$s</string>
+</resources>

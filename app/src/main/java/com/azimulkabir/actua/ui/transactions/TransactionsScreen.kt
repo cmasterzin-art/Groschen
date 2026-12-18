@@ -1127,6 +1127,13 @@ fun TransactionsScreen(
                             onSnoozeLoanTarget,
                         )
                     }
+                    bankBalanceDifference(selectedAccount)?.let { difference ->
+                        item("bank-balance-notice") {
+                            BankBalanceNotice(selectedAccount, difference, hideDecimalPlaces, onMatchBank = {
+                                onCreateReconciliationAdjustment(selectedAccount, difference) {}
+                            })
+                        }
+                    }
                 }
                 item("transaction-total") {
                     val posted = visible.filterNot { it.isUpcoming }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_balance_differs">O banco informa %1$s. No Groschen: %2$s.</string>
+    <string name="bank_balance_match">Igualar ao banco</string>
+    <string name="bank_balance_match_confirm">Criar um ajuste de %1$s para igualar ao banco?</string>
+    <string name="bank_balance_bank_line">Banco: %1$s</string>
+</resources>

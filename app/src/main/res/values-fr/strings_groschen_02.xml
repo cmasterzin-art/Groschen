@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_balance_differs">La banque indique %1$s. Dans Groschen : %2$s.</string>
+    <string name="bank_balance_match">Aligner sur la banque</string>
+    <string name="bank_balance_match_confirm">Créer un ajustement de %1$s pour aligner sur la banque ?</string>
+    <string name="bank_balance_bank_line">Banque : %1$s</string>
+</resources>
