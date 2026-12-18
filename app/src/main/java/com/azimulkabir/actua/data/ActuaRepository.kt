@@ -36,6 +36,7 @@ import com.azimulkabir.actua.data.bank.InvestmentSync
 import com.azimulkabir.actua.data.bank.ApplyRow
 import com.azimulkabir.actua.data.bank.BankCategoriesState
 import com.azimulkabir.actua.data.bank.BankCategoryMap
+import com.azimulkabir.actua.data.bank.CofrinhoStatement
 import com.azimulkabir.actua.data.bank.BankCategoryScreenData
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.bank.TransferCandidate
@@ -1665,7 +1666,46 @@ class ActuaRepository(context: Context) {
         offBudgetAccountIds: Set<String>,
     ): List<Transaction> {
         val reconciledPartners = db.fetchReconciledIds(rows.mapNotNull { it.transferId })
-        return rows.map { toTransaction(it, accountNames, offBudgetAccountIds, reconciledPartners) }
+        val statementAccounts = cofrinhoStatementAccountIds(db)
+        val keywords = if (statementAccounts.isEmpty()) emptyList() else cofrinhoKeywords(db)
+        return rows.map { row ->
+            toTransaction(row, accountNames, offBudgetAccountIds, reconciledPartners).let { transaction ->
+                if (row.accountId in statementAccounts && row.transferId == null && !row.isParent &&
+                    CofrinhoStatement.matches(listOf(row.payeeName, row.importedPayee, row.notes), keywords)
+                ) transaction.copy(isCofrinhoStatement = true) else transaction
+            }
+        }
+    }
+
+    /** Pluggy checking accounts (not cofrinhos listed as `investment:`), where statement words are looked for. */
+    private fun cofrinhoStatementAccountIds(db: ActualBudgetDatabase): Set<String> = db.fetchBankSyncAccounts()
+        .filter { it.source == "pluggyai" && !it.closed && !it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) }
+        .mapTo(HashSet()) { it.id }
+
+    private fun cofrinhoKeywords(db: ActualBudgetDatabase): List<String> =
+        CofrinhoStatement.keywords(db.fetchPreferences(listOf(CofrinhoStatement.PREFERENCE_ID))[CofrinhoStatement.PREFERENCE_ID])
+
+    /** Groschen only: the words that mark a statement row as a cofrinho movement. */
+    fun cofrinhoKeywords(): List<String> = actualDatabase?.let(::cofrinhoKeywords) ?: CofrinhoStatement.DEFAULT_KEYWORDS
+
+    /** Saves the statement words (a synced preference Actual ignores); an empty list turns recognition off. */
+    fun saveCofrinhoKeywords(keywords: List<String>): Boolean {
+        val entities = actualEntities ?: return false
+        entities.setPreference(CofrinhoStatement.PREFERENCE_ID, CofrinhoStatement.serialize(keywords))
+        return true
+    }
+
+    /** Every recognized cofrinho movement in Pluggy checking accounts, all dates, newest first. */
+    fun cofrinhoStatementRows(): List<Transaction> {
+        val db = actualDatabase ?: return emptyList()
+        val ids = cofrinhoStatementAccountIds(db)
+        if (ids.isEmpty()) return emptyList()
+        val accounts = db.fetchAccounts()
+        val names = accounts.associate { it.id to it.name }
+        val offBudget = accounts.filter { it.offBudget }.mapTo(HashSet()) { it.id }
+        return ids.flatMap { id -> toTransactions(db, db.fetchTransactions(accountId = id, limit = Int.MAX_VALUE), names, offBudget) }
+            .filter { it.isCofrinhoStatement }
+            .sortedByDescending { it.date }
     }
 
     private fun toTransaction(

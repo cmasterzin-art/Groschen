@@ -40,6 +40,8 @@ data class Transaction(
     val startingBalance: Boolean = false,
     /** Groschen only: the daily yield row bank sync adds to a cofrinho. */
     val isYield: Boolean = false,
+    /** Groschen only: a checking-account row recognized as money moved to or from a cofrinho (statement words). */
+    val isCofrinhoStatement: Boolean = false,
 )
 
 data class SplitLine(
