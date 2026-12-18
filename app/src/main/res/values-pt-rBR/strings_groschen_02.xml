@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">Nenhum cofrinho encontrado para %1$s</string>
     <string name="discovered_cofrinho_label">Cofrinho/investimento</string>
+    <string name="bank_categories_title">Categorias do banco</string>
+    <string name="bank_categories_intro">Escolha a categoria do orçamento para cada categoria que o Pluggy manda. Transações novas que chegarem sem categoria recebem a escolhida. Suas regras continuam valendo primeiro.</string>
+    <string name="bank_categories_empty">As categorias aparecem depois da primeira sincronização com o Pluggy.</string>
+    <string name="bank_categories_count">Transações: %1$d</string>
+    <string name="bank_categories_none">Sem categoria</string>
+    <string name="bank_categories_suggestion">%1$s (sugestão)</string>
+    <string name="bank_categories_save">Salvar</string>
+    <string name="bank_categories_apply">Aplicar às transações sem categoria</string>
+    <string name="bank_categories_apply_action">Aplicar</string>
+    <string name="bank_categories_apply_confirm">%1$d transações sem categoria vão receber a categoria escolhida. Continuar?</string>
+    <string name="bank_categories_apply_none">Nenhuma transação sem categoria para aplicar.</string>
+    <string name="bank_categories_pick_title">Categoria para %1$s</string>
+    <string name="settings_bank_categories">Categorias do banco</string>
+    <string name="settings_bank_categories_description">Ligue as categorias do Pluggy às do seu orçamento</string>
+    <string name="navigation_saving_bank_categories">Salvando categorias do banco</string>
 </resources>

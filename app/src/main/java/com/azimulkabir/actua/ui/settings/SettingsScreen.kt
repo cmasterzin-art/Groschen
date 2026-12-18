@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Psychology
@@ -221,6 +222,7 @@ fun SettingsScreen(
     onCreditCardsClick: () -> Unit = {},
     onLoansClick: () -> Unit = {},
     onBankSyncClick: () -> Unit = {},
+    onBankCategoriesClick: () -> Unit = {},
     onBillsCalendarClick: () -> Unit = {},
     onRulesClick: () -> Unit = {},
     onSchedulesClick: () -> Unit = {},
@@ -467,6 +469,13 @@ fun SettingsScreen(
                             true,
                             Icons.Outlined.AccountBalance,
                         ) { onBankSyncClick() }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_bank_categories),
+                            stringResource(R.string.settings_bank_categories_description),
+                            true,
+                            Icons.Outlined.Category,
+                        ) { onBankCategoriesClick() }
                         SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_credit_cards_loans),

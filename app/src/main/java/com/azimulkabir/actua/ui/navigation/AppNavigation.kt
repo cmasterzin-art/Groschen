@@ -349,10 +349,11 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.EditSchedule, DetailDestination.FindSchedules,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
+    DetailDestination.BankCategories, DetailDestination.Cofrinhos,
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, BankCategories, Cofrinhos }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -3053,6 +3054,14 @@ fun AppNavigation(
                 },
                 modifier = contentModifier,
             )
+            DetailDestination.BankCategories -> BankCategoriesRoute(
+                modifier = contentModifier,
+                repository = repository,
+                dataVersion = dataVersion,
+                onBack = { detail = DetailDestination.Main },
+                mutate = { label, action -> mutate(label) { action() } },
+            )
+            DetailDestination.Cofrinhos -> Unit
             DetailDestination.ReceiptAccountMappings -> ReceiptAccountMappingsScreen(
                 mappings = receiptAccountMappings,
                 accounts = remember(accounts) {
@@ -3857,6 +3866,7 @@ fun AppNavigation(
                     onCreditCardsClick = settingsCreditCardsClick,
                     onLoansClick = { detail = DetailDestination.Loans },
                     onBankSyncClick = settingsBankSyncClick,
+                    onBankCategoriesClick = { detail = DetailDestination.BankCategories },
                     onRulesClick = settingsRulesClick,
                     onSchedulesClick = { detail = DetailDestination.Schedules },
                     onImportTransactionsClick = { detail = DetailDestination.ImportTransactions },

@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">Nessun salvadanaio trovato per %1$s</string>
     <string name="discovered_cofrinho_label">Salvadanaio/investimento</string>
+    <string name="bank_categories_title">Categorie della banca</string>
+    <string name="bank_categories_intro">Scegli la categoria del budget per ogni categoria inviata da Pluggy. Le nuove transazioni senza categoria ricevono quella scelta. Le tue regole valgono sempre per prime.</string>
+    <string name="bank_categories_empty">Le categorie compaiono dopo la prima sincronizzazione con Pluggy.</string>
+    <string name="bank_categories_count">Transazioni: %1$d</string>
+    <string name="bank_categories_none">Nessuna categoria</string>
+    <string name="bank_categories_suggestion">%1$s (suggerimento)</string>
+    <string name="bank_categories_save">Salva</string>
+    <string name="bank_categories_apply">Applica alle transazioni senza categoria</string>
+    <string name="bank_categories_apply_action">Applica</string>
+    <string name="bank_categories_apply_confirm">%1$d transazioni senza categoria riceveranno la categoria scelta. Continuare?</string>
+    <string name="bank_categories_apply_none">Nessuna transazione senza categoria.</string>
+    <string name="bank_categories_pick_title">Categoria per %1$s</string>
+    <string name="settings_bank_categories">Categorie della banca</string>
+    <string name="settings_bank_categories_description">Collega le categorie di Pluggy a quelle del tuo budget</string>
+    <string name="navigation_saving_bank_categories">Salvataggio delle categorie della banca</string>
 </resources>

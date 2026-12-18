@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">Копилки для %1$s не найдены</string>
     <string name="discovered_cofrinho_label">Копилка/вклад</string>
+    <string name="bank_categories_title">Категории банка</string>
+    <string name="bank_categories_intro">Выберите категорию бюджета для каждой категории Pluggy. Новые операции без категории получат выбранную. Ваши правила по-прежнему важнее.</string>
+    <string name="bank_categories_empty">Категории появятся после первой синхронизации с Pluggy.</string>
+    <string name="bank_categories_count">Операций: %1$d</string>
+    <string name="bank_categories_none">Без категории</string>
+    <string name="bank_categories_suggestion">%1$s (предложение)</string>
+    <string name="bank_categories_save">Сохранить</string>
+    <string name="bank_categories_apply">Применить к операциям без категории</string>
+    <string name="bank_categories_apply_action">Применить</string>
+    <string name="bank_categories_apply_confirm">%1$d операций без категории получат выбранную категорию. Продолжить?</string>
+    <string name="bank_categories_apply_none">Нет операций без категории.</string>
+    <string name="bank_categories_pick_title">Категория для %1$s</string>
+    <string name="settings_bank_categories">Категории банка</string>
+    <string name="settings_bank_categories_description">Свяжите категории Pluggy с категориями бюджета</string>
+    <string name="navigation_saving_bank_categories">Сохранение категорий банка</string>
 </resources>

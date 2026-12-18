@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">Aucune tirelire trouvée pour %1$s</string>
     <string name="discovered_cofrinho_label">Tirelire/placement</string>
+    <string name="bank_categories_title">Catégories de la banque</string>
+    <string name="bank_categories_intro">Choisissez la catégorie du budget pour chaque catégorie envoyée par Pluggy. Les nouvelles transactions sans catégorie reçoivent celle choisie. Vos règles restent prioritaires.</string>
+    <string name="bank_categories_empty">Les catégories apparaissent après la première synchronisation avec Pluggy.</string>
+    <string name="bank_categories_count">Transactions : %1$d</string>
+    <string name="bank_categories_none">Sans catégorie</string>
+    <string name="bank_categories_suggestion">%1$s (suggestion)</string>
+    <string name="bank_categories_save">Enregistrer</string>
+    <string name="bank_categories_apply">Appliquer aux transactions sans catégorie</string>
+    <string name="bank_categories_apply_action">Appliquer</string>
+    <string name="bank_categories_apply_confirm">%1$d transactions sans catégorie recevront la catégorie choisie. Continuer ?</string>
+    <string name="bank_categories_apply_none">Aucune transaction sans catégorie.</string>
+    <string name="bank_categories_pick_title">Catégorie pour %1$s</string>
+    <string name="settings_bank_categories">Catégories de la banque</string>
+    <string name="settings_bank_categories_description">Reliez les catégories de Pluggy à celles de votre budget</string>
+    <string name="navigation_saving_bank_categories">Enregistrement des catégories de la banque</string>
 </resources>

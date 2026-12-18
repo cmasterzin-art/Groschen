@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">%1$s に貯金箱が見つかりません</string>
     <string name="discovered_cofrinho_label">貯金箱/投資</string>
+    <string name="bank_categories_title">銀行のカテゴリ</string>
+    <string name="bank_categories_intro">Pluggy が送る各カテゴリに予算のカテゴリを選んでください。カテゴリのない新しい取引には選んだカテゴリが付きます。ルールが常に優先されます。</string>
+    <string name="bank_categories_empty">Pluggy との最初の同期の後にカテゴリが表示されます。</string>
+    <string name="bank_categories_count">取引: %1$d</string>
+    <string name="bank_categories_none">カテゴリなし</string>
+    <string name="bank_categories_suggestion">%1$s（提案）</string>
+    <string name="bank_categories_save">保存</string>
+    <string name="bank_categories_apply">カテゴリのない取引に適用</string>
+    <string name="bank_categories_apply_action">適用</string>
+    <string name="bank_categories_apply_confirm">カテゴリのない %1$d 件の取引に選んだカテゴリが付きます。続けますか？</string>
+    <string name="bank_categories_apply_none">適用するカテゴリなしの取引はありません。</string>
+    <string name="bank_categories_pick_title">%1$s のカテゴリ</string>
+    <string name="settings_bank_categories">銀行のカテゴリ</string>
+    <string name="settings_bank_categories_description">Pluggy のカテゴリを予算のカテゴリに結び付けます</string>
+    <string name="navigation_saving_bank_categories">銀行のカテゴリを保存中</string>
 </resources>

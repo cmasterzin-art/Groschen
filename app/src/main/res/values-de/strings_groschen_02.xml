@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">Keine Sparbox für %1$s gefunden</string>
     <string name="discovered_cofrinho_label">Sparbox/Anlage</string>
+    <string name="bank_categories_title">Bankkategorien</string>
+    <string name="bank_categories_intro">Wähle für jede Kategorie, die Pluggy sendet, die Budgetkategorie. Neue Buchungen ohne Kategorie erhalten die gewählte. Deine Regeln haben weiterhin Vorrang.</string>
+    <string name="bank_categories_empty">Kategorien erscheinen nach der ersten Synchronisierung mit Pluggy.</string>
+    <string name="bank_categories_count">Buchungen: %1$d</string>
+    <string name="bank_categories_none">Keine Kategorie</string>
+    <string name="bank_categories_suggestion">%1$s (Vorschlag)</string>
+    <string name="bank_categories_save">Speichern</string>
+    <string name="bank_categories_apply">Auf Buchungen ohne Kategorie anwenden</string>
+    <string name="bank_categories_apply_action">Anwenden</string>
+    <string name="bank_categories_apply_confirm">%1$d Buchungen ohne Kategorie erhalten die gewählte Kategorie. Fortfahren?</string>
+    <string name="bank_categories_apply_none">Keine Buchungen ohne Kategorie.</string>
+    <string name="bank_categories_pick_title">Kategorie für %1$s</string>
+    <string name="settings_bank_categories">Bankkategorien</string>
+    <string name="settings_bank_categories_description">Pluggy-Kategorien mit deinem Budget verknüpfen</string>
+    <string name="navigation_saving_bank_categories">Bankkategorien werden gespeichert</string>
 </resources>

@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">No cofrinho found for %1$s</string>
     <string name="discovered_cofrinho_label">Cofrinho/investment</string>
+    <string name="bank_categories_title">Bank categories</string>
+    <string name="bank_categories_intro">Pick the budget category for each category Pluggy sends. New transactions that arrive without a category get the one you chose. Your rules still come first.</string>
+    <string name="bank_categories_empty">Categories appear after the first sync with Pluggy.</string>
+    <string name="bank_categories_count">Transactions: %1$d</string>
+    <string name="bank_categories_none">No category</string>
+    <string name="bank_categories_suggestion">%1$s (suggestion)</string>
+    <string name="bank_categories_save">Save</string>
+    <string name="bank_categories_apply">Apply to uncategorized transactions</string>
+    <string name="bank_categories_apply_action">Apply</string>
+    <string name="bank_categories_apply_confirm">%1$d uncategorized transactions will get the chosen category. Continue?</string>
+    <string name="bank_categories_apply_none">No uncategorized transactions to apply to.</string>
+    <string name="bank_categories_pick_title">Category for %1$s</string>
+    <string name="settings_bank_categories">Bank categories</string>
+    <string name="settings_bank_categories_description">Link Pluggy\'s categories to your budget\'s</string>
+    <string name="navigation_saving_bank_categories">Saving bank categories</string>
 </resources>

@@ -13,4 +13,19 @@
     <string name="settings_accent_groschen">Groschen</string>
     <string name="pluggy_no_investments">未找到 %1$s 的存钱罐</string>
     <string name="discovered_cofrinho_label">存钱罐/投资</string>
+    <string name="bank_categories_title">银行分类</string>
+    <string name="bank_categories_intro">为 Pluggy 发送的每个分类选择预算分类。没有分类的新交易会获得所选分类。你的规则仍然优先。</string>
+    <string name="bank_categories_empty">与 Pluggy 首次同步后会显示分类。</string>
+    <string name="bank_categories_count">交易：%1$d</string>
+    <string name="bank_categories_none">无分类</string>
+    <string name="bank_categories_suggestion">%1$s（建议）</string>
+    <string name="bank_categories_save">保存</string>
+    <string name="bank_categories_apply">应用到无分类的交易</string>
+    <string name="bank_categories_apply_action">应用</string>
+    <string name="bank_categories_apply_confirm">%1$d 笔无分类交易将获得所选分类。继续吗？</string>
+    <string name="bank_categories_apply_none">没有可应用的无分类交易。</string>
+    <string name="bank_categories_pick_title">%1$s 的分类</string>
+    <string name="settings_bank_categories">银行分类</string>
+    <string name="settings_bank_categories_description">将 Pluggy 的分类关联到你的预算分类</string>
+    <string name="navigation_saving_bank_categories">正在保存银行分类</string>
 </resources>
