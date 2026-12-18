@@ -19,6 +19,15 @@ import com.azimulkabir.actua.ui.home.HomeDashboardProjection
 import com.azimulkabir.actua.ui.home.HomeScreen
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
+import com.azimulkabir.actua.data.bank.BankCategoriesState
+import com.azimulkabir.actua.data.bank.BankCategory
+import com.azimulkabir.actua.data.bank.BankCategoryRow
+import com.azimulkabir.actua.data.bank.InvestedBalance
+import com.azimulkabir.actua.ui.cofrinhos.CofrinhosScreen
+import com.azimulkabir.actua.ui.cofrinhos.RendendoLine
+import com.azimulkabir.actua.ui.cofrinhos.cofrinhosScreenModel
+import com.azimulkabir.actua.ui.settings.BankCategoriesScreen
+import java.time.YearMonth
 import com.github.takahirom.roborazzi.captureRoboImage
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -48,7 +57,7 @@ import java.io.File
 
 /**
  * The main screens with synthetic data, light and dark, for design review. They always render;
- * with `-Pcapturas` the PNGs are written to docs/superpowers/captures/0.2.
+ * with `-Pcapturas` the PNGs are written to docs/superpowers/captures/0.3.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -134,6 +143,60 @@ class GroschenScreenshots {
         onCheckGoCardlessAccounts = {}, pluggyAiOnDevice = true, localBudget = true,
         onLinkExisting = { _, _, _ -> }, onCreateAndLink = { _, _, _, _ -> }, onUnlink = {},
     )
+
+    @Composable private fun CategoriasDoBanco() = BankCategoriesScreen(
+        state = BankCategoriesState(
+            rows = listOf(
+                BankCategoryRow(BankCategory("05000000", "Food and drinks"), 14, savedCategoryId = null, suggestedCategoryId = "food"),
+                BankCategoryRow(BankCategory("05070000", "Groceries"), 9, savedCategoryId = "market", suggestedCategoryId = "market"),
+                BankCategoryRow(BankCategory("04000000", "Transfer - PIX"), 22, savedCategoryId = null, suggestedCategoryId = null),
+            ),
+            budgetCategories = listOf("food" to "Alimentação", "market" to "Mercado", "fun" to "Lazer"),
+        ),
+        applyCount = 0, onSave = {}, onApply = {}, onBack = {},
+    )
+
+    private val statementRows = listOf(
+        tx("s1", "2026-12-11", "Dinheiro reservado", "", -30_000).copy(isCofrinhoStatement = true),
+        tx("s2", "2026-12-03", "Cofrinho resgate", "", 5_000).copy(isCofrinhoStatement = true),
+        tx("s3", "2026-11-20", "Dinheiro reservado", "", -40_000).copy(isCofrinhoStatement = true),
+    )
+
+    @Composable private fun Cofrinhos() = CofrinhosScreen(
+        model = cofrinhosScreenModel(accounts, transactions, statementRows, YearMonth.of(2026, 12)),
+        rendendo = listOf(RendendoLine(mercadoPago.name, InvestedBalance(152_345, 20261217))),
+        keywords = listOf("cofrinho", "reserva", "reservado", "caixinha", "dinheiro guardado"),
+        month = YearMonth.of(2026, 12), hideDecimals = false,
+        onMonthChange = {}, onOpenAccount = {}, onSaveKeywords = {}, onBack = {},
+    )
+
+    @Test fun categoriasDoBancoClaro() = capture("categorias-do-banco", dark = false) { CategoriasDoBanco() }
+    @Test fun categoriasDoBancoEscuro() = capture("categorias-do-banco", dark = true) { CategoriasDoBanco() }
+    @Test fun categoriasDoBancoFonteGrande() = capture("categorias-do-banco", dark = false, fontScale = 1.3f) { CategoriasDoBanco() }
+    @Test fun cofrinhosClaro() = capture("cofrinhos", dark = false) { Cofrinhos() }
+    @Test fun cofrinhosEscuro() = capture("cofrinhos", dark = true) { Cofrinhos() }
+    @Test fun cofrinhosFonteGrande() = capture("cofrinhos", dark = false, fontScale = 1.3f) { Cofrinhos() }
+
+    private fun assertInsideScreen(text: String) {
+        val node = compose.onAllNodesWithText(text, substring = true, useUnmergedTree = true).onFirst()
+        node.assertIsDisplayed()
+        val bounds = node.fetchSemanticsNode().boundsInRoot
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        assertTrue("$text outside the screen: $bounds vs $screen", bounds.left >= screen.left && bounds.right <= screen.right)
+    }
+
+    /** At 1.3× text, the cofrinho balance and the month's saved amount stay inside the screen. */
+    @Test fun cofrinhosAmountsAreNotClippedAtLargeFont() {
+        capture("cofrinhos", dark = false, fontScale = 1.3f) { Cofrinhos() }
+        assertInsideScreen(formatMoneyCents(cofrinho.balanceCents, false))
+        assertInsideScreen(formatMoneyCents(30_000, false))
+    }
+
+    /** At 1.3× text, a long Pluggy category label stays inside the screen. */
+    @Test fun bankCategoryLabelsAreNotClippedAtLargeFont() {
+        capture("categorias-do-banco", dark = false, fontScale = 1.3f) { CategoriasDoBanco() }
+        assertInsideScreen("Transfer - PIX")
+    }
 
     @Test fun inicioClaro() = capture("inicio", dark = false) { Inicio() }
     @Test fun inicioEscuro() = capture("inicio", dark = true) { Inicio() }

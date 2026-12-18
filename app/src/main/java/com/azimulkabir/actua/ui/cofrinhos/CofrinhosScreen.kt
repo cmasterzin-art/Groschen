@@ -231,7 +231,8 @@ private fun AmountLine(label: String, cents: Long, hideDecimals: Boolean, bold: 
             formatMoneyCents(cents, hideDecimals),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (bold) FontWeight.SemiBold else null,
-            color = color,
+            // A zero is neither money in nor out: it stays in the text color.
+            color = if (cents == 0L) Color.Unspecified else color,
         )
     }
 }
