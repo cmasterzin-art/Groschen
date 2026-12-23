@@ -1,0 +1,36 @@
+name: Build Groschen 0.4.1 release APK
+on:
+  push:
+    branches: [release-build/0.4.1]
+    paths: [.github/workflows/groschen-041-apk.yml]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 9ce64bedd28bb17369a6abda1754cae811cdc417
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android-toolchain
+      - name: Build APK
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+      - name: Verify version and signature
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/groschen-0.4.1-debug.apk
+          apk=dist/groschen-0.4.1-debug.apk
+          tools="$ANDROID_SDK_ROOT/build-tools/$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)"
+          "$tools/aapt" dump badging "$apk" | head -1 | tee dist/apk-version.txt
+          grep -F "name='io.github.cmasterzinart.groschen.debug' versionCode='5' versionName='0.4.1'" dist/apk-version.txt
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee dist/apk-signature.txt
+          (cd dist && sha256sum groschen-0.4.1-debug.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: groschen-0.4.1-debug
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
