@@ -212,6 +212,35 @@ class BankPanelsTest {
         }
     }
 
+    @Test fun aCofrinhoGoneFromTheListKeepsItsFigureAndHoldsTheTotalBack() {
+        val gone = "reserved:conta:sumiu"
+        val seen = mapOf(gone to PotRecord("Sumiu", LocalDate.of(2026, 11, 1), missingSince = LocalDate.of(2026, 12, 19)))
+        val history = mapOf(gone to listOf(PotObservation(Instant.parse("2026-12-18T00:00:00Z").toEpochMilli(), null, 5_000, "BRL", PotSource.RESERVED)))
+        fun of(vararg settings: PotSettings) = synthetic(settings.toList(), records = seen, history = history, relation = ReservedRelation.ADDITIONAL)
+            .copy(loans = emptyList())
+        val panel = of()
+        assertEquals(setOf(WorthDoubt.ABSENT_POT), panel.worth.doubts)
+        assertEquals(5_000L to null, panel.worth.absentCents to panel.worth.confirmedCents)
+        val account = HomeBank.Ledger("conta", 100_000, card = false, debt = false)
+        val home = HomeBank.of(listOf(panel), listOf(account), SyntheticMercadoPago.TODAY)!!
+        // Home withholds its total for the same reason, and counts the figure nowhere else.
+        assertEquals(setOf(HomeDoubt.ABSENT_POT), home.doubts)
+        assertNull(home.totalCents)
+        assertEquals(5_000L to SyntheticMercadoPago.CENTS.sum(), home.absentCents to home.potsCents)
+        val closed = of(PotSettings(gone, closed = true))
+        assertEquals(100_000 + SyntheticMercadoPago.CENTS.sum(), closed.worth.confirmedCents)
+        assertEquals(PotSettings(gone, closed = true), PotSettings.parse(gone, PotSettings(gone, closed = true).toJson()))
+    }
+
+    @Test fun homeAsksWhatOnlyTheUserKnows() {
+        val account = HomeBank.Ledger("conta", 100_000, card = false, debt = false)
+        val home = HomeBank.of(listOf(synthetic().copy(loans = emptyList())), listOf(account), SyntheticMercadoPago.TODAY)!!
+        val question = home.questions.single()
+        assertEquals("conta", question.accountId)
+        assertEquals(listOf(ReservedRelation.ADDITIONAL), question.readings.map { it.relation })
+        assertTrue(HomeBank.of(listOf(synthetic(relation = ReservedRelation.ADDITIONAL)), listOf(account), SyntheticMercadoPago.TODAY)!!.questions.isEmpty())
+    }
+
     @Test fun reservesThatAreNoCofrinhoLeaveTheList() {
         val panel = synthetic(listOf(PotSettings(potKey(0), notPot = true)))
         assertEquals(4, panel.pots.size)

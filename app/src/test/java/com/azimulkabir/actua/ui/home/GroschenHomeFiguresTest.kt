@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.home
 
+import com.azimulkabir.actua.data.finance.MoneyFlow
 import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
@@ -86,12 +87,13 @@ class GroschenHomeFiguresTest {
         assertEquals(0L, result.monthIncomeCents)
     }
 
-    @Test fun uncategorizedCountsBySign() {
+    @Test fun uncategorizedWaitsApart() {
         val inflow = tx("u1", 3_000, categoryIsIncome = null, category = "")
         val outflow = tx("u2", -1_000, categoryIsIncome = null, category = "")
         val result = figures(listOf(inflow, outflow))
-        assertEquals(3_000L, result.monthIncomeCents)
-        assertEquals(1_000L, result.monthExpenseCents)
+        assertEquals(0L, result.monthIncomeCents)
+        assertEquals(0L, result.monthExpenseCents)
+        assertEquals(MoneyFlow(3_000, 1_000, 2), result.money.pending)
     }
 
     // Split lines as ActuaRepository builds them: absolute amounts, direction in isOpposite (relative to the parent).
@@ -108,7 +110,7 @@ class GroschenHomeFiguresTest {
         assertEquals(8_000L, result.monthExpenseCents)
     }
 
-    @Test fun splitPurchaseIsAllExpenseIncludingUncategorizedLine() {
+    @Test fun splitPurchaseKeepsItsUncategorizedLineApart() {
         val purchase = tx(
             "s2", -10_000, categoryIsIncome = null, category = "",
             splits = listOf(
@@ -118,7 +120,8 @@ class GroschenHomeFiguresTest {
         )
         val result = figures(listOf(purchase))
         assertEquals(0L, result.monthIncomeCents)
-        assertEquals(10_000L, result.monthExpenseCents)
+        assertEquals(6_000L, result.monthExpenseCents)
+        assertEquals(MoneyFlow(0, 4_000, 1), result.money.pending)
     }
 
     @Test fun openingBalancesAreNeitherIncomeNorExpense() {

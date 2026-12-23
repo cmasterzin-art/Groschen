@@ -40,7 +40,7 @@ class BankSyncFeedParsingTest {
             {"id":"c1","name":"Cartão","type":"CREDIT","owner":"Fulano","balance":99.0}]}}""",
         )
         val accounts = (BankSyncFeedParsing.pluggyAccounts(root) as ProviderAccountsResult.Available).accounts
-        assertEquals(listOf("Conta Corrente - 123", "Cartão - Fulano"), accounts.map { it.name })
+        assertEquals(listOf("Conta Corrente", "Cartão - Fulano"), accounts.map { it.name })
         assertEquals(listOf("b1", "c1"), accounts.map { it.bankId })
         assertEquals(10.5, accounts[0].balance!!, 0.0001)
         assertEquals(99.0, accounts[1].balance!!, 0.0001)

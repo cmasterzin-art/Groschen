@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.reports
 
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -164,7 +166,7 @@ fun CustomReportBuilderScreen(
                     enabled = name.isNotBlank(),
                     modifier = Modifier.testTag("saveCustomReportHeaderButton"),
                 ) {
-                    Text("Save", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ui_save), fontWeight = FontWeight.SemiBold)
                 }
             },
         )
@@ -456,7 +458,7 @@ fun CustomReportBuilderScreen(
     if (showDeleteConfirm && initialReport != null && onDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Report?") },
+            title = { Text(stringResource(R.string.ui_delete_report)) },
             text = { Text("Are you sure you want to delete \"${initialReport.name}\"? This action cannot be undone.") },
             confirmButton = {
                 TextButton(
@@ -466,12 +468,12 @@ fun CustomReportBuilderScreen(
                         onBack()
                     },
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
         )

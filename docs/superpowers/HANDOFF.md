@@ -150,3 +150,17 @@ no repositório; a fixture `SyntheticMercadoPago` tem a mesma forma com dados in
   fixture incompleta (`zero_budgets`). Nenhuma verificação foi retirada.
 
 Falta com conta real: valores dos cofrinhos, relação com o saldo, nome dos 63 tipos desconhecidos e documento nas contrapartes do Pix.
+
+## Versão 0.4.2 (branch `versao-0-4-2`, 2026-12-23)
+
+Regras em `docs/CLASSIFICACAO_FINANCEIRA.md`.
+
+- `data/finance/MoneyFlow.kt`: classificação única. `BankKinds` dá o tipo do banco a cada linha (`Transaction.bankKind`, `ActualTransaction.bankKind`).
+- Orçamento de acompanhamento: `TrackingMonth` (modelo puro) e `TrackingBudgetContent`; a tabela continua no menu ("Plan"/"Table", preferência própria).
+- `CategoryAssistant` + `CategoryReviewScreen`: revisão em lote; `ActualTransactionWriter.undoCategories` só desfaz o que não mudou depois.
+- `BrazilianCategories`: orçamento novo em português e migração opcional (só nomes padrão intocados, mesmos ids).
+- `PrivacyText` + `ui/components/PrivateText.kt`: as telas importam este `Text`, que oculta CPF e CNPJ. Use-o em telas novas; campos de edição mostram o valor guardado.
+- Cofrinho ausente: `WorthDoubt.ABSENT_POT` e `PotSettings.closed`. `HomeBank` herda as dúvidas de `NetWorth`.
+- Textos: `strings_groschen_042.xml` nos 9 idiomas; `strings_ui_extracted.xml` só em inglês e pt-BR (antes eram fixos em inglês).
+
+Falta com conta real: conferir as descrições dos rendimentos e quais nomes de categoria o Pluggy envia.

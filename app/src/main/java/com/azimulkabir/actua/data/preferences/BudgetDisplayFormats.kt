@@ -24,8 +24,12 @@ data class BudgetDisplayFormats(
             "currencySymbolPosition", "currencySpaceBetweenAmountAndSymbol",
         )
 
-        /** Upstream readers: `parseNumberFormat`, `dateFormat || 'MM/dd/yyyy'`, `String(v) === 'true'`. */
-        fun from(prefs: Map<String, String?>) = BudgetDisplayFormats(
+        /**
+         * Upstream readers: `parseNumberFormat`, `dateFormat || 'MM/dd/yyyy'`, `String(v) === 'true'`. With
+         * [brazilian], what the budget never chose follows Brazil (R$ 1.234,56 and 21/12/2026) instead of
+         * Actual's American default; a saved preference always wins, and nothing is written to the budget.
+         */
+        fun from(prefs: Map<String, String?>, brazilian: Boolean = false): BudgetDisplayFormats = if (brazilian) from(BRAZIL + prefs.filterValues { it != null }) else BudgetDisplayFormats(
             numberFormat = numberFormat(prefs["numberFormat"]),
             dateFormat = dateFormat(prefs["dateFormat"]),
             hideFraction = prefs["hideFraction"] == "true",
@@ -34,6 +38,13 @@ data class BudgetDisplayFormats(
             symbolAfterAmount = prefs["currencySymbolPosition"] == "after",
             spaceBetweenAmountAndSymbol = prefs["currencySpaceBetweenAmountAndSymbol"] == "true",
         )
+
+        private val BRAZIL: Map<String, String?> = mapOf(
+            "numberFormat" to "dot-comma", "dateFormat" to "dd/MM/yyyy", "defaultCurrencyCode" to "BRL",
+            "currencySpaceBetweenAmountAndSymbol" to "true",
+        )
+
+        fun isBrazilian(locale: java.util.Locale): Boolean = locale.language == "pt" && locale.country != "PT"
 
         /** Actual's `numberFormats` values; anything else is `comma-dot`, as `parseNumberFormat` does. */
         fun numberFormat(value: String?): String = when (value) {

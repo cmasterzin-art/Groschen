@@ -85,7 +85,7 @@ class ActualEntityWriter(
             cells += Cells("payee_mapping", newId, linkedMapOf("targetId" to newId))
         }
         val category = if (offBudget) null else database.fetchCategoryGroups().flatMap { it.categories }
-            .filter { it.isIncome }.let { rows -> rows.firstOrNull { it.name.equals("Starting Balances", true) } ?: rows.firstOrNull() }
+            .filter { it.isIncome }.let { rows -> rows.firstOrNull { it.name.equals("Starting Balances", true) || it.name.equals("Saldos iniciais", true) } ?: rows.firstOrNull() }
         cells += Cells("transactions", idFactory(), linkedMapOf(
             "acct" to accountId, "date" to date, "description" to payeeId,
             "category" to category?.id, "amount" to amountCents, "notes" to null,
@@ -716,6 +716,27 @@ class ActualEntityWriter(
         val sort = (groups.maxOfOrNull { it.sortOrder } ?: 0.0) + SortOrder.INCREMENT
         persist(fields("account_groups", id, linkedMapOf("name" to clean, "sort_order" to sort, "tombstone" to 0)))
         return id
+    }
+
+    /** Groschen only: renames and creates what [changes] lists, in one batch. Ids of what exists never change. */
+    @Synchronized
+    fun useBrazilianCategories(changes: List<BrazilianCategories.Change>) {
+        val groups = database.fetchCategoryGroups().associateBy { it.id }
+        val last = groups.mapValues { (_, group) -> group.categories.maxOfOrNull { it.sortOrder } ?: 0.0 }.toMutableMap()
+        val messages = mutableListOf<CrdtMessage>()
+        changes.forEach { change ->
+            if (change.id != null) messages += fields(if (change.isGroup) "category_groups" else "categories", change.id, linkedMapOf("name" to change.to))
+            else {
+                val group = groups[change.group] ?: return@forEach
+                val id = idFactory()
+                val order = last.getValue(group.id) + SortOrder.INCREMENT
+                last[group.id] = order
+                messages += fields("categories", id, linkedMapOf("name" to change.to, "cat_group" to group.id, "is_income" to flag(group.isIncome),
+                    "hidden" to 0, "tombstone" to 0, "sort_order" to order))
+                messages += fields("category_mapping", id, linkedMapOf("transferId" to id))
+            }
+        }
+        if (messages.isNotEmpty()) persist(messages)
     }
 
     @Synchronized

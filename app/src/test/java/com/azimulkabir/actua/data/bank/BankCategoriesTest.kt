@@ -17,8 +17,8 @@ class BankCategoriesTest {
     @Test fun missingOrBrokenRawHasNoCategory() {
         assertNull(BankCategories.fromRaw(null))
         assertNull(BankCategories.fromRaw("{not json"))
-        assertNull(BankCategories.fromRaw("""{"category":"Food"}"""))
-        assertNull(BankCategories.fromRaw("""{"categoryId":null,"category":"Food"}"""))
+        assertNull(BankCategories.fromRaw("""{"category":" "}"""))
+        assertNull(BankCategories.fromRaw("""{"categoryId":null,"category":null}"""))
     }
 
     @Test fun mapRoundTrips() =
@@ -60,5 +60,17 @@ class BankCategoriesTest {
         assertFalse(BankCategoryMap.shouldApply("pluggyai", false, null, "t2", false, null))
         assertFalse(BankCategoryMap.shouldApply("pluggyai", false, null, null, true, null))
         assertFalse(BankCategoryMap.shouldApply("pluggyai", false, null, null, false, "p1"))
+    }
+
+    @Test fun theNameStandsInForAMissingId() {
+        val raw = """{"category":"Eating  Out"}"""
+        assertEquals(BankCategory("name:eating out", "Eating  Out"), BankCategories.fromRaw(raw))
+        assertEquals("alimentacao", BankCategoryMap.categoryFor(raw, mapOf("name:eating out" to "alimentacao"), setOf("alimentacao")))
+        // A row with the id still finds what was saved by name, and the id wins.
+        val both = """{"category":"Eating Out","categoryId":"11"}"""
+        assertEquals("alimentacao", BankCategoryMap.categoryFor(both, mapOf("name:eating out" to "alimentacao"), setOf("alimentacao")))
+        assertEquals("lazer", BankCategoryMap.categoryFor(both, mapOf("name:eating out" to "alimentacao", "11" to "lazer"), setOf("alimentacao", "lazer")))
+        val rows = BankCategoryScreenData.rows(listOf(raw, both), emptyMap(), emptyList())
+        assertEquals(listOf("11" to 2), rows.map { it.category.id to it.count })
     }
 }

@@ -26,6 +26,13 @@ import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.receipts.ReceiptKeepResult
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
+import com.azimulkabir.actua.data.preferences.withAppLanguage
+import com.azimulkabir.actua.data.bank.AssistantCategory
+import com.azimulkabir.actua.data.bank.AssistantRow
+import com.azimulkabir.actua.data.bank.BankCategories
+import com.azimulkabir.actua.data.bank.CategoryAssistant
+import com.azimulkabir.actua.data.bank.CategoryReview
+import com.azimulkabir.actua.data.bank.LearnedRow
 import com.azimulkabir.actua.data.bank.BankSyncAccountSettings
 import com.azimulkabir.actua.data.bank.BankSyncFlag
 import com.azimulkabir.actua.data.bank.BankSyncMappings
@@ -1063,7 +1070,10 @@ class ActuaRepository(context: Context) {
 
     /** The budget's synced number, date, fraction, privacy and currency preferences. */
     fun budgetDisplayFormats(): BudgetDisplayFormats =
-        BudgetDisplayFormats.from(actualDatabase?.fetchPreferences(BudgetDisplayFormats.KEYS).orEmpty())
+        BudgetDisplayFormats.from(
+            actualDatabase?.fetchPreferences(BudgetDisplayFormats.KEYS).orEmpty(),
+            brazilian = isBrazilian(),
+        )
 
     /** Fraction digits shown for the budget's synced `defaultCurrencyCode`: 0 for JPY, KRW and IRR, otherwise 2. Stored amounts always have two. */
     fun budgetDecimalPlaces(): Int =
@@ -1386,8 +1396,8 @@ class ActuaRepository(context: Context) {
     /** The user's answer for a contract's payment: the row it is, an empty string for none, or null to ask again. */
     fun answerLoanPayment(paymentKey: String, rowId: String?): Boolean = savePreferences(mapOf(LoanPayments.PREFERENCE_PREFIX + paymentKey to rowId))
 
-    /** Gives each row in [answers] its cofrinho in one write. */
-    fun assignPotRows(answers: Map<String, String>): Boolean = savePreferences(answers.mapKeys { PotAssignments.PREFERENCE_PREFIX + it.key })
+    /** Gives each row in [answers] its cofrinho in one write; null takes the answer back. */
+    fun assignPotRows(answers: Map<String, String?>): Boolean = savePreferences(answers.mapKeys { PotAssignments.PREFERENCE_PREFIX + it.key })
 
     /** Saves several cofrinhos' settings in one write (a new order, or one that continues another). */
     fun savePots(pots: List<PotSettings>): Boolean = savePreferences(pots.associate { PotSettings.PREFERENCE_PREFIX + it.key to it.toJson() })
@@ -1978,9 +1988,13 @@ class ActuaRepository(context: Context) {
         val potRules = if (statementAccounts.isEmpty()) emptyMap() else db.fetchPreferencesWithPrefix(PotRules.PREFERENCE_PREFIX)
             .mapNotNull { (id, value) -> PotRules.parse(value)?.let { id.removePrefix(PotRules.PREFERENCE_PREFIX) to it } }.toMap()
         val potAnswers = if (statementAccounts.isEmpty()) emptyMap() else db.fetchPreferencesWithPrefix(PotAssignments.PREFERENCE_PREFIX)
+        val kinds = bankKinds(db)
         return rows.map { row ->
-            toTransaction(row, accountNames, offBudgetAccountIds, reconciledPartners).let { transaction ->
+            val kind = kinds.of(row)
+            toTransaction(row, accountNames, offBudgetAccountIds, reconciledPartners).copy(bankKind = kind).let { transaction ->
                 if (row.accountId in statementAccounts && row.transferId == null && !row.isParent &&
+                    // Money a cofrinho earned is not money moved.
+                    (kind != com.azimulkabir.actua.data.bank.institution.OperationKind.YIELD || PotAssignments.PREFERENCE_PREFIX + row.id in potAnswers) &&
                     (potAnswers[PotAssignments.PREFERENCE_PREFIX + row.id]?.let { it != PotAssignments.NOT_A_POT }
                         ?: (potRules[row.accountId] ?: PotRules(keywords)).matches(listOf(row.payeeName, row.importedPayee, row.notes)))
                 ) transaction.copy(isCofrinhoStatement = true) else transaction
@@ -1992,6 +2006,14 @@ class ActuaRepository(context: Context) {
     private fun cofrinhoStatementAccountIds(db: ActualBudgetDatabase): Set<String> = db.fetchBankSyncAccounts()
         .filter { it.source == "pluggyai" && !it.closed && !it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) }
         .mapTo(HashSet()) { it.id }
+
+    private fun bankKinds(db: ActualBudgetDatabase): com.azimulkabir.actua.data.bank.BankKinds {
+        val snapshots = bankSnapshots()
+        return com.azimulkabir.actua.data.bank.BankKinds.of(
+            db, institutionOf = { institutionOf(it, snapshots[it.id]) },
+            isCard = { link, type -> accountKind(link, snapshots[link.id], type) == SnapshotKind.CARD },
+        )
+    }
 
     private fun cofrinhoKeywords(db: ActualBudgetDatabase): List<String> =
         CofrinhoStatement.keywords(db.fetchPreferences(listOf(CofrinhoStatement.PREFERENCE_ID))[CofrinhoStatement.PREFERENCE_ID])
@@ -2333,8 +2355,13 @@ class ActuaRepository(context: Context) {
     /** Report inputs are read once per data version so filter changes don't reload the whole ledger. */
     private fun reportInputs(db: ActualBudgetDatabase, version: Int): ReportInputs {
         reportInputs?.takeIf { it.version == version && it.database === db }?.let { return it }
-        return ReportInputs(version, db, db.fetchAccounts(), db.fetchCategoryGroups(), db.fetchTransactionsForReports())
+        return ReportInputs(version, db, db.fetchAccounts(), db.fetchCategoryGroups(), withBankKinds(db, db.fetchTransactionsForReports()))
             .also { reportInputs = it }
+    }
+
+    private fun withBankKinds(db: ActualBudgetDatabase, rows: List<ActualTransaction>): List<ActualTransaction> {
+        val kinds = bankKinds(db)
+        return rows.map { row -> kinds.of(row)?.let { row.copy(bankKind = it) } ?: row }
     }
 
     /**
@@ -2386,7 +2413,7 @@ class ActuaRepository(context: Context) {
      */
     internal fun reportDataForWidgets(): com.azimulkabir.actua.data.reports.ReportDataSnapshot? {
         val db = actualDatabase ?: return null
-        return com.azimulkabir.actua.data.reports.SharedReportData.get(activeMetadata?.id, db)
+        return com.azimulkabir.actua.data.reports.SharedReportData.get(activeMetadata?.id, db) { withBankKinds(db, it) }
     }
 
     /** The dashboard cards the Report card home-screen widget can show, in dashboard order. */
@@ -2478,7 +2505,16 @@ class ActuaRepository(context: Context) {
             range = range,
             periodEnd = periodEnd,
             pageFilter = pageFilter,
-        )
+        ).map(::localizedReports)
+    }
+
+    /** Actual's default names in the app's language; a name the user gave is shown as it is. The saved cards do not change. */
+    private fun localizedReports(page: com.azimulkabir.actua.model.ReportDashboardPage): com.azimulkabir.actua.model.ReportDashboardPage {
+        val context = appContext.withAppLanguage()
+        fun name(saved: String) = com.azimulkabir.actua.data.reports.DefaultReportNames.of(saved)?.let(context::getString) ?: saved
+        return page.copy(name = name(page.name), widgets = page.widgets.map { widget ->
+            widget.copy(name = name(widget.name), markdown = widget.markdown?.let { if (it.startsWith("## Dashboard Tips")) context.getString(R.string.report_tips) else it })
+        })
     }
 
     /**
@@ -3562,6 +3598,69 @@ class ActuaRepository(context: Context) {
         return true
     }
 
+    private fun isBrazilian(): Boolean = BudgetDisplayFormats.isBrazilian(appContext.withAppLanguage().resources.configuration.locales[0])
+
+    /** Groschen only: Portuguese names for the budget's untouched English defaults; empty when there is nothing to offer. */
+    fun brazilianCategoryPlan(): List<com.azimulkabir.actua.data.budget.BrazilianCategories.Change> {
+        val db = actualDatabase ?: return emptyList()
+        return if (isBrazilian()) com.azimulkabir.actua.data.budget.BrazilianCategories.plan(db.fetchCategoryGroups()) else emptyList()
+    }
+
+    fun useBrazilianCategories(): Boolean {
+        val entities = actualEntities ?: return false
+        val changes = brazilianCategoryPlan()
+        entities.useBrazilianCategories(changes)
+        return changes.isNotEmpty()
+    }
+
+    /**
+     * Groschen only: uncategorized movements grouped by party with a proposed category. [month] (`YYYY-MM`) limits
+     * them; what the user did before is learned from every month. Nothing is written. Blocking.
+     */
+    fun categoryReview(month: String? = null): CategoryReview {
+        val db = actualDatabase ?: return CategoryReview()
+        val accounts = db.fetchAccounts()
+        val names = accounts.associate { it.id to it.name }
+        val offBudget = accounts.filter { it.offBudget }.mapTo(HashSet()) { it.id }
+        val rows = db.fetchTransactions(limit = Int.MAX_VALUE).filter { !it.isParent && it.transferId == null && !it.startingBalance && it.accountId !in offBudget }
+        val snapshots = bankSnapshots()
+        val links = db.fetchBankSyncAccounts().associateBy { it.id }
+        fun partyKey(row: ActualTransaction): String? = links[row.accountId]?.takeIf { row.rawSyncedData != null }
+            ?.let { BankPanels.read(row, false, institutionOf(it, snapshots[it.id])).partyKey } ?: row.payeeId?.let { "payee:$it" }
+        val groups = db.fetchCategoryGroups()
+        val rules = db.fetchRules()
+        val context = db.ruleContext()
+        val prefix = month?.replace("-", "")
+        val open = rows.filter { it.categoryId == null && (prefix == null || it.date.toString().startsWith(prefix)) }
+        val shown = toTransactions(db, open, names, offBudget).associateBy { it.id }
+        return CategoryReview(
+            groups = CategoryAssistant.propose(
+                rows = open.mapNotNull { row ->
+                    val item = shown.getValue(row.id)
+                    // Money that only changed place never needs a category.
+                    if (item.isCofrinhoStatement || com.azimulkabir.actua.data.finance.MoneyClassifier.onlyMoved(null, item.bankKind)) return@mapNotNull null
+                    AssistantRow(
+                        row.id, row.date, row.amountCents, com.azimulkabir.actua.util.PrivacyText.title(row.payeeName ?: row.importedPayee.orEmpty(), row.notes),
+                        partyKey(row), BankCategories.fromRaw(row.rawSyncedData), item.bankKind,
+                        ruleCategoryId = if (rules.isEmpty()) null else runCatching {
+                            com.azimulkabir.actua.data.rules.RulesEngine.apply(row, rules, context) { java.util.UUID.randomUUID().toString() }.transaction.categoryId
+                        }.getOrNull(),
+                    )
+                },
+                categories = groups.filter { !it.hidden }.flatMap { it.categories }.filter { !it.hidden }.map { AssistantCategory(it.id, it.name, it.isIncome) },
+                map = savedBankCategoryMap(db),
+                learned = rows.mapNotNull { row -> row.categoryId?.let { category -> partyKey(row)?.let { LearnedRow(it, category, row.amountCents > 0) } } },
+            ),
+            categories = groups.filter { !it.hidden }.flatMap { group -> group.categories.filter { !it.hidden }.map { AssistantCategory(it.id, it.name, it.isIncome) } },
+        )
+    }
+
+    /** Gives each uncategorized row its reviewed category; returns how many were written. */
+    fun applyCategories(changes: Map<String, String>): Int = actualWriter?.setCategories(changes) ?: 0
+
+    /** Takes a reviewed batch back, leaving alone what changed since. */
+    fun undoCategories(changes: Map<String, String>): Int = actualWriter?.undoCategories(changes) ?: 0
+
     /** Groschen only: the Pluggy categories seen in this budget and the budget categories to map them to. */
     fun bankCategoriesState(): BankCategoriesState {
         val db = actualDatabase ?: return BankCategoriesState(emptyList(), emptyList())
@@ -3579,16 +3678,8 @@ class ActuaRepository(context: Context) {
 
     /** Reads the kind of operation of a Pluggy row, or null when nothing in it says. */
     private fun pluggyOperations(db: ActualBudgetDatabase): (ActualTransaction) -> com.azimulkabir.actua.data.bank.institution.OperationKind? {
-        val snapshots = bankSnapshots()
-        val types = db.fetchAccounts().associate { it.id to it.type }
-        val links = db.fetchBankSyncAccounts().associateBy { it.id }
-        return { row ->
-            links[row.accountId]?.let { link ->
-                val card = accountKind(link, snapshots[link.id], types[link.id]) == SnapshotKind.CARD
-                BankPanels.read(row, card, institutionOf(link, snapshots[link.id]))
-                    .takeIf { it.evidence != com.azimulkabir.actua.data.bank.institution.Evidence.NONE }?.kind
-            }
-        }
+        val kinds = bankKinds(db)
+        return kinds::of
     }
 
     private fun savedBankCategoryMap(db: ActualBudgetDatabase): Map<String, String> =

@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.screenshots
 
+import com.azimulkabir.actua.data.finance.MoneyFlow
+import com.azimulkabir.actua.data.finance.MoneyNature
+import com.azimulkabir.actua.data.finance.MoneySummary
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +50,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.dp
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import com.azimulkabir.actua.data.bank.AssistantCategory
+import com.azimulkabir.actua.data.bank.AssistantRow
+import com.azimulkabir.actua.data.bank.CategoryReview
+import com.azimulkabir.actua.data.bank.ProposalGroup
+import com.azimulkabir.actua.data.bank.ProposalSource
+import com.azimulkabir.actua.data.bank.institution.OperationKind
+import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
+import com.azimulkabir.actua.data.preferences.EffectiveDisplayFormats
+import com.azimulkabir.actua.model.BudgetCategory
+import com.azimulkabir.actua.model.BudgetGroup
+import com.azimulkabir.actua.model.BudgetOverview
+import com.azimulkabir.actua.ui.budget.BudgetScreen
+import com.azimulkabir.actua.ui.categories.CategoryReviewScreen
+import com.azimulkabir.actua.ui.components.BalanceVisibility
+import com.azimulkabir.actua.ui.components.applyDisplayFormats
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -57,7 +82,7 @@ import java.io.File
 
 /**
  * The main screens with synthetic data, light and dark, for design review. They always render;
- * with `-Pcapturas` the PNGs are written to docs/superpowers/captures/0.4.1.
+ * with `-Pcapturas` the PNGs are written to docs/superpowers/captures/0.4.2.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -100,13 +125,107 @@ class GroschenScreenshots {
         groschen = GroschenHomeFigures(
             overallBalanceCents = accounts.filter { it.id != "card" }.sumOf { it.balanceCents },
             accounts = listOf(mercadoPago, carteira, cofrinho),
-            monthIncomeCents = 450_000,
-            monthExpenseCents = 52_823,
+            money = MoneySummary(mapOf(MoneyNature.INCOME to MoneyFlow(450_000, 0, 1), MoneyNature.EXPENSE to MoneyFlow(0, 52_823, 1), MoneyNature.PENDING to MoneyFlow(20_000, 35_000, 4))),
             cards = emptyList(),
             limits = emptyList(),
             cofrinhos = CofrinhosSummary(totalCents = 152_345, inCents = 20_000, outCents = 0, yieldCents = 1_187),
         ),
     )
+
+    @Before fun brazilianFormats() {
+        val formats = BudgetDisplayFormats.from(emptyMap(), brazilian = true)
+        applyDisplayFormats(EffectiveDisplayFormats(formats.currencyCode, true, formats.symbolAfterAmount, formats.spaceBetweenAmountAndSymbol,
+            formats.dateFormat, formats.numberFormat, hideDecimals = false, hideBalances = false))
+    }
+
+    @After fun originalFormats() {
+        applyDisplayFormats(EffectiveDisplayFormats("USD", true, false, false, "System default", "System default", hideDecimals = false, hideBalances = false))
+        BalanceVisibility.hidden = false
+    }
+
+    private fun limit(id: String, name: String, limitCents: Long, spentCents: Long, income: Boolean = false) =
+        BudgetCategory(name, 0, 0, id = id, spentCents = spentCents, actualAssignedCents = limitCents, isIncome = income)
+
+    private val budgetGroups = listOf(
+        BudgetGroup("Despesas do dia a dia", listOf(
+            limit("casa", "Moradia", 150_000, 121_260), limit("mercado", "Mercado", 80_000, 48_734), limit("comida", "Alimentação", 30_000, 41_850),
+            limit("transporte", "Transporte", 0, 12_390), limit("saude", "Saúde", 0, 4_599), limit("lazer", "Lazer", 0, 0), limit("impostos", "Impostos", 0, 0))),
+        BudgetGroup("Receitas", listOf(limit("salario", "Salário", 0, -450_000, income = true)), isIncome = true),
+    )
+
+    private val budgetRows: List<Transaction> = buildList {
+        fun add(cents: Long, category: String?, date: String = "20261210", kind: OperationKind? = null, party: String = "Loja exemplo") = add(Transaction(
+            "b$size", date, party, category ?: "Uncategorized", "Mercado Pago", 0, true, amountCents = cents, accountId = "mp", categoryId = category,
+            categoryIsIncome = category?.let { it == "salario" }, bankKind = kind))
+        add(450_000, "salario"); add(-121_260, "casa"); add(-48_734, "mercado"); add(-41_850, "comida"); add(-12_390, "transporte"); add(-4_599, "saude")
+        add(-40_000, null, kind = OperationKind.APPLICATION); add(12_500, null, kind = OperationKind.REDEMPTION); add(118, null, kind = OperationKind.YIELD)
+        add(20_000, null, kind = OperationKind.PIX_IN); add(-35_000, null, kind = OperationKind.PIX_OUT)
+        add(430_000, "salario", "20261105"); add(-120_000, "casa", "20261108"); add(-61_000, "mercado", "20261111"); add(-22_000, "comida", "20261115")
+    }
+
+    @Composable private fun Orcamento(onEvent: (String) -> Unit = {}) = BudgetScreen(
+        groups = budgetGroups, overview = BudgetOverview(null, 0, 0, 0), month = "2026-12", allTransactions = budgetRows, budgetType = "tracking",
+        trackingSummary = true, hasFab = false, onReviewCategories = { onEvent("review") }, onShowCategoryTransactions = { category, _, _ -> onEvent(category.name) },
+        onSetBudgetAmount = { _, category, cents -> onEvent("$category=$cents") },
+    )
+
+    private val review = CategoryReview(
+        listOf(
+            ProposalGroup("a", "Supermercado Exemplo", listOf(AssistantRow("1", 20261210, -18_734, "", null), AssistantRow("2", 20261203, -9_000, "", null)), "mercado", ProposalSource.BANK_MAP),
+            ProposalGroup("b", "Padaria Exemplo", listOf(AssistantRow("3", 20261209, -1_850, "", null)), "comida", ProposalSource.HISTORY),
+            ProposalGroup("c", "Pix enviado", listOf(AssistantRow("4", 20261208, -10_000, "", null)), null, null),
+        ),
+        listOf(AssistantCategory("mercado", "Mercado", false), AssistantCategory("comida", "Alimentação", false), AssistantCategory("salario", "Salário", true)),
+    )
+
+    @Test fun orcamentoClaro() = capture("orcamento", dark = false) { Orcamento() }
+    @Test fun orcamentoEscuro() = capture("orcamento", dark = true) { Orcamento() }
+    @Test fun orcamentoFonteGrande() = capture("orcamento", dark = false, fontScale = 1.3f) { Orcamento() }
+    @Test fun revisaoClaro() = capture("revisao-categorias", dark = false) { CategoryReviewScreen(review, false, {}, {}, {}) }
+    @Test fun revisaoEscuro() = capture("revisao-categorias", dark = true) { CategoryReviewScreen(review, false, {}, {}, {}) }
+
+    @Test fun budgetShowsTheMonthAndOpensWhatItNames() {
+        val events = mutableListOf<String>()
+        capture("orcamento", dark = false) { Orcamento { events += it } }
+        val list = compose.onNodeWithTag("trackingBudget")
+        compose.onNodeWithText("Aguardando classificação: 2").assertIsDisplayed()
+        list.performScrollToNode(hasTestTag("reviewPending")); compose.onNodeWithTag("reviewPending").performClick()
+        list.performScrollToNode(hasTestTag("exceededLimits")); compose.onNodeWithText("Acima do limite: Alimentação").assertIsDisplayed()
+        list.performScrollToNode(hasTestTag("tracked_transporte")); compose.onNodeWithTag("tracked_transporte").performClick()
+        compose.onNodeWithTag("limit_transporte").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("review", "Transporte"), events)
+        compose.onAllNodesWithText("Transporte", substring = true).onFirst().assertExists()
+    }
+
+    @Test fun aNewBudgetShowsItsCategoriesReadyForALimit() {
+        val groups = listOf(BudgetGroup("Despesas", listOf(limit("mercado", "Mercado", 0, 0), limit("lazer", "Lazer", 0, 0))))
+        capture("orcamento-novo", dark = false) {
+            BudgetScreen(groups = groups, overview = BudgetOverview(null, 0, 0, 0), month = "2026-12", trackingSummary = true, hasFab = false)
+        }
+        compose.onNodeWithTag("limit_mercado").assertIsDisplayed()
+        compose.onNodeWithTag("quietCategories").performClick()
+        compose.onNodeWithTag("limit_mercado").assertDoesNotExist()
+    }
+
+    @Test fun budgetHidesAmounts() {
+        BalanceVisibility.hidden = true
+        capture("orcamento-oculto", dark = false) { Orcamento() }
+        assertEquals(0, compose.onAllNodesWithText("R$", substring = true).fetchSemanticsNodes().size)
+    }
+
+    @Test fun reviewWritesOnlyAfterThePreviewAndCanBeUndone() {
+        val written = mutableListOf<Map<String, String>>()
+        val undone = mutableListOf<Map<String, String>>()
+        capture("revisao-categorias", dark = false) { CategoryReviewScreen(review, false, { written += it }, { undone += it }, {}) }
+        compose.onNodeWithTag("previewReview").performClick()
+        assertTrue(written.isEmpty())
+        compose.onNodeWithTag("applyReview").performClick()
+        val expected = mapOf("1" to "mercado", "2" to "mercado", "3" to "comida")
+        assertEquals(listOf(expected), written)
+        compose.onNodeWithTag("undoReview").performClick()
+        assertEquals(listOf(expected), undone)
+    }
 
     private fun capture(name: String, dark: Boolean, fontScale: Float = 1f, content: @Composable () -> Unit) {
         compose.setContent {

@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data.bank.institution
 
 import com.azimulkabir.actua.data.bank.InvestmentSync
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
+import com.azimulkabir.actua.util.PrivacyText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -31,7 +32,7 @@ data class PanelRow(
     val date: LocalDate get() = day(transaction.date)
     val amountCents: Long get() = transaction.amountCents
     /** The name to show: the bank's counterparty, the payee in Groschen or the bank's own text. */
-    val title: String get() = reading.counterparty ?: transaction.payeeName ?: reading.original
+    val title: String get() = PrivacyText.title(reading.counterparty ?: transaction.payeeName ?: reading.original, reading.original)
 }
 
 /** Why the bank's balance and Groschen's may differ. The first ones explain the exact difference. */
@@ -250,10 +251,13 @@ object BankPanels {
         val pots = pots(input, live, movements, assigned, yieldRows, listed)
         val worths = input.accounts.filter { it.kind == SnapshotKind.BANK }.associate { account ->
             val balance = account.snapshot?.balance ?: account.bankCents?.let { BankBalance(it, null, it, BalanceConfidence.CONFIRMED) }
-            account.id to NetWorth.of(balance, listed.filter { it.accountId == account.id && !it.missing }.map {
-                // A figure from an earlier listing is not today's.
+            val mine = listed.filter { it.accountId == account.id && (!it.missing || it.absent) }
+            // A figure from an earlier listing is not today's: it is kept apart, and holds the total back.
+            val (present, before) = mine.partition { !it.missing && (it.current(account) || it.history.isEmpty()) }
+            account.id to NetWorth.of(balance, present.map {
                 ReservedPot(it.key, it.name, it.balanceCents, amount = if (it.current(account)) it.amount else PotAmount.MISSING)
-            }, if (account.id == main?.id) pots.filter { it.source == PotSource.INVESTMENT }.sumOf { it.balanceCents } else 0, input.reservedChoices[account.id])
+            }, if (account.id == main?.id) pots.filter { it.source == PotSource.INVESTMENT }.sumOf { it.balanceCents } else 0, input.reservedChoices[account.id],
+                absentCents = before.sumOf { it.balanceCents })
         }
         val loans = input.accounts.flatMap { it.snapshot?.loans.orEmpty() }.distinctBy { it.id }
         return BankPanel(

@@ -141,8 +141,8 @@ object ScheduleReminderPlanner {
     }
 
     /** "−$45.00 · Checking · Due 10/15/2026"; [amount] is null when balances are hidden. */
-    fun body(amount: String?, accountName: String?, date: String): String =
-        listOfNotNull(amount, accountName?.takeIf(String::isNotBlank), "Due $date").joinToString(" · ")
+    fun body(amount: String?, accountName: String?, date: String, due: String = "Due $date"): String =
+        listOfNotNull(amount, accountName?.takeIf(String::isNotBlank)?.let(com.azimulkabir.actua.util.PrivacyText::mask), due).joinToString(" · ")
 
     fun occurrenceKey(scheduleId: String, dueDate: DayDate) = "$scheduleId|${dueDate.yyyymmdd}"
 
@@ -278,7 +278,7 @@ private fun postNotification(
     val amount = if (display.hideBalances) null
     else formatMoneyCents(item.schedule.postAmount, display.hideDecimals, respectBalanceVisibility = false)
     val title = ScheduleReminderPlanner.title(item.title, dueDate, today)
-    val body = ScheduleReminderPlanner.body(amount, item.accountName, date)
+    val body = ScheduleReminderPlanner.body(amount, item.accountName, date, context.getString(R.string.schedule_reminder_due, date))
     // Shown on a secure lock screen that hides sensitive content: no payee, account or amount.
     val publicVersion = NotificationCompat.Builder(context, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_stat_actua)

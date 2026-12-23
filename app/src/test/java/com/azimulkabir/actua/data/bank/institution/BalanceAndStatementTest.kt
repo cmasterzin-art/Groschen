@@ -135,4 +135,19 @@ class BalanceAndStatementTest {
         assertEquals(run, SyncRun.fromJson(run.toJson()))
         assertFalse(run.toJson().toString().contains("null"))
     }
+
+    @Test fun yieldFiledAsAWithdrawalIsYieldOnlyWhenTypeAndWordsAgree() {
+        fun kind(operation: String, text: String, cents: Long = 3, additional: String? = null) = StatementReader.read(
+            org.json.JSONObject().put("operationType", operation).put("description", text).putOpt("operationTypeAdditionalInfo", additional).toString(),
+            cents, card = false, Institutions.byId("mercado-pago"),
+        ).kind
+        assertEquals(OperationKind.YIELD, kind("RESGATE_APLIC_FINANCEIRA", "Rendimentos"))
+        assertEquals(OperationKind.YIELD, kind("TRANSFERENCIA_SALDO_RESERVADO", "Rendimentos"))
+        assertEquals(OperationKind.YIELD, kind("OUTROS", "Rendimentos", additional = "APLIC_FINANCEIRA"))
+        // Words for a withdrawal, or none for a yield, leave it for review.
+        assertEquals(OperationKind.REDEMPTION, kind("RESGATE_APLIC_FINANCEIRA", "Resgate com rendimentos"))
+        assertEquals(OperationKind.REDEMPTION, kind("TRANSFERENCIA_SALDO_RESERVADO", "Dinheiro retirado Viagem"))
+        assertEquals(OperationKind.REDEMPTION, kind("RESGATE_APLIC_FINANCEIRA", "Dinheiro resgatado"))
+        assertEquals(OperationKind.APPLICATION, kind("TRANSFERENCIA_SALDO_RESERVADO", "Rendimentos", cents = -3))
+    }
 }

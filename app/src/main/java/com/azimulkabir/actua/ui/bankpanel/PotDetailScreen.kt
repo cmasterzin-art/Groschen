@@ -15,7 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -176,6 +176,7 @@ internal fun PotSettings.continuing(old: PotView): PotSettings = copy(
 @Composable
 internal fun PotTags(pot: PotView) {
     Tag(stringResource(pot.source.label()), warn = pot.source == PotSource.LOCAL)
+    pot.rateText()?.let { Tag(it) }
     if (pot.missing) Tag(stringResource(R.string.pot_missing_title), warn = true)
 }
 
@@ -195,17 +196,16 @@ private fun PotDate(pot: PotView, at: Long) = PanelNote(
     else stringResource(R.string.panel_bank_updated, formatMoment(at)),
 )
 
+/** What the bank pays on this cofrinho, e.g. "105% CDI"; null when it does not say. */
+internal fun PotView.rateText(): String? = rate?.let { rate ->
+    val indexed = rate.indexerPercent?.takeIf { it > 0 }?.let { percent -> rate.indexer?.let { "${plainPercent(percent)}% $it" } }
+    val fixed = rate.fixedPercent?.takeIf { it > 0 }?.let { "${plainPercent(it)}%" }
+    listOfNotNull(indexed, fixed).joinToString(" + ").ifEmpty { null }
+}
+
 @Composable
 private fun RateLine(pot: PotView) {
-    val rate = pot.rate ?: return
-    val percent = rate.indexerPercent
-    val fixed = rate.fixedPercent
-    val value = when {
-        percent != null && rate.indexer != null -> "${plainPercent(percent)}% ${rate.indexer}"
-        fixed != null -> "${plainPercent(fixed)}%"
-        else -> return
-    }
-    TextLine(stringResource(R.string.panel_pot_rate), value)
+    TextLine(stringResource(R.string.panel_pot_rate), pot.rateText() ?: return)
 }
 
 internal fun PotAmount.label(): Int = if (this == PotAmount.OTHER_CURRENCY) R.string.pot_amount_currency else R.string.pot_amount_missing

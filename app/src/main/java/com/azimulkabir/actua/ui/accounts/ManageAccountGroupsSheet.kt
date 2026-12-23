@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.accounts
 
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,13 +88,13 @@ fun ManageAccountGroupsSheet(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            "No custom account groups yet.",
+                            stringResource(R.string.ui_no_custom_account_groups_yet),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Button(shape = actuaButtonShape(), onClick = { creatingGroup = true }) {
                             Icon(Icons.Outlined.Add, contentDescription = null)
-                            Text("New account group", modifier = Modifier.padding(start = Spacing.xs))
+                            Text(stringResource(R.string.ui_new_account_group), modifier = Modifier.padding(start = Spacing.xs))
                         }
                     }
                 }
@@ -200,13 +202,13 @@ fun ManageAccountGroupsSheet(
     deletingGroup?.let { group ->
         AlertDialog(
             onDismissRequest = { deletingGroup = null },
-            title = { Text("Delete account group") },
+            title = { Text(stringResource(R.string.ui_delete_account_group)) },
             text = {
                 Text("Delete \"${group.name}\"? Accounts in this group will become ungrouped.")
             },
             dismissButton = {
                 TextButton(onClick = { deletingGroup = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
             confirmButton = {
@@ -214,7 +216,7 @@ fun ManageAccountGroupsSheet(
                     onDeleteGroup(group.id)
                     deletingGroup = null
                 }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
         )

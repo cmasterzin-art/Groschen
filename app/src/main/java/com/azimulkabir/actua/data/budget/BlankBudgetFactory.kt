@@ -7,10 +7,12 @@ import java.util.UUID
 /** Builds the same empty Actual schema and starter categories as Actuali's bundled template. */
 internal object BlankBudgetFactory {
     /**
+     * [brazilian] starts with [BrazilianCategories] instead of Actual's English names, under the same ids.
+     *
      * [budgetType] null leaves the preference out, which Actual reads as an envelope budget. A
      * value is stored as the synced `budgetType` preference row, the way [seedDashboard] seeds rows.
      */
-    fun create(destination: File, budgetType: String? = null) {
+    fun create(destination: File, budgetType: String? = null, brazilian: Boolean = false) {
         destination.delete()
         val database = SQLiteDatabase.openOrCreateDatabase(destination, null)
         try {
@@ -18,6 +20,7 @@ internal object BlankBudgetFactory {
             SCHEMA.forEach(database::execSQL)
             MIGRATIONS.forEach { database.execSQL("INSERT INTO __migrations__ (id) VALUES (?)", arrayOf(it)) }
             STARTER_DATA.forEach(database::execSQL)
+            if (brazilian) useBrazilianCategories(database)
             seedDashboard(database)
             if (budgetType != null) {
                 database.execSQL("INSERT INTO preferences (id, value) VALUES ('budgetType', ?)", arrayOf(budgetType))
@@ -27,6 +30,27 @@ internal object BlankBudgetFactory {
             if (database.inTransaction()) database.endTransaction()
             database.close()
         }
+    }
+
+    private fun useBrazilianCategories(database: SQLiteDatabase) {
+        BrazilianCategories.GROUPS.forEach { (id, names) -> database.execSQL("UPDATE category_groups SET name = ? WHERE id = ?", arrayOf(names.second, id)) }
+        BrazilianCategories.CATEGORIES.forEach { (id, names) -> database.execSQL("UPDATE categories SET name = ? WHERE id = ?", arrayOf(names.second, id)) }
+        // One category for bills is enough to start with.
+        database.execSQL("DELETE FROM categories WHERE id = '29ec2c58-8cd3-42fe-9187-7b5dfe0f70a6'")
+        database.execSQL("DELETE FROM category_mapping WHERE id = '29ec2c58-8cd3-42fe-9187-7b5dfe0f70a6'")
+        val ids = BrazilianCategories.CATEGORIES.entries.associate { (id, names) -> names.second to id }
+        fun seed(names: List<String>, group: String, income: Int) = names.forEachIndexed { index, name ->
+            val order = (index + 1) * 16384.0
+            val known = ids[name]
+            if (known != null) database.execSQL("UPDATE categories SET sort_order = ? WHERE id = ?", arrayOf<Any?>(order, known)) else {
+                val id = UUID.randomUUID().toString()
+                database.execSQL("INSERT INTO categories (id, name, is_income, cat_group, sort_order, tombstone, hidden) VALUES (?, ?, ?, ?, ?, 0, 0)",
+                    arrayOf<Any?>(id, name, income, group, order))
+                database.execSQL("INSERT INTO category_mapping (id, transferId) VALUES (?, ?)", arrayOf(id, id))
+            }
+        }
+        seed(BrazilianCategories.EXPENSES, "fc3825fd-b982-4b72-b768-5b30844cf832", 0)
+        seed(BrazilianCategories.INCOME + "Saldos iniciais", "2E1F5BDB-209B-43F9-AF2C-3CE28E380C00", 1)
     }
 
     /**

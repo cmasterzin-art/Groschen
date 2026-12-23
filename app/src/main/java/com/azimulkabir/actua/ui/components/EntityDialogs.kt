@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -179,12 +178,12 @@ fun ChangeAccountGroupDialog(
                 }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
         confirmButton = {
             TextButton(
                 enabled = selected != currentGroupId,
                 onClick = { onSave(selected) },
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.ui_save)) }
         },
     )
 }
@@ -199,8 +198,8 @@ fun ChangeAccountTypeDialog(
     var selected by remember(currentType) { mutableStateOf(currentType) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Change type of \"$accountName\"") }, text = {
         RadioOptions(AccountTypeOptions, selected) { selected = it }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }, confirmButton = {
-        TextButton(enabled = selected != currentType, onClick = { onSave(selected) }) { Text("Save") }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } }, confirmButton = {
+        TextButton(enabled = selected != currentType, onClick = { onSave(selected) }) { Text(stringResource(R.string.ui_save)) }
     })
 }
 

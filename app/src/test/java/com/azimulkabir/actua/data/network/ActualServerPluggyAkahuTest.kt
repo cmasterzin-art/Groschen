@@ -44,7 +44,7 @@ class ActualServerPluggyAkahuTest {
         val result = ActualServerClient(transport).pluggyAiAccounts(server, "token") as ProviderAccountsResult.Available
 
         assertEquals(listOf("acc-bank", "acc-card"), result.accounts.map { it.id })
-        assertEquals("Conta Corrente - 123", result.accounts[0].name)
+        assertEquals("Conta Corrente", result.accounts[0].name)
         assertEquals("Conta Corrente ", result.accounts[0].institution)
         assertEquals("acc-bank", result.accounts[0].bankId)
         assertEquals(110.75, result.accounts[0].balance!!, 0.0001)

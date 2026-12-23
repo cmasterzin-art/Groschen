@@ -40,6 +40,15 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 - Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
 - Orçamentos locais nunca usam uma sessão do Actual para conectar bancos. Em um orçamento sincronizado com o Actual, as credenciais do aparelho têm prioridade. Sem elas, o app pode usar as credenciais do servidor conectado.
 
+### Orçamento que mostra o mês (0.4.2)
+
+<img src="docs/superpowers/captures/0.4.2/orcamento-claro.png" width="200" alt="Orçamento em modo claro"> <img src="docs/superpowers/captures/0.4.2/orcamento-escuro.png" width="200" alt="Orçamento em modo escuro"> <img src="docs/superpowers/captures/0.4.2/revisao-categorias-claro.png" width="200" alt="Revisão de categorias">
+
+- **O mesmo mês em todas as telas:** Início, Contas, Orçamento e relatórios usam uma só classificação. Resgates, aplicações e transferências próprias não contam como receita nem despesa; o que não tem categoria aparece separado, com entradas, saídas e resultado. As regras estão em [docs/CLASSIFICACAO_FINANCEIRA.md](docs/CLASSIFICACAO_FINANCEIRA.md).
+- **Limites opcionais:** cada categoria mostra o gasto real, o mês anterior e, se você quiser, um limite com barra e alerta. A tabela continua no menu do Orçamento, e o modo de envelopes não mudou.
+- **Revisar em lote:** as movimentações sem categoria vêm agrupadas por pessoa ou loja, com sugestão, prévia e desfazer.
+- **Brasil por padrão:** em português, R$ 1.234,56, 21/12/2026 e categorias brasileiras para orçamentos novos. CPF e CNPJ não aparecem na tela.
+
 ### Cofrinhos do Mercado Pago, um por um (0.4.1)
 
 Cada cofrinho reservado no banco aparece com nome, saldo, meta, histórico e movimentações. O Groschen só soma os cofrinhos ao saldo depois que você confirma, em **Conferir o patrimônio**, se eles já estão incluídos. A aba **Crédito** mostra contratos, saldo devedor e próximas parcelas, e o Início ganhou patrimônio líquido, cofrinhos e compromissos.

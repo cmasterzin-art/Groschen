@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.reports.charts
 
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,7 +111,7 @@ fun LineChart(
 ) {
     val n = periods.size
     if (n == 0 || series.isEmpty()) {
-        Text("No data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
 
@@ -169,7 +171,7 @@ fun LineChart(
                     }
                     if (drillable) {
                         Text(
-                            "Tap to view transactions",
+                            stringResource(R.string.ui_tap_to_view_transactions),
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
                         )
                     }

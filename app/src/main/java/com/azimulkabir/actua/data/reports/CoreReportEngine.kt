@@ -147,6 +147,16 @@ object CoreReportEngine {
         return mode == null || mode in liveTimeFrameModes
     }
 
+    /**
+     * Groschen: widgets of income and spending leave out money that only changed place. Net worth, forecasts and
+     * a summary with no conditions (a plain sum of the accounts) need every movement.
+     */
+    private fun countsIncomeOrSpending(row: DashboardWidgetRow): Boolean = when (row.type) {
+        "cash-flow-card", "spending-card", "sankey-card", "calendar-card", "crossover-card", "markdown-card", "formula-card" -> true
+        "summary-card" -> row.metaJson?.let { runCatching { JSONObject(it) }.getOrNull() }?.optJSONArray("conditions")?.let { it.length() > 0 } == true
+        else -> false
+    }
+
     /** The pages widgets are read for: a budget from before dashboard pages has one unnamed page. */
     internal fun resolvedPages(pages: List<DashboardPageRow>): List<DashboardPageRow> =
         if (pages.isEmpty()) listOf(DashboardPageRow("", "Dashboard")) else pages
@@ -196,6 +206,11 @@ object CoreReportEngine {
         monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
         viewerRange: ReportRange? = null,
     ): ReportWidget {
+        val moved = transactions.any { it.onlyMoved }
+        if (moved && countsIncomeOrSpending(row)) return compute(
+            row, transactions.filterNot { it.onlyMoved }, context, incomeCategoryIds, budgetedByCategory, today, accountBalances,
+            schedules, budgetMonth, transferAccountByPayee, firstDayOfWeek, monthStart, viewerRange,
+        )
         val meta = row.metaJson?.let { runCatching { JSONObject(it) }.getOrNull() }
         val savedName = meta?.optString("name")?.takeIf(String::isNotBlank)
         if (row.type == "markdown-card" && meta?.optString("content")?.contains(IncomeBreakdown.MARKER) == true) {
@@ -1451,7 +1466,7 @@ object CoreReportEngine {
         offBudgetAccountIds: Set<String>,
         incomeCategoryIds: Set<String>,
     ): List<ActualTransaction> = transactions.filterNot {
-        it.tombstone || it.accountId in offBudgetAccountIds || it.categoryId in incomeCategoryIds
+        it.tombstone || it.onlyMoved || it.accountId in offBudgetAccountIds || it.categoryId in incomeCategoryIds
     }
 
     /**

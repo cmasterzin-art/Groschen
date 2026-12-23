@@ -176,6 +176,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
   (`groschen-cofrinho-history-<key>@<YYYYMM>`), identity (`groschen-cofrinho-seen-<key>`), the user's
   answers and the list order are more `groschen-` rows of `preferences`. Credit contracts are read only
   and never become transactions.
+  Groschen 0.4.2: report widgets of income and spending leave out uncategorized rows the bank names as
+  cofrinho moves or transfers of the same holder, which Actual counts by sign; categorized rows, net
+  worth and forecasts are untouched, so the same dashboard may show other totals in Actual (see
+  [docs/CLASSIFICACAO_FINANCEIRA.md](docs/CLASSIFICACAO_FINANCEIRA.md)). A budget without saved formats is
+  shown with Brazilian ones in pt-BR; nothing is written.
 - Enable Banking (EU banks) bank sync, which graduated out of Actua's former experimental switch
   (#1154; upstream still gates it behind its `enableBanking` flag)
   ([`59fe126f`](https://github.com/actualbudget/actual/tree/59fe126f637d858c061e1eeedbef5436c8f2225a),

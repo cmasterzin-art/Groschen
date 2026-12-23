@@ -42,6 +42,8 @@ data class Transaction(
     val isYield: Boolean = false,
     /** Groschen only: a checking-account row recognized as money moved to or from a cofrinho (statement words). */
     val isCofrinhoStatement: Boolean = false,
+    /** Groschen only: what the bank (or the user, answering for it) says the row is; null when nothing says. */
+    val bankKind: com.azimulkabir.actua.data.bank.institution.OperationKind? = null,
 )
 
 data class SplitLine(

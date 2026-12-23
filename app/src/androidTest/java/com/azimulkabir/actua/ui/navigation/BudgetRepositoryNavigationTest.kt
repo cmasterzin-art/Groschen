@@ -4,7 +4,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -38,6 +38,7 @@ class BudgetRepositoryNavigationTest {
         val previousOptions = display.budgetDisplayOptions
         val previousFavoritesOnly = display.favoritesOnly
         val previousView = display.budgetCategoryView
+        val previousTrackingView = display.trackingBudgetView
         val first = files.createBudget("First ${UUID.randomUUID()}")
         val second = files.createBudget("Second ${UUID.randomUUID()}")
         val showing = mutableStateOf(true)
@@ -52,6 +53,8 @@ class BudgetRepositoryNavigationTest {
             display.hideFullySpentCategories = false
             display.favoritesOnly = false
             display.budgetCategoryView = "All"
+            // The table keeps every category on a small screen without scrolling past the summary.
+            display.trackingBudgetView = "Table"
             compose.setContent { if (showing.value) MaterialTheme { AppNavigation() } }
             compose.waitUntil(15_000) {
                 compose.onAllNodesWithText(context.getString(R.string.navigation_loading_budget)).fetchSemanticsNodes().isEmpty() &&
@@ -78,6 +81,7 @@ class BudgetRepositoryNavigationTest {
             display.budgetDisplayOptions = previousOptions
             display.favoritesOnly = previousFavoritesOnly
             display.budgetCategoryView = previousView
+            display.trackingBudgetView = previousTrackingView
             active.budgetId = previous
             files.deleteBudget(first.id)
             files.deleteBudget(second.id)
@@ -87,7 +91,7 @@ class BudgetRepositoryNavigationTest {
     private fun waitForText(text: String) {
         // The category can be below the overview on the smaller CI emulator screens.
         compose.waitUntil(15_000) {
-            runCatching { compose.onNode(hasScrollAction()).performScrollToNode(hasText(text)) }.isSuccess &&
+            runCatching { compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text)) }.isSuccess &&
                 compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }

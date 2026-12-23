@@ -2,6 +2,34 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.4.2 - 2026-12-23
+
+### Added
+
+- Tracking budgets open on a new summary: income, spending, result, money saved, optional limits with progress and alerts, real spending where there is no limit, and a comparison with the month before (through the same day while the month is under way). The table stays one tap away in the Budget menu, and envelope budgets are unchanged
+- "How this adds up" lists every part of the month down to its cash flow
+- Batch review of uncategorized movements: grouped by party, with a proposed category and why, a preview and undo. Proposals follow your rules, the bank-category map, what you did before with the same party, and only then a guess
+- New budgets created in Portuguese start with Brazilian categories; an existing budget still on the English defaults is offered the change, keeping ids, rules and history
+- Net worth can be confirmed right on Home
+- Suggested cofrinho links are grouped, can be picked one by one, previewed and undone
+- Each cofrinho shows the rate the bank pays on it
+
+### Changed
+
+- Home, Accounts, Budget and reports share one reading of each movement. Uncategorized movements no longer become income or spending by their sign: they are shown apart, with money in, out and the difference
+- Money moved to or from cofrinhos, or between your own accounts, is left out of income and spending, in reports too, unless you gave it a category
+- In Portuguese (Brazil), a budget that never chose its formats shows R$ 1.234,56 and 21/12/2026. A saved choice always wins
+- CPF and CNPJ numbers are hidden wherever text is shown, in data imported before too. New accounts are named without the tax number. What is stored in transactions does not change
+- A cofrinho missing from the bank's list keeps its last value, shown apart, and holds the confirmed total back until it returns or you say it was closed
+- Transaction rows give the category and the note more room; Actual's default report names and the text still fixed in English are translated
+
+### Fixed
+
+- A cofrinho's yield that the bank files as a withdrawal is recognized as yield when its description says so
+- Bank categories sent only by name, without an identifier, can be mapped
+- The new-transactions badge stops at "200+": it is a limit of the badge, and nothing was missing from the import
+- "System default" numbers used a decimal point in languages that use a comma
+
 ## Groschen 0.4.1 - 2026-12-23
 
 ### Added

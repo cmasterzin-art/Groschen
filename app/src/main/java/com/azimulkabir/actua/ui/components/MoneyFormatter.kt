@@ -67,7 +67,9 @@ fun formatMoneyCents(
     val whole = formatWholeNumber(wholeUnits, NumberDisplay.format)
     val decimalSeparator = when (NumberDisplay.format) {
         "1.234,56", "1 234,56" -> ","
-        else -> "."
+        "1,234.56", "1’234.56", "1234.56", "1,23,456.78" -> "."
+        // Grouping follows the locale here, so the decimals must too: 1.234,56, never 1.234.56.
+        else -> java.text.DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator.toString()
     }
     val decimals = if (!showsFraction) "" else
         "$decimalSeparator${(magnitude % scale).toString().padStart(STORED_DECIMALS, '0')}"

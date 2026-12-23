@@ -112,7 +112,12 @@ data class ActualTransaction(
     val financialId: String? = null,
     val pending: Boolean = false,
     val rawSyncedData: String? = null,
+    /** Groschen only, never stored: what the bank says the row is, filled for reports. */
+    val bankKind: com.azimulkabir.actua.data.bank.institution.OperationKind? = null,
 ) {
+    /** Money that only changed place (a cofrinho, the holder's other account), which reports of income and spending leave out. */
+    val onlyMoved: Boolean get() = com.azimulkabir.actua.data.finance.MoneyClassifier.onlyMoved(categoryId, bankKind)
+
     data class SplitPortion(
         val id: String,
         val categoryName: String?,

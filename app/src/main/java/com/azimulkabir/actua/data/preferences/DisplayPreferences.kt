@@ -115,6 +115,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(COLOR_BUDGETED_AMOUNTS, false)
         set(value) { preferences.edit().putBoolean(COLOR_BUDGETED_AMOUNTS, value).apply() }
 
+    /** The tracking budget's own choice: its summary ("Plan") or the table. */
+    var trackingBudgetView: String
+        get() = preferences.getString("tracking_budget_view", "Plan") ?: "Plan"
+        set(value) { preferences.edit().putString("tracking_budget_view", value).apply() }
+
     var budgetView: String
         get() = preferences.getString(BUDGET_VIEW, "Table") ?: "Table"
         set(value) { preferences.edit().putString(BUDGET_VIEW, value).apply() }

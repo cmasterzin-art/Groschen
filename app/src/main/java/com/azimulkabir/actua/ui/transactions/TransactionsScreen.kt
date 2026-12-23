@@ -3,6 +3,7 @@ package com.azimulkabir.actua.ui.transactions
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.ColumnScope
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
@@ -88,7 +89,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.rememberDateRangePickerState
@@ -213,6 +214,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.util.PrivacyText
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
@@ -1700,8 +1702,7 @@ private fun formatReconciliationMoney(cents: Long, hideDecimalPlaces: Boolean): 
     formatMoneyCents(cents, hideDecimalPlaces, respectBalanceVisibility = false)
 
 private fun com.azimulkabir.actua.data.schedules.DayDate.formatted(): String =
-    java.time.LocalDate.of(year, month, day)
-        .format(java.time.format.DateTimeFormatter.ofPattern("d MMM, yyyy", java.util.Locale.ENGLISH))
+    com.azimulkabir.actua.ui.components.formatDate(java.time.LocalDate.of(year, month, day))
 
 @Composable
 internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: String,
@@ -2115,7 +2116,8 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
             if (transaction.notes.isNotBlank()) {
                 TransactionCategoryAndNote(
                     category = category,
-                    notes = transaction.notes,
+                    // A payee that is only a document gave its place to the description, and is shown masked here.
+                    notes = if (PrivacyText.isDocument(transaction.payee) && transaction.type != Type.TRANSFER) PrivacyText.mask(transaction.payee) else transaction.notes,
                     transfer = transaction.type == Type.TRANSFER,
                     onCategoryClick = pillClick,
                     tagColors = effectiveTagColors,
@@ -2138,6 +2140,8 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
                         runningBalanceCents < 0 -> MaterialTheme.colorScheme.danger
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
+                    // The category and the note need the width more than the account does.
+                    modifier = Modifier.widthIn(max = 132.dp),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
             } ?: Spacer(Modifier.height(7.dp))
             if (showDate) {
@@ -2193,10 +2197,12 @@ internal fun transactionRowPresentation(
 ): TransactionRowPresentation {
     if (transaction.type != Type.TRANSFER) {
         return TransactionRowPresentation(
-            title = transaction.payee.ifBlank { labels.unknownPayee },
+            title = PrivacyText.title(transaction.payee.ifBlank { labels.unknownPayee }, transaction.notes),
             // Actual never requires a category for off-budget accounts, so an empty category
             // there isn't "Uncategorized" the way it is for an on-budget transaction.
             categoryLabel = when {
+                // The model's own mark for a row without a category, never a category's name.
+                transaction.categoryId == null && transaction.category == "Uncategorized" -> labels.uncategorized
                 transaction.category.isNotBlank() -> transaction.category
                 transaction.accountOffBudget -> null
                 else -> labels.uncategorized

@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.cmasterzinart.groschen"
         minSdk = 28
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 6
+        versionName = "0.4.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -95,7 +95,7 @@ android {
 // `-Pcapturas` records the JVM screenshots into docs/superpowers/captures; without it they only render.
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", providers.gradleProperty("capturas").isPresent.toString())
-    systemProperty("groschen.captures.dir", rootProject.file("docs/superpowers/captures/0.4.1").absolutePath)
+    systemProperty("groschen.captures.dir", rootProject.file("docs/superpowers/captures/0.4.2").absolutePath)
 }
 
 // The benchmark build is installed next to the real app, never over it: same application ID and signing

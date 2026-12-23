@@ -404,6 +404,14 @@ class ActualTransactionWriter(
     }
 
     /**
+     * Groschen only: undo [setCategories]. Only a row that still has the category it was given loses it, so what
+     * the user changed meanwhile stays. Returns how many rows changed.
+     */
+    @Synchronized
+    fun undoCategories(changes: Map<String, String>): Int =
+        clearCategories(changes.filter { (id, categoryId) -> database.fetchTransactionRow(id)?.categoryId == categoryId }.keys)
+
+    /**
      * Groschen only: take the category off each row in [ids] that still has one, in one batch (a
      * mapped bank category on a row that became a cofrinho transfer). Returns how many rows changed.
      */
