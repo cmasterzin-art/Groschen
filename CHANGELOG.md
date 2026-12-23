@@ -2,6 +2,30 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.4.1 - 2026-12-23
+
+### Added
+
+- Each Mercado Pago cofrinho is read from the bank's reserved balances, with its own screen: name, goal, history, movements and rate
+- Cofrinhos screen with the total, month's movements, goals, share of each one, evolution chart and six sort orders
+- Balance history of every cofrinho, kept in the budget and its backups, with charts from 7 days to everything
+- "Check the total": say whether the cofrinhos are in the balance; until then no total is shown as confirmed
+- Suggested links between withdrawals or deposits and a cofrinho, applied only when you accept them
+- Credit tab with contracts, outstanding debt, overdue and upcoming installments, and payments found in the statement
+- Pix by person or company, told apart by document or account, with monthly repeats and category suggestions
+- The type of a movement can be corrected and undone
+- Home sections for net worth, cofrinhos and upcoming commitments
+- Diagnostics file version 2, which also compares with an older file
+
+### Changed
+
+- The cards tab explains why no card came instead of being hidden
+- Transfers to and from reserved balances are recognized by the bank's own type
+
+### Fixed
+
+- A consent without an end no longer reads as valid for thousands of years
+
 ## Groschen 0.4.0 - 2026-12-23
 
 ### Added

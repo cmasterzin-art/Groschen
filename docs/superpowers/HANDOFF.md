@@ -136,3 +136,17 @@ Guia e decisões em `docs/MERCADO_PAGO.md`; pesquisa das APIs em `docs/MERCADO_P
 Os testes da sincronização e do repositório rodam na JVM com SQLite real (`LocalBankSyncTest`, `BankPanelRepositoryTest`).
 Precisa de aparelho: `connectedInstrumentedAndroidTest` (só compilado aqui) e o roteiro de `docs/MERCADO_PAGO_VALIDACAO.md`,
 começando pela relação entre `balance` e `automaticallyInvestedBalance` e pela fonte dos cofrinhos.
+
+## Versão 0.4.1 (branch `versao-0-4-1`, 2026-12-23)
+
+Base: diagnóstico anônimo real da 0.4.0 (5 reservas, 5 contratos, 219 linhas, sem cartão nem investimento). O arquivo não está
+no repositório; a fixture `SyntheticMercadoPago` tem a mesma forma com dados inventados.
+
+- Domínio: `PotHistory` (`PotTracker`, `PotEvolution`, `PotSuggestions`), `NetWorth`, `Loans`, `PixContacts`, `HomeBank`.
+- `ActuaRepository.recordPots` grava as mudanças após cada sincronização, sob `BankSyncLock`; `bankPanels` lê todos os bancos.
+- Telas: `PotDetailScreen`, `PotsOverviewItems`, `WorthCard`, `LoansTab`, `PixContactsScreen`, `EvolutionChart`, `HomeBankSections`.
+- Textos novos em `strings_cofrinhos_credit.xml`, nos 9 idiomas.
+- Os 7 testes instrumentados que falhavam desde a 0.3 tinham expectativas do Actua (pacote, rótulo, ordem dos ícones, layout) ou
+  fixture incompleta (`zero_budgets`). Nenhuma verificação foi retirada.
+
+Falta com conta real: valores dos cofrinhos, relação com o saldo, nome dos 63 tipos desconhecidos e documento nas contrapartes do Pix.
