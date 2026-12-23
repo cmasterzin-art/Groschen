@@ -116,11 +116,11 @@ object StatementReader {
             "CASHBACK" -> OperationKind.CASHBACK
             "TARIFA", "PACOTE_TARIFA_SERVICOS", "TARIFA_SERVICOS_AVULSOS", "ENCARGOS_JUROS_CHEQUE_ESPECIAL" -> OperationKind.FEE
             "RENDIMENTO_APLIC_FINANCEIRA" -> if (incoming) OperationKind.YIELD else null
-            "RESGATE_APLIC_FINANCEIRA" -> if (incoming) OperationKind.REDEMPTION else null
-            // Open Finance 2.5.0: money moved to or from a cofrinho, whatever its description says.
-            "TRANSFERENCIA_SALDO_RESERVADO" -> if (incoming) OperationKind.REDEMPTION else OperationKind.APPLICATION
+            "RESGATE_APLIC_FINANCEIRA" -> if (incoming) redemptionOrYield(text) else null
+            // Open Finance 2.5.0: money moved to or from a cofrinho.
+            "TRANSFERENCIA_SALDO_RESERVADO" -> if (incoming) redemptionOrYield(text) else OperationKind.APPLICATION
             // The specification's own example of what an OUTROS row can add.
-            "OUTROS" -> if (additional == "APLIC_FINANCEIRA") (if (incoming) OperationKind.REDEMPTION else OperationKind.APPLICATION)
+            "OUTROS" -> if (additional == "APLIC_FINANCEIRA") (if (incoming) redemptionOrYield(text) else OperationKind.APPLICATION)
                 else byMethod(method, incoming, own, refundWords, text)
             "OPERACAO_CREDITO", "OPERACOES_CREDITO_CONTRATADAS_CARTAO" -> OperationKind.LOAN
             "FOLHA_PAGAMENTO", "PORTABILIDADE_SALARIO" -> OperationKind.SALARY
@@ -132,6 +132,14 @@ object StatementReader {
             else -> byMethod(method, incoming, own, refundWords, text)
         }
     }
+
+    /**
+     * Mercado Pago files the daily yield of a cofrinho under the same types as a withdrawal. It is yield only when
+     * the type and the words agree: money coming in whose description opens as a yield and never names a withdrawal.
+     * Anything less stays a withdrawal, for the user to review.
+     */
+    private fun redemptionOrYield(text: String): OperationKind =
+        if (YIELD_FIRST.containsMatchIn(text) && !WITHDRAWAL.containsMatchIn(text)) OperationKind.YIELD else OperationKind.REDEMPTION
 
     private fun byMethod(method: String?, incoming: Boolean, own: Boolean, refundWords: Boolean, text: String): OperationKind? = when (method) {
         "PIX" -> pix(incoming, own, refundWords, text)
@@ -221,6 +229,8 @@ object StatementReader {
     private val CARD_RECEIPT = Regex("\\bpagamento (recebido|efetuado)\\b|^pagamento$")
     private val YIELD = Regex("\\b(rendimento|rendimentos|rendeu)\\b")
     private val REDEMPTION = Regex("\\b(resgate|resgatad[oa]|dinheiro retirado)\\b")
+    private val YIELD_FIRST = Regex("^(rendimentos?|rendeu)\\b")
+    private val WITHDRAWAL = Regex("\\b(resgate|resgatad[oa]|retirad[oa]|retirada|saque|transferid[oa]|transferencia)\\b")
     private val APPLICATION = Regex("\\b(aplicacao|aplicad[oa]|dinheiro (reservado|guardado))\\b")
     private val PIX = Regex("\\bpix\\b")
     private val QR = Regex("\\bqr( ?code)?s?\\b")

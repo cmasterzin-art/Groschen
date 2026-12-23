@@ -24,6 +24,9 @@ enum class WorthDoubt {
     /** Nobody said whether the cofrinhos are in the balance. */
     RESERVED_RELATION,
 
+    /** A cofrinho known before is not in the bank's last listing: its last figure is kept, but it is not today's. */
+    ABSENT_POT,
+
     /** A cofrinho came without an amount, or in another currency. */
     UNKNOWN_AMOUNT,
 
@@ -54,9 +57,11 @@ data class NetWorth(
     val confirmedCents: Long?,
     /** The totals to choose from; an impossible one is left out. */
     val readings: List<WorthReading>,
+    /** Last known money of the cofrinhos the bank's last listing left out. In no total until they come back or the user says they closed. */
+    val absentCents: Long = 0,
 ) {
     companion object {
-        fun of(balance: BankBalance?, reserved: List<ReservedPot>, investmentCents: Long, relation: ReservedRelation?): NetWorth {
+        fun of(balance: BankBalance?, reserved: List<ReservedPot>, investmentCents: Long, relation: ReservedRelation?, absentCents: Long = 0): NetWorth {
             val known = reserved.filter { it.amount == PotAmount.KNOWN }
             val pots = known.sumOf { it.cents }
             val total = balance?.totalCents
@@ -64,6 +69,7 @@ data class NetWorth(
                 if (total == null) add(WorthDoubt.NO_BALANCE)
                 if (balance?.confidence == BalanceConfidence.ESTIMATED) add(WorthDoubt.INVESTED_RELATION)
                 if (known.size < reserved.size) add(WorthDoubt.UNKNOWN_AMOUNT)
+                if (absentCents != 0L) add(WorthDoubt.ABSENT_POT)
                 if (pots != 0L && relation == null) add(WorthDoubt.RESERVED_RELATION)
                 if (relation == ReservedRelation.INCLUDED && total != null && pots > total) add(WorthDoubt.CONTRADICTION)
             }
@@ -74,6 +80,7 @@ data class NetWorth(
                 confirmedCents = if (doubts.isEmpty()) with(relation ?: ReservedRelation.INCLUDED) else null,
                 readings = if (total == null || pots == 0L) emptyList() else ReservedRelation.entries
                     .filter { it == ReservedRelation.ADDITIONAL || pots <= total }.map { WorthReading(it, with(it)) },
+                absentCents = absentCents,
             )
         }
     }

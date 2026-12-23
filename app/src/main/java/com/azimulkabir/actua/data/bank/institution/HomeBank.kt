@@ -52,7 +52,10 @@ data class PotsOverview(val panels: List<BankPanel>, val today: LocalDate) {
 }
 
 /** What keeps Home from showing a net worth. */
-enum class HomeDoubt { RESERVED_RELATION, UNKNOWN_AMOUNT, LOANS, DEBT_TWICE }
+enum class HomeDoubt { BALANCE, RESERVED_RELATION, ABSENT_POT, UNKNOWN_AMOUNT, LOANS, DEBT_TWICE }
+
+/** An account whose cofrinhos nobody said are in its balance or apart from it, with the answers that are possible. */
+data class HomeQuestion(val accountId: String, val accountName: String, val reservedCents: Long, val readings: List<WorthReading>)
 
 /** The banks' part of Home: net worth, cofrinhos and what is due. */
 data class HomeBank(
@@ -71,6 +74,10 @@ data class HomeBank(
     val pastDue: Int,
     val updatedAt: Long?,
     val stale: Boolean,
+    /** Last known money of cofrinhos missing from the bank's last listing. Shown apart, in no total. */
+    val absentCents: Long = 0,
+    /** What the user can answer right on Home to confirm the total. */
+    val questions: List<HomeQuestion> = emptyList(),
 ) {
     /** Null while something about it is in doubt. */
     val totalCents: Long? get() = if (doubts.isEmpty()) accountsCents + potsCents - potsInsideCents - debtsCents else null
@@ -82,14 +89,20 @@ data class HomeBank(
             val overview = PotsOverview(panels, today)
             val listed = overview.pots.filter { it.source != PotSource.LOCAL }
             val loans = LoansSummary.of(panels.flatMap { it.loans }, today)
-            if (listed.isEmpty() && loans.all.isEmpty()) return null
+            if (listed.isEmpty() && loans.all.isEmpty() && overview.gone.none { it.absent }) return null
             val investments = panels.flatMap { it.accounts }.filter { it.kind == SnapshotKind.INVESTMENT }.mapTo(HashSet()) { it.id }
             val worths = panels.flatMap { it.worths.values }
+            val names = panels.flatMap { it.accounts }.associate { it.id to it.name }
+            // The same doubts as the bank's own screen, so both withhold a total for the same reasons.
+            val worthDoubts = worths.flatMapTo(HashSet()) { it.doubts }
             val cards = ledger.filter { it.card }
             val accounts = ledger.filter { !it.card && it.id !in investments }
             val doubts = buildSet {
-                if (worths.any { WorthDoubt.RESERVED_RELATION in it.doubts || WorthDoubt.CONTRADICTION in it.doubts }) add(HomeDoubt.RESERVED_RELATION)
-                if (worths.any { it.unknownPots > 0 }) add(HomeDoubt.UNKNOWN_AMOUNT)
+                // Without cofrinhos the accounts' own figures are enough, whatever the bank left out.
+                if (WorthDoubt.INVESTED_RELATION in worthDoubts || worths.any { WorthDoubt.NO_BALANCE in it.doubts && it.reservedCents != 0L }) add(HomeDoubt.BALANCE)
+                if (WorthDoubt.RESERVED_RELATION in worthDoubts || WorthDoubt.CONTRADICTION in worthDoubts) add(HomeDoubt.RESERVED_RELATION)
+                if (WorthDoubt.ABSENT_POT in worthDoubts) add(HomeDoubt.ABSENT_POT)
+                if (WorthDoubt.UNKNOWN_AMOUNT in worthDoubts) add(HomeDoubt.UNKNOWN_AMOUNT)
                 if (loans.withoutOutstanding > 0 || loans.unknown.isNotEmpty() || panels.any { it.loansState == DataState.ERROR }) add(HomeDoubt.LOANS)
                 // The user may already keep the same debt as an account.
                 if (loans.outstandingCents > 0 && accounts.any { it.debt && it.balanceCents < 0 }) add(HomeDoubt.DEBT_TWICE)
@@ -104,6 +117,10 @@ data class HomeBank(
                     YieldAmount(sum.confirmedCents + panel.yields.month.confirmedCents, sum.estimatedCents + panel.yields.month.estimatedCents) },
                 dues = loans.active.flatMap { loan -> loan.upcoming(today, 1).map { loan to it } }.sortedBy { it.second.date }, pastDue = loans.pastDue,
                 updatedAt = snapshots.mapNotNull { it.bankUpdatedAt }.minOrNull(), stale = panels.any { it.state == DataState.STALE || it.state == DataState.CONSENT_EXPIRED },
+                absentCents = worths.sumOf { it.absentCents },
+                questions = panels.flatMap { it.worths.entries }.filter { (_, worth) ->
+                    WorthDoubt.RESERVED_RELATION in worth.doubts || WorthDoubt.CONTRADICTION in worth.doubts
+                }.map { (id, worth) -> HomeQuestion(id, names[id].orEmpty(), worth.reservedCents, worth.readings) }.filter { it.readings.isNotEmpty() },
             )
         }
     }

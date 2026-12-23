@@ -43,12 +43,14 @@ data class PotSettings(
     val continues: String? = null,
     /** The bank reserves money for other reasons too (a court order, a scheduled Pix): the user said this is no cofrinho. */
     val notPot: Boolean = false,
+    /** The user said this cofrinho, gone from the bank's listing, was closed: its last figure is history. */
+    val closed: Boolean = false,
 ) {
     val isLocal: Boolean get() = key.startsWith(LOCAL_PREFIX)
 
     fun toJson(): String = JSONObject().putOpt("name", name).putOpt("icon", icon).put("color", color).putOpt("goal", goalCents)
         .putOpt("account", accountId).put("opening", openingCents).put("remembered", JSONArray(remembered))
-        .putOpt("order", order).putOpt("continues", continues).put("notPot", notPot).toString()
+        .putOpt("order", order).putOpt("continues", continues).put("notPot", notPot).put("closed", closed).toString()
 
     companion object {
         const val PREFERENCE_PREFIX = "groschen-cofrinho-pot-"
@@ -63,7 +65,7 @@ data class PotSettings(
                 key = key, name = text("name"), icon = text("icon")?.takeIf { it in ICONS }, color = json.optInt("color").coerceIn(0, COLORS - 1),
                 goalCents = json.optLong("goal").takeIf { it > 0 }, accountId = text("account"), openingCents = json.optLong("opening"),
                 remembered = json.optJSONArray("remembered")?.let { a -> (0 until a.length()).map(a::optString).filter(String::isNotBlank) }.orEmpty(),
-                order = if (json.has("order")) json.optInt("order") else null, continues = text("continues"), notPot = json.optBoolean("notPot"),
+                order = if (json.has("order")) json.optInt("order") else null, continues = text("continues"), notPot = json.optBoolean("notPot"), closed = json.optBoolean("closed"),
             )
         }
     }
@@ -160,6 +162,9 @@ data class PotView(
 ) {
     /** Not in the last complete listing: its last figure is history, not money to count. */
     val missing: Boolean get() = record?.missingSince != null
+
+    /** Gone from the listing and nobody said it was closed: it may be back tomorrow. */
+    val absent: Boolean get() = missing && !settings.closed
 
     /** The figure counts toward totals. */
     val counts: Boolean get() = amount == PotAmount.KNOWN && !missing

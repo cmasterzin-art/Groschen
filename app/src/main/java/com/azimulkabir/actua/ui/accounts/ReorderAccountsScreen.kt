@@ -41,7 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -458,7 +458,7 @@ fun ReorderAccountsContent(
     deletingGroup?.let { group ->
         AlertDialog(
             onDismissRequest = { deletingGroup = null },
-            title = { Text("Delete account group?") },
+            title = { Text(stringResource(R.string.ui_delete_account_group_2)) },
             text = { Text("Accounts currently in \"${group.name}\" will become ungrouped.") },
             confirmButton = {
                 Button(shape = actuaButtonShape(), 
@@ -468,12 +468,12 @@ fun ReorderAccountsContent(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.ui_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingGroup = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
         )
@@ -671,7 +671,7 @@ private fun ReorderGroupHeader(
                         }
                         if (onRename != null) {
                             DropdownMenuItem(
-                                text = { Text("Rename group") },
+                                text = { Text(stringResource(R.string.ui_rename_group)) },
                                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                                 onClick = {
                                     menuExpanded = false
@@ -681,7 +681,7 @@ private fun ReorderGroupHeader(
                         }
                         if (onDelete != null) {
                             DropdownMenuItem(
-                                text = { Text("Delete group") },
+                                text = { Text(stringResource(R.string.ui_delete_group)) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Outlined.Delete,

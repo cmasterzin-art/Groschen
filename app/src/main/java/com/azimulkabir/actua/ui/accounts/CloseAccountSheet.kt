@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.accounts
 
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -144,10 +146,10 @@ internal fun CloseAccountSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     TextButton(onClick = { confirmingForce = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Force close", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.ui_force_close), color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
+                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_cancel)) }
             }
             if (options != null) ActuaPrimaryActionBar(
                 text = "Close account",
@@ -181,11 +183,11 @@ internal fun CloseAccountSheet(
     if (confirmingForce) AlertDialog(
         onDismissRequest = { confirmingForce = false },
         title = { Text("Force close ${account.name}?") },
-        text = { Text("This permanently deletes the account and all its transactions. Transfers into other accounts are kept there without a payee.") },
-        dismissButton = { TextButton(onClick = { confirmingForce = false }) { Text("Cancel") } },
+        text = { Text(stringResource(R.string.ui_this_permanently_deletes_the_account_a)) },
+        dismissButton = { TextButton(onClick = { confirmingForce = false }) { Text(stringResource(R.string.ui_cancel)) } },
         confirmButton = {
             TextButton(onClick = { confirmingForce = false; onForceClose() }) {
-                Text("Force close", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.ui_force_close), color = MaterialTheme.colorScheme.error)
             }
         },
     )
@@ -257,6 +259,6 @@ private fun OptionDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
     )
 }

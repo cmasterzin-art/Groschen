@@ -31,13 +31,16 @@ data class ApplyRow(
 object BankCategoryScreenData {
     /** Pluggy categories found in [raws], most used first; a saved choice replaces the suggestion. */
     fun rows(raws: List<String?>, saved: Map<String, String>, budgetCategories: List<Pair<String, String>>): List<BankCategoryRow> {
-        val found = raws.mapNotNull(BankCategories::fromRaw)
+        val read = raws.mapNotNull(BankCategories::fromRaw)
+        // The same category may come with its id in one row and only by name in another.
+        val ids = read.filterNot { it.id.startsWith("name:") }.associate { BankCategories.nameKey(it.label) to it.id }
+        val found = read.map { if (it.id in ids) it.copy(id = ids.getValue(it.id)) else it }
         val labels = found.associate { it.id to it.label }
         return found.groupingBy { it.id }.eachCount().entries
             .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { labels.getValue(it.key) })
             .map { (id, count) ->
                 val label = labels.getValue(id)
-                val savedId = saved[id]
+                val savedId = saved[id] ?: saved[BankCategories.nameKey(label)]
                 BankCategoryRow(
                     BankCategory(id, label), count, savedId,
                     if (savedId != null) null else BankCategorySuggestions.suggest(label, budgetCategories),

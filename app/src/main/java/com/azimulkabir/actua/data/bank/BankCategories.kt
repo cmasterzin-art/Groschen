@@ -8,13 +8,17 @@ data class BankCategory(val id: String, val label: String)
 
 /** Groschen only: reads the Pluggy category that `raw_synced_data` already keeps for each imported row. */
 object BankCategories {
-    /** The flattened row's `categoryId`/`category`, or null without a usable id or JSON. */
+    private const val NAME_PREFIX = "name:"
+
+    /** The key of a category known only by its name. Pluggy's own ids are numeric, so the two never collide. */
+    fun nameKey(label: String): String = NAME_PREFIX + BankCategorySuggestions.normalize(label).trim().replace(Regex("\\s+"), " ")
+
+    /** The flattened row's `categoryId`/`category`; the name stands in for a missing id. Null without either or JSON. */
     fun fromRaw(rawSyncedData: String?): BankCategory? {
         val json = rawSyncedData?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
         val id = json.optString("categoryId").takeIf { json.has("categoryId") && !json.isNull("categoryId") && it.isNotBlank() }
-            ?: return null
-        val label = json.optString("category").takeIf { json.has("category") && !json.isNull("category") && it.isNotBlank() } ?: id
-        return BankCategory(id, label)
+        val label = json.optString("category").takeIf { json.has("category") && !json.isNull("category") && it.isNotBlank() }
+        return BankCategory(id ?: label?.let(::nameKey) ?: return null, label ?: id!!)
     }
 }
 
@@ -57,7 +61,7 @@ object BankCategoryMap {
      * ([operation], see [operationKey]), if it still exists in [liveCategoryIds].
      */
     fun categoryFor(rawSyncedData: String?, map: Map<String, String>, liveCategoryIds: Set<String>, operation: OperationKind? = null): String? =
-        BankCategories.fromRaw(rawSyncedData)?.id?.let(map::get)?.takeIf { it in liveCategoryIds }
+        BankCategories.fromRaw(rawSyncedData)?.let { map[it.id] ?: map[BankCategories.nameKey(it.label)] }?.takeIf { it in liveCategoryIds }
             ?: operation?.let { map[operationKey(it)] }?.takeIf { it in liveCategoryIds }
 
     /** Map key of a kind of operation; Pluggy category ids are numeric, so the two never collide. */

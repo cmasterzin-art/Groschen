@@ -112,7 +112,7 @@ object SavedReportEngine {
         )
         val conditions = parseConditions(row)
         val context = shared.context
-        val matching = if (conditions.first.isEmpty()) transactions else transactions.filter {
+        val matching = if (conditions.first.isEmpty()) transactions.filterNot { it.onlyMoved } else transactions.filter { !it.onlyMoved &&
             RulesEngine.matches(it, conditions.first, conditions.second, context)
         }
         // Upstream sums a Payee report over its payee list, so rows without a payee drop out of the
@@ -671,7 +671,7 @@ object SavedReportEngine {
      */
     fun cashFlowRows(
         transactions: List<ActualTransaction>, filter: ReportFilter, aggregator: ReportAggregator,
-    ): List<ActualTransaction> = aggregator.select(transactions, filter).filterNot(aggregator::isBudgetTransfer)
+    ): List<ActualTransaction> = aggregator.select(transactions, filter).filterNot { it.onlyMoved || aggregator.isBudgetTransfer(it) }
 
     /** [rows] split into income (income categories) and expenses (everything else), as Income vs expenses does. */
     fun splitIncomeAndExpenses(

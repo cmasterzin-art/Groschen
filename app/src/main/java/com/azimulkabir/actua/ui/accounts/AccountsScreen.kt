@@ -77,7 +77,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -332,7 +332,7 @@ fun AccountsScreen(
                     }
                 }
                 TextButton(onClick = { isEditMode = false }) {
-                    Text("Done")
+                    Text(stringResource(R.string.ui_done))
                 }
             } else {
                 Surface(
@@ -639,8 +639,7 @@ private fun AccountsSummary(
     val summary = if (showMonthlySummary) {
         remember(transactions, accounts, monthStart) {
             val (monthTransactions, period) = filterTransactionsForSummary(transactions, monthStart)
-            val offBudgetAccountNames = accounts.filter { it.offBudget }.map { it.name }.toSet()
-            AccountMonthlySummaryCalculator.calculate(monthTransactions, offBudgetAccountNames) to period
+            AccountMonthlySummaryCalculator.calculate(monthTransactions) to period
         }
     } else null
     val totalText = formatMoneyCents(total, hideDecimalPlaces)
@@ -662,7 +661,7 @@ private fun AccountsSummary(
                         if (period != null) {
                             "${formatDate(period.start)} – ${formatDate(period.endInclusive)}"
                         } else {
-                            java.text.SimpleDateFormat("MMMM yyyy", locale).format(java.util.Date())
+                            java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale).format(java.util.Date())
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -676,6 +675,12 @@ private fun AccountsSummary(
                         SummaryStat(stringResource(R.string.home_expenses), stats.expenseCents, Alignment.CenterHorizontally, hideDecimalPlaces)
                         SummaryStat(stringResource(R.string.home_net), stats.netCents, Alignment.End, hideDecimalPlaces)
                     }
+                    if (stats.pending.count > 0) Text(
+                        stringResource(R.string.money_pending_line, stats.pending.count,
+                            formatMoneyCents(stats.pending.inCents, hideDecimalPlaces), formatMoneyCents(stats.pending.outCents, hideDecimalPlaces)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = Spacing.sm).testTag("accountSummaryPending"),
+                    )
                 }
             }
         }
@@ -879,7 +884,7 @@ private fun AccountRow(
                 modifier = Modifier.padding(start = Spacing.sm),
                 color = accountBalanceColor(account.balanceCents),
             )
-            Icon(Icons.Outlined.ChevronRight, contentDescription = "Open ${account.name}", tint = muted)
+            Icon(Icons.Outlined.ChevronRight, contentDescription = com.azimulkabir.actua.util.PrivacyText.mask(account.name), tint = muted)
         }
     }
 }
@@ -954,7 +959,12 @@ private fun AccountSheetAction(icon: ImageVector, label: String, onClick: () -> 
 }
 
 /** "3 new from bank sync": an account's unseen synced transactions (#1066). */
-internal fun newBankTransactionsLabel(count: Int): String = "$count new from bank sync"
+@Composable
+internal fun newBankTransactionsLabel(count: Int): String = stringResource(R.string.account_new_from_sync, newBankTransactionsCount(count))
+
+/** The list of new rows is capped, so a full one says "200+", not that 200 were imported. */
+internal fun newBankTransactionsCount(count: Int): String =
+    if (count >= com.azimulkabir.actua.data.bank.MAX_NEW_BANK_TRANSACTIONS_PER_ACCOUNT) "$count+" else count.toString()
 
 /** The badge text for [count] pending captures: the count, capped at "99+". */
 internal fun pendingCaptureBadge(count: Int): String = if (count > 99) "99+" else count.toString()

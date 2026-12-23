@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.accounts
 
+import com.azimulkabir.actua.data.finance.MoneyFlow
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.model.SplitLine
 import com.azimulkabir.actua.model.Transaction
@@ -8,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AccountMonthlySummaryCalculatorTest {
-    @Test fun `uses category classification and excludes transfers and uncategorized rows`() {
+    @Test fun `uses category classification, excludes transfers and shows uncategorized rows apart`() {
         val summary = AccountMonthlySummaryCalculator.calculate(listOf(
             transaction(50_000, categoryIsIncome = true),
             transaction(-12_000, categoryIsIncome = false),
@@ -21,6 +22,7 @@ class AccountMonthlySummaryCalculatorTest {
         assertEquals(50_000, summary.incomeCents)
         assertEquals(12_000, summary.expenseCents)
         assertEquals(38_000, summary.netCents)
+        assertEquals(MoneyFlow(90_000, 4_000, 2), summary.pending)
     }
 
     @Test fun `classifies split portions without counting the parent`() {
@@ -48,46 +50,22 @@ class AccountMonthlySummaryCalculatorTest {
         assertEquals(1_000, summary.netCents)
     }
 
-    @Test fun `on-budget leg of a transfer into an off-budget account counts as an expense`() {
+    @Test fun `a transfer between own accounts is neither income nor spending, whatever side is off budget`() {
+        val summary = AccountMonthlySummaryCalculator.calculate(listOf(
+            transaction(-20_000, type = Type.TRANSFER, account = "Checking", transferAccount = "DPS Savings"),
+            transaction(20_000, type = Type.TRANSFER, account = "DPS Savings", transferAccount = "Checking"),
+            transaction(-5_000, type = Type.TRANSFER, account = "DPS Savings", transferAccount = "Investment"),
+        ))
+
+        assertEquals(AccountMonthlySummary(0, 0), summary)
+    }
+
+    @Test fun `a transfer the user gave a category follows it`() {
         val summary = AccountMonthlySummaryCalculator.calculate(
-            listOf(transaction(-20_000, type = Type.TRANSFER, account = "Checking", transferAccount = "DPS Savings")),
-            offBudgetAccountNames = setOf("DPS Savings"),
+            listOf(transaction(-20_000, categoryIsIncome = false, type = Type.TRANSFER, account = "Checking", transferAccount = "Loan")),
         )
 
-        assertEquals(0, summary.incomeCents)
         assertEquals(20_000, summary.expenseCents)
-        assertEquals(-20_000, summary.netCents)
-    }
-
-    @Test fun `on-budget leg of a transfer from an off-budget account counts as income`() {
-        val summary = AccountMonthlySummaryCalculator.calculate(
-            listOf(transaction(20_000, type = Type.TRANSFER, account = "Checking", transferAccount = "DPS Savings")),
-            offBudgetAccountNames = setOf("DPS Savings"),
-        )
-
-        assertEquals(20_000, summary.incomeCents)
-        assertEquals(0, summary.expenseCents)
-        assertEquals(20_000, summary.netCents)
-    }
-
-    @Test fun `off-budget leg of a cross-boundary transfer is excluded to avoid double counting`() {
-        val summary = AccountMonthlySummaryCalculator.calculate(
-            listOf(transaction(20_000, type = Type.TRANSFER, account = "DPS Savings", transferAccount = "Checking")),
-            offBudgetAccountNames = setOf("DPS Savings"),
-        )
-
-        assertEquals(0, summary.incomeCents)
-        assertEquals(0, summary.expenseCents)
-    }
-
-    @Test fun `transfer between two off-budget accounts is excluded`() {
-        val summary = AccountMonthlySummaryCalculator.calculate(
-            listOf(transaction(-5_000, type = Type.TRANSFER, account = "DPS Savings", transferAccount = "Investment")),
-            offBudgetAccountNames = setOf("DPS Savings", "Investment"),
-        )
-
-        assertEquals(0, summary.incomeCents)
-        assertEquals(0, summary.expenseCents)
     }
 
     @Test fun `filterTransactionsForSummary with calendar month start day filters by current calendar month`() {

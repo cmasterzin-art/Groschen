@@ -32,13 +32,13 @@ object SharedReportData {
      * The report data of [db], the open budget [budgetId]. A budget with no id or no sync clock has nothing
      * to tell when its data changes, so it is read directly and never held.
      */
-    fun get(budgetId: String?, db: ActualBudgetDatabase): ReportDataSnapshot {
+    fun get(budgetId: String?, db: ActualBudgetDatabase, read: (List<ActualTransaction>) -> List<ActualTransaction> = { it }): ReportDataSnapshot {
         val clock = if (budgetId == null) null else db.loadClock()
-        if (budgetId == null || clock == null) return load(db)
+        if (budgetId == null || clock == null) return load(db, read)
         val key = ReportDataCache.Key(budgetId, "${clock.timestamp}|${clock.merkle.hash}")
-        return cache.get(key) { load(db) }
+        return cache.get(key) { load(db, read) }
     }
 
-    private fun load(db: ActualBudgetDatabase) =
-        ReportDataSnapshot(db.fetchAccounts(), db.fetchCategoryGroups(), db.fetchTransactionsForReports())
+    private fun load(db: ActualBudgetDatabase, read: (List<ActualTransaction>) -> List<ActualTransaction>) =
+        ReportDataSnapshot(db.fetchAccounts(), db.fetchCategoryGroups(), read(db.fetchTransactionsForReports()))
 }
