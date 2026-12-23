@@ -120,6 +120,7 @@ internal fun MovementDialog(row: PanelRow, panel: BankPanel, hideDecimals: Boole
                 MoneyLine(stringResource(reading.kind.label()), row.amountCents, hideDecimals, bold = true, signed = true)
                 TextLine(stringResource(R.string.panel_detail_date), formatDate(row.date))
                 PanelNote(stringResource(when (reading.evidence) {
+                    Evidence.USER -> R.string.panel_origin_user
                     Evidence.STRUCTURED -> R.string.panel_evidence_structured
                     Evidence.TEXT -> R.string.panel_evidence_text
                     Evidence.NONE -> R.string.panel_evidence_none

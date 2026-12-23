@@ -21,7 +21,7 @@ class DevicePluggySourceTest {
                 if (path == "/auth") return MockResponse().setBody("""{"apiKey":"k"}""")
                 // Pluggy answers a connection without investments or bills with an empty list, not with an error.
                 val empty = """{"page":1,"totalPages":1,"results":[]}"""
-                val (code, body) = routes[path] ?: if (path.startsWith("/investments?") || path.startsWith("/bills?")) 200 to empty else 404 to "{}"
+                val (code, body) = routes[path] ?: if (path.startsWith("/investments?") || path.startsWith("/bills?") || path.startsWith("/loans?") || path.startsWith("/consents?")) 200 to empty else 404 to "{}"
                 return MockResponse().setResponseCode(code).setBody(body)
             }
         }
@@ -305,5 +305,32 @@ class DevicePluggySourceTest {
         val refused = source("item-1").download("card-1", "2026-12-01")
         assertEquals("ok", refused.status)
         assertEquals(com.azimulkabir.actua.data.bank.institution.DataState.ERROR, refused.snapshot?.billsState)
+    }
+
+    @Test fun syntheticMercadoPagoDownloadsEveryCofrinhoAndContract() {
+        val bank = com.azimulkabir.actua.data.bank.institution.SyntheticMercadoPago
+        bank.routes().forEach { (path, body) -> routes[when (path) {
+            "/v2/transactions" -> "/v2/transactions?accountId=acc-mp&dateFrom=2026-10-01"
+            "/loans" -> "/loans?itemId=item-mp&page=1"
+            "/consents" -> "/consents?itemId=item-mp&page=1"
+            else -> path
+        }] = 200 to body }
+        val source = source("item-mp")
+        val download = source.download("acc-mp", "2026-10-01")
+        assertEquals("ok" to null, download.status to download.problem)
+        assertEquals(219, download.transactions.size)
+        // Balance and invested money are the same R$ 1.000,00.
+        assertEquals(100_000L, download.balanceCents)
+        val snapshot = download.snapshot!!
+        assertEquals(bank.NAMES, snapshot.pots.map { it.name })
+        assertEquals(5, snapshot.loans.size)
+        assertEquals(null, snapshot.consentExpiresAt)
+        assertEquals(false, snapshot.cardsAuthorized)
+        assertEquals(snapshot, com.azimulkabir.actua.data.bank.institution.BankAccountSnapshot.fromJson(snapshot.toJson().toString()))
+        // Contracts that cannot be read never stop the account.
+        routes["/loans?itemId=item-mp&page=1"] = 403 to "{}"
+        val refused = source("item-mp").download("acc-mp", "2026-10-01")
+        assertEquals("ok", refused.status)
+        assertEquals(com.azimulkabir.actua.data.bank.institution.DataState.ERROR, refused.snapshot!!.loansState)
     }
 }

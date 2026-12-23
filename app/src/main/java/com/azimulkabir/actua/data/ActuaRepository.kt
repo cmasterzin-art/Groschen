@@ -47,6 +47,15 @@ import com.azimulkabir.actua.data.bank.institution.BankAccountSnapshot
 import com.azimulkabir.actua.data.bank.institution.BankBalance
 import com.azimulkabir.actua.data.bank.institution.BankDiagnostics
 import com.azimulkabir.actua.data.bank.institution.BankPanel
+import com.azimulkabir.actua.data.bank.institution.ReservedRelation
+import com.azimulkabir.actua.data.bank.institution.PotTracker
+import com.azimulkabir.actua.data.bank.institution.PotSort
+import com.azimulkabir.actua.data.bank.institution.PotRecord
+import com.azimulkabir.actua.data.bank.institution.PotHistory
+import com.azimulkabir.actua.data.bank.institution.OperationKind
+import com.azimulkabir.actua.data.bank.institution.OperationAnswers
+import com.azimulkabir.actua.data.bank.institution.LoanPayments
+import com.azimulkabir.actua.data.bank.institution.HomeBank
 import com.azimulkabir.actua.data.bank.institution.BankPanels
 import com.azimulkabir.actua.data.bank.institution.BankSnapshotStore
 import com.azimulkabir.actua.data.bank.institution.BankSyncProgress
@@ -1225,6 +1234,7 @@ class ActuaRepository(context: Context) {
         }.also { BankSyncProgress.report(null) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
         linkInvestmentTransfers(database, result.added, result.mapped)
         linkOwnMoves(database, result)
+        recordPots(database, result.snapshots)
         // Diagnostics get counts and each synced account's status code, never account names (#225).
         val statuses = database.fetchBankSyncAccounts()
             .filter { !it.closed && (accountId == null || it.id == accountId) && (onlyAccountIds == null || it.id in onlyAccountIds) }
@@ -1322,9 +1332,28 @@ class ActuaRepository(context: Context) {
         val snapshots = bankSnapshots()
         val opened = links.firstOrNull { it.id == accountId } ?: return null
         val institution = institutionOf(opened, snapshots[opened.id])?.takeIf { it.hasPanel } ?: return null
+        return buildPanel(db, institution, links.filter { institutionOf(it, snapshots[it.id])?.id == institution.id }, snapshots, accountId, today, now)
+    }
+
+    /**
+     * Groschen only: the same reading for every Pluggy bank, with a panel of its own or not, so cofrinhos of
+     * any institution are listed together. A bank Groschen does not know is a group of one account.
+     */
+    fun bankPanels(today: java.time.LocalDate = java.time.LocalDate.now(), now: java.time.Instant = java.time.Instant.now()): List<BankPanel> {
+        val db = actualDatabase ?: return emptyList()
+        val snapshots = bankSnapshots()
+        return db.fetchBankSyncAccounts().filter { it.source == "pluggyai" && !it.closed }.groupBy { link ->
+            institutionOf(link, snapshots[link.id]) ?: Institution("account:${link.id}", snapshots[link.id]?.connectorName ?: link.name)
+        }.map { (institution, links) -> buildPanel(db, institution, links, snapshots, links.first().id, today, now) }
+    }
+
+    private fun buildPanel(
+        db: ActualBudgetDatabase, institution: Institution, links: List<ActualBudgetDatabase.BankSyncAccount>, snapshots: Map<String, BankAccountSnapshot>,
+        accountId: String, today: java.time.LocalDate, now: java.time.Instant,
+    ): BankPanel {
         val cardConfigs = db.fetchCreditCardConfigs()
         val accounts = db.fetchAccounts().associateBy { it.id }
-        val members = links.filter { institutionOf(it, snapshots[it.id])?.id == institution.id }.mapNotNull { link ->
+        val members = links.mapNotNull { link ->
             val account = accounts[link.id] ?: return@mapNotNull null
             val kind = accountKind(link, snapshots[link.id], account.type).let { if (snapshots[link.id] == null && link.id in cardConfigs) SnapshotKind.CARD else it }
             PanelAccount(link.id, account.name, kind, account.balanceCents, account.clearedCents, account.balanceCurrentCents, snapshots[link.id], link.lastSync?.toLongOrNull())
@@ -1338,7 +1367,71 @@ class ActuaRepository(context: Context) {
             defaultWords = cofrinhoKeywords(db), potAnswers = stripped(PotAssignments.PREFERENCE_PREFIX),
             refundAnswers = stripped(RefundMatcher.PREFERENCE_PREFIX),
             history = syncHistory(), investedChoice = investedRelation(db, accountId), now = now, today = today,
+            reservedChoices = members.mapNotNull { member -> reservedRelation(db, member.id)?.let { member.id to it } }.toMap(),
+            potRecords = stripped(PotRecord.PREFERENCE_PREFIX).mapNotNull { (key, value) -> PotRecord.parse(value)?.let { key to it } }.toMap(),
+            potHistory = PotHistory.parse(db.fetchPreferencesWithPrefix(PotHistory.PREFERENCE_PREFIX)),
+            operationAnswers = stripped(OperationAnswers.PREFERENCE_PREFIX), loanAnswers = stripped(LoanPayments.PREFERENCE_PREFIX),
         ))
+    }
+
+    private fun reservedRelation(db: ActualBudgetDatabase, accountId: String): ReservedRelation? =
+        ReservedRelation.preference(accountId).let { id -> ReservedRelation.of(db.fetchPreferences(listOf(id))[id]) }
+
+    /** Saves whether an account's cofrinhos are in its balance, as the user checked in the bank's app; null goes back to not knowing. */
+    fun setReservedRelation(accountId: String, relation: ReservedRelation?): Boolean = savePreferences(mapOf(ReservedRelation.preference(accountId) to relation?.code))
+
+    /** Saves the kind the user gave a row, or null to follow the bank again. The row itself does not change. */
+    fun setOperationKind(transactionId: String, kind: OperationKind?): Boolean = savePreferences(mapOf(OperationAnswers.PREFERENCE_PREFIX + transactionId to kind?.name))
+
+    /** The user's answer for a contract's payment: the row it is, an empty string for none, or null to ask again. */
+    fun answerLoanPayment(paymentKey: String, rowId: String?): Boolean = savePreferences(mapOf(LoanPayments.PREFERENCE_PREFIX + paymentKey to rowId))
+
+    /** Gives each row in [answers] its cofrinho in one write. */
+    fun assignPotRows(answers: Map<String, String>): Boolean = savePreferences(answers.mapKeys { PotAssignments.PREFERENCE_PREFIX + it.key })
+
+    /** Saves several cofrinhos' settings in one write (a new order, or one that continues another). */
+    fun savePots(pots: List<PotSettings>): Boolean = savePreferences(pots.associate { PotSettings.PREFERENCE_PREFIX + it.key to it.toJson() })
+
+    /** How the cofrinhos list is sorted. */
+    fun potSort(): PotSort = actualDatabase?.fetchPreferences(listOf(PotSort.PREFERENCE_ID))?.get(PotSort.PREFERENCE_ID)
+        .let { saved -> PotSort.entries.firstOrNull { it.name == saved } } ?: PotSort.BALANCE_HIGH
+
+    fun savePotSort(sort: PotSort): Boolean = savePreferences(mapOf(PotSort.PREFERENCE_ID to sort.name))
+
+    /** Gives uncategorized rows the category the user accepted. Rows that got one meanwhile are left alone. */
+    fun categorizeRows(rowIds: List<String>, categoryId: String): Boolean = (actualWriter?.setCategories(rowIds.associateWith { categoryId }) ?: 0) > 0
+
+    private fun savePreferences(values: Map<String, String?>): Boolean {
+        val entities = actualEntities ?: return false
+        if (values.isNotEmpty()) entities.setPreferences(values)
+        return true
+    }
+
+    /** Groschen only: what Home shows of the linked banks, or null when none has cofrinhos or contracts. */
+    fun homeBank(today: java.time.LocalDate = java.time.LocalDate.now()): HomeBank? {
+        val db = actualDatabase ?: return null
+        val panels = bankPanels(today)
+        val cards = db.fetchCreditCardConfigs().keys
+        return HomeBank.of(panels, db.fetchAccounts().filter { !it.closed }.map {
+            HomeBank.Ledger(it.id, it.balanceCents, card = it.id in cards || it.type == com.azimulkabir.actua.data.budget.model.ActualAccountType.CREDIT,
+                debt = it.type == com.azimulkabir.actua.data.budget.model.ActualAccountType.DEBT || it.type == com.azimulkabir.actua.data.budget.model.ActualAccountType.MORTGAGE)
+        }, today)
+    }
+
+    /**
+     * Keeps what this sync said about each cofrinho: a new balance, a new name, or its absence from a
+     * complete listing. Read and written under the sync lock, so two syncs cannot drop each other's day.
+     */
+    internal fun recordPots(database: ActualBudgetDatabase? = actualDatabase, snapshots: Map<String, BankAccountSnapshot>) = com.azimulkabir.actua.data.bank.BankSyncLock.withLock {
+        val banks = snapshots.filterValues { it.kind == SnapshotKind.BANK }
+        if (database == null) return@withLock
+        if (banks.isEmpty()) return@withLock
+        runCatching {
+            val records = database.fetchPreferencesWithPrefix(PotRecord.PREFERENCE_PREFIX)
+                .mapNotNull { (id, value) -> PotRecord.parse(value)?.let { id.removePrefix(PotRecord.PREFERENCE_PREFIX) to it } }.toMap()
+            val history = PotHistory.parse(database.fetchPreferencesWithPrefix(PotHistory.PREFERENCE_PREFIX))
+            savePreferences(banks.flatMap { (id, snapshot) -> PotTracker.changes(id, snapshot, records, history).entries }.associate { it.key to it.value })
+        }.onFailure { DiagnosticsLog.bankSyncFailed(it) }
     }
 
     /** The last bank syncs of the open budget, newest first, kept on this device. */
@@ -1403,8 +1496,10 @@ class ActuaRepository(context: Context) {
         entities.setPreference(PotAssignments.PREFERENCE_PREFIX + transactionId, answer)
         if (!remember || answer == null || answer == PotAssignments.NOT_A_POT) return true
         val remembered = PotAssignments.rememberedText(text).ifEmpty { return true }
-        db.fetchPreferencesWithPrefix(PotSettings.PREFERENCE_PREFIX + PotSettings.LOCAL_PREFIX).forEach { (id, value) ->
-            val pot = PotSettings.parse(id.removePrefix(PotSettings.PREFERENCE_PREFIX), value) ?: return@forEach
+        val saved = db.fetchPreferencesWithPrefix(PotSettings.PREFERENCE_PREFIX)
+            .mapNotNull { (id, value) -> PotSettings.parse(id.removePrefix(PotSettings.PREFERENCE_PREFIX), value) }
+        // A cofrinho the bank lists has no settings until the user touches it.
+        (if (saved.any { it.key == answer }) saved else saved + PotSettings(answer)).forEach { pot ->
             // One description belongs to one cofrinho.
             val words = if (pot.key == answer) (pot.remembered + remembered).distinct() else pot.remembered - remembered
             if (words != pot.remembered) savePotSettings(pot.copy(remembered = words))

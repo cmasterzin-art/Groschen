@@ -638,6 +638,12 @@ class ActualEntityWriter(
     }
 
     fun setPreference(id: String, value: String?) = update("preferences", id, mapOf("value" to value))
+
+    /** Several preferences in one write: all of them are stored, or none. */
+    fun setPreferences(values: Map<String, String?>) {
+        require(values.keys.none(String::isBlank))
+        persist(values.flatMap { (id, value) -> fields("preferences", id, mapOf("value" to value)) })
+    }
     fun setNote(id: String, note: String) = update("notes", id, mapOf("note" to note))
     fun saveRule(rule: Rule) = update("rules", rule.id, ruleFields(rule))
 

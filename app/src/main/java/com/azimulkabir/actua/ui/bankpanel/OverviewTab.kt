@@ -104,7 +104,7 @@ private fun BalanceCard(panel: BankPanel, main: PanelAccount, hideDecimals: Bool
         val pending = main.balanceCents - main.clearedCents
         if (pending != 0L) MoneyLine(stringResource(R.string.panel_pending), pending, hideDecimals, signed = true)
         if (panel.pots.any { it.source == com.azimulkabir.actua.data.bank.institution.PotSource.INVESTMENT }) {
-            MoneyLine(stringResource(R.string.panel_consolidated), panel.consolidatedCents, hideDecimals, bold = true)
+            MoneyLine(stringResource(R.string.panel_consolidated), panel.worth.confirmedCents, hideDecimals, bold = true)
             PanelNote(stringResource(R.string.panel_consolidated_note))
         }
         if (balance?.confidence == BalanceConfidence.ESTIMATED) PanelNote(stringResource(R.string.panel_invested_question))

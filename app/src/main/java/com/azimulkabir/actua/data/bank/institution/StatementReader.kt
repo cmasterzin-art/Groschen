@@ -15,8 +15,8 @@ enum class OperationKind {
     CARD_PAYMENT, LOAN, SALARY, CASH, OTHER,
 }
 
-/** Where a reading comes from: a field the bank filled in, words in the description, or nothing at all. */
-enum class Evidence { STRUCTURED, TEXT, NONE }
+/** Where a reading comes from: the user, a field the bank filled in, words in the description, or nothing at all. */
+enum class Evidence { USER, STRUCTURED, TEXT, NONE }
 
 /** Services around Mercado Pago that a statement row can name. */
 enum class Ecosystem { MERCADO_LIVRE, MELI_PLUS, MERCADO_CREDITO }
@@ -39,6 +39,8 @@ data class StatementReading(
     val counterparty: String? = null,
     /** The other party's CPF or CNPJ with most digits hidden. */
     val maskedDocument: String? = null,
+    /** Tells one counterparty from another: a digest of its document, or of its account. Null without either. */
+    val partyKey: String? = null,
     /** The bank's description, untouched. */
     val original: String = "",
     val paymentMethod: String? = null,
@@ -77,7 +79,7 @@ object StatementReader {
         val method = json.nonBlank("paymentData.paymentMethod")?.uppercase()
         val hints = institution?.statementHints
         val own = sameHolder(json)
-        val structured = structuredKind(operation, method, incoming, card, own, text)
+        val structured = structuredKind(operation, method, json.nonBlank("operationTypeAdditionalInfo")?.uppercase(), incoming, card, own, text)
         val kind = structured ?: textKind(text, incoming, card, hints)
         val party = if (incoming) "payer" else "receiver"
         return StatementReading(
@@ -92,6 +94,7 @@ object StatementReader {
             ecosystem = hints?.ecosystem(text),
             counterparty = json.nonBlank("merchant.name") ?: json.nonBlank("merchant.businessName") ?: json.nonBlank("paymentData.$party.name"),
             maskedDocument = json.nonBlank("paymentData.$party.documentNumber.value")?.let(::maskDocument),
+            partyKey = partyKey(json, party),
             original = original,
             paymentMethod = method,
             reason = json.nonBlank("paymentData.reason"),
@@ -104,7 +107,7 @@ object StatementReader {
         )
     }
 
-    private fun structuredKind(operation: String?, method: String?, incoming: Boolean, card: Boolean, own: Boolean, text: String): OperationKind? {
+    private fun structuredKind(operation: String?, method: String?, additional: String?, incoming: Boolean, card: Boolean, own: Boolean, text: String): OperationKind? {
         val refundWords = REFUND.containsMatchIn(text)
         return when (operation) {
             "PAGAMENTO_FATURA" -> OperationKind.CARD_PAYMENT
@@ -114,6 +117,11 @@ object StatementReader {
             "TARIFA", "PACOTE_TARIFA_SERVICOS", "TARIFA_SERVICOS_AVULSOS", "ENCARGOS_JUROS_CHEQUE_ESPECIAL" -> OperationKind.FEE
             "RENDIMENTO_APLIC_FINANCEIRA" -> if (incoming) OperationKind.YIELD else null
             "RESGATE_APLIC_FINANCEIRA" -> if (incoming) OperationKind.REDEMPTION else null
+            // Open Finance 2.5.0: money moved to or from a cofrinho, whatever its description says.
+            "TRANSFERENCIA_SALDO_RESERVADO" -> if (incoming) OperationKind.REDEMPTION else OperationKind.APPLICATION
+            // The specification's own example of what an OUTROS row can add.
+            "OUTROS" -> if (additional == "APLIC_FINANCEIRA") (if (incoming) OperationKind.REDEMPTION else OperationKind.APPLICATION)
+                else byMethod(method, incoming, own, refundWords, text)
             "OPERACAO_CREDITO", "OPERACOES_CREDITO_CONTRATADAS_CARTAO" -> OperationKind.LOAN
             "FOLHA_PAGAMENTO", "PORTABILIDADE_SALARIO" -> OperationKind.SALARY
             "SAQUE", "DEPOSITO" -> OperationKind.CASH
@@ -121,13 +129,24 @@ object StatementReader {
             "CARTAO" -> if (!incoming) OperationKind.DEBIT_PURCHASE else if (refundWords) OperationKind.REFUND else null
             "PIX" -> pix(incoming, own, refundWords, text)
             "TED", "DOC", "TRANSFERENCIA_MESMA_INSTITUICAO" -> transfer(incoming, own)
-            else -> when (method) {
-                "PIX" -> pix(incoming, own, refundWords, text)
-                "TED", "DOC" -> transfer(incoming, own)
-                "BOLETO" -> OperationKind.BOLETO
-                else -> if (own) OperationKind.OWN_TRANSFER else null
-            }
+            else -> byMethod(method, incoming, own, refundWords, text)
         }
+    }
+
+    private fun byMethod(method: String?, incoming: Boolean, own: Boolean, refundWords: Boolean, text: String): OperationKind? = when (method) {
+        "PIX" -> pix(incoming, own, refundWords, text)
+        "TED", "DOC" -> transfer(incoming, own)
+        "BOLETO" -> OperationKind.BOLETO
+        else -> if (own) OperationKind.OWN_TRANSFER else null
+    }
+
+    /** A full document, or bank, branch and account together. A name or a masked document could be anyone's. */
+    private fun partyKey(json: JSONObject, party: String): String? {
+        val document = json.nonBlank("paymentData.$party.documentNumber.value")?.takeIf { '*' !in it }?.filter(Char::isLetterOrDigit)?.takeIf { it.length >= 11 }
+        if (document != null) return PixContacts.digest("doc:$document")
+        val account = json.nonBlank("paymentData.$party.accountNumber") ?: return null
+        val bank = json.nonBlank("paymentData.$party.routingNumberISPB") ?: json.nonBlank("paymentData.$party.routingNumber") ?: return null
+        return if ('*' in account) null else PixContacts.digest("acc:$bank:${json.nonBlank("paymentData.$party.branchNumber").orEmpty()}:$account")
     }
 
     private fun pix(incoming: Boolean, own: Boolean, refund: Boolean, text: String): OperationKind = when {

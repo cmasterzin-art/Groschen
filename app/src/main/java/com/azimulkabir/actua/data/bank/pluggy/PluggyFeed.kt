@@ -148,7 +148,7 @@ internal object PluggyFeed {
     }
 
     /** Actual's `flattenObject`: nested objects become `a.b` keys, nulls are dropped, arrays stay. */
-    private fun flatten(source: JSONObject, prefix: String = "", into: JSONObject = JSONObject()): JSONObject {
+    fun flatten(source: JSONObject, prefix: String = "", into: JSONObject = JSONObject()): JSONObject {
         for (key in source.keys()) {
             val value = source.opt(key)
             val name = if (prefix.isEmpty()) key else "$prefix.$key"

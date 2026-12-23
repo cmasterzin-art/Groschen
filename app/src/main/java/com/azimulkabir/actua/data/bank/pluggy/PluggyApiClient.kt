@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.bank.pluggy
 
+import com.azimulkabir.actua.data.bank.institution.ConsentDates
 import com.azimulkabir.actua.data.bank.pluggy.PluggyFeed.nonBlank
 import com.azimulkabir.actua.data.bank.pluggy.PluggyFeed.optInstant
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
@@ -30,6 +31,8 @@ data class PluggyItem(
     val consentExpiresAt: Instant? = null,
     /** The products of a partial update; empty when Pluggy sends no detail. */
     val products: List<PluggyProductState> = emptyList(),
+    /** The bank sent an end date so far away that it stands for "no end". */
+    val openEndedConsent: Boolean = false,
 ) {
     /**
      * The user has to act in Meu Pluggy. Once a consent ends Pluggy answers lists as empty, so this is
@@ -134,7 +137,8 @@ class PluggyApiClient(
             executionStatus = item.nonBlank("executionStatus"),
             lastUpdatedAt = item.optInstant("lastUpdatedAt"),
             nextAutoSyncAt = item.optInstant("nextAutoSyncAt"),
-            consentExpiresAt = item.optInstant("consentExpiresAt"),
+            consentExpiresAt = item.optInstant("consentExpiresAt")?.takeIf(ConsentDates::isReal),
+            openEndedConsent = item.optInstant("consentExpiresAt")?.let { !ConsentDates.isReal(it) } ?: false,
             products = detail?.keys()?.asSequence()?.mapNotNull { name ->
                 detail.optJSONObject(name)?.let { state ->
                     PluggyProductState(name, state.optBoolean("isUpdated", true),

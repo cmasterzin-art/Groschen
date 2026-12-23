@@ -99,5 +99,48 @@ class BankDiagnosticsTest {
         assertTrue(requests.filter { it.path != "/auth" }.all { it.method == "GET" })
     }
 
+    /** The shape of a real file from 0.4.0, read again by 0.4.1. */
+    @Test fun syntheticConnectionExplainsItsStructure() {
+        SyntheticMercadoPago.routes().forEach { (path, body) -> routes[path] = 200 to body }
+        val report = BankDiagnostics(PluggyApiClient("client-9f", "secret-9f", OkHttpClient(), server.url("/"), sleep = {})) { Instant.parse("2026-12-20T12:00:00Z") }.run(listOf("item-mp"))
+        val json = DiagnosticsExport.toJson(report, "0.4.1")
+        val one = json.getJSONArray("connections").getJSONObject(0)
+        assertEquals(2, json.getInt("version"))
+        assertEquals("NO_END_SENTINEL", one.getString("consentEnd"))
+        assertFalse(one.has("daysToConsentEnd"))
+        assertEquals(mapOf("PIX" to 105, "RESGATE_APLIC_FINANCEIRA" to 18, "OUTROS" to 33, "TRANSFERENCIA_SALDO_RESERVADO" to 63), report.connections.single().operations)
+        val reserves = one.getJSONObject("reserves")
+        assertEquals(listOf(5, 5, 5, 5, 1), listOf("count", "named", "identified", "recognized", "zero").map(reserves::getInt))
+        assertTrue(reserves.getBoolean("uniqueIds"))
+        assertEquals("[1,1,1,1,1]", reserves.getJSONArray("amountEntries").toString())
+        assertEquals(2, one.getJSONObject("loans").getJSONObject("status").getInt("ACTIVE"))
+        assertEquals(105, one.getJSONObject("pix").getInt("identified"))
+        assertTrue(one.getJSONArray("balanceShape").toString().contains("EQUAL"))
+        val text = json.toString()
+        (SyntheticMercadoPago.NAMES + listOf("Pessoa", "exemplo", "EXEMPLO", "9000000000", "0000-4000", "loan-", "row-", "acc-mp", "item-mp", "4250", "2000.5", "751.25", "1200", "230", "2026-"))
+            .forEach { assertFalse("the export leaks \"$it\"", text.contains(it)) }
+    }
+
+    @Test fun unknownTypesAreNumberedAndNeverNamed() {
+        item()
+        routes["/accounts"] = 200 to """{"results":[{"id":"a","type":"BANK","balance":10}]}"""
+        routes["/v2/transactions"] = 200 to """{"next":null,"results":[{"id":"1","amount":-1,"operationType":"SEGREDO UM"},{"id":"2","amount":2,"operationType":"SEGREDO UM"},{"id":"3","amount":2,"operationType":"OUTRO SEGREDO"}]}"""
+        val one = DiagnosticsExport.toJson(run(), "0.4.1").getJSONArray("connections").getJSONObject(0)
+        assertEquals("""[{"id":"T1","rows":2,"incoming":1,"withAdditionalInfo":0},{"id":"T2","rows":1,"incoming":1,"withAdditionalInfo":0}]""".length, one.getJSONArray("unknownOperations").toString().length)
+        assertFalse(one.toString().contains("SEGREDO"))
+    }
+
+    @Test fun olderFilesAreStillReadAndCompared() {
+        val old = """{"format":"groschen-diagnostics","version":1,"app":"0.4.0","connections":[{"institution":"mercado-pago","state":"AVAILABLE","operationTypes":{"PIX":105,"UNLISTED":63},
+            "resources":[{"resource":"RESERVED_BALANCES","state":"AWAITING_VALIDATION","count":5},{"resource":"LOANS","state":"AVAILABLE","count":5},{"resource":"NEW_THING","state":"AVAILABLE"}]}]}"""
+        val first = DiagnosticsFile.parse(old)!!
+        assertEquals(1 to 63, first.version to first.connections.single().operations["UNLISTED"])
+        val second = DiagnosticsFile.parse(old.replace("\"version\":1", "\"version\":2").replace("\"count\":5},{\"resource\":\"LOANS\"", "\"count\":6},{\"resource\":\"LOANS\""))!!
+        assertEquals(listOf(BankResource.RESERVED_BALANCES), first.changesTo(second).map { it.resource })
+        assertTrue(first.changesTo(first).isEmpty())
+        assertEquals(null, DiagnosticsFile.parse("{}"))
+        assertEquals(null, DiagnosticsFile.parse(old.replace("\"version\":1", "\"version\":99")))
+    }
+
     private companion object { const val SECRET_KEY = "api-key-9f" }
 }

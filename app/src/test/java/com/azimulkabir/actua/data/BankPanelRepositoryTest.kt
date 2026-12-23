@@ -129,4 +129,51 @@ class BankPanelRepositoryTest {
         assertTrue(rows.any { it.category.id == "op:PIX_IN" && it.count == 1 })
         assertTrue(rows.none { it.category.id == "op:APPLICATION" })
     }
+
+    private fun listing(day: Int, vararg cents: Long) = mapOf("mp" to BankAccountSnapshot(SnapshotKind.BANK, java.time.LocalDate.of(2026, 12, day).atTime(12, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(),
+        institutionId = "mercado-pago", balance = BankBalance(10_000, 10_000, 10_000, BalanceConfidence.CONFIRMED), hasReserved = true,
+        pots = cents.mapIndexed { index, value -> com.azimulkabir.actua.data.bank.institution.ReservedPot("id-$index", "Cofre $index", value, currency = "BRL") }))
+
+    private fun sync(day: Int, vararg cents: Long) = listing(day, *cents).let { BankSnapshotStore(context).record(budget.id, it); repository.recordPots(snapshots = it) }
+
+    private fun preferenceCount() = SQLiteDatabase.openDatabase(files.databaseFile(budget.id).path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        db.rawQuery("SELECT COUNT(*) FROM messages_crdt WHERE dataset = 'preferences'", null).use { it.moveToFirst(); it.getInt(0) }
+    }
+
+    @Test fun cofrinhoHistorySurvivesBackupAndANewDevice() {
+        val before = transactionRows()
+        sync(1, 1_000, 2_000, 3_000, 0, 500)
+        val written = preferenceCount()
+        repeat(3) { sync(1, 1_000, 2_000, 3_000, 0, 500) }
+        assertEquals("a repeated sync writes nothing", written, preferenceCount())
+        sync(2, 1_500, 2_000, 3_000, 0, 500)
+        assertEquals(listOf(1_000L, 1_500L), repository.bankPanel("mp")!!.pots.first().history.map { it.cents })
+        repository.setReservedRelation("mp", com.azimulkabir.actua.data.bank.institution.ReservedRelation.ADDITIONAL)
+        assertEquals(17_000L, repository.bankPanel("mp")!!.worth.confirmedCents)
+        repository.setReservedRelation("mp", null)
+        assertNull(repository.bankPanel("mp")!!.worth.confirmedCents)
+        assertEquals(before, transactionRows())
+
+        val backups = BackupService(context)
+        repository.close()
+        backups.makeBackup(budget.id)
+        // The new device has the budget and no bank answer yet.
+        context.getSharedPreferences(BankSnapshotStore.FILE, Context.MODE_PRIVATE).edit().clear().commit()
+        backups.restore(budget.id, backups.availableBackups(budget.id).filterIsInstance<BackupItem.Archive>().first().id)
+        repository = ActuaRepository(context)
+        val pots = repository.bankPanel("mp")!!.pots
+        assertEquals(listOf(1_500L, 2_000L, 3_000L, 0L, 500L), pots.sortedBy { it.key }.map { it.balanceCents })
+        assertEquals(5, repository.homeBank()!!.pots.size)
+    }
+
+    @Test fun listedCofrinhoTakesRowsAndRemembersThem() {
+        sync(1, 1_000, 2_000)
+        repository.assignPotRow("t2", "reserved:mp:id-0", "Cofrinho praia", remember = true)
+        repository.assignPotRow("t2", null, "Cofrinho praia", remember = false)
+        assertEquals(2_000L, repository.bankPanel("mp")!!.pots.first { it.key == "reserved:mp:id-0" }.depositedCents)
+        repository.setOperationKind("t1", com.azimulkabir.actua.data.bank.institution.OperationKind.SALARY)
+        assertEquals(com.azimulkabir.actua.data.bank.institution.OperationKind.SALARY, repository.bankPanel("mp")!!.rows.first { it.id == "t1" }.reading.kind)
+        repository.setOperationKind("t1", null)
+        assertEquals(com.azimulkabir.actua.data.bank.institution.OperationKind.PIX_IN, repository.bankPanel("mp")!!.rows.first { it.id == "t1" }.reading.kind)
+    }
 }

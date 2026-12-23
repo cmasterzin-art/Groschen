@@ -45,6 +45,18 @@ class DevicePluggySource(
     /** Each item is asked once per sync: its linked accounts share the answer. */
     private fun item(id: String): PluggyItem = items.getOrPut(id) { client.item(id) }
 
+    private val loans = mutableMapOf<String, Result<List<org.json.JSONObject>>>()
+    private val consents = mutableMapOf<String, List<org.json.JSONObject>?>()
+
+    /** Contracts and consents are extra, like bills: a refusal is kept and the account still syncs. */
+    private fun loansOf(itemId: String) = loans.getOrPut(itemId) {
+        try { Result.success(client.loans(itemId)) } catch (error: PluggyHttpException) { Result.failure(error) }
+    }
+
+    private fun consentsOf(itemId: String) = consents.getOrPut(itemId) {
+        try { client.consents(itemId) } catch (_: PluggyHttpException) { null }
+    }
+
     override fun accounts(): ProviderAccountsResult {
         val problems = mutableListOf<String>()
         val banksWithoutInvestments = mutableListOf<String>()
@@ -159,7 +171,8 @@ class DevicePluggySource(
             download.copy(
                 problem = download.problem ?: staleNote(item),
                 investedCents = PluggyFeed.investedCents(account),
-                snapshot = PluggySnapshots.account(account, item, institution, balance, bills, now().toEpochMilli())
+                snapshot = PluggySnapshots.account(account, item, institution, balance, bills, now().toEpochMilli(),
+                    if (card || item == null) null else loansOf(item.id), if (card || item == null) null else consentsOf(item.id))
                     .let { if (readAt != null) it.copy(balanceReadAt = readAt.toEpochMilli()) else it },
             )
         }) { client.account(accountId) }
