@@ -150,9 +150,10 @@ lists what was ported, what was only checked by reading, and what is not ported.
   pipeline (normalization, rules, matching, writers) is unchanged. Linked accounts keep
   `account_sync_source = 'pluggyai'` and Pluggy's account id, so a budget stays compatible with
   Actual's own Pluggy sync. Other providers still need the server; in a local budget they report so.
-  Difference: on the device a bank account's balance (starting balance and `balance_current`) is
-  `balance + bankData.automaticallyInvestedBalance`, so money a bank invests automatically
-  (Mercado Pago's "rendendo") counts; Actual's server uses `balance` alone. Cards are unchanged.
+  Difference: on the device a bank account's balance (starting balance and `balance_current`) is the
+  larger of `balance` and `bankData.automaticallyInvestedBalance`, or the reading documented for the
+  bank or chosen by the user (`groschen-invested-relation-<accountId>`). Groschen 0.2 and 0.3 used
+  their sum, which could count the same money twice. Actual's server uses `balance` alone.
   Groschen only: device-side discovery also lists each item's active investments (`/investments`,
   e.g. Mercado Pago's cofrinhos). They link with `account_sync_source = 'pluggyai'` and
   `account_id = 'investment:<id>'`; their rows come from `/investments/{id}/transactions` (CREDIT
@@ -165,6 +166,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   preference `groschen-cofrinho-keywords` (JSON array). Actual ignores both preferences. The
   "rendendo" figure (`automaticallyInvestedBalance`) is kept only on the device
   (`groschen_invested_balance`), outside backups and diagnostics.
+  Groschen 0.4 (device mode only; see [docs/MERCADO_PAGO.md](docs/MERCADO_PAGO.md)): `/bills`, `/loans`,
+  `/consents` and `/accounts/{id}/balance` are also read. The bank's `providerId` narrows the fuzzy
+  matches, a pending row's `raw_synced_data` is replaced once when it posts (Actual keeps the first
+  copy), and an estimated yield row is deleted when the bank lists the yield. Cofrinho, refund and
+  balance choices are synced rows of `preferences` with a `groschen-` id, which Actual ignores. Bank
+  snapshots and sync history stay on the device. No table or column was added.
 - Enable Banking (EU banks) bank sync, which graduated out of Actua's former experimental switch
   (#1154; upstream still gates it behind its `enableBanking` flag)
   ([`59fe126f`](https://github.com/actualbudget/actual/tree/59fe126f637d858c061e1eeedbef5436c8f2225a),
