@@ -59,8 +59,6 @@
     <string name="panel_blocked">已冻结</string>
     <string name="panel_groschen_balance">Groschen 中的余额</string>
     <string name="panel_pending">Groschen 中待处理</string>
-    <string name="panel_consolidated">账户加储蓄罐</string>
-    <string name="panel_consolidated_note">只加上银行列为投资的储蓄罐。</string>
     <string name="panel_invested_question">银行提供了两个金额，但未说明其中一个是否包含另一个。Groschen 采用较大的一个，避免重复计算。</string>
     <string name="panel_invested_choose">确认余额</string>
     <string name="panel_invested_title">银行应用显示的是哪个总额？</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">储蓄罐</string>
     <string name="panel_pot_rate">利率</string>
     <string name="panel_pot_last_movement">最后交易：%1$s</string>
-    <string name="panel_pot_reserved_note">银行未说明这笔钱是否已包含在余额中，因此没有相加。</string>
     <string name="panel_pot_edit">编辑</string>
     <string name="panel_pot_new">新建储蓄罐</string>
-    <string name="panel_pot_history">查看历史</string>
-    <string name="panel_pot_hide_history">隐藏历史</string>
-    <string name="panel_pot_evolution">每月余额</string>
     <string name="panel_pot_name">名称</string>
     <string name="panel_pot_goal">目标（可选）</string>
     <string name="panel_pot_opening">初始余额</string>

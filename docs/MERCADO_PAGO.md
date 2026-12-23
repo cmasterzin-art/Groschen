@@ -1,6 +1,7 @@
 # Mercado Pago no Groschen
 
-Desde a versão 0.4. O que cada fonte oferece está em [MERCADO_PAGO_CAPACIDADES.md](MERCADO_PAGO_CAPACIDADES.md);
+Desde a versão 0.4. Cofrinhos em [COFRINHOS_MERCADO_PAGO.md](COFRINHOS_MERCADO_PAGO.md), empréstimos em
+[CREDITO_MERCADO_PAGO.md](CREDITO_MERCADO_PAGO.md), diagnóstico em [DIAGNOSTICO_V2.md](DIAGNOSTICO_V2.md). O que cada fonte oferece está em [MERCADO_PAGO_CAPACIDADES.md](MERCADO_PAGO_CAPACIDADES.md);
 o roteiro para conferir com uma conta real está em [MERCADO_PAGO_VALIDACAO.md](MERCADO_PAGO_VALIDACAO.md).
 
 O Groschen lê o Mercado Pago só pelo [Meu Pluggy](https://docs.pluggy.ai/en/docs/guides/meu-pluggy-personal-use), com as
@@ -18,7 +19,8 @@ edição, busca e conciliação. Contas de outros bancos continuam abrindo diret
 | Extrato | movimentações por tipo (Pix, transferências, compras, estornos etc.), detalhes e estornos a conferir |
 | Cofrinhos | cada cofrinho com meta, histórico e evolução; movimentações sem cofrinho; palavras de reconhecimento |
 | Rendimentos | dia, 7 dias, mês, mês passado, ano, total, histórico, por conta e cofrinho; projeção pelo CDI |
-| Cartão | limites, fatura aberta e fechadas, parcelamentos e pagamentos (só com um cartão vinculado) |
+| Crédito | contratos, saldo devedor, parcelas e pagamentos |
+| Cartão | limites, fatura aberta e fechadas, parcelamentos e pagamentos; sem cartão, explica o que a conexão disse |
 
 ### De onde vem cada valor
 
@@ -43,15 +45,14 @@ escolher o total que o app do Mercado Pago mostra.
 soma antiga. O painel explica essa causa. Nada é alterado sozinho: confirme primeiro o saldo e, se ainda houver
 diferença, revise as movimentações ou crie o ajuste, que pede confirmação com o valor exato.
 
-**Conta mais cofrinhos** soma ao saldo só os cofrinhos listados como investimento. Um cofrinho informado como saldo
-reservado aparece, mas não entra na soma, porque a documentação não diz se ele já está dentro do saldo.
+Os cofrinhos só entram no patrimônio depois que você diz, em **Conferir o patrimônio**, se já estão no saldo.
 
 ## Cofrinhos
 
 A identificação usa a fonte mais confiável que existir, nesta ordem:
 
-1. investimento listado pelo banco;
-2. saldo reservado (`reservedBalances`), quando o banco manda;
+1. saldo reservado (`reservedBalances`), um por cofrinho;
+2. investimento vinculado;
 3. movimentação que você associou a um cofrinho;
 4. texto do extrato, pelas palavras de reconhecimento.
 
@@ -77,6 +78,9 @@ Nome, ícone, cor e meta podem ser mudados em qualquer cofrinho.
 O tipo de cada movimentação vem primeiro dos campos do banco (`operationType`, dados do Pix, parcela) e só depois do
 texto. O detalhe diz qual foi a origem e sempre guarda a descrição original. CPF e CNPJ aparecem mascarados.
 
+- **Pessoas e empresas no Pix** agrupa por documento ou conta, nunca só pelo nome. Quem não tem nenhum dos dois fica em **Sem
+  identificação**. O app usa um resumo do documento só na memória e mostra o CPF mascarado.
+- **Mudar o tipo**, no detalhe, corrige a classificação (`groschen-operation-<transação>`) e pode ser desfeito.
 - **Transferência própria** só é reconhecida quando o banco manda o documento completo dos dois lados e eles são iguais.
 - **Pagamento de fatura** e transferência própria viram transferência quando os dois lados aparecem em contas
   vinculadas, com o mesmo valor, em até 3 dias e sem outra opção possível.
@@ -127,6 +131,9 @@ nomes, documentos, descrições, valores nem datas de movimentações. Você esc
 | Palavras por conta | `groschen-cofrinho-rules-<conta>` | sim |
 | Associação de uma movimentação | `groschen-cofrinho-row-<transação>` | sim |
 | Resposta sobre um estorno | `groschen-refund-<transação>` | sim |
+| Histórico e nome de cada cofrinho | `groschen-cofrinho-history-*`, `groschen-cofrinho-seen-*` | sim |
+| Relação entre saldo e cofrinhos | `groschen-reserved-relation-<conta>` | sim |
+| Tipo corrigido, pagamento de contrato, ordem dos cofrinhos | `groschen-operation-*`, `groschen-loan-payment-*`, `groschen-cofrinho-sort` | sim |
 | Relação entre saldo e rendendo | `groschen-invested-relation-<conta>` | sim |
 | Categorias por tipo de operação | `groschen-bank-category-map`, chaves `op:<TIPO>` | sim |
 | Última resposta do banco por conta | arquivo `groschen_bank_snapshots` | não, só no aparelho |

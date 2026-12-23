@@ -40,9 +40,17 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 - Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
 - Orçamentos locais nunca usam uma sessão do Actual para conectar bancos. Em um orçamento sincronizado com o Actual, as credenciais do aparelho têm prioridade. Sem elas, o app pode usar as credenciais do servidor conectado.
 
+### Cofrinhos do Mercado Pago, um por um (0.4.1)
+
+Cada cofrinho reservado no banco aparece com nome, saldo, meta, histórico e movimentações. O Groschen só soma os cofrinhos ao saldo depois que você confirma, em **Conferir o patrimônio**, se eles já estão incluídos. A aba **Crédito** mostra contratos, saldo devedor e próximas parcelas, e o Início ganhou patrimônio líquido, cofrinhos e compromissos.
+
+<img src="docs/superpowers/captures/0.4.1/cofrinhos-consolidado-claro.png" width="200" alt="Cofrinhos em modo claro"> <img src="docs/superpowers/captures/0.4.1/cofrinho-detalhe-escuro.png" width="200" alt="Um cofrinho em modo escuro"> <img src="docs/superpowers/captures/0.4.1/mp-credito-claro.png" width="200" alt="Crédito em modo claro">
+
+Detalhes em [docs/COFRINHOS_MERCADO_PAGO.md](docs/COFRINHOS_MERCADO_PAGO.md) e [docs/CREDITO_MERCADO_PAGO.md](docs/CREDITO_MERCADO_PAGO.md).
+
 ### Painel do Mercado Pago (0.4)
 
-Tocar em uma conta vinculada do Mercado Pago abre um painel com cinco abas: visão geral, extrato, cofrinhos, rendimentos e cartão. Cada valor diz se veio do banco, se foi calculado pelo extrato ou se é uma estimativa.
+Tocar em uma conta vinculada do Mercado Pago abre um painel com visão geral, extrato, cofrinhos, rendimentos, crédito e cartão. Cada valor diz se veio do banco, se foi calculado pelo extrato ou se é uma estimativa.
 
 <img src="docs/superpowers/captures/0.4/mp-visao-geral-claro.png" width="200" alt="Visão geral do Mercado Pago em modo claro"> <img src="docs/superpowers/captures/0.4/mp-cofrinhos-escuro.png" width="200" alt="Cofrinhos em modo escuro"> <img src="docs/superpowers/captures/0.4/mp-cartao-claro.png" width="200" alt="Cartão em modo claro">
 

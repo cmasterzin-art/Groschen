@@ -6,8 +6,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -18,9 +21,12 @@ import org.junit.runner.RunWith
 class EntityDialogsTest {
     @get:Rule val compose = createComposeRule()
 
+    private fun text(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+
     private data class NewAccount(
         val name: String,
         val offBudget: Boolean,
+        /** As the writer takes it: a blank field is an explicit zero. */
         val balance: String,
         val type: String,
         val groupId: String? = null,
@@ -37,12 +43,12 @@ class EntityDialogsTest {
         }
 
         compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Cash")
-        compose.onNodeWithText("Type").performClick()
+        compose.onNodeWithText(text(R.string.account_kind)).performClick()
         compose.onNodeWithText("Savings").performClick()
-        compose.onNodeWithText("Off budget").performClick()
+        compose.onNodeWithText(text(R.string.entity_off_budget)).performScrollTo().performClick()
         compose.onNodeWithText("Add").performClick()
 
-        assertEquals(NewAccount("Cash", true, "", "Savings", null), saved)
+        assertEquals(NewAccount("Cash", true, "0", "Savings", null), saved)
     }
 
     @Test fun newAccountDisplaysGroupNamesAndSavesGroupId() {
@@ -69,7 +75,7 @@ class EntityDialogsTest {
         compose.onNodeWithText("Household").assertExists().performClick()
         compose.onNodeWithText("Add").performClick()
 
-        assertEquals(NewAccount("Checking", false, "", "Checking", "grp-1722804019000"), saved)
+        assertEquals(NewAccount("Checking", false, "0", "Checking", "grp-1722804019000"), saved)
     }
 
     @Test fun moveCategoryCannotPickItsCurrentGroup() {

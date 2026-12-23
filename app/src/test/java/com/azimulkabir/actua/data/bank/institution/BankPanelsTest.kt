@@ -69,8 +69,9 @@ class BankPanelsTest {
         assertEquals(30_000L, listed.depositedCents)
         assertEquals(YieldAmount(40, 60), listed.yield)
         assertEquals(YieldAmount(40, 60), panel.yields.month)
-        // Reserved money may already be in the balance, so only the investment is added.
-        assertEquals(40_100L, panel.consolidatedCents)
+        // Reserved money may already be in the balance: until the user says, there is no total.
+        assertNull(panel.worth.confirmedCents)
+        assertEquals(listOf(40_100L, 45_100L), panel.worth.readings.map { it.totalCents })
     }
 
     @Test fun statementCofrinhosFollowAnswersAndRules() {
@@ -89,11 +90,6 @@ class BankPanelsTest {
         assertEquals(listOf("2"), panel.unassigned.map { it.transactionId })
         assertEquals(0L, panel.listedPotsCents)
         assertTrue(panel(listOf(checking), rows, listOf(travel, car), answers = rows.associate { it.id to PotAssignments.NOT_A_POT }).unassigned.isEmpty())
-    }
-
-    @Test fun potEvolutionWalksBackFromToday() {
-        val months = Pots.monthlyBalances(6_000, listOf(LocalDate.of(2026, 10, 5) to 5_000L, LocalDate.of(2026, 12, 1) to 1_000L), LocalDate.of(2026, 12, 20))
-        assertEquals(listOf(YearMonth.of(2026, 10) to 5_000L, YearMonth.of(2026, 11) to 5_000L, YearMonth.of(2026, 12) to 6_000L), months)
     }
 
     @Test fun oldSumIsExplainedToTheCent() {
@@ -146,5 +142,92 @@ class BankPanelsTest {
         assertNull(panel.main!!.snapshot)
         assertEquals(1, panel.rows.size)
         assertFalse(panel.divergences.isNotEmpty())
+    }
+
+    private fun synthetic(settings: List<PotSettings> = emptyList(), answers: Map<String, String> = emptyMap(), relation: ReservedRelation? = null, records: Map<String, PotRecord> = emptyMap(),
+        history: Map<String, List<PotObservation>> = emptyMap(), snapshot: BankAccountSnapshot? = syntheticSnapshot()): BankPanel {
+        val rows = SyntheticMercadoPago.transactions().map { row ->
+            val flat = com.azimulkabir.actua.data.bank.pluggy.PluggyFeed.flatten(row)
+            tx(row.getString("id"), "conta", row.getString("date").take(10).replace("-", "").toInt(), centsOf(row.get("amount"))!!, row.getString("description"),
+                raw = flat.keys().asSequence().map { it to flat.get(it) }.toList().toTypedArray())
+        }
+        return BankPanels.build(PanelInput(Institutions.MERCADO_PAGO, listOf(account("conta", SnapshotKind.BANK, 100_000, snapshot = snapshot)), "conta", rows, settings, emptyMap(),
+            listOf("cofrinho"), answers, emptyMap(), emptyList(), null, now, SyntheticMercadoPago.TODAY, listOfNotNull(relation?.let { "conta" to it }).toMap(), records, history))
+    }
+
+    private fun syntheticSnapshot() = snapshot(SnapshotKind.BANK, BankBalance(100_000, 100_000, 100_000, BalanceConfidence.CONFIRMED),
+        com.azimulkabir.actua.data.bank.pluggy.PluggySnapshots.reserved(SyntheticMercadoPago.NAMES.indices.map { SyntheticMercadoPago.reserve(it) }))
+        .copy(loans = SyntheticMercadoPago.loans().map { com.azimulkabir.actua.data.bank.pluggy.PluggySnapshots.loan(it)!! }, loansState = DataState.AVAILABLE)
+
+    private fun potKey(n: Int) = "reserved:conta:" + SyntheticMercadoPago.uuid(n)
+
+    @Test fun theSyntheticAccountShowsFiveCofrinhosAndFiveContracts() {
+        val panel = synthetic()
+        assertEquals(SyntheticMercadoPago.NAMES, panel.pots.map { it.name })
+        assertEquals(SyntheticMercadoPago.CENTS.sum(), panel.listedPotsCents)
+        assertEquals(5, panel.loans.size)
+        assertEquals(219, panel.rows.size)
+        assertEquals(105, panel.pix.contacts.sumOf { it.rows.size } + panel.pix.unidentified.size)
+        // The 18 redemptions and the 63 reserved transfers wait for the user; none is spending or income.
+        assertEquals(81, panel.unassigned.size)
+        assertEquals(0L, panel.pots.sumOf { it.depositedCents + it.withdrawnCents })
+        assertEquals(CardAbsence.NOT_PROVIDED, panel.cardAbsence)
+        assertNull(panel.worth.confirmedCents)
+        // The cofrinhos hold more than the account, so they cannot be inside it.
+        assertEquals(listOf(ReservedRelation.ADDITIONAL), panel.worth.readings.map { it.relation })
+        // A projection never starts from money that may be counted twice.
+        assertEquals(100_000L, panel.earningCents)
+        assertEquals(100_000 + SyntheticMercadoPago.CENTS.sum(), synthetic(relation = ReservedRelation.ADDITIONAL).earningCents)
+        assertEquals(100_000 + SyntheticMercadoPago.CENTS.sum(), synthetic(relation = ReservedRelation.ADDITIONAL).worth.confirmedCents)
+    }
+
+    @Test fun answersMoveRowsAndNeverBalances() {
+        val row = synthetic().unassigned.first()
+        val panel = synthetic(answers = mapOf(row.transactionId to potKey(1)))
+        val pot = panel.pots.single { it.key == potKey(1) }
+        assertEquals(listOf(row.transactionId), pot.movements.map { it.transactionId })
+        assertEquals(SyntheticMercadoPago.CENTS[1], pot.balanceCents)
+        assertEquals(80, panel.unassigned.size)
+    }
+
+    @Test fun aNewIdentifierCanContinueAnOldCofrinho() {
+        val old = "reserved:conta:antigo"
+        val seen = mapOf(old to PotRecord("Reserva de teste", LocalDate.of(2026, 11, 1), missingSince = LocalDate.of(2026, 12, 1)))
+        val history = mapOf(old to listOf(PotObservation(Instant.parse("2026-11-01T00:00:00Z").toEpochMilli(), null, 5_000, "BRL", PotSource.RESERVED)))
+        assertEquals(listOf(old), synthetic(records = seen, history = history).pots.filter { it.missing }.map { it.key })
+        assertEquals(SyntheticMercadoPago.CENTS.sum(), synthetic(records = seen, history = history).listedPotsCents)
+        val joined = synthetic(listOf(PotSettings(potKey(0), continues = old)), records = seen, history = history)
+        assertEquals(5, joined.pots.size)
+        assertEquals(5_000L, joined.pots.first().history.first().cents)
+    }
+
+    @Test fun knownCofrinhosSurviveAnIncompleteAnswer() {
+        val seen = mapOf(potKey(0) to PotRecord("Reserva de teste", LocalDate.of(2026, 12, 1)))
+        val history = mapOf(potKey(0) to listOf(PotObservation(Instant.parse("2026-12-01T00:00:00Z").toEpochMilli(), null, 5_000, "BRL", PotSource.RESERVED)))
+        for (snapshot in listOf(null, syntheticSnapshot().copy(pots = emptyList()))) {
+            val panel = synthetic(records = seen, history = history, snapshot = snapshot, relation = ReservedRelation.ADDITIONAL)
+            assertEquals("Reserva de teste" to 5_000L, panel.pots.single().let { it.name to it.balanceCents })
+            // Yesterday's figure is shown with its date and never confirms today's total.
+            assertNull(panel.worth.confirmedCents)
+        }
+    }
+
+    @Test fun reservesThatAreNoCofrinhoLeaveTheList() {
+        val panel = synthetic(listOf(PotSettings(potKey(0), notPot = true)))
+        assertEquals(4, panel.pots.size)
+        assertEquals(listOf(potKey(0)), panel.otherReserves.map { it.key })
+    }
+
+    @Test fun homeAddsOnlyWhatIsCertain() {
+        val today = SyntheticMercadoPago.TODAY
+        fun home(relation: ReservedRelation?, vararg ledger: HomeBank.Ledger) = HomeBank.of(listOf(synthetic(relation = relation).let { it.copy(loans = it.loans.take(4)) }), ledger.toList(), today)!!
+        val account = HomeBank.Ledger("conta", 100_000, card = false, debt = false)
+        val pots = SyntheticMercadoPago.CENTS.sum()
+        assertEquals(100_000 + pots - 93_000, home(ReservedRelation.ADDITIONAL, account).totalCents)
+        assertEquals(setOf(HomeDoubt.RESERVED_RELATION), home(null, account).doubts)
+        assertNull(home(null, account).totalCents)
+        assertEquals(setOf(HomeDoubt.DEBT_TWICE), home(ReservedRelation.ADDITIONAL, account, HomeBank.Ledger("d", -93_000, card = false, debt = true)).doubts)
+        assertEquals(setOf(HomeDoubt.LOANS), HomeBank.of(listOf(synthetic(relation = ReservedRelation.ADDITIONAL)), listOf(account), today)!!.doubts)
+        assertNull(HomeBank.of(listOf(panel(listOf(checking), emptyList())), listOf(account), today))
     }
 }

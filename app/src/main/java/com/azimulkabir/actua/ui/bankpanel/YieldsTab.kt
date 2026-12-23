@@ -114,7 +114,7 @@ internal fun LazyListScope.yields(panel: BankPanel, hideDecimals: Boolean, actio
             }
         }
     }
-    item("projection") { ProjectionCard(panel, hideDecimals, actions) }
+    item("projection") { ProjectionCard(panel.earningCents, hideDecimals, actions) }
 }
 
 @Composable
@@ -130,15 +130,13 @@ private fun YieldPeriod(label: String, amount: YieldAmount, hideDecimals: Boolea
 
 /** A simulation from the CDI. It never reaches the budget. */
 @Composable
-private fun ProjectionCard(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions) {
+internal fun ProjectionCard(principal: Long, hideDecimals: Boolean, actions: BankPanelActions, bankPercent: Double? = null) {
     val scope = rememberCoroutineScope()
     var cdi by remember { mutableStateOf<CdiRate?>(null) }
     var loading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    var percent by rememberSaveable { mutableStateOf("") }
+    var percent by rememberSaveable { mutableStateOf(bankPercent?.let(::plainPercent).orEmpty()) }
     var days by rememberSaveable { mutableStateOf("21") }
-    val balance = panel.main?.snapshot?.balance
-    val principal = (balance?.investedCents ?: 0) + panel.listedPotsCents
     PanelCard {
         PanelTitle(stringResource(R.string.panel_projection_title))
         Tag(stringResource(R.string.panel_projection_tag), warn = true)

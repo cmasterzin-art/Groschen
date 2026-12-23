@@ -12,7 +12,20 @@ enum class DataState {
 data class PotRate(val indexer: String?, val indexerPercent: Double?, val fixedPercent: Double?)
 
 /** Money the bank itself reports as reserved under a name (Pluggy's `reservedBalances`: caixinhas, cofrinhos). */
-data class ReservedPot(val id: String, val name: String?, val cents: Long, val rate: PotRate? = null)
+data class ReservedPot(
+    /** The bank's identifier, or one made from the name when it sent none ([provisional]). */
+    val id: String,
+    val name: String?,
+    /** Zero means zero only when [amount] is [PotAmount.KNOWN]. */
+    val cents: Long,
+    val rate: PotRate? = null,
+    val currency: String? = null,
+    val amount: PotAmount = PotAmount.KNOWN,
+    val provisional: Boolean = false,
+)
+
+/** Whether a cofrinho's figure could be read. One that could not is shown as unknown, never as zero. */
+enum class PotAmount { KNOWN, MISSING, OTHER_CURRENCY }
 
 data class CardFigures(
     val limitCents: Long?,
@@ -65,6 +78,16 @@ object CardBills {
     }
 }
 
+/**
+ * Consent end dates. Open Finance lets a consent have no end, and Pluggy documents a missing date for it,
+ * but some connections send a far date instead (9999-12-31 was seen). Such a date is not a term.
+ */
+object ConsentDates {
+    private val LIMIT = java.time.Instant.parse("2100-01-01T00:00:00Z")
+
+    fun isReal(end: java.time.Instant): Boolean = end < LIMIT
+}
+
 enum class SnapshotKind { BANK, CARD, INVESTMENT }
 
 /**
@@ -97,6 +120,11 @@ data class BankAccountSnapshot(
     val billsState: DataState = DataState.NOT_REPORTED,
     /** Ids of Groschen rows the bank listed before and no longer lists. */
     val vanished: List<String> = emptyList(),
+    /** The credit contracts of the whole connection: its accounts repeat them. */
+    val loans: List<LoanContract> = emptyList(),
+    val loansState: DataState = DataState.NOT_REPORTED,
+    /** Whether the consent covers credit cards; null when it does not say. */
+    val cardsAuthorized: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("kind", kind.name); put("fetchedAt", fetchedAt)
@@ -109,7 +137,8 @@ data class BankAccountSnapshot(
         }
         putOpt("blocked", blockedCents); putOpt("hasReserved", hasReserved)
         put("pots", JSONArray(pots.map { pot ->
-            JSONObject().put("id", pot.id).putOpt("name", pot.name).put("cents", pot.cents).apply {
+            JSONObject().put("id", pot.id).putOpt("name", pot.name).put("cents", pot.cents).putOpt("currency", pot.currency)
+                .put("amount", pot.amount.name).put("provisional", pot.provisional).apply {
                 pot.rate?.let { putOpt("indexer", it.indexer); putOpt("indexerPercent", it.indexerPercent); putOpt("fixedPercent", it.fixedPercent) }
             }
         }))
@@ -123,6 +152,7 @@ data class BankAccountSnapshot(
                 .putOpt("minimum", it.minimumCents).put("payments", it.paymentsCents).put("charges", it.chargesCents)
         }))
         put("billsState", billsState.name); put("vanished", JSONArray(vanished))
+        put("loans", JSONArray(loans.map(LoanContract::toJson))); put("loansState", loansState.name); putOpt("cardsAuthorized", cardsAuthorized)
     }
 
     companion object {
@@ -137,7 +167,8 @@ data class BankAccountSnapshot(
                 connectorName = json.text("connectorName"),
                 itemStatus = json.text("itemStatus"),
                 executionStatus = json.text("executionStatus"),
-                consentExpiresAt = json.long("consentExpiresAt"),
+                // 0.4.0 stored the "no end" date some banks send as if it were one.
+                consentExpiresAt = json.long("consentExpiresAt")?.takeIf { ConsentDates.isReal(java.time.Instant.ofEpochMilli(it)) },
                 staleProducts = json.strings("staleProducts"),
                 balance = json.optJSONObject("balance")?.let {
                     BankBalance(it.getLong("available"), it.long("invested"), it.getLong("total"), BalanceConfidence.valueOf(it.getString("confidence")))
@@ -147,7 +178,8 @@ data class BankAccountSnapshot(
                 pots = json.objects("pots").map {
                     ReservedPot(it.getString("id"), it.text("name"), it.getLong("cents"),
                         PotRate(it.text("indexer"), it.double("indexerPercent"), it.double("fixedPercent"))
-                            .takeIf { rate -> rate.indexer != null || rate.indexerPercent != null || rate.fixedPercent != null })
+                            .takeIf { rate -> rate.indexer != null || rate.indexerPercent != null || rate.fixedPercent != null },
+                        it.text("currency"), PotAmount.valueOf(it.optString("amount", PotAmount.KNOWN.name)), it.optBoolean("provisional"))
                 },
                 card = json.optJSONObject("card")?.let {
                     CardFigures(it.long("limit"), it.long("available"), it.long("used"), it.long("minimum"), it.long("close")?.toInt(),
@@ -159,6 +191,9 @@ data class BankAccountSnapshot(
                 },
                 billsState = DataState.valueOf(json.optString("billsState", DataState.NOT_REPORTED.name)),
                 vanished = json.strings("vanished"),
+                loans = json.objects("loans").map(LoanContract::fromJson),
+                loansState = DataState.valueOf(json.optString("loansState", DataState.NOT_REPORTED.name)),
+                cardsAuthorized = if (json.has("cardsAuthorized")) json.getBoolean("cardsAuthorized") else null,
             )
         }.getOrNull()
 

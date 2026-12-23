@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.Evidence
+import com.azimulkabir.actua.data.bank.institution.OperationAnswers
 import com.azimulkabir.actua.data.bank.institution.OperationKind
 import com.azimulkabir.actua.data.bank.institution.PanelRow
 import com.azimulkabir.actua.data.bank.institution.RefundReview
@@ -35,6 +36,8 @@ import com.azimulkabir.actua.ui.theme.Spacing
 internal enum class StatementFilter(val label: Int, val kinds: Set<OperationKind>?) {
     ALL(R.string.panel_filter_all, null),
     PIX(R.string.panel_filter_pix, setOf(OperationKind.PIX_IN, OperationKind.PIX_OUT, OperationKind.PIX_QR)),
+    PIX_OUT(R.string.panel_kind_pix_out, setOf(OperationKind.PIX_OUT, OperationKind.PIX_QR)),
+    PIX_IN(R.string.panel_kind_pix_in, setOf(OperationKind.PIX_IN)),
     TRANSFERS(R.string.panel_filter_transfers, setOf(OperationKind.OWN_TRANSFER, OperationKind.TRANSFER_IN, OperationKind.TRANSFER_OUT, OperationKind.CARD_PAYMENT)),
     PURCHASES(R.string.panel_filter_purchases, setOf(OperationKind.DEBIT_PURCHASE, OperationKind.CREDIT_PURCHASE, OperationKind.BOLETO, OperationKind.SUBSCRIPTION)),
     POTS(R.string.panel_tab_pots, setOf(OperationKind.APPLICATION, OperationKind.REDEMPTION)),
@@ -54,9 +57,12 @@ internal enum class StatementFilter(val label: Int, val kinds: Set<OperationKind
 /** Rows shown at first and added by each "show more": a long history stays light. */
 private const val PAGE = 60
 
-internal fun LazyListScope.statement(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions, onOpenRow: (String) -> Unit) {
+internal fun LazyListScope.statement(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions, onOpenRow: (String) -> Unit, onOpenPix: () -> Unit) {
     val review = panel.refunds.filter { it.purchase == null && !it.confirmedByUser && it.candidates.isNotEmpty() }
     if (review.isNotEmpty()) item("refund-review") { RefundReviewCard(review, hideDecimals, actions) }
+    if (panel.pix.contacts.isNotEmpty()) item("pix-contacts") {
+        PanelCard(onClick = onOpenPix) { PanelTitle(stringResource(R.string.pix_title)); PanelNote(panel.pix.contacts.take(3).joinToString(", ") { it.name }) }
+    }
     item("statement") { StatementList(panel, hideDecimals, onOpenRow) }
 }
 
@@ -112,6 +118,11 @@ private fun RefundReviewCard(reviews: List<RefundReview>, hideDecimals: Boolean,
 @Composable
 internal fun MovementDialog(row: PanelRow, panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions, onDismiss: () -> Unit) {
     val reading = row.reading
+    var changing by rememberSaveable(row.id) { mutableStateOf(false) }
+    if (changing) {
+        KindDialog(row, actions, onDismiss)
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(row.title) },
@@ -120,6 +131,7 @@ internal fun MovementDialog(row: PanelRow, panel: BankPanel, hideDecimals: Boole
                 MoneyLine(stringResource(reading.kind.label()), row.amountCents, hideDecimals, bold = true, signed = true)
                 TextLine(stringResource(R.string.panel_detail_date), formatDate(row.date))
                 PanelNote(stringResource(when (reading.evidence) {
+                    Evidence.USER -> R.string.detail_kind_user
                     Evidence.STRUCTURED -> R.string.panel_evidence_structured
                     Evidence.TEXT -> R.string.panel_evidence_text
                     Evidence.NONE -> R.string.panel_evidence_none
@@ -129,6 +141,7 @@ internal fun MovementDialog(row: PanelRow, panel: BankPanel, hideDecimals: Boole
                 reading.maskedDocument?.let { TextLine(stringResource(R.string.panel_detail_document), it) }
                 reading.installment?.let { TextLine(stringResource(R.string.panel_detail_installment), "${it.number}/${it.total}") }
                 TextLine(stringResource(R.string.panel_detail_category), row.transaction.categoryName ?: stringResource(R.string.bank_categories_none))
+                TextButton(onClick = { changing = true }) { Text(stringResource(R.string.detail_change_kind)) }
                 if (reading.original.isNotBlank()) {
                     PanelNote(stringResource(R.string.panel_detail_original))
                     Text(reading.original, style = MaterialTheme.typography.bodyMedium)
@@ -150,3 +163,19 @@ internal fun MovementDialog(row: PanelRow, panel: BankPanel, hideDecimals: Boole
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.panel_close)) } },
     )
 }
+
+/** The user's own type for a row. The bank's text and fields stay, so it can always go back. */
+@Composable
+private fun KindDialog(row: PanelRow, actions: BankPanelActions, onDismiss: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.detail_change_kind)) },
+    text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            if (row.reading.evidence == Evidence.USER) TextButton(onClick = { onDismiss(); actions.onOperationKind(row.id, null) }) { Text(stringResource(R.string.detail_kind_undo)) }
+            OperationAnswers.CHOICES.filter { it != row.reading.kind }.forEach { kind ->
+                TextButton(onClick = { onDismiss(); actions.onOperationKind(row.id, kind) }) { Text(stringResource(kind.label())) }
+            }
+        }
+    },
+    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+)

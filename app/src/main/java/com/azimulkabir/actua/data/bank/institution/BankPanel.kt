@@ -138,20 +138,39 @@ data class BankPanel(
     val state: DataState,
     val history: List<SyncRun>,
     val investedChoice: InvestedRelation?,
+    /** The account and its cofrinhos, with a total only when nothing is in doubt. */
+    val worth: NetWorth = NetWorth.of(null, emptyList(), 0, null),
+    /** The same for every checking account of the institution, by id. */
+    val worths: Map<String, NetWorth> = emptyMap(),
+    /** Money the bank reserves that the user said is no cofrinho. */
+    val otherReserves: List<PotView> = emptyList(),
+    /** Row id → the cofrinho it seems to belong to. Waiting for the user. */
+    val suggestions: Map<String, PotSuggestion> = emptyMap(),
+    val loans: List<LoanContract> = emptyList(),
+    val loansState: DataState = DataState.NOT_REPORTED,
+    val loanPayments: List<LoanPaymentMatch> = emptyList(),
+    val pix: PixBook = PixBook(emptyList(), emptyList()),
 ) {
     /** What the bank itself lists as cofrinhos. */
-    val listedPotsCents: Long get() = pots.filter { it.source != PotSource.LOCAL }.sumOf { it.balanceCents }
+    val listedPotsCents: Long get() = pots.filter { it.source != PotSource.LOCAL && it.counts }.sumOf { it.balanceCents }
 
     /** What the statement alone adds up to in cofrinhos kept in Groschen. Never added to the bank's figure. */
     val statementPotsCents: Long get() = pots.filter { it.source == PotSource.LOCAL }.sumOf { it.balanceCents }
 
-    /**
-     * Account plus the cofrinhos the bank lists as investments. Reserved balances stay out: nobody
-     * documents whether the account's balance already holds them. Null without a bank balance.
-     */
-    val consolidatedCents: Long? get() = main?.let { it.snapshot?.balance?.totalCents ?: it.bankCents }
-        ?.plus(pots.filter { it.source == PotSource.INVESTMENT }.sumOf { it.balanceCents })
+    /** Money known to be earning. Reserved cofrinhos join it only once they are known to be apart from the balance. */
+    val earningCents: Long get() = (worth.investedCents ?: 0) + worth.investmentCents + if (worth.relation == ReservedRelation.ADDITIONAL) worth.reservedCents else 0
+
+    /** Why there is no card, as far as the connection says. An empty list never proves there is none. */
+    val cardAbsence: CardAbsence? get() = when {
+        cards.isNotEmpty() -> null
+        state == DataState.CONSENT_EXPIRED || main?.snapshot == null -> CardAbsence.UNKNOWN
+        "creditCards" in main.snapshot.staleProducts -> CardAbsence.TEMPORARY
+        main.snapshot.cardsAuthorized == false -> CardAbsence.NOT_AUTHORIZED
+        else -> CardAbsence.NOT_PROVIDED
+    }
 }
+
+enum class CardAbsence { NOT_PROVIDED, NOT_AUTHORIZED, TEMPORARY, UNKNOWN }
 
 /** What [BankPanels.build] reads. Kept as plain data so it runs without a database. */
 data class PanelInput(
@@ -169,6 +188,13 @@ data class PanelInput(
     val investedChoice: InvestedRelation?,
     val now: Instant,
     val today: LocalDate,
+    /** Account id → how its cofrinhos relate to its balance. */
+    val reservedChoices: Map<String, ReservedRelation> = emptyMap(),
+    val potRecords: Map<String, PotRecord> = emptyMap(),
+    val potHistory: Map<String, List<PotObservation>> = emptyMap(),
+    /** Row id → the kind the user gave it. */
+    val operationAnswers: Map<String, String> = emptyMap(),
+    val loanAnswers: Map<String, String> = emptyMap(),
 )
 
 object BankPanels {
@@ -195,26 +221,62 @@ object BankPanels {
             val account = byId[row.accountId] ?: return@mapNotNull null
             if (account.kind == SnapshotKind.INVESTMENT) return@mapNotNull null
             val card = account.kind == SnapshotKind.CARD
-            PanelRow(row, card, read(row, card, input.institution))
+            val reading = read(row, card, input.institution)
+            PanelRow(row, card, OperationAnswers.of(input.operationAnswers[row.id])?.let { reading.copy(kind = it, evidence = Evidence.USER) } ?: reading)
         }.sortedWith(compareByDescending<PanelRow> { it.transaction.date }.thenByDescending { it.transaction.sortOrder ?: 0.0 })
         val main = byId[input.openedAccountId]?.takeIf { it.kind == SnapshotKind.BANK }
             ?: input.accounts.firstOrNull { it.kind == SnapshotKind.BANK }
 
         val yieldRows = yieldRows(live, rows, byId)
-        val movements = rows.filter { isPotMovement(it, input, byId) }.map { PotMovement(it.id, it.transaction.accountId, it.date, it.amountCents, potText(it)) }
-        val assigned = PotAssignments.resolve(movements, input.potSettings, input.potAnswers)
+        val movements = rows.mapNotNull { potMovement(it, input, byId) }
+        val reserved = reservedPots(input)
+        val aliases = input.potSettings.mapNotNull { pot -> pot.continues?.let { it to pot.key } }.toMap()
+        val assigned = PotAssignments.resolve(movements, input.potSettings, input.potAnswers.mapValues { aliases[it.value] ?: it.value },
+            reserved.filterNot { it.settings.notPot }.associate { it.key to it.accountId!! })
+        val open = movements.filter { it.transactionId !in assigned && it.transactionId !in input.potAnswers }
         val month = YearMonth.from(input.today)
         val flow = rows.filter { YearMonth.from(it.date) == month && it.transaction.transferId == null && !it.transaction.startingBalance &&
             // A bill paid from here is spending only when its card, with the purchases, is not linked.
             (it.reading.kind !in MOVES || (it.reading.kind == OperationKind.CARD_PAYMENT && !it.card && input.accounts.none { account -> account.kind == SnapshotKind.CARD })) }
         val cards = input.accounts.filter { it.kind == SnapshotKind.CARD }.map { card(it, rows.filter { row -> row.transaction.accountId == it.id }) }
         val refunds = refunds(rows, input.refundAnswers)
-        val pots = pots(input, live, movements, assigned, yieldRows)
+        val withMoves = reserved.map { pot ->
+            val moves = movements.filter { assigned[it.transactionId] == pot.key }.sortedByDescending { it.date }
+            pot.copy(movements = moves, depositedCents = -moves.filter { it.amountCents < 0 }.sumOf { it.amountCents },
+                withdrawnCents = moves.filter { it.amountCents > 0 }.sumOf { it.amountCents },
+                gaps = PotSuggestions.gaps(pot.history, moves, open.filter { it.accountId == pot.accountId }))
+        }
+        val (others, listed) = withMoves.partition { it.settings.notPot }
+        val pots = pots(input, live, movements, assigned, yieldRows, listed)
+        val worths = input.accounts.filter { it.kind == SnapshotKind.BANK }.associate { account ->
+            val balance = account.snapshot?.balance ?: account.bankCents?.let { BankBalance(it, null, it, BalanceConfidence.CONFIRMED) }
+            account.id to NetWorth.of(balance, listed.filter { it.accountId == account.id && !it.missing }.map {
+                // A figure from an earlier listing is not today's.
+                ReservedPot(it.key, it.name, it.balanceCents, amount = if (it.current(account)) it.amount else PotAmount.MISSING)
+            }, if (account.id == main?.id) pots.filter { it.source == PotSource.INVESTMENT }.sumOf { it.balanceCents } else 0, input.reservedChoices[account.id])
+        }
+        val loans = input.accounts.flatMap { it.snapshot?.loans.orEmpty() }.distinctBy { it.id }
         return BankPanel(
             institution = input.institution, accounts = input.accounts, main = main, rows = rows,
             month = MonthFlow(flow.filter { it.amountCents > 0 }.sumOf { it.amountCents }, -flow.filter { it.amountCents < 0 }.sumOf { it.amountCents }),
             pots = pots,
-            unassigned = movements.filter { it.transactionId !in assigned && it.transactionId !in input.potAnswers },
+            unassigned = open,
+            worth = main?.let { worths[it.id] } ?: NetWorth.of(null, emptyList(), 0, null),
+            worths = worths,
+            otherReserves = others,
+            suggestions = input.accounts.flatMap { account ->
+                PotSuggestions.of(open.filter { it.accountId == account.id }, listed.filter { it.accountId == account.id && !it.missing }.map {
+                    PotSuggestions.Candidate(it.key, listOfNotNull(it.bankName, it.settings.name).distinct(), it.history)
+                }).entries
+            }.associate { it.key to it.value },
+            loans = loans,
+            loansState = input.accounts.mapNotNull { it.snapshot?.loansState }.let { states ->
+                listOf(DataState.AVAILABLE, DataState.ERROR, DataState.EMPTY).firstOrNull { it in states } ?: DataState.NOT_REPORTED
+            },
+            loanPayments = LoanPayments.match(loans, rows.filter { !it.card }.map {
+                LoanPayments.Row(it.id, it.date, it.amountCents, it.reading.kind == OperationKind.LOAN || it.reading.ecosystem == Ecosystem.MERCADO_CREDITO)
+            }, input.loanAnswers.filterValues { id -> id.isEmpty() || rows.any { it.id == id } }),
+            pix = PixContacts.of(rows),
             yields = Yields.summarize(yieldRows, input.today),
             cards = cards, refunds = refunds,
             divergences = input.accounts.mapNotNull { account ->
@@ -234,19 +296,59 @@ object BankPanels {
 
     private fun potText(row: PanelRow): String = row.reading.original.ifBlank { row.title }
 
-    /** The user's answer for the row, then the account's own rules, then the bank's structured reading or the budget-wide words. */
-    private fun isPotMovement(row: PanelRow, input: PanelInput, accounts: Map<String, PanelAccount>): Boolean {
+    /**
+     * The row as a cofrinho movement, or null. The user's answer wins, then the account's excluded words,
+     * then the bank's own type, then the account's words.
+     */
+    private fun potMovement(row: PanelRow, input: PanelInput, accounts: Map<String, PanelAccount>): PotMovement? {
         val transaction = row.transaction
-        if (row.card || transaction.isParent || transaction.startingBalance) return false
+        if (row.card || transaction.isParent || transaction.startingBalance) return null
         // Already the other side of a listed cofrinho, which counts it: a local one would count it again.
-        if (accounts[transaction.transferAccountId]?.kind == SnapshotKind.INVESTMENT) return false
-        input.potAnswers[row.id]?.let { return it != PotAssignments.NOT_A_POT }
+        if (accounts[transaction.transferAccountId]?.kind == SnapshotKind.INVESTMENT) return null
+        fun movement(byWords: Boolean) = PotMovement(row.id, transaction.accountId, row.date, row.amountCents, potText(row), byWords)
+        input.potAnswers[row.id]?.let { return if (it != PotAssignments.NOT_A_POT) movement(true) else null }
         // A recognized yield is money earned, not money moved.
-        if (row.reading.kind == OperationKind.YIELD) return false
+        if (row.reading.kind == OperationKind.YIELD) return null
         val texts = listOf(row.reading.original, transaction.payeeName, transaction.importedPayee, transaction.notes)
         val rules = input.potRules[transaction.accountId] ?: PotRules(input.defaultWords)
-        return rules.matches(texts)
+        if (rules.matches(texts)) return movement(true)
+        val byType = row.reading.evidence in setOf(Evidence.STRUCTURED, Evidence.USER) && row.reading.kind in setOf(OperationKind.APPLICATION, OperationKind.REDEMPTION)
+        return if (byType && !PotRules(rules.exclude).matches(texts)) movement(false) else null
     }
+
+    /**
+     * The bank's reserved balances: today's, and the ones known before that this listing left out. A
+     * cofrinho that continues another takes its history, and the old one is no longer shown apart.
+     */
+    private fun reservedPots(input: PanelInput): List<PotView> = input.accounts.filter { it.kind == SnapshotKind.BANK }.flatMap { account ->
+        val settings = input.potSettings.associateBy { it.key }
+        val snapshot = account.snapshot
+        val investments = input.accounts.filter { it.kind == SnapshotKind.INVESTMENT }
+            .mapNotNull { it.snapshot?.pots?.firstOrNull() }.map { (it.name ?: "") to it.cents }
+        val all = snapshot?.pots.orEmpty()
+        val now = Pots.withoutListed(all, investments).associateBy { PotTracker.key(account.id, it) }
+        val duplicates = all.map { PotTracker.key(account.id, it) } - now.keys
+        val earlier = input.potRecords.keys.filter { it.startsWith("reserved:${account.id}:") && it !in now && it !in duplicates }
+        val continued = now.keys.mapNotNull { settings[it]?.continues }.toSet()
+        (now.keys + (earlier - continued)).map { key ->
+            val pot = now[key]
+            val own = settings[key] ?: PotSettings(key)
+            val history = (own.continues?.let { input.potHistory[it] }.orEmpty() + input.potHistory[key].orEmpty()).sortedBy { it.observedAt }
+            val record = input.potRecords[key]
+            val last = history.lastOrNull()
+            PotView(
+                key = key, source = PotSource.RESERVED, name = own.name ?: pot?.name ?: record?.bankName.orEmpty(),
+                balanceCents = pot?.cents ?: last?.cents ?: 0, settings = own, accountId = account.id, rate = pot?.rate,
+                updatedAt = if (pot != null) snapshot?.bankUpdatedAt ?: snapshot?.fetchedAt else last?.let { it.bankAt ?: it.observedAt },
+                bankName = pot?.name ?: record?.bankName, institutionName = input.institution.displayName, currency = pot?.currency ?: last?.currency,
+                amount = pot?.amount ?: if (last == null) PotAmount.MISSING else PotAmount.KNOWN, provisional = pot?.provisional ?: false,
+                record = record, history = history,
+            )
+        }
+    }
+
+    /** The figure is from the account's last download, not from an earlier one. */
+    private fun PotView.current(account: PanelAccount?): Boolean = account?.snapshot?.pots.orEmpty().any { PotTracker.key(account!!.id, it) == key }
 
     private fun yieldRows(live: List<ActualTransaction>, rows: List<PanelRow>, accounts: Map<String, PanelAccount>): List<YieldRow> =
         live.filter { accounts[it.accountId]?.kind == SnapshotKind.INVESTMENT }.mapNotNull { row ->
@@ -260,6 +362,7 @@ object BankPanels {
 
     private fun pots(
         input: PanelInput, live: List<ActualTransaction>, movements: List<PotMovement>, assigned: Map<String, String>, yields: List<YieldRow>,
+        reserved: List<PotView>,
     ): List<PotView> {
         val settings = input.potSettings.associateBy { it.key }
         val investments = input.accounts.filter { it.kind == SnapshotKind.INVESTMENT }.map { account ->
@@ -272,20 +375,13 @@ object BankPanels {
             }.map { PotMovement(it.id, account.id, day(it.date), -it.amountCents, it.payeeName ?: it.importedPayee.orEmpty()) }
             view(key, PotSource.INVESTMENT, account.name, listed?.cents ?: account.bankCents ?: account.balanceCents,
                 settings[key], account.id, listed?.rate, moves, earned, account.snapshot?.bankUpdatedAt)
-        }
-        val reserved = input.accounts.filter { it.kind == SnapshotKind.BANK }.flatMap { account ->
-            val snapshot = account.snapshot ?: return@flatMap emptyList()
-            val listed = input.accounts.filter { it.kind == SnapshotKind.INVESTMENT }
-                .mapNotNull { it.snapshot?.pots?.firstOrNull() }.map { (it.name ?: "") to it.cents }
-            Pots.withoutListed(snapshot.pots, listed).map { pot ->
-                val key = "reserved:${account.id}:${pot.id}"
-                view(key, PotSource.RESERVED, pot.name ?: "", pot.cents, settings[key], account.id, pot.rate, emptyList(), emptyList(), snapshot.bankUpdatedAt)
-            }
+                .copy(institutionName = input.institution.displayName, bankName = listed?.name, currency = listed?.currency)
         }
         val local = input.potSettings.filter { it.isLocal && input.accounts.any { account -> account.id == it.accountId } }.map { pot ->
             val moves = movements.filter { assigned[it.transactionId] == pot.key }
             view(pot.key, PotSource.LOCAL, pot.name.orEmpty(), Pots.localBalance(pot.openingCents, moves), pot, pot.accountId, null, moves,
                 emptyList(), moves.maxOfOrNull { it.date }?.atStartOfDay(java.time.ZoneOffset.UTC)?.toInstant()?.toEpochMilli())
+                .copy(institutionName = input.institution.displayName)
         }
         return investments + reserved + local
     }

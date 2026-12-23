@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -39,13 +40,12 @@ class GoogleDriveClientIdTest {
         compose.setContent {
             MaterialTheme { BackupsScreen(budgetId = "drive-client-id-test", onBack = {}, onBeforeRestore = {}, onRestored = {}) }
         }
-        val connect = context.getString(R.string.connect)
-        compose.onNodeWithText(connect).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag(DRIVE_CONNECT_TAG).performScrollTo().assertIsNotEnabled()
 
         compose.onNodeWithText(context.getString(R.string.configure)).performScrollTo().performClick()
         compose.onNodeWithText(context.getString(R.string.client_id_label)).performTextInput("123-test.apps.googleusercontent.com")
         compose.onNodeWithText(context.getString(R.string.save)).performClick()
 
-        compose.onNodeWithText(connect).performScrollTo().assertIsEnabled()
+        compose.onNodeWithTag(DRIVE_CONNECT_TAG).performScrollTo().assertIsEnabled()
     }
 }

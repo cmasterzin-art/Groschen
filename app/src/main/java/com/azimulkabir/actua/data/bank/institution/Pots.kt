@@ -37,11 +37,18 @@ data class PotSettings(
     val openingCents: Long = 0,
     /** Normalized descriptions the user said belong here. */
     val remembered: List<String> = emptyList(),
+    /** Place in the user's own order; null goes last. */
+    val order: Int? = null,
+    /** The key of the cofrinho this one continues, when the bank gave the same one another identifier. */
+    val continues: String? = null,
+    /** The bank reserves money for other reasons too (a court order, a scheduled Pix): the user said this is no cofrinho. */
+    val notPot: Boolean = false,
 ) {
     val isLocal: Boolean get() = key.startsWith(LOCAL_PREFIX)
 
     fun toJson(): String = JSONObject().putOpt("name", name).putOpt("icon", icon).put("color", color).putOpt("goal", goalCents)
-        .putOpt("account", accountId).put("opening", openingCents).put("remembered", JSONArray(remembered)).toString()
+        .putOpt("account", accountId).put("opening", openingCents).put("remembered", JSONArray(remembered))
+        .putOpt("order", order).putOpt("continues", continues).put("notPot", notPot).toString()
 
     companion object {
         const val PREFERENCE_PREFIX = "groschen-cofrinho-pot-"
@@ -56,6 +63,7 @@ data class PotSettings(
                 key = key, name = text("name"), icon = text("icon")?.takeIf { it in ICONS }, color = json.optInt("color").coerceIn(0, COLORS - 1),
                 goalCents = json.optLong("goal").takeIf { it > 0 }, accountId = text("account"), openingCents = json.optLong("opening"),
                 remembered = json.optJSONArray("remembered")?.let { a -> (0 until a.length()).map(a::optString).filter(String::isNotBlank) }.orEmpty(),
+                order = if (json.has("order")) json.optInt("order") else null, continues = text("continues"), notPot = json.optBoolean("notPot"),
             )
         }
     }
@@ -85,7 +93,10 @@ data class PotRules(val include: List<String>, val exclude: List<String> = empty
 }
 
 /** A statement row that may belong to a cofrinho. Money going out of checking is negative here. */
-data class PotMovement(val transactionId: String, val accountId: String, val date: LocalDate, val amountCents: Long, val text: String)
+data class PotMovement(val transactionId: String, val accountId: String, val date: LocalDate, val amountCents: Long, val text: String,
+    /** Recognized by the account's words. A row known only by its type may be any investment, so it is never given to a cofrinho by itself. */
+    val byWords: Boolean = true,
+)
 
 /** The user's answer for one row, stored as the synced preference [PREFERENCE_PREFIX]`<transaction id>`. */
 object PotAssignments {
@@ -98,20 +109,22 @@ object PotAssignments {
     fun rememberedText(text: String): String = StatementReader.words(text)
 
     /**
-     * Row id → key of the local cofrinho it feeds. The user's own answer wins, then a remembered
+     * Row id → key of the cofrinho it feeds; [listed] are the bank's own ones, key → account. The user's own answer wins, then a remembered
      * description, then the only local cofrinho of the account. With several and no answer, the row
      * stays unassigned rather than guessed.
      */
-    fun resolve(movements: List<PotMovement>, pots: List<PotSettings>, answers: Map<String, String>): Map<String, String> {
+    fun resolve(movements: List<PotMovement>, pots: List<PotSettings>, answers: Map<String, String>, listed: Map<String, String> = emptyMap()): Map<String, String> {
         val local = pots.filter { it.isLocal }
-        val keys = local.mapTo(HashSet()) { it.key }
+        val all = local.mapNotNull { pot -> pot.accountId?.let { pot.key to it } }.toMap() + listed
+        val keys = all.keys
+        val remembered = pots.associate { it.key to it.remembered }
         return movements.mapNotNull { row ->
             val answer = answers[row.transactionId]
             if (answer != null) return@mapNotNull if (answer in keys) row.transactionId to answer else null
-            val here = local.filter { it.accountId == row.accountId }
+            val here = all.filterValues { it == row.accountId }.keys
             val text = rememberedText(row.text)
-            val pot = here.filter { text in it.remembered }.singleOrNull() ?: here.singleOrNull()
-            pot?.let { row.transactionId to it.key }
+            val pot = here.filter { text in remembered[it].orEmpty() }.singleOrNull() ?: here.singleOrNull()?.takeIf { row.byWords && it !in listed }
+            pot?.let { row.transactionId to it }
         }.toMap()
     }
 }
@@ -133,10 +146,37 @@ data class PotView(
     val updatedAt: Long? = null,
     val movements: List<PotMovement> = emptyList(),
     val yields: List<YieldRow> = emptyList(),
+    /** The bank's own name, whatever the user called it. */
+    val bankName: String? = null,
+    val institutionName: String = "",
+    val currency: String? = null,
+    val amount: PotAmount = PotAmount.KNOWN,
+    val provisional: Boolean = false,
+    val record: PotRecord? = null,
+    /** Balances the bank reported, oldest first. Empty for a local cofrinho. */
+    val history: List<PotObservation> = emptyList(),
+    /** Changes of balance no confirmed row explains. */
+    val gaps: List<PotGap> = emptyList(),
 ) {
-    /** Balance at the end of each month, from today's figure and the movements Groschen knows. */
-    fun monthlyBalances(today: LocalDate): List<Pair<java.time.YearMonth, Long>> =
-        Pots.monthlyBalances(balanceCents, movements.map { it.date to -it.amountCents } + yields.map { it.date to it.cents }, today)
+    /** Not in the last complete listing: its last figure is history, not money to count. */
+    val missing: Boolean get() = record?.missingSince != null
+
+    /** The figure counts toward totals. */
+    val counts: Boolean get() = amount == PotAmount.KNOWN && !missing
+
+    /** The last row or change of balance known. */
+    val lastChange: LocalDate? get() = listOfNotNull(movements.maxOfOrNull { it.date }, history.lastOrNull()?.day, yields.maxOfOrNull { it.date }).maxOrNull()
+
+    /** Growth that looks like yield. Never booked and never mixed with confirmed yield. */
+    val yieldFromBalance: Long get() = gaps.filter { it.yieldLike }.sumOf { it.cents }
+    val unexplainedCents: Long get() = gaps.filterNot { it.yieldLike }.sumOf { it.cents }
+
+    fun evolution(range: EvolutionRange, today: LocalDate): List<EvolutionPoint> =
+        if (history.isNotEmpty()) PotEvolution.points(history, movements.map { it.date to -it.amountCents }, range, today)
+        // A local cofrinho has no bank figure: its whole line comes from the statement.
+        else movements.sortedBy { it.date }.runningFold(EvolutionPoint(movements.minOfOrNull { it.date } ?: today, settings.openingCents, true)) { point, row ->
+            EvolutionPoint(row.date, point.cents - row.amountCents, true)
+        }.drop(1).filter { range.start(today)?.let { start -> it.date >= start } != false }
 
     val goalCents: Long? get() = settings.goalCents
     val remainingCents: Long? get() = goalCents?.let { maxOf(0, it - balanceCents) }
@@ -156,13 +196,5 @@ object Pots {
     fun withoutListed(reserved: List<ReservedPot>, listed: List<Pair<String, Long>>): List<ReservedPot> {
         val left = listed.map { (name, cents) -> normalize(name) to cents }.toMutableList()
         return reserved.filterNot { pot -> pot.name != null && left.remove(normalize(pot.name) to pot.cents) }
-    }
-
-    /** Balance at the end of each of the last [months] months, oldest first, walking back from today's. */
-    fun monthlyBalances(balanceCents: Long, changes: List<Pair<LocalDate, Long>>, today: LocalDate, months: Int = 12): List<Pair<java.time.YearMonth, Long>> {
-        val first = changes.minOfOrNull { java.time.YearMonth.from(it.first) } ?: return emptyList()
-        val current = java.time.YearMonth.from(today)
-        return generateSequence(maxOf(first, current.minusMonths(months - 1L))) { it.plusMonths(1) }.takeWhile { it <= current }
-            .map { month -> month to balanceCents - changes.filter { java.time.YearMonth.from(it.first) > month }.sumOf { it.second } }.toList()
     }
 }

@@ -9,7 +9,7 @@ import org.junit.Test
 class HomeLayoutTest {
     /** Groschen's tracking-mode sections, in their default order. */
     private val groschen = listOf(
-        HomeSection.OVERALL_BALANCE, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.ACCOUNTS,
+        HomeSection.OVERALL_BALANCE, HomeSection.NET_WORTH, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.MY_COFRINHOS, HomeSection.COMMITMENTS, HomeSection.ACCOUNTS,
         HomeSection.CARDS, HomeSection.SPENDING_LIMITS,
     )
 
@@ -40,7 +40,7 @@ class HomeLayoutTest {
     @Test fun trackingDefaultShowsFiveBlocksInOrder() {
         val default = HomeLayout.default(tracking = true)
         assertEquals(groschen, default.visibleSections)
-        assertEquals(groschen, default.order.take(5))
+        assertEquals(groschen, default.order.take(groschen.size))
         assertEquals(HomeSection.entries.toSet(), default.order.toSet())
         assertTrue(HomeSection.READY_TO_BUDGET in default.hidden)
     }
@@ -118,7 +118,7 @@ class HomeLayoutTest {
     }
 
     @Test fun move_down_from_the_last_position_is_a_no_op() {
-        assertNull(HomeLayoutPlanner.moveSectionDown(HomeSection.entries.toList(), HomeSection.SPENDING_LIMITS, tracking = false))
+        assertNull(HomeLayoutPlanner.moveSectionDown(HomeSection.entries.toList(), HomeSection.entries.last(), tracking = false))
     }
 
     @Test fun set_hidden_never_hides_ready_to_budget() {

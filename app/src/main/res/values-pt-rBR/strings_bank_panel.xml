@@ -59,8 +59,6 @@
     <string name="panel_blocked">Bloqueado</string>
     <string name="panel_groschen_balance">Saldo no Groschen</string>
     <string name="panel_pending">Pendente no Groschen</string>
-    <string name="panel_consolidated">Conta mais cofrinhos</string>
-    <string name="panel_consolidated_note">Soma só os cofrinhos que o banco lista como investimento.</string>
     <string name="panel_invested_question">O banco enviou dois valores sem dizer se um já contém o outro. O Groschen usa o maior para não contar nada duas vezes.</string>
     <string name="panel_invested_choose">Confirmar o saldo</string>
     <string name="panel_invested_title">Qual total aparece no app do banco?</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">Cofrinho</string>
     <string name="panel_pot_rate">Taxa</string>
     <string name="panel_pot_last_movement">Última movimentação em %1$s</string>
-    <string name="panel_pot_reserved_note">O banco não diz se este dinheiro já está no saldo, por isso ele não é somado.</string>
     <string name="panel_pot_edit">Editar</string>
     <string name="panel_pot_new">Novo cofrinho</string>
-    <string name="panel_pot_history">Ver histórico</string>
-    <string name="panel_pot_hide_history">Ocultar histórico</string>
-    <string name="panel_pot_evolution">Saldo por mês</string>
     <string name="panel_pot_name">Nome</string>
     <string name="panel_pot_goal">Meta (opcional)</string>
     <string name="panel_pot_opening">Saldo inicial</string>

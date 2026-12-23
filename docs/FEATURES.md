@@ -25,6 +25,12 @@ Actual Budget, see [BACKEND_PARITY.md](../BACKEND_PARITY.md).
 - Groschen 0.2: Pluggy investments (Mercado Pago cofrinhos) are discovered and linked as off-budget accounts; deposits come in, withdrawals go out, the matching checking-account row becomes a transfer, small daily yield is recorded as "Yield", and Home shows the total saved plus this month's in, out and yield
 - Groschen 0.3: Bank categories maps each Pluggy category to a budget category; new uncategorized Pluggy rows get it after the map is saved, rules still win, and a confirmed action fills older uncategorized rows
 - Groschen 0.3: Cofrinhos screen with each listed cofrinho's month (in, out, yield), cofrinho movements recognized in the checking statement by editable words, and the bank's "rendendo" figure per account
+- Groschen 0.4.1: every Mercado Pago cofrinho on its own, from the bank's reserved balances: goal, icon, history, evolution chart, linked movements and suggested links (see [COFRINHOS_MERCADO_PAGO.md](COFRINHOS_MERCADO_PAGO.md))
+- Groschen 0.4.1: net worth shown only once the user says how the cofrinhos relate to the balance, per account and reversible
+- Groschen 0.4.1: credit contracts with status, outstanding debt, projected installments and payments matched to the statement; nothing is written to the budget (see [CREDITO_MERCADO_PAGO.md](CREDITO_MERCADO_PAGO.md))
+- Groschen 0.4.1: Pix history by person or company, monthly repeats, category suggestions and manual type corrections
+- Groschen 0.4.1: Home sections for net worth, cofrinhos and upcoming commitments, which can be hidden or moved
+- Groschen 0.4.1: diagnostics version 2, still anonymous, with comparison (see [DIAGNOSTICO_V2.md](DIAGNOSTICO_V2.md))
 - Groschen 0.4: Mercado Pago panel (overview, statement, cofrinhos, yields, card) for linked accounts, with every figure marked as confirmed by the bank, confirmed by you, estimated, from the statement or projected (see [MERCADO_PAGO.md](MERCADO_PAGO.md))
 - Groschen 0.4: money a bank invests automatically is never counted twice: the larger reported figure is used until you confirm which total your bank's app shows
 - Groschen 0.4: cofrinhos with name, icon, colour, goal, history and monthly evolution; local cofrinhos from statement movements, with include and exclude words per account, preview and remembered descriptions

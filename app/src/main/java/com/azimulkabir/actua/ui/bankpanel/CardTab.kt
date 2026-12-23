@@ -19,12 +19,26 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.BillStatus
 import com.azimulkabir.actua.data.bank.institution.BillView
+import com.azimulkabir.actua.data.bank.institution.CardAbsence
 import com.azimulkabir.actua.data.bank.institution.CardPanel
 import com.azimulkabir.actua.data.bank.institution.InstallmentPlan
 import com.azimulkabir.actua.ui.components.formatDate
 import java.time.LocalDate
 
 internal fun LazyListScope.cards(panel: BankPanel, hideDecimals: Boolean, today: LocalDate, actions: BankPanelActions, onOpenRow: (String) -> Unit) {
+    panel.cardAbsence?.let { why ->
+        item("no-card") {
+            PanelCard {
+                PanelTitle(stringResource(R.string.card_none_title))
+                PanelNote(stringResource(when (why) {
+                    CardAbsence.NOT_PROVIDED -> R.string.card_not_provided
+                    CardAbsence.NOT_AUTHORIZED -> R.string.card_not_authorized
+                    CardAbsence.TEMPORARY -> R.string.card_temporary
+                    CardAbsence.UNKNOWN -> R.string.card_unknown
+                }))
+            }
+        }
+    }
     panel.cards.forEach { card ->
         val id = card.account.id
         item("limit-$id") { LimitCard(card, hideDecimals, actions) }

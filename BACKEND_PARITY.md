@@ -172,6 +172,10 @@ lists what was ported, what was only checked by reading, and what is not ported.
   copy), and an estimated yield row is deleted when the bank lists the yield. Cofrinho, refund and
   balance choices are synced rows of `preferences` with a `groschen-` id, which Actual ignores. Bank
   snapshots and sync history stay on the device. No table or column was added.
+  Groschen 0.4.1: `bankData.reservedBalances` becomes one cofrinho each. Their balance history
+  (`groschen-cofrinho-history-<key>@<YYYYMM>`), identity (`groschen-cofrinho-seen-<key>`), the user's
+  answers and the list order are more `groschen-` rows of `preferences`. Credit contracts are read only
+  and never become transactions.
 - Enable Banking (EU banks) bank sync, which graduated out of Actua's former experimental switch
   (#1154; upstream still gates it behind its `enableBanking` flag)
   ([`59fe126f`](https://github.com/actualbudget/actual/tree/59fe126f637d858c061e1eeedbef5436c8f2225a),

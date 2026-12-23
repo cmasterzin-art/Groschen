@@ -57,7 +57,7 @@ import java.io.File
 
 /**
  * The main screens with synthetic data, light and dark, for design review. They always render;
- * with `-Pcapturas` the PNGs are written to docs/superpowers/captures/0.4.
+ * with `-Pcapturas` the PNGs are written to docs/superpowers/captures/0.4.1.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

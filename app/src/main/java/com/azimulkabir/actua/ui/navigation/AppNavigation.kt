@@ -3337,6 +3337,11 @@ fun AppNavigation(
                     },
                     onAccountsClick = { destination = MainDestination.Accounts },
                     onCofrinhosClick = { detail = DetailDestination.Cofrinhos },
+                    bank = rememberHomeBank(repository, dataVersion),
+                    onBankClick = {
+                        accounts.firstOrNull(::hasBankPanel)?.let { bankPanelAccountId = it.id; detail = DetailDestination.BankPanel }
+                            ?: run { detail = DetailDestination.Cofrinhos }
+                    },
                     onAccountClick = { account ->
                         destination = MainDestination.Accounts
                         openAccount(account)

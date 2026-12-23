@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,6 +76,9 @@ import java.util.Locale
 
 /** Thrown when the selected document cannot be opened at all, so its message localizes. */
 private class SelectedBackupUnreadableException : Exception()
+
+/** Google Drive's "Connect": WebDAV's button on the same screen has the same text. */
+internal const val DRIVE_CONNECT_TAG = "backup_drive_connect"
 
 @Composable
 fun BackupsScreen(
@@ -631,6 +635,7 @@ fun BackupsScreen(
                             TextButton(
                                 enabled = !busy && !authState.isAuthenticating && effectiveClientId != null,
                                 onClick = { GoogleDriveAuthManager.startAuthorization(context) },
+                                modifier = Modifier.testTag(DRIVE_CONNECT_TAG),
                             ) {
                                 if (authState.isAuthenticating) CircularProgressIndicator(Modifier.padding(end = 4.dp))
                                 Text(stringResource(R.string.connect))

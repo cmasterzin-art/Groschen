@@ -39,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.institution.PotSettings
+import com.azimulkabir.actua.data.bank.institution.PotSort
+import com.azimulkabir.actua.data.bank.institution.PotsOverview
 import com.azimulkabir.actua.data.bank.InvestedBalance
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
@@ -78,7 +81,14 @@ fun CofrinhosScreen(
     onSaveKeywords: (List<String>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Every bank's cofrinhos, one by one; null while they load. */
+    overview: PotsOverview? = null,
+    sort: PotSort = PotSort.BALANCE_HIGH,
+    onSort: (PotSort) -> Unit = {},
+    onReorder: (List<PotSettings>) -> Unit = {},
+    onOpenPot: (String) -> Unit = {},
 ) {
+    val shown = overview?.takeIf { it.pots.isNotEmpty() || it.gone.isNotEmpty() }
     var editingKeywords by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize().testTag(COFRINHOS_SCREEN_TAG)) {
         ActuaScreenHeader(title = stringResource(R.string.cofrinhos_title), onBack = onBack)
@@ -91,15 +101,17 @@ fun CofrinhosScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            if (shown != null) potsOverview(shown, sort, hideDecimals, onSort, onReorder, onOpenPot)
             item { MonthSwitcher(month, onMonthChange) }
-            if (model.listed.isEmpty() && model.statement.isEmpty() && rendendo.isEmpty()) item {
+            if (shown == null && model.listed.isEmpty() && model.statement.isEmpty() && rendendo.isEmpty()) item {
                 Text(
                     stringResource(R.string.cofrinhos_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(vertical = Spacing.md),
                 )
             }
-            items(model.listed, key = { "listed-" + it.account.id }) { ListedCard(it, hideDecimals, onOpenAccount) }
+            // The overview already shows them, with their balance and history.
+            items(model.listed.filter { listed -> shown?.pots?.none { it.accountId == listed.account.id } ?: true }, key = { "listed-" + it.account.id }) { ListedCard(it, hideDecimals, onOpenAccount) }
             items(model.statement, key = { "statement-" + it.accountId }) { StatementCard(it, hideDecimals) }
             items(rendendo, key = { "rendendo-" + it.accountId }) { RendendoCard(it, hideDecimals) }
             item {

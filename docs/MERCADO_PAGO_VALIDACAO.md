@@ -1,6 +1,6 @@
 # Mercado Pago: validação com conta real
 
-Nada aqui foi conferido com uma conta real durante o desenvolvimento da 0.4, só com dados sintéticos. Faça um backup do
+O desenvolvimento usou só dados sintéticos. A forma dos campos foi vista em um diagnóstico anônimo real; os valores, não. Faça um backup do
 orçamento antes. Não coloque valores, nomes ou capturas reais no repositório.
 
 ## Preparo
@@ -16,8 +16,8 @@ orçamento antes. Não coloque valores, nomes ou capturas reais no repositório.
 | # | O que comparar com o app do Mercado Pago | Onde no Groschen | Se for diferente |
 |---|---|---|---|
 | 1 | Saldo total | Visão geral → Confirmar o saldo | Escolha o total igual ao do app. Anote se o rendendo estava dentro ou fora do disponível |
-| 2 | Cada cofrinho e seu saldo | Cofrinhos | "Listado pelo banco" ou "Saldo reservado" confirmam a fonte. Se não houver nenhum, crie pelo extrato |
-| 3 | Se o saldo reservado já está dentro do saldo | Visão geral e Cofrinhos | Decide se ele pode entrar em "Conta mais cofrinhos" |
+| 2 | Cada cofrinho: quantidade, nome e saldo | Cofrinhos | Devem ser os mesmos do app. Se faltar valor, anote e gere um diagnóstico |
+| 3 | O total do app com e sem os cofrinhos | Visão geral → Conferir o patrimônio | Escolha a resposta cujo total é igual ao do app. Se nenhum for, deixe "Ainda não sei" |
 | 4 | Guardar R$ 1 e retirar R$ 1 de um cofrinho | Extrato, no dia seguinte | Confira o tipo, a transferência e se não houve duplicação |
 | 5 | Rendimento de um dia | Rendimentos | Veja se vem como confirmado, por cofrinho ou só na conta |
 | 6 | Pix enviado, recebido e por QR | Extrato → detalhe | Confira o tipo, a contraparte e "Tipo informado pelo banco" |
@@ -29,7 +29,9 @@ orçamento antes. Não coloque valores, nomes ou capturas reais no repositório.
 | 12 | Um estorno e um cashback | Extrato | Confira o tipo e a compra ligada |
 | 13 | Compra pendente que foi lançada | Extrato | Deve continuar uma só |
 | 14 | Compra feita depois das 21h | Extrato | Pode aparecer no dia seguinte por causa do UTC |
-| 15 | Mercado Crédito, se houver | Diagnóstico → Empréstimos | Diz se o conector entrega |
+| 15 | Contratos de crédito: quantos ativos, dívida e próxima parcela | Crédito | A dívida deve ser a de quitação hoje, não o valor contratado |
+| 16 | Duas pessoas do Pix, enviado e recebido | Extrato → Pessoas e empresas no Pix | Se tudo cair em "Sem identificação", o banco não manda documento |
+| 17 | Renomear um cofrinho no app do banco | O mesmo cofrinho, no dia seguinte | Deve mudar o nome e manter o histórico |
 
 ## Sincronização
 
@@ -37,6 +39,11 @@ orçamento antes. Não coloque valores, nomes ou capturas reais no repositório.
 2. Sincronize sem internet: aparece o erro e os dados anteriores ficam.
 3. Compare a data dos dados do banco antes e depois de atualizar.
 4. Quando a autorização vencer, o estado deve ser "Consentimento expirado", nunca uma lista vazia.
+
+## Novo diagnóstico
+
+Gere outro arquivo na 0.4.1 e compare com o da 0.4.0. Interessam: `reserves.recognized`, `balanceShape`, `operationTypes` e
+`unknownOperations` (de onde vinham os 63), `loans.status` e `pix.identified`.
 
 ## Vindo da 0.3
 

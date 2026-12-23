@@ -59,8 +59,6 @@
     <string name="panel_blocked">Gesperrt</string>
     <string name="panel_groschen_balance">Saldo in Groschen</string>
     <string name="panel_pending">Ausstehend in Groschen</string>
-    <string name="panel_consolidated">Konto plus Spardosen</string>
-    <string name="panel_consolidated_note">Zählt nur Spardosen, die die Bank als Anlage führt.</string>
     <string name="panel_invested_question">Die Bank hat zwei Beträge gesendet, ohne zu sagen, ob einer den anderen enthält. Groschen nimmt den größeren, damit nichts doppelt zählt.</string>
     <string name="panel_invested_choose">Saldo bestätigen</string>
     <string name="panel_invested_title">Welche Summe zeigt die Bank-App?</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">Spardose</string>
     <string name="panel_pot_rate">Zinssatz</string>
     <string name="panel_pot_last_movement">Letzte Bewegung am %1$s</string>
-    <string name="panel_pot_reserved_note">Die Bank sagt nicht, ob dieses Geld schon im Saldo steckt, daher wird es nicht dazugezählt.</string>
     <string name="panel_pot_edit">Bearbeiten</string>
     <string name="panel_pot_new">Neue Spardose</string>
-    <string name="panel_pot_history">Verlauf ansehen</string>
-    <string name="panel_pot_hide_history">Verlauf ausblenden</string>
-    <string name="panel_pot_evolution">Saldo pro Monat</string>
     <string name="panel_pot_name">Name</string>
     <string name="panel_pot_goal">Ziel (optional)</string>
     <string name="panel_pot_opening">Anfangssaldo</string>
