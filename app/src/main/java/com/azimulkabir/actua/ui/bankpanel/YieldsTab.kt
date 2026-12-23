@@ -155,12 +155,12 @@ private fun ProjectionCard(panel: BankPanel, hideDecimals: Boolean, actions: Ban
         val share = percent.trim().replace(',', '.').toBigDecimalOrNull()?.takeIf { it.signum() > 0 && it <= BigDecimal(1000) }
         val businessDays = days.trim().toIntOrNull()?.takeIf { it in 1..2520 }
         if (rate != null) {
-            PanelNote(stringResource(R.string.panel_projection_rate, formatDate(rate.day), rate.dailyPercent.toPlainString().replace('.', ','),
-                YieldProjection.annualPercent(rate.dailyPercent).toPlainString().replace('.', ',')))
+            PanelNote(stringResource(R.string.panel_projection_rate, formatDate(rate.day), localPercent(rate.dailyPercent),
+                localPercent(YieldProjection.annualPercent(rate.dailyPercent))))
             if (share == null || businessDays == null) PanelNote(stringResource(R.string.panel_projection_fill)) else {
                 val result = YieldProjection.project(ProjectionInput(principal, share, rate.dailyPercent, businessDays))
                 MoneyLine(stringResource(R.string.panel_projection_gross), result.grossCents, hideDecimals)
-                MoneyLine(stringResource(R.string.panel_projection_tax, result.taxPercent.toPlainString().replace('.', ',')), result.taxCents, hideDecimals)
+                MoneyLine(stringResource(R.string.panel_projection_tax, localPercent(result.taxPercent)), result.taxCents, hideDecimals)
                 MoneyLine(stringResource(R.string.panel_projection_net), result.netCents, hideDecimals, bold = true)
                 PanelNote(stringResource(R.string.panel_projection_premises))
             }

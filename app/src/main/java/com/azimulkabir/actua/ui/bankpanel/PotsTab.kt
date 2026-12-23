@@ -176,7 +176,11 @@ private fun PotCard(pot: PotView, hideDecimals: Boolean, today: LocalDate, actio
         onDelete = if (pot.source == PotSource.LOCAL) ({ editing = false; actions.onDeletePot(pot.key) }) else null)
 }
 
-internal fun plainPercent(value: Double): String = java.math.BigDecimal(value).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+internal fun plainPercent(value: Double): String = localPercent(java.math.BigDecimal(value).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros())
+
+/** A percentage with the decimal separator of the app's language. */
+internal fun localPercent(value: java.math.BigDecimal): String =
+    value.toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator)
 
 /** Blank is no amount; text that is not one is null inside a failure the dialog shows. */
 internal fun amountOrNull(text: String): Result<Long?> =
