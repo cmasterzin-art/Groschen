@@ -102,7 +102,9 @@ internal fun TrackingBudgetContent(
     month: TrackingMonth, hideDecimals: Boolean, bottomPadding: androidx.compose.ui.unit.Dp, listState: LazyListState,
     migration: List<BrazilianCategories.Change>, actions: TrackingActions,
 ) {
-    var showQuiet by rememberSaveable { mutableStateOf(false) }
+    var quietChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    // A new budget has only these: hiding them would leave the screen with nothing to set up.
+    val showQuiet = quietChoice ?: month.categories.isEmpty()
     LazyColumn(
         state = listState, modifier = Modifier.fillMaxSize().testTag("trackingBudget"),
         contentPadding = PaddingValues(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.sm, bottom = bottomPadding + Spacing.md),
@@ -125,7 +127,7 @@ internal fun TrackingBudgetContent(
         }
         itemsIndexed(month.categories, key = { index, it -> "category-${it.category.id ?: index}" }) { _, item -> CategoryCard(item, hideDecimals, actions) }
         if (month.quiet.isNotEmpty()) item("quiet-toggle") {
-            TextButton(onClick = { showQuiet = !showQuiet }, modifier = Modifier.testTag("quietCategories")) {
+            TextButton(onClick = { quietChoice = !showQuiet }, modifier = Modifier.testTag("quietCategories")) {
                 Text(stringResource(if (showQuiet) R.string.track_quiet_hide else R.string.track_quiet_show, month.quiet.size))
             }
         }

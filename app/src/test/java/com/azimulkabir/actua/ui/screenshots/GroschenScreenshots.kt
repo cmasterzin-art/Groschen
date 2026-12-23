@@ -198,6 +198,16 @@ class GroschenScreenshots {
         compose.onAllNodesWithText("Transporte", substring = true).onFirst().assertExists()
     }
 
+    @Test fun aNewBudgetShowsItsCategoriesReadyForALimit() {
+        val groups = listOf(BudgetGroup("Despesas", listOf(limit("mercado", "Mercado", 0, 0), limit("lazer", "Lazer", 0, 0))))
+        capture("orcamento-novo", dark = false) {
+            BudgetScreen(groups = groups, overview = BudgetOverview(null, 0, 0, 0), month = "2026-12", trackingSummary = true, hasFab = false)
+        }
+        compose.onNodeWithTag("limit_mercado").assertIsDisplayed()
+        compose.onNodeWithTag("quietCategories").performClick()
+        compose.onNodeWithTag("limit_mercado").assertDoesNotExist()
+    }
+
     @Test fun budgetHidesAmounts() {
         BalanceVisibility.hidden = true
         capture("orcamento-oculto", dark = false) { Orcamento() }
