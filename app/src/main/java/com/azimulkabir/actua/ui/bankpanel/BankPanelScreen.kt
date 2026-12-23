@@ -1,0 +1,142 @@
+package com.azimulkabir.actua.ui.bankpanel
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.institution.BankPanel
+import com.azimulkabir.actua.data.bank.institution.CdiRate
+import com.azimulkabir.actua.data.bank.institution.InvestedRelation
+import com.azimulkabir.actua.data.bank.institution.PotRules
+import com.azimulkabir.actua.data.bank.institution.PotSettings
+import com.azimulkabir.actua.data.bank.institution.SyncProgress
+import com.azimulkabir.actua.ui.components.ActuaScreenHeader
+import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.theme.Spacing
+import java.time.LocalDate
+
+const val BANK_PANEL_TAG = "bank_panel"
+
+enum class PanelTab(val label: Int) {
+    OVERVIEW(R.string.panel_tab_overview), STATEMENT(R.string.panel_tab_statement), POTS(R.string.panel_tab_pots),
+    YIELDS(R.string.panel_tab_yields), CARD(R.string.panel_tab_card),
+}
+
+/** The panel's extra data that is not part of [BankPanel]. */
+data class PanelPotRules(val byAccount: Map<String, PotRules> = emptyMap(), val defaultWords: List<String> = emptyList())
+
+/** What the panel can ask for. Nothing here moves money: every write is to the budget or to Groschen's own settings. */
+class BankPanelActions(
+    val onBack: () -> Unit = {},
+    val onRefresh: () -> Unit = {},
+    val onOpenRegister: (accountId: String) -> Unit = {},
+    val onEditTransaction: (transactionId: String) -> Unit = {},
+    val onDiagnostics: () -> Unit = {},
+    val onSavePot: (PotSettings) -> Unit = {},
+    val onDeletePot: (key: String) -> Unit = {},
+    val onSaveRules: (accountId: String, PotRules?) -> Unit = { _, _ -> },
+    val onAssignRow: (transactionId: String, answer: String?, text: String, remember: Boolean) -> Unit = { _, _, _, _ -> },
+    val onAnswerRefund: (refundId: String, purchaseId: String?) -> Unit = { _, _ -> },
+    val onInvestedChoice: (accountId: String, InvestedRelation?) -> Unit = { _, _ -> },
+    val onAdjust: (accountId: String, cents: Long) -> Unit = { _, _ -> },
+    val onUseCardData: (accountId: String, closeDay: Int, dueDay: Int, limitCents: Long?) -> Unit = { _, _, _, _ -> },
+    val fetchCdi: suspend () -> CdiRate? = { null },
+)
+
+/** The institution's own panel: what the bank says, what the statement says, and where each figure comes from. */
+@Composable
+fun BankPanelScreen(
+    panel: BankPanel?,
+    rules: PanelPotRules,
+    progress: SyncProgress?,
+    refreshing: Boolean,
+    hideDecimals: Boolean,
+    actions: BankPanelActions,
+    modifier: Modifier = Modifier,
+    today: LocalDate = LocalDate.now(),
+    initialTab: PanelTab = PanelTab.OVERVIEW,
+) {
+    var tabName by rememberSaveable { mutableStateOf(initialTab.name) }
+    var openRow by rememberSaveable { mutableStateOf<String?>(null) }
+    Column(modifier.fillMaxSize().testTag(BANK_PANEL_TAG)) {
+        ActuaScreenHeader(title = panel?.institution?.displayName.orEmpty(), onBack = actions.onBack) {
+            IconButton(onClick = actions.onDiagnostics) {
+                Icon(Icons.Outlined.MonitorHeart, contentDescription = stringResource(R.string.diag_title))
+            }
+            IconButton(onClick = actions.onRefresh, enabled = !refreshing) {
+                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.panel_refresh))
+            }
+        }
+        if (refreshing || progress != null) SyncProgressBar(progress)
+        if (panel == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Column
+        }
+        // Only what this connection has: no card, no card tab.
+        val tabs = PanelTab.entries.filter { it != PanelTab.CARD || panel.cards.isNotEmpty() }
+        val tab = tabs.firstOrNull { it.name == tabName } ?: PanelTab.OVERVIEW
+        PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(tab), edgePadding = Spacing.sm) {
+            tabs.forEach { Tab(selected = it == tab, onClick = { tabName = it.name }, text = { Text(stringResource(it.label)) }) }
+        }
+        val open: (String) -> Unit = { openRow = it }
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md, bottom = floatingBarClearance() + Spacing.xl,
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            when (tab) {
+                PanelTab.OVERVIEW -> overview(panel, hideDecimals, today, actions, open) { tabName = it.name }
+                PanelTab.STATEMENT -> statement(panel, hideDecimals, actions, open)
+                PanelTab.POTS -> pots(panel, rules, hideDecimals, today, actions)
+                PanelTab.YIELDS -> yields(panel, hideDecimals, actions)
+                PanelTab.CARD -> cards(panel, hideDecimals, today, actions, open)
+            }
+        }
+    }
+    val opened = panel?.rows?.firstOrNull { it.id == openRow }
+    if (panel != null && opened != null) MovementDialog(opened, panel, hideDecimals, actions) { openRow = null }
+}
+
+@Composable
+private fun SyncProgressBar(progress: SyncProgress?) {
+    val text = when {
+        progress == null -> stringResource(R.string.panel_syncing)
+        progress.accountName.isBlank() -> stringResource(R.string.panel_syncing_writing)
+        else -> stringResource(R.string.panel_syncing_account, progress.done + 1, progress.total, progress.accountName)
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs).semantics(mergeDescendants = true) { contentDescription = text }) {
+        Text(text, style = MaterialTheme.typography.bodySmall)
+        if (progress == null || progress.total == 0) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
+        else LinearProgressIndicator(progress = { progress.done.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+    }
+}

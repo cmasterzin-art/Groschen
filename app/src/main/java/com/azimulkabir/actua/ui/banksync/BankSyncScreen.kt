@@ -141,6 +141,8 @@ fun BankSyncScreen(
     linkableAccounts: List<Account>,
     syncOnOpen: Boolean = false,
     onSyncOnOpenChange: (Boolean) -> Unit = {},
+    /** Groschen only: opens the connection diagnostics; the row shows only for Pluggy on this device. */
+    onDiagnostics: () -> Unit = {},
     onSaveSimpleFinToken: (String) -> Unit,
     simpleFinDiscovery: DiscoveryState,
     onDiscoverSimpleFin: () -> Unit,
@@ -187,6 +189,15 @@ fun BankSyncScreen(
                         subtitle = { Text(stringResource(R.string.fs_bank_sync_on_open_desc), style = MaterialTheme.typography.bodySmall) },
                         onClick = { onSyncOnOpenChange(!syncOnOpen) },
                         trailing = { Switch(checked = syncOnOpen, onCheckedChange = null) },
+                    )
+                }
+            }
+            if (pluggyAiOnDevice && pluggyAiConfigured) {
+                ActuaSectionCard(Modifier.padding(vertical = Spacing.sm)) {
+                    ActuaListRow(
+                        title = { Text(stringResource(R.string.diag_title)) },
+                        subtitle = { Text(stringResource(R.string.diag_intro), style = MaterialTheme.typography.bodySmall) },
+                        onClick = onDiagnostics,
                     )
                 }
             }

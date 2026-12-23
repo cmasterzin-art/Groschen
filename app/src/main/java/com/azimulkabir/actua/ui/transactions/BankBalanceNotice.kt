@@ -65,6 +65,11 @@ fun BankBalanceNotice(
                 color = bankNoticeContentColor(MaterialTheme.colorScheme),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (account.bankReportsUsedLimit) Text(
+                stringResource(R.string.panel_card_adjust_warning),
+                color = bankNoticeContentColor(MaterialTheme.colorScheme),
+                style = MaterialTheme.typography.bodySmall,
+            )
             TextButton(
                 onClick = { confirming = true },
                 colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
