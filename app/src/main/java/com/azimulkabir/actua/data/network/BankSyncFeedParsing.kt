@@ -31,8 +31,9 @@ internal object BankSyncFeedParsing {
                 val id = item.optionalString("id") ?: continue
                 val name = item.optionalString("name") ?: id
                 val isBank = item.optString("type") == "BANK"
-                // Desktop Actual labels an account "<name> - <tax number | owner>".
-                val holder = item.optionalString(if (isBank) "taxNumber" else "owner")
+                // Desktop Actual labels an account "<name> - <tax number | owner>". Groschen leaves the tax number out:
+                // the name is stored, synced and shown everywhere.
+                val holder = item.optionalString("owner").takeUnless { isBank }
                 val bankData = item.optJSONObject("bankData")
                 val balance = if (isBank) {
                     (bankData?.optDouble("automaticallyInvestedBalance", 0.0) ?: 0.0) +

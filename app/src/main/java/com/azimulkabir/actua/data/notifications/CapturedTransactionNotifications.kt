@@ -288,7 +288,7 @@ class CapturedImportWorker(context: Context, parameters: WorkerParameters) : Cor
                 setContentTitle(outcome.candidate.payee.trim().takeIf(String::isNotEmpty)
                     ?.let { localized.getString(R.string.captured_imported_title, it) }
                     ?: localized.getString(R.string.captured_fallback_title))
-                setContentText(localized.getString(R.string.captured_added_to, outcome.accountName))
+                setContentText(localized.getString(R.string.captured_added_to, com.azimulkabir.actua.util.PrivacyText.mask(outcome.accountName)))
                 setTimeoutAfter(10_000)
             }
             CapturedImportOutcome.NotQueued -> CapturedTransactionNotifications.cancel(context, listOf(queueId))

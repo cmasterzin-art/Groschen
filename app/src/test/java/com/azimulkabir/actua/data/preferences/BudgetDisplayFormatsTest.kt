@@ -105,4 +105,14 @@ class BudgetDisplayFormatsTest {
         assertTrue(formats.symbolAfterAmount)
         assertTrue(formats.spaceBetweenAmountAndSymbol)
     }
+
+    @Test fun brazilFillsOnlyWhatTheBudgetNeverChose() {
+        val unset = BudgetDisplayFormats.from(emptyMap(), brazilian = true)
+        org.junit.Assert.assertEquals(listOf("1.234,56", "DD/MM/YYYY", "BRL"), listOf(unset.numberFormat, unset.dateFormat, unset.currencyCode))
+        org.junit.Assert.assertTrue(unset.spaceBetweenAmountAndSymbol)
+        val chosen = BudgetDisplayFormats.from(mapOf("numberFormat" to "comma-dot", "defaultCurrencyCode" to "", "dateFormat" to null), brazilian = true)
+        org.junit.Assert.assertEquals(listOf("1,234.56", "DD/MM/YYYY", ""), listOf(chosen.numberFormat, chosen.dateFormat, chosen.currencyCode))
+        org.junit.Assert.assertTrue(BudgetDisplayFormats.isBrazilian(java.util.Locale.forLanguageTag("pt-BR")))
+        org.junit.Assert.assertFalse(BudgetDisplayFormats.isBrazilian(java.util.Locale.forLanguageTag("pt-PT")))
+    }
 }

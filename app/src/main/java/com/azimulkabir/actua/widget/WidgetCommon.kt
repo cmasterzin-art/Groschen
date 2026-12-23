@@ -141,7 +141,7 @@ internal fun showSingleItem(
     views.setViewVisibility(R.id.widget_single_message, View.GONE)
     views.setViewVisibility(R.id.widget_single_name, View.VISIBLE)
     views.setViewVisibility(R.id.widget_single_amount, View.VISIBLE)
-    views.setTextViewText(R.id.widget_single_name, row.name)
+    views.setTextViewText(R.id.widget_single_name, com.azimulkabir.actua.util.PrivacyText.mask(row.name))
     views.setTextViewText(R.id.widget_single_amount, row.amount)
     views.setViewVisibility(R.id.widget_single_progress, if (row.showProgress) View.VISIBLE else View.GONE)
     if (row.showProgress) {
@@ -152,7 +152,7 @@ internal fun showSingleItem(
     views.setContentDescription(
         R.id.widget_root,
         if (row.showProgress) context.getString(R.string.widget_cd_category_row, row.name, amount, row.progress)
-        else context.getString(R.string.widget_cd_account_row, row.name, amount),
+        else context.getString(R.string.widget_cd_account_row, com.azimulkabir.actua.util.PrivacyText.mask(row.name), amount),
     )
     views.setOnClickPendingIntent(R.id.widget_root, tap)
     return if (row.showProgress) row.status else ProgressStatus.Normal
@@ -183,7 +183,7 @@ internal fun listRow(
         WidgetRowStyle.Highlighted -> R.layout.widget_list_item_highlighted to R.id.widget_item_amount_pill
     }
     return RemoteViews(localized.packageName, layout).apply {
-        setTextViewText(R.id.widget_item_name, row.name)
+        setTextViewText(R.id.widget_item_name, com.azimulkabir.actua.util.PrivacyText.mask(row.name))
         setTextViewText(amountId, row.amount)
         setViewVisibility(R.id.widget_item_progress, if (row.showProgress) View.VISIBLE else View.GONE)
         if (row.showProgress) {
@@ -195,7 +195,7 @@ internal fun listRow(
         setContentDescription(
             R.id.widget_item_row,
             if (row.showProgress) localized.getString(R.string.widget_cd_category_row, row.name, amount, row.progress)
-            else localized.getString(R.string.widget_cd_account_row, row.name, amount),
+            else localized.getString(R.string.widget_cd_account_row, com.azimulkabir.actua.util.PrivacyText.mask(row.name), amount),
         )
         setOnClickFillInIntent(R.id.widget_item_row, Intent().putExtra(WidgetActions.EXTRA_TARGET, row.target))
         WidgetStyles.apply(localized, this, if (row.showProgress) row.status else ProgressStatus.Normal, widgetId)
