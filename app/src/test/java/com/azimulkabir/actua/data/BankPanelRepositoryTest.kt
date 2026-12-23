@@ -1,0 +1,132 @@
+package com.azimulkabir.actua.data
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import com.azimulkabir.actua.data.bank.institution.BalanceConfidence
+import com.azimulkabir.actua.data.bank.institution.BankAccountSnapshot
+import com.azimulkabir.actua.data.bank.institution.BankBalance
+import com.azimulkabir.actua.data.bank.institution.BankSnapshotStore
+import com.azimulkabir.actua.data.bank.institution.DataState
+import com.azimulkabir.actua.data.bank.institution.InvestedRelation
+import com.azimulkabir.actua.data.bank.institution.PotRules
+import com.azimulkabir.actua.data.bank.institution.PotSettings
+import com.azimulkabir.actua.data.bank.institution.SnapshotKind
+import com.azimulkabir.actua.data.bank.institution.SyncHistoryStore
+import com.azimulkabir.actua.data.bank.institution.SyncRun
+import com.azimulkabir.actua.data.bank.institution.SyncTrigger
+import com.azimulkabir.actua.data.budget.ActiveBudgetStore
+import com.azimulkabir.actua.data.budget.BackupItem
+import com.azimulkabir.actua.data.budget.BackupService
+import com.azimulkabir.actua.data.budget.BudgetFileManager
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The panel over a budget file shaped as 0.3.0 left it: no snapshots and no 0.4.0 preferences. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class BankPanelRepositoryTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val files = BudgetFileManager(context)
+    private val budget = files.createBudget("Painel")
+    private var repository: ActuaRepository
+
+    init {
+        SQLiteDatabase.openDatabase(files.databaseFile(budget.id).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("INSERT INTO accounts (id, name, offbudget, closed, tombstone, sort_order, type, account_id, account_sync_source, balance_current) VALUES " +
+                "('mp', 'Mercado Pago', 0, 0, 0, 1, 'checking', 'acc-1', 'pluggyai', 14000), ('nu', 'Nubank', 0, 0, 0, 2, 'checking', 'acc-2', 'pluggyai', 0)")
+            db.execSQL("INSERT INTO transactions (id, acct, date, amount, cleared, tombstone, isParent, isChild, notes, financial_id, raw_synced_data) VALUES " +
+                "('t1', 'mp', 20261205, 14000, 1, 0, 0, 0, 'Pix recebido', 'f1', '{\"operationType\":\"PIX\",\"description\":\"Pix recebido\"}'), " +
+                "('t2', 'mp', 20261206, -2000, 0, 0, 0, 0, 'Cofrinho praia', 'f2', '{\"description\":\"Cofrinho praia\"}'), " +
+                "('t3', 'nu', 20261206, -100, 1, 0, 0, 0, 'Padaria', 'f3', '{\"description\":\"Padaria\"}')")
+        }
+        ActiveBudgetStore(context).budgetId = budget.id
+        repository = ActuaRepository(context)
+    }
+
+    @After fun close() = repository.close()
+
+    private fun transactionRows() = SQLiteDatabase.openDatabase(files.databaseFile(budget.id).path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        db.rawQuery("SELECT id, amount, cleared, tombstone FROM transactions ORDER BY id", null).use { c ->
+            buildList { while (c.moveToNext()) add(listOf(c.getString(0), c.getLong(1), c.getInt(2), c.getInt(3))) }
+        }
+    }
+
+    @Test fun migratedBudgetOpensThePanelUntouched() {
+        val before = transactionRows()
+        val panel = requireNotNull(repository.bankPanel("mp"))
+        assertEquals("mercado-pago", panel.institution.id)
+        assertEquals(listOf("mp"), panel.accounts.map { it.id })
+        assertEquals(DataState.NOT_REPORTED, panel.state)
+        assertEquals(before, transactionRows())
+    }
+
+    @Test fun otherBanksKeepTheirRegister() {
+        assertNull(repository.bankPanel("nu"))
+        val byId = repository.accounts().associateBy { it.id }
+        assertNull(byId.getValue("nu").institutionId)
+        assertEquals("mercado-pago", byId.getValue("mp").institutionId)
+    }
+
+    @Test fun balanceChoiceRecomputesTheBankFigureAndNoTransaction() {
+        val before = transactionRows()
+        BankSnapshotStore(context).record(budget.id, mapOf("mp" to BankAccountSnapshot(SnapshotKind.BANK, 1, institutionId = "mercado-pago",
+            balance = BankBalance(10_000, 4_000, 10_000, BalanceConfidence.ESTIMATED))))
+        repository.setInvestedRelation("mp", InvestedRelation.SEPARATE)
+        val panel = requireNotNull(repository.bankPanel("mp"))
+        assertEquals(14_000L, panel.main!!.bankCents)
+        assertEquals(BalanceConfidence.USER_CONFIRMED, panel.main.snapshot!!.balance!!.confidence)
+        assertEquals(InvestedRelation.SEPARATE, panel.investedChoice)
+        assertEquals(before, transactionRows())
+        repository.setInvestedRelation("mp", null)
+        assertEquals(10_000L, repository.bankPanel("mp")!!.main!!.bankCents)
+    }
+
+    @Test fun localPotLearnsAndCanBeUndone() {
+        val pot = PotSettings("local:praia", name = "Praia", accountId = "mp", goalCents = 10_000)
+        val other = PotSettings("local:carro", name = "Carro", accountId = "mp")
+        repository.savePotSettings(pot); repository.savePotSettings(other)
+        assertEquals(listOf("t2"), repository.bankPanel("mp")!!.unassigned.map { it.transactionId })
+        repository.assignPotRow("t2", pot.key, "Cofrinho praia", remember = true)
+        fun saved() = repository.bankPanel("mp")!!.pots.associate { it.key to it.balanceCents }
+        assertEquals(mapOf("local:praia" to 2_000L, "local:carro" to 0L), saved())
+        // The remembered description works without the row's own answer.
+        repository.assignPotRow("t2", null, "Cofrinho praia", remember = false)
+        assertEquals(2_000L, saved().getValue("local:praia"))
+        repository.savePotRules("mp", PotRules(listOf("cofrinho"), listOf("praia")))
+        assertEquals(0L, saved().getValue("local:praia"))
+        assertTrue(repository.cofrinhoStatementRows().isEmpty())
+        repository.savePotRules("mp", null)
+        repository.deleteLocalPot(pot.key)
+        assertEquals(setOf("local:carro"), saved().keys)
+    }
+
+    @Test fun backupRestoresCofrinhosAndLeavesDeviceDataOut() {
+        repository.savePotSettings(PotSettings("local:praia", name = "Praia", accountId = "mp", openingCents = 700))
+        SyncHistoryStore(context).record(budget.id, SyncRun(1, SyncTrigger.MANUAL, emptyList()))
+        val backups = BackupService(context)
+        repository.close()
+        backups.makeBackup(budget.id)
+        repository = ActuaRepository(context)
+        repository.deleteLocalPot("local:praia")
+        assertTrue(repository.bankPanel("mp")!!.pots.isEmpty())
+        repository.close()
+        backups.restore(budget.id, backups.availableBackups(budget.id).filterIsInstance<BackupItem.Archive>().first().id)
+        repository = ActuaRepository(context)
+        val pot = repository.bankPanel("mp")!!.pots.single()
+        assertEquals("Praia" to 2_700L, pot.name to pot.balanceCents)
+        assertEquals(1, repository.syncHistory().size)
+    }
+
+    @Test fun operationKindsJoinTheCategoryMap() {
+        val rows = repository.bankCategoriesState().rows
+        assertTrue(rows.any { it.category.id == "op:PIX_IN" && it.count == 1 })
+        assertTrue(rows.none { it.category.id == "op:APPLICATION" })
+    }
+}

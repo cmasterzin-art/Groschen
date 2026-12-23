@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.bank
 
+import com.azimulkabir.actua.data.bank.institution.OperationKind
 import org.json.JSONObject
 
 /** A Pluggy transaction category: its stable numeric id and the name Pluggy sends (in English). */
@@ -51,7 +52,26 @@ object BankCategoryMap {
     fun mappedToClear(pairs: List<Pair<String, String>>, mappedIds: Set<String>): Set<String> =
         pairs.mapNotNullTo(HashSet()) { (_, checking) -> checking.takeIf { it in mappedIds } }
 
-    /** The budget category mapped to the row's Pluggy category, if it still exists in [liveCategoryIds]. */
-    fun categoryFor(rawSyncedData: String?, map: Map<String, String>, liveCategoryIds: Set<String>): String? =
+    /**
+     * The budget category mapped to the row's Pluggy category or, failing that, to its kind of operation
+     * ([operation], see [operationKey]), if it still exists in [liveCategoryIds].
+     */
+    fun categoryFor(rawSyncedData: String?, map: Map<String, String>, liveCategoryIds: Set<String>, operation: OperationKind? = null): String? =
         BankCategories.fromRaw(rawSyncedData)?.id?.let(map::get)?.takeIf { it in liveCategoryIds }
+            ?: operation?.let { map[operationKey(it)] }?.takeIf { it in liveCategoryIds }
+
+    /** Map key of a kind of operation; Pluggy category ids are numeric, so the two never collide. */
+    fun operationKey(kind: OperationKind): String = OPERATION_PREFIX + kind.name
+
+    fun operationOf(key: String): OperationKind? =
+        if (key.startsWith(OPERATION_PREFIX)) OperationKind.entries.firstOrNull { it.name == key.removePrefix(OPERATION_PREFIX) } else null
+
+    /** Kinds a category makes sense for: transfers, card payments and cofrinho moves are not spending. */
+    val CATEGORIZABLE = setOf(
+        OperationKind.PIX_IN, OperationKind.PIX_OUT, OperationKind.PIX_QR, OperationKind.DEBIT_PURCHASE, OperationKind.CREDIT_PURCHASE,
+        OperationKind.BOLETO, OperationKind.SUBSCRIPTION, OperationKind.YIELD, OperationKind.REFUND, OperationKind.CASHBACK,
+        OperationKind.FEE, OperationKind.LOAN, OperationKind.SALARY, OperationKind.CASH,
+    )
+
+    private const val OPERATION_PREFIX = "op:"
 }

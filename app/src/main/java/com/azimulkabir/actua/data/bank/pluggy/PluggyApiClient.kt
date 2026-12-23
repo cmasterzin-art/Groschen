@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.data.bank.pluggy
 
+import com.azimulkabir.actua.data.bank.pluggy.PluggyFeed.nonBlank
+import com.azimulkabir.actua.data.bank.pluggy.PluggyFeed.optInstant
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -10,14 +12,43 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.time.Instant
+
+/** Whether Pluggy could refresh one product (`accounts`, `transactions`…) on its last update. */
+data class PluggyProductState(val name: String, val updated: Boolean, val warningCodes: List<String> = emptyList())
 
 /** An item (one bank connection made in Meu Pluggy) and its sync status. */
-data class PluggyItem(val id: String, val status: String, val connectorName: String?)
+data class PluggyItem(
+    val id: String,
+    val status: String,
+    val connectorName: String?,
+    val connectorId: Int? = null,
+    val executionStatus: String? = null,
+    /** When Pluggy last got data from the bank. */
+    val lastUpdatedAt: Instant? = null,
+    val nextAutoSyncAt: Instant? = null,
+    val consentExpiresAt: Instant? = null,
+    /** The products of a partial update; empty when Pluggy sends no detail. */
+    val products: List<PluggyProductState> = emptyList(),
+) {
+    /**
+     * The user has to act in Meu Pluggy. Once a consent ends Pluggy answers lists as empty, so this is
+     * checked before any list is believed (OUTDATED only needs a retry).
+     */
+    fun needsRenewal(now: Instant = Instant.now()): Boolean = status in RENEWAL_STATUSES || executionStatus in RENEWAL_EXECUTIONS ||
+        (consentExpiresAt != null && consentExpiresAt <= now)
+
+    val staleProducts: List<String> get() = products.filterNot { it.updated }.map { it.name }
+
+    private companion object {
+        val RENEWAL_STATUSES = setOf("LOGIN_ERROR", "WAITING_USER_INPUT", "WAITING_USER_ACTION")
+        val RENEWAL_EXECUTIONS = setOf("USER_AUTHORIZATION_EXPIRED", "USER_AUTHORIZATION_REVOKED", "USER_AUTHORIZATION_NOT_GRANTED")
+    }
+}
 
 /** Pluggy refused the Client ID or Client Secret. */
 class PluggyCredentialsRejected : Exception("Pluggy rejected the Client ID or Client Secret")
 
-/** Any other unsuccessful Pluggy answer. */
 /** Pluggy answered with an HTTP error; not an [IOException], so it is never mistaken for a lost connection. */
 class PluggyHttpException(val status: Int) : Exception("Pluggy answered HTTP $status")
 
@@ -30,6 +61,8 @@ class PluggyApiClient(
     private val clientSecret: String,
     private val http: OkHttpClient = OkHttpClient(),
     private val baseUrl: HttpUrl = "https://api.pluggy.ai/".toHttpUrl(),
+    /** Waits between attempts; tests pass a recorder. */
+    private val sleep: (Long) -> Unit = Thread::sleep,
 ) {
     private var apiKey: String? = null
 
@@ -63,6 +96,21 @@ class PluggyApiClient(
     fun investmentTransactions(investmentId: String): List<JSONObject> =
         pages(listOf("investments", investmentId, "transactions"))
 
+    /** The bills of a credit card, every page. Open bills are not listed until the bank closes them. */
+    fun bills(accountId: String): List<JSONObject> = pages(listOf("bills"), mapOf("accountId" to accountId))
+
+    /** The item's loans (Mercado Crédito among them, when the bank shares them), every page. */
+    fun loans(itemId: String): List<JSONObject> = pages(listOf("loans"), mapOf("itemId" to itemId))
+
+    /** The consents behind the item, every page. */
+    fun consents(itemId: String): List<JSONObject> = pages(listOf("consents"), mapOf("itemId" to itemId))
+
+    /**
+     * The balance read from the bank right now (Open Finance connectors only). It counts toward the
+     * bank's monthly limit of balance reads, so it is only called when the user asks for it.
+     */
+    fun liveBalance(accountId: String): JSONObject = get(listOf("accounts", accountId, "balance"))
+
     /** Pluggy's page-numbered lists: `page` from 1 up to `totalPages`. */
     private fun pages(segments: List<String>, query: Map<String, String> = emptyMap()): List<JSONObject> = buildList {
         var page = 1
@@ -76,10 +124,23 @@ class PluggyApiClient(
 
     fun item(itemId: String): PluggyItem {
         val item = get(listOf("items", itemId))
+        val connector = item.optJSONObject("connector")
+        val detail = item.optJSONObject("statusDetail")
         return PluggyItem(
             id = item.optString("id", itemId),
             status = item.optString("status"),
-            connectorName = item.optJSONObject("connector")?.optString("name")?.takeIf(String::isNotBlank),
+            connectorName = connector?.nonBlank("name"),
+            connectorId = connector?.optInt("id", 0)?.takeIf { it > 0 },
+            executionStatus = item.nonBlank("executionStatus"),
+            lastUpdatedAt = item.optInstant("lastUpdatedAt"),
+            nextAutoSyncAt = item.optInstant("nextAutoSyncAt"),
+            consentExpiresAt = item.optInstant("consentExpiresAt"),
+            products = detail?.keys()?.asSequence()?.mapNotNull { name ->
+                detail.optJSONObject(name)?.let { state ->
+                    PluggyProductState(name, state.optBoolean("isUpdated", true),
+                        state.optJSONArray("warnings").objects().mapNotNull { it.nonBlank("code") })
+                }
+            }?.toList().orEmpty(),
         )
     }
 
@@ -113,14 +174,42 @@ class PluggyApiClient(
         return JSONObject(text).optString("apiKey").takeIf(String::isNotBlank) ?: throw PluggyHttpException(status)
     }
 
-    /** Diagnostics get the method, the path's first segment, the status and the timing only. */
+    /**
+     * [once], again when Pluggy is limiting requests (429), failing (5xx) or unreachable, waiting longer
+     * each time. A 429 says how long to wait; past [MAX_WAIT_MILLIS] the error is reported instead.
+     * Every call made here only reads, so repeating it is safe.
+     */
     private fun call(request: Request, pathShape: String): Pair<Int, String> {
+        var attempt = 1
+        while (true) {
+            val wait = BACKOFF_MILLIS * (1L shl (attempt - 1))
+            val answer = try {
+                once(request, pathShape)
+            } catch (error: IOException) {
+                if (attempt >= MAX_ATTEMPTS || error is java.io.InterruptedIOException && Thread.currentThread().isInterrupted) throw error
+                null
+            }
+            if (answer != null) {
+                val retry = answer.status == 429 || answer.status >= 500
+                val asked = answer.retryAfterSeconds?.times(1000)?.takeIf { answer.status == 429 }
+                if (!retry || attempt >= MAX_ATTEMPTS || (asked ?: 0) > MAX_WAIT_MILLIS) return answer.status to answer.body
+                sleep(maxOf(wait, asked ?: 0))
+            } else sleep(wait)
+            attempt++
+        }
+    }
+
+    private class Answer(val status: Int, val body: String, val retryAfterSeconds: Long?)
+
+    /** Diagnostics get the method, the path's first segment, the status and the timing only. */
+    private fun once(request: Request, pathShape: String): Answer {
         val started = System.nanoTime()
         fun elapsed() = (System.nanoTime() - started) / 1_000_000
         try {
             http.newCall(request).execute().use { response ->
                 DiagnosticsLog.http(request.method, pathShape, response.code, elapsed())
-                return response.code to (response.body?.string().orEmpty())
+                val wait = (response.header("RateLimit-Reset") ?: response.header("Retry-After"))?.trim()?.toLongOrNull()
+                return Answer(response.code, response.body?.string().orEmpty(), wait)
             }
         } catch (error: IOException) {
             DiagnosticsLog.http(request.method, pathShape, null, elapsed(), error)
@@ -136,5 +225,9 @@ class PluggyApiClient(
 
         /** A guard against a server that never stops paging. */
         const val MAX_PAGES = 100
+
+        const val MAX_ATTEMPTS = 3
+        const val BACKOFF_MILLIS = 1_000L
+        const val MAX_WAIT_MILLIS = 30_000L
     }
 }

@@ -39,7 +39,7 @@
     <string name="cofrinhos_show_movements">Ver movimentações</string>
     <string name="cofrinhos_hide_movements">Ocultar movimentações</string>
     <string name="cofrinhos_rendendo">O banco informa como rendendo</string>
-    <string name="cofrinhos_rendendo_note">Atualizado em %1$s. Esse valor já está somado ao saldo da conta desde a 0.2.0.</string>
+    <string name="cofrinhos_rendendo_note">Atualizado em %1$s. O saldo da conta pode já incluir esse valor, por isso o Groschen não soma os dois.</string>
     <string name="cofrinhos_keywords_title">Palavras do extrato</string>
     <string name="cofrinhos_keywords_off">Desligado: nenhuma linha do extrato é tratada como cofrinho.</string>
     <string name="cofrinhos_keywords_help">Linhas do extrato cuja descrição contém uma destas palavras, separadas por vírgula, contam como movimentação de cofrinho. Deixe vazio para desligar.</string>

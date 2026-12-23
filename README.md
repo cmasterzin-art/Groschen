@@ -40,9 +40,17 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 - Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
 - Orçamentos locais nunca usam uma sessão do Actual para conectar bancos. Em um orçamento sincronizado com o Actual, as credenciais do aparelho têm prioridade. Sem elas, o app pode usar as credenciais do servidor conectado.
 
-### Mercado Pago e dinheiro rendendo
+### Painel do Mercado Pago (0.4)
 
-No Mercado Pago, o dinheiro que rende na conta fica num campo separado do saldo disponível. Desde a versão 0.2, o Groschen soma esse valor ao saldo da conta. Se a conta já estava vinculada antes, sincronize uma vez: quando o saldo do banco for diferente do saldo compensado no Groschen, a conta mostra um aviso com os dois valores. Lançamentos que você digitou e o banco ainda não mostrou não entram nessa conta. Toque em **Igualar ao banco** para criar um único ajuste. Nada é gravado sem a sua confirmação.
+Tocar em uma conta vinculada do Mercado Pago abre um painel com cinco abas: visão geral, extrato, cofrinhos, rendimentos e cartão. Cada valor diz se veio do banco, se foi calculado pelo extrato ou se é uma estimativa.
+
+<img src="docs/superpowers/captures/0.4/mp-visao-geral-claro.png" width="200" alt="Visão geral do Mercado Pago em modo claro"> <img src="docs/superpowers/captures/0.4/mp-cofrinhos-escuro.png" width="200" alt="Cofrinhos em modo escuro"> <img src="docs/superpowers/captures/0.4/mp-cartao-claro.png" width="200" alt="Cartão em modo claro">
+
+- **Dinheiro rendendo:** a 0.2 e a 0.3 somavam esse valor ao disponível, o que podia contar o mesmo dinheiro duas vezes. A 0.4 usa o maior dos dois e pede que você confirme em **Confirmar o saldo**. Se aparecer uma diferença igual ao valor rendendo, faça isso antes de criar um ajuste.
+- **Diferença de saldo:** o painel mostra o valor do banco, o do Groschen e as causas possíveis. Nada é gravado sem a sua confirmação.
+- **Diagnóstico da conexão:** em **Sincronização bancária**, mostra o que cada conexão entrega e salva um arquivo técnico anônimo.
+
+Guia completo em [docs/MERCADO_PAGO.md](docs/MERCADO_PAGO.md), o que cada API oferece em [docs/MERCADO_PAGO_CAPACIDADES.md](docs/MERCADO_PAGO_CAPACIDADES.md) e o roteiro de conferência em [docs/MERCADO_PAGO_VALIDACAO.md](docs/MERCADO_PAGO_VALIDACAO.md).
 
 ### Cofrinhos
 
@@ -65,7 +73,7 @@ Toque no bloco Cofrinhos do Início, ou em **Contas → ⋮ → Cofrinhos**. A t
 
 - cada cofrinho vinculado, com saldo e quanto entrou, saiu e rendeu;
 - os cofrinhos reconhecidos pelo extrato da conta corrente: quanto você guardou e retirou no mês, e o total guardado desde a transação mais antiga importada. Esse total é a soma do que foi importado, não o saldo do banco;
-- o valor que o banco informa como rendendo, com a data da última sincronização. Ele já está somado ao saldo da conta desde a 0.2.
+- o valor que o banco informa como rendendo, com a data da última sincronização. A relação dele com o saldo está explicada no painel do Mercado Pago.
 
 O extrato é lido por palavras: por padrão cofrinho, reserva, reservado, caixinha e dinheiro guardado, sem diferença entre maiúsculas e acentos. Mude em **Palavras do extrato**; deixar vazio desliga.
 

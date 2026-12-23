@@ -38,6 +38,7 @@ import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.bankpanel.label
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
@@ -45,6 +46,11 @@ import com.azimulkabir.actua.ui.theme.actuaButtonShape
 /** The screen's starting choices: what the user saved, else the suggestion, else none. */
 internal fun initialDraft(rows: List<BankCategoryRow>): Map<String, String?> =
     rows.associate { it.category.id to (it.savedCategoryId ?: it.suggestedCategoryId) }
+
+/** Kinds of operation carry a key instead of a Pluggy name; they are named in the user's language. */
+@Composable
+private fun rowLabel(row: BankCategoryRow): String =
+    com.azimulkabir.actua.data.bank.BankCategoryMap.operationOf(row.category.id)?.let { stringResource(it.label()) } ?: row.category.label
 
 /** The map to save: Pluggy categories with a chosen budget category. */
 internal fun draftToMap(draft: Map<String, String?>): Map<String, String> =
@@ -94,7 +100,7 @@ internal fun BankCategoriesScreen(
                 val isSuggestion = chosen != null && chosen == row.suggestedCategoryId && row.savedCategoryId == null
                 ActuaGroupedItem(GroupPosition.of(index, state.rows.size), dividerInset = Spacing.lg) {
                     ActuaListRow(
-                        title = { Text(row.category.label, style = MaterialTheme.typography.bodyLarge) },
+                        title = { Text(rowLabel(row), style = MaterialTheme.typography.bodyLarge) },
                         subtitle = {
                             Column {
                                 Text(
@@ -152,7 +158,7 @@ internal fun BankCategoriesScreen(
             picking = null
         } else AlertDialog(
             onDismissRequest = { picking = null },
-            title = { Text(stringResource(R.string.bank_categories_pick_title, row.category.label)) },
+            title = { Text(stringResource(R.string.bank_categories_pick_title, rowLabel(row))) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     (listOf<Pair<String?, String>>(null to stringResource(R.string.bank_categories_none)) + state.budgetCategories)

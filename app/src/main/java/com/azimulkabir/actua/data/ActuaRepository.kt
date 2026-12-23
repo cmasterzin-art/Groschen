@@ -43,6 +43,31 @@ import com.azimulkabir.actua.data.bank.BankCategoryScreenData
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.bank.TransferCandidate
 import com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed
+import com.azimulkabir.actua.data.bank.institution.BankAccountSnapshot
+import com.azimulkabir.actua.data.bank.institution.BankBalance
+import com.azimulkabir.actua.data.bank.institution.BankDiagnostics
+import com.azimulkabir.actua.data.bank.institution.BankPanel
+import com.azimulkabir.actua.data.bank.institution.BankPanels
+import com.azimulkabir.actua.data.bank.institution.BankSnapshotStore
+import com.azimulkabir.actua.data.bank.institution.BankSyncProgress
+import com.azimulkabir.actua.data.bank.institution.DiagnosticsReport
+import com.azimulkabir.actua.data.bank.institution.Institution
+import com.azimulkabir.actua.data.bank.institution.Institutions
+import com.azimulkabir.actua.data.bank.institution.InvestedRelation
+import com.azimulkabir.actua.data.bank.institution.OwnMove
+import com.azimulkabir.actua.data.bank.institution.OwnMoves
+import com.azimulkabir.actua.data.bank.institution.PanelAccount
+import com.azimulkabir.actua.data.bank.institution.PanelInput
+import com.azimulkabir.actua.data.bank.institution.PotAssignments
+import com.azimulkabir.actua.data.bank.institution.PotRules
+import com.azimulkabir.actua.data.bank.institution.PotSettings
+import com.azimulkabir.actua.data.bank.institution.RefundMatcher
+import com.azimulkabir.actua.data.bank.institution.SnapshotKind
+import com.azimulkabir.actua.data.bank.institution.SyncHistoryStore
+import com.azimulkabir.actua.data.bank.institution.SyncProgress
+import com.azimulkabir.actua.data.bank.institution.SyncRun
+import com.azimulkabir.actua.data.bank.institution.SyncRunAccount
+import com.azimulkabir.actua.data.bank.institution.SyncTrigger
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyMessages
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggySource
@@ -1135,6 +1160,7 @@ class ActuaRepository(context: Context) {
             val bankLinks = db.fetchBankSyncAccounts().associateBy { it.id }
             val notes = db.fetchNotes(fetched.map { "account-${it.id}" })
             val groups = db.fetchAccountGroups().associateBy { it.id }
+            val snapshots = if (bankLinks.values.none { it.source == "pluggyai" }) emptyMap() else bankSnapshots()
             return fetched.map {
                 val group = it.groupId?.let(groups::get)
                 Account(
@@ -1160,13 +1186,22 @@ class ActuaRepository(context: Context) {
                     isCofrinho = bankLinks[it.id]?.let { link ->
                         link.source == "pluggyai" && link.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
                     } == true,
+                    institutionId = bankLinks[it.id]?.let { link -> institutionOf(link, snapshots[link.id]) }?.id,
+                    bankReportsUsedLimit = snapshots[it.id]?.kind == SnapshotKind.CARD,
                 )
             }
         }
         return emptyList()
     }
 
-    fun syncBanks(accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult {
+    /**
+     * [liveBalances] asks the bank itself for the balances (Pluggy on this device only); it spends the
+     * bank's monthly quota, so only a refresh the user asks for sets it.
+     */
+    fun syncBanks(
+        accountId: String? = null, onlyAccountIds: Set<String>? = null,
+        trigger: SyncTrigger = SyncTrigger.MANUAL, liveBalances: Boolean = false,
+    ): BankSyncResult {
         val database = actualDatabase ?: error("Open an Actual budget before syncing banks.")
         if (activeMetadata?.isDemo == true) return BankSyncResult(0, 0, problems = emptyList())
         // Local budgets sync Pluggy directly, regardless of other saved server sessions.
@@ -1175,7 +1210,7 @@ class ActuaRepository(context: Context) {
             BankSyncService(
                 database, requireNotNull(actualWriter), requireNotNull(actualEntities), client?.server,
                 cloudFileId = serverBudgetFileId(),
-                pluggy = if (pluggyOnDevice()) devicePluggySource() else null,
+                pluggy = if (pluggyOnDevice()) devicePluggySource(liveBalances) else null,
                 noServerMessage = appContext.getString(R.string.bank_sync_needs_server),
                 missingPluggyCredentials = appContext.getString(R.string.pluggy_device_not_saved),
                 pluggyMessages = DevicePluggyMessages(
@@ -1185,9 +1220,11 @@ class ActuaRepository(context: Context) {
                     refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
                 ),
                 yieldPayee = appContext.getString(R.string.investment_yield_payee),
+                onProgress = { done, total, name -> BankSyncProgress.report(SyncProgress(done, total, name)) },
             ).sync(client?.serverUrl, client?.token, accountId, onlyAccountIds)
-        }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
+        }.also { BankSyncProgress.report(null) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
         linkInvestmentTransfers(database, result.added, result.mapped)
+        linkOwnMoves(database, result)
         // Diagnostics get counts and each synced account's status code, never account names (#225).
         val statuses = database.fetchBankSyncAccounts()
             .filter { !it.closed && (accountId == null || it.id == accountId) && (onlyAccountIds == null || it.id in onlyAccountIds) }
@@ -1196,6 +1233,11 @@ class ActuaRepository(context: Context) {
         ActiveBudgetStore(appContext).budgetId?.let {
             NewBankTransactions(appContext).record(it, result.added)
             InvestedBalanceStore(appContext).record(it, result.invested, DayDate.today().yyyymmdd)
+            BankSnapshotStore(appContext).record(it, result.snapshots)
+            if (result.outcomes.isNotEmpty()) SyncHistoryStore(appContext).record(it, SyncRun(
+                System.currentTimeMillis(), trigger,
+                result.outcomes.map { one -> SyncRunAccount(one.accountId, one.imported, one.updated, one.matched, one.problem, one.downloaded) },
+            ))
         }
         return result
     }
@@ -1226,6 +1268,160 @@ class ActuaRepository(context: Context) {
         // A transfer is never mapped: a category the bank map gave the checking row on this sync goes.
         val toClear = BankCategoryMap.mappedToClear(linked, mapped)
         if (toClear.isNotEmpty()) runCatching { actualWriter?.clearCategories(toClear) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }
+    }
+
+    /**
+     * Groschen only: a card bill paid from a linked account, or money sent between two accounts of the
+     * same holder, becomes a transfer when both rows say so (see [OwnMoves]). No money moves: the two
+     * rows already exist and only get linked, as "Make transfer" does.
+     */
+    private fun linkOwnMoves(database: ActualBudgetDatabase, result: BankSyncResult) {
+        val newIds = result.added.values.flatten().toSet()
+        if (newIds.isEmpty()) return
+        val snapshots = bankSnapshots() + result.snapshots
+        val links = database.fetchBankSyncAccounts().filter {
+            it.source == "pluggyai" && !it.closed && !it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
+        }
+        if (links.size < 2) return
+        val dates = newIds.mapNotNull(database::fetchTransactionRow).map { it.date }.ifEmpty { return }
+        val accounts = database.fetchAccounts().associateBy { it.id }
+        val rows = links.flatMap { link ->
+            val card = accountKind(link, snapshots[link.id], accounts[link.id]?.type) == SnapshotKind.CARD
+            val institution = institutionOf(link, snapshots[link.id])
+            database.fetchTransactions(accountId = link.id, limit = Int.MAX_VALUE,
+                startDate = InvestmentSync.shiftDays(dates.min(), -3), endDate = InvestmentSync.shiftDays(dates.max(), 3))
+                .filter { it.transferId == null && !it.isParent && it.parentId == null }
+                .map { OwnMove(it.id, it.accountId, com.azimulkabir.actua.data.bank.institution.day(it.date), it.amountCents, card, BankPanels.read(it, card, institution).kind) }
+        }
+        val linked = OwnMoves.pairs(rows, newIds).filter { (from, to) ->
+            runCatching { linkAsTransfer(from, to) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.isSuccess
+        }
+        val toClear = linked.flatMap { listOf(it.first, it.second) }.filter { it in result.mapped }
+        if (toClear.isNotEmpty()) runCatching { actualWriter?.clearCategories(toClear) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }
+    }
+
+    private fun bankSnapshots(): Map<String, BankAccountSnapshot> =
+        ActiveBudgetStore(appContext).budgetId?.let { BankSnapshotStore(appContext).read(it) } ?: emptyMap()
+
+    /** The bank behind a Pluggy account: what the last sync learned, or the account's own name before one. */
+    private fun institutionOf(link: ActualBudgetDatabase.BankSyncAccount, snapshot: BankAccountSnapshot?): Institution? =
+        if (link.source != "pluggyai") null else Institutions.byId(snapshot?.institutionId) ?: Institutions.byName(link.name)
+
+    private fun accountKind(
+        link: ActualBudgetDatabase.BankSyncAccount, snapshot: BankAccountSnapshot?, type: com.azimulkabir.actua.data.budget.model.ActualAccountType?,
+    ): SnapshotKind = snapshot?.kind ?: when {
+        link.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) -> SnapshotKind.INVESTMENT
+        type == com.azimulkabir.actua.data.budget.model.ActualAccountType.CREDIT -> SnapshotKind.CARD
+        else -> SnapshotKind.BANK
+    }
+
+    /** Groschen only: everything the panel of [accountId]'s bank shows, or null when that bank has no panel. */
+    fun bankPanel(accountId: String, today: java.time.LocalDate = java.time.LocalDate.now(), now: java.time.Instant = java.time.Instant.now()): BankPanel? {
+        val db = actualDatabase ?: return null
+        val links = db.fetchBankSyncAccounts().filter { it.source == "pluggyai" && !it.closed }
+        val snapshots = bankSnapshots()
+        val opened = links.firstOrNull { it.id == accountId } ?: return null
+        val institution = institutionOf(opened, snapshots[opened.id])?.takeIf { it.hasPanel } ?: return null
+        val cardConfigs = db.fetchCreditCardConfigs()
+        val accounts = db.fetchAccounts().associateBy { it.id }
+        val members = links.filter { institutionOf(it, snapshots[it.id])?.id == institution.id }.mapNotNull { link ->
+            val account = accounts[link.id] ?: return@mapNotNull null
+            val kind = accountKind(link, snapshots[link.id], account.type).let { if (snapshots[link.id] == null && link.id in cardConfigs) SnapshotKind.CARD else it }
+            PanelAccount(link.id, account.name, kind, account.balanceCents, account.clearedCents, account.balanceCurrentCents, snapshots[link.id], link.lastSync?.toLongOrNull())
+        }
+        fun stripped(prefix: String) = db.fetchPreferencesWithPrefix(prefix).mapKeys { it.key.removePrefix(prefix) }
+        return BankPanels.build(PanelInput(
+            institution = institution, accounts = members, openedAccountId = accountId,
+            transactions = members.flatMap { db.fetchTransactions(accountId = it.id, limit = Int.MAX_VALUE) },
+            potSettings = stripped(PotSettings.PREFERENCE_PREFIX).mapNotNull { (key, value) -> PotSettings.parse(key, value) },
+            potRules = stripped(PotRules.PREFERENCE_PREFIX).mapNotNull { (id, value) -> PotRules.parse(value)?.let { id to it } }.toMap(),
+            defaultWords = cofrinhoKeywords(db), potAnswers = stripped(PotAssignments.PREFERENCE_PREFIX),
+            refundAnswers = stripped(RefundMatcher.PREFERENCE_PREFIX),
+            history = syncHistory(), investedChoice = investedRelation(db, accountId), now = now, today = today,
+        ))
+    }
+
+    /** The last bank syncs of the open budget, newest first, kept on this device. */
+    fun syncHistory(): List<SyncRun> = ActiveBudgetStore(appContext).budgetId?.let { SyncHistoryStore(appContext).read(it) }.orEmpty()
+
+    private fun investedRelation(db: ActualBudgetDatabase, accountId: String): InvestedRelation? =
+        BankBalance.relationPreference(accountId).let { id -> InvestedRelation.of(db.fetchPreferences(listOf(id))[id]) }
+
+    /**
+     * Saves how the bank's invested figure relates to its balance, as the user read it in the bank's
+     * own app, and recomputes the bank balance Groschen compares with. No transaction changes.
+     */
+    fun setInvestedRelation(accountId: String, relation: InvestedRelation?): Boolean {
+        val db = actualDatabase ?: return false
+        val entities = actualEntities ?: return false
+        entities.setPreference(BankBalance.relationPreference(accountId), relation?.code)
+        val budgetId = ActiveBudgetStore(appContext).budgetId ?: return true
+        val snapshot = bankSnapshots()[accountId] ?: return true
+        val old = snapshot.balance ?: return true
+        val balance = BankBalance.resolve(old.availableCents, old.investedCents, Institutions.byId(snapshot.institutionId), relation)
+        BankSnapshotStore(appContext).record(budgetId, mapOf(accountId to snapshot.copy(balance = balance)))
+        val status = db.fetchBankSyncAccounts().firstOrNull { it.id == accountId }?.status ?: "ok"
+        entities.recordBankSyncStatus(accountId, status, balanceCurrent = balance.totalCents)
+        return true
+    }
+
+    /** Saves a cofrinho's name, look, goal or, for a local one, its account and opening balance. */
+    fun savePotSettings(settings: PotSettings): Boolean {
+        val entities = actualEntities ?: return false
+        entities.setPreference(PotSettings.PREFERENCE_PREFIX + settings.key, settings.toJson())
+        return true
+    }
+
+    /** Forgets a local cofrinho and the answers that pointed to it. Its statement rows stay as they are. */
+    fun deleteLocalPot(key: String): Boolean {
+        val db = actualDatabase ?: return false
+        val entities = actualEntities ?: return false
+        require(key.startsWith(PotSettings.LOCAL_PREFIX))
+        db.fetchPreferencesWithPrefix(PotAssignments.PREFERENCE_PREFIX).filterValues { it == key }.keys.forEach { entities.setPreference(it, null) }
+        entities.setPreference(PotSettings.PREFERENCE_PREFIX + key, null)
+        return true
+    }
+
+    /** Account id → its own cofrinho words. */
+    fun potRules(): Map<String, PotRules> = actualDatabase?.fetchPreferencesWithPrefix(PotRules.PREFERENCE_PREFIX).orEmpty()
+        .mapNotNull { (id, value) -> PotRules.parse(value)?.let { id.removePrefix(PotRules.PREFERENCE_PREFIX) to it } }.toMap()
+
+    /** Saves one account's own cofrinho words; null goes back to the budget-wide ones. */
+    fun savePotRules(accountId: String, rules: PotRules?): Boolean {
+        val entities = actualEntities ?: return false
+        entities.setPreference(PotRules.PREFERENCE_PREFIX + accountId, rules?.toJson())
+        return true
+    }
+
+    /**
+     * The user's answer for one statement row: a local cofrinho's key, [PotAssignments.NOT_A_POT], or null
+     * to forget the answer. With [remember], rows with the same description follow it from now on.
+     */
+    fun assignPotRow(transactionId: String, answer: String?, text: String, remember: Boolean): Boolean {
+        val db = actualDatabase ?: return false
+        val entities = actualEntities ?: return false
+        entities.setPreference(PotAssignments.PREFERENCE_PREFIX + transactionId, answer)
+        if (!remember || answer == null || answer == PotAssignments.NOT_A_POT) return true
+        val remembered = PotAssignments.rememberedText(text).ifEmpty { return true }
+        db.fetchPreferencesWithPrefix(PotSettings.PREFERENCE_PREFIX + PotSettings.LOCAL_PREFIX).forEach { (id, value) ->
+            val pot = PotSettings.parse(id.removePrefix(PotSettings.PREFERENCE_PREFIX), value) ?: return@forEach
+            // One description belongs to one cofrinho.
+            val words = if (pot.key == answer) (pot.remembered + remembered).distinct() else pot.remembered - remembered
+            if (words != pot.remembered) savePotSettings(pot.copy(remembered = words))
+        }
+        return true
+    }
+
+    /** The user's answer for a refund: the purchase it undoes, an empty string for none, or null to ask again. */
+    fun answerRefund(refundId: String, purchaseId: String?): Boolean {
+        val entities = actualEntities ?: return false
+        entities.setPreference(RefundMatcher.PREFERENCE_PREFIX + refundId, purchaseId)
+        return true
+    }
+
+    /** Asks Pluggy what each saved connection delivers. Read only; null without credentials on this device. */
+    fun bankDiagnostics(): DiagnosticsReport? = PluggyCredentialStore(appContext).load()?.let {
+        BankDiagnostics(PluggyApiClient(it.clientId, it.clientSecret)).run(it.itemIds)
     }
 
     /** Linked accounts whose last bank sync is older than the app-open cooldown (see [BankSyncOnOpen]). */
@@ -1272,7 +1468,11 @@ class ActuaRepository(context: Context) {
         serverConnected = serverBankSyncClientOrNull() != null,
     )
 
-    private fun devicePluggySource(): DevicePluggySource? = PluggyCredentialStore(appContext).load()?.let {
+    private fun devicePluggySource(liveBalances: Boolean = false): DevicePluggySource? = PluggyCredentialStore(appContext).load()?.let {
+        val relations = actualDatabase?.let { db ->
+            db.fetchBankSyncAccounts().filter { link -> link.source == "pluggyai" }
+                .mapNotNull { link -> investedRelation(db, link.id)?.let { relation -> link.externalId to relation } }.toMap()
+        }.orEmpty()
         DevicePluggySource(
             PluggyApiClient(it.clientId, it.clientSecret), it.itemIds,
             renewMessage = { bank -> appContext.getString(R.string.pluggy_renew_connection, bank) },
@@ -1281,6 +1481,10 @@ class ActuaRepository(context: Context) {
             outdatedMessage = { bank -> appContext.getString(R.string.pluggy_outdated, bank) },
             refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
             noInvestments = { bank -> appContext.getString(R.string.pluggy_no_investments, bank) },
+            investmentsFailed = { bank, status -> appContext.getString(R.string.pluggy_investments_failed, bank, status) },
+            partialMessage = { bank -> appContext.getString(R.string.pluggy_partial_update, bank) },
+            investedRelation = relations::get,
+            liveBalances = liveBalances,
         )
     }
 
@@ -1676,10 +1880,14 @@ class ActuaRepository(context: Context) {
         val reconciledPartners = db.fetchReconciledIds(rows.mapNotNull { it.transferId })
         val statementAccounts = cofrinhoStatementAccountIds(db)
         val keywords = if (statementAccounts.isEmpty()) emptyList() else cofrinhoKeywords(db)
+        val potRules = if (statementAccounts.isEmpty()) emptyMap() else db.fetchPreferencesWithPrefix(PotRules.PREFERENCE_PREFIX)
+            .mapNotNull { (id, value) -> PotRules.parse(value)?.let { id.removePrefix(PotRules.PREFERENCE_PREFIX) to it } }.toMap()
+        val potAnswers = if (statementAccounts.isEmpty()) emptyMap() else db.fetchPreferencesWithPrefix(PotAssignments.PREFERENCE_PREFIX)
         return rows.map { row ->
             toTransaction(row, accountNames, offBudgetAccountIds, reconciledPartners).let { transaction ->
                 if (row.accountId in statementAccounts && row.transferId == null && !row.isParent &&
-                    CofrinhoStatement.matches(listOf(row.payeeName, row.importedPayee, row.notes), keywords)
+                    (potAnswers[PotAssignments.PREFERENCE_PREFIX + row.id]?.let { it != PotAssignments.NOT_A_POT }
+                        ?: (potRules[row.accountId] ?: PotRules(keywords)).matches(listOf(row.payeeName, row.importedPayee, row.notes)))
                 ) transaction.copy(isCofrinhoStatement = true) else transaction
             }
         }
@@ -3264,7 +3472,28 @@ class ActuaRepository(context: Context) {
         val db = actualDatabase ?: return BankCategoriesState(emptyList(), emptyList())
         val budget = db.fetchCategoryGroups().flatMap { group -> group.categories }
             .filter { !it.hidden }.map { it.id to it.name }
-        return BankCategoriesState(BankCategoryScreenData.rows(db.fetchPluggyRawRows().map { it.rawSyncedData }, savedBankCategoryMap(db), budget), budget)
+        val rows = db.fetchPluggyRawRows()
+        val saved = savedBankCategoryMap(db)
+        val operations = pluggyOperations(db)
+        return BankCategoriesState(
+            BankCategoryScreenData.rows(rows.map { it.rawSyncedData }, saved, budget) +
+                BankCategoryScreenData.operationRows(rows.mapNotNull(operations), saved),
+            budget,
+        )
+    }
+
+    /** Reads the kind of operation of a Pluggy row, or null when nothing in it says. */
+    private fun pluggyOperations(db: ActualBudgetDatabase): (ActualTransaction) -> com.azimulkabir.actua.data.bank.institution.OperationKind? {
+        val snapshots = bankSnapshots()
+        val types = db.fetchAccounts().associate { it.id to it.type }
+        val links = db.fetchBankSyncAccounts().associateBy { it.id }
+        return { row ->
+            links[row.accountId]?.let { link ->
+                val card = accountKind(link, snapshots[link.id], types[link.id]) == SnapshotKind.CARD
+                BankPanels.read(row, card, institutionOf(link, snapshots[link.id]))
+                    .takeIf { it.evidence != com.azimulkabir.actua.data.bank.institution.Evidence.NONE }?.kind
+            }
+        }
     }
 
     private fun savedBankCategoryMap(db: ActualBudgetDatabase): Map<String, String> =
@@ -3281,9 +3510,10 @@ class ActuaRepository(context: Context) {
         val db = actualDatabase ?: return emptyMap()
         val accounts = db.fetchAccounts().associateBy { it.id }
         val sources = db.fetchBankSyncAccounts().associate { it.id to it.source }
+        val operations = pluggyOperations(db)
         val rows = db.fetchPluggyRawRows().map {
             ApplyRow(it.id, sources[it.accountId], accounts[it.accountId]?.offBudget == true, it.categoryId, it.transferId,
-                it.isParent, it.parentId, it.rawSyncedData)
+                it.isParent, it.parentId, it.rawSyncedData, operations(it))
         }
         return BankCategoryScreenData.applyCandidates(rows, map, db.fetchLiveCategoryIds())
     }

@@ -39,7 +39,7 @@
     <string name="cofrinhos_show_movements">Bewegungen anzeigen</string>
     <string name="cofrinhos_hide_movements">Bewegungen ausblenden</string>
     <string name="cofrinhos_rendendo">Laut Bank verzinst</string>
-    <string name="cofrinhos_rendendo_note">Aktualisiert am %1$s. Seit 0.2.0 bereits im Kontosaldo enthalten.</string>
+    <string name="cofrinhos_rendendo_note">Aktualisiert am %1$s. Der Kontosaldo kann ihn schon enthalten, daher addiert Groschen die beiden nicht.</string>
     <string name="cofrinhos_keywords_title">Auszugswörter</string>
     <string name="cofrinhos_keywords_off">Aus: Keine Auszugszeile gilt als Sparschwein.</string>
     <string name="cofrinhos_keywords_help">Auszugszeilen, deren Beschreibung eines dieser kommagetrennten Wörter enthält, gelten als Sparschwein-Bewegung. Leer lassen zum Ausschalten.</string>

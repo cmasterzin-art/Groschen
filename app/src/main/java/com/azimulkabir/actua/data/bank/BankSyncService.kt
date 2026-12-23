@@ -1,5 +1,12 @@
 package com.azimulkabir.actua.data.bank
 
+import com.azimulkabir.actua.data.bank.institution.BankAccountSnapshot
+import com.azimulkabir.actua.data.bank.institution.Evidence
+import com.azimulkabir.actua.data.bank.institution.Institutions
+import com.azimulkabir.actua.data.bank.institution.ProviderIds
+import com.azimulkabir.actua.data.bank.institution.SnapshotKind
+import com.azimulkabir.actua.data.bank.institution.StatementReader
+import com.azimulkabir.actua.data.bank.institution.Yields
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyMessages
 import com.azimulkabir.actua.data.bank.pluggy.PluggyAiSource
 import com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed
@@ -35,6 +42,10 @@ data class BankSyncResult(
     val invested: Map<String, Long> = emptyMap(),
     /** Groschen only: ids of rows that got their category from the bank category map on this sync. */
     val mapped: Set<String> = emptySet(),
+    /** Groschen only: what Pluggy said about each account downloaded on the device, by account id. */
+    val snapshots: Map<String, BankAccountSnapshot> = emptyMap(),
+    /** Groschen only: what happened to each account of this sync, in order. */
+    val outcomes: List<AccountSyncOutcome> = emptyList(),
 ) {
     val summary: String get() = buildList {
         if (imported > 0) add("Imported $imported ${if (imported == 1) "transaction" else "transactions"}.")
@@ -47,6 +58,19 @@ data class BankSyncResult(
         addAll(problems)
     }.joinToString("\n\n")
 }
+
+/** One account of a sync: what it wrote, or why it could not. */
+data class AccountSyncOutcome(
+    val accountId: String,
+    val accountName: String,
+    val imported: Int = 0,
+    val updated: Int = 0,
+    val matched: Int = 0,
+    /** Null when everything went well. */
+    val problem: String? = null,
+    /** False when nothing was written and the account keeps its earlier data. */
+    val downloaded: Boolean = true,
+)
 
 /** Imports server-hosted bank-sync rows (SimpleFIN, GoCardless, Pluggy.ai, Akahu and Enable Banking) through the same CRDT writers as manual edits. */
 class BankSyncService(
@@ -68,6 +92,8 @@ class BankSyncService(
     private val missingPluggyCredentials: String = "Save Pluggy credentials on this device first.",
     /** Payee of the daily yield row on a Pluggy investment (cofrinho). */
     private val yieldPayee: String = "Yield",
+    /** Groschen only: called before each account is downloaded, with how many are done and the total. */
+    private val onProgress: (done: Int, total: Int, accountName: String) -> Unit = { _, _, _ -> },
 ) {
     fun sync(serverUrl: String?, token: String?, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult =
         BankSyncLock.withLock { syncLocked(serverUrl, token, accountId, onlyAccountIds) }
@@ -106,7 +132,9 @@ class BankSyncService(
         }.onFailure { if (!it.isTimeout() && it !is BankSyncFailure) throw it }
 
         val problems = mutableListOf<String>()
-        val outcomes = accounts.associate { account ->
+        val report = mutableListOf<AccountSyncOutcome>()
+        val outcomes = accounts.withIndex().associate { (index, account) ->
+            onProgress(index, accounts.size, account.name)
             val outcome: Result<BankSyncDownload> = when (account.source) {
                 "simpleFin" -> simpleFinResult.fold(
                     onSuccess = { downloads ->
@@ -160,9 +188,11 @@ class BankSyncService(
             }
             account.id to outcome
         }
+        onProgress(accounts.size, accounts.size, "")
         var imported = 0
         var matched = 0
         var updated = 0
+        val snapshots = mutableMapOf<String, BankAccountSnapshot>()
         val added = mutableMapOf<String, List<String>>()
         val invested = mutableMapOf<String, Long>()
         val mappedIds = mutableSetOf<String>()
@@ -171,6 +201,7 @@ class BankSyncService(
         val bankCategoryMap by lazy {
             BankCategoryMap.parse(database.fetchPreferences(listOf(BankCategoryMap.PREFERENCE_ID))[BankCategoryMap.PREFERENCE_ID])
         }
+        val operationsMapped by lazy { bankCategoryMap.keys.any { BankCategoryMap.operationOf(it) != null } }
         val liveCategoryIds by lazy { if (bankCategoryMap.isEmpty()) emptySet() else database.fetchLiveCategoryIds() }
         val offBudgetIds by lazy { database.fetchAccounts().filter { it.offBudget }.mapTo(HashSet()) { it.id } }
         val transferPayeeIds by lazy { database.fetchTransferPayeeIds() }
@@ -179,14 +210,17 @@ class BankSyncService(
                 val failure = error as BankSyncFailure
                 problems += "${account.name}: ${failure.problem}"
                 failure.status?.let { entities.recordBankSyncStatus(account.id, it) }
+                report += AccountSyncOutcome(account.id, account.name, problem = failure.problem, downloaded = false)
                 return@forEach
             }
             download.problem?.let { problems += "${account.name}: $it" }
+            val before = Triple(imported, updated, matched)
             // The account's bank sync preferences from Actual's Bank Sync page (#1006). A custom
             // mapping that isn't valid JSON fails the account, as Actual's `mappingsFromString` does.
             val settings = runCatching { SyncSettings.read(database, account.id) }.getOrElse { error ->
                 problems += "${account.name}: ${error.message ?: "its field mapping is invalid."}"
                 entities.recordBankSyncStatus(account.id, "failed")
+                report += AccountSyncOutcome(account.id, account.name, problem = error.message, downloaded = false)
                 return@forEach
             }
             val newAccount = account.id in newAccounts
@@ -276,7 +310,10 @@ class BankSyncService(
                     importedPayee = bank.importedPayee,
                     cleared = cleared,
                     pending = !row.row.booked && !cleared,
-                    rawSyncedData = original.rawSyncedData ?: bank.rawSyncedData,
+                    // Actual keeps the first copy. Groschen also reads the bank's state and id from it, and both
+                    // change when a pending Pluggy row posts, so that one change is taken.
+                    rawSyncedData = if (account.source == "pluggyai" && row.row.booked && ProviderIds.isPending(original.rawSyncedData)) bank.rawSyncedData
+                        else original.rawSyncedData ?: bank.rawSyncedData,
                 )
                 val updates = buildList {
                     if (ActualTransactionWriter.changedFields(original, linked).isNotEmpty()) add(original to linked)
@@ -315,6 +352,10 @@ class BankSyncService(
                     account.id, transaction.amountCents,
                     dateFrom = transaction.date.shiftDays(-7), dateTo = transaction.date.shiftDays(7),
                 ).filterNot { it.financialId != null && it.financialId in downloadIds }
+            }.let { found ->
+                // Groschen only: the bank's own id (Open Finance `providerId`) tells equal-looking rows apart.
+                if (account.source != "pluggyai") found
+                else ProviderIds.narrow(newRows.associate { it.key to it.row.rawJson }, found)
             }
             val matches = BankSyncMatcher.match(
                 rows = newRows.map { row ->
@@ -341,7 +382,13 @@ class BankSyncService(
                             val mapped = if (bankCategoryMap.isEmpty() || !BankCategoryMap.shouldApply(
                                     account.source, account.id in offBudgetIds, bank.categoryId, bank.transferId, bank.isParent, bank.parentId,
                                     transferPayee = prepared.createPayeeName == null && bank.payeeId in transferPayeeIds,
-                                )) null else BankCategoryMap.categoryFor(bank.rawSyncedData, bankCategoryMap, liveCategoryIds)
+                                )) null else BankCategoryMap.categoryFor(
+                                    bank.rawSyncedData, bankCategoryMap, liveCategoryIds,
+                                    operation = if (!operationsMapped) null else StatementReader.read(
+                                        bank.rawSyncedData, bank.amountCents, card = download.snapshot?.kind == SnapshotKind.CARD,
+                                        Institutions.byId(download.snapshot?.institutionId),
+                                    ).takeIf { it.evidence != Evidence.NONE }?.kind,
+                                )
                             if (bank.categoryId == null && mapped != null) mappedIds += bank.id
                             batch.insert(bank.copy(
                                 payeeId = payeeId(prepared), sortOrder = nextSortOrder(), categoryId = bank.categoryId ?: mapped,
@@ -384,7 +431,19 @@ class BankSyncService(
             batch.commit()
             if (addedIds.isNotEmpty()) added[account.id] = addedIds
             if (download.status == "ok") download.investedCents?.let { invested[account.id] = it }
-            if (!newAccount && download.status == "ok" && account.source == "pluggyai" &&
+            // A failed or partial refresh cannot tell a removed row from one that is only late.
+            val complete = download.status == "ok" && download.problem == null
+            download.snapshot?.takeIf { download.status == "ok" }?.let { snapshot ->
+                snapshots[account.id] = snapshot.copy(
+                    vanished = if (complete && settings.importTransactions) vanishedRows(account.id, startDateFor(account.id), download) else emptyList(),
+                )
+            }
+            report += AccountSyncOutcome(
+                account.id, account.name, imported - before.first, updated - before.second, matched - before.third, download.problem,
+                downloaded = download.status == "ok",
+            )
+            if (account.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)) replaceEstimatedYield(account.id, addedIds)
+            if (!newAccount && complete && account.source == "pluggyai" &&
                 account.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
             ) {
                 val lastSyncDay = account.lastSync?.toLongOrNull()?.let(::localDay)
@@ -396,8 +455,40 @@ class BankSyncService(
         }
         return BankSyncResult(
             accountsSynced = outcomes.size, imported = imported, matched = matched, updated = updated, problems = problems,
-            added = added, invested = invested, mapped = mappedIds,
+            added = added, invested = invested, mapped = mappedIds, snapshots = snapshots, outcomes = report,
         )
+    }
+
+    /**
+     * Groschen only: rows the bank sent before, inside the downloaded period, and no longer sends (a
+     * cancelled pending payment, a row the bank replaced). Nothing is deleted: the account screen lists
+     * them as a possible cause of a difference.
+     */
+    private fun vanishedRows(accountId: String, startDate: String, download: BankSyncDownload): List<String> {
+        val start = startDate.replace("-", "").toInt()
+        val sent = download.transactions.mapTo(HashSet()) { it.financialId ?: "$accountId-${it.internalTransactionId}" }
+        return database.fetchTransactions(accountId = accountId, limit = Int.MAX_VALUE, startDate = start.shiftDays(1))
+            .filter { row ->
+                val id = row.financialId
+                id != null && id !in sent && !id.startsWith(InvestmentSync.YIELD_ID_PREFIX) && !row.reconciled
+            }.map { it.id }
+    }
+
+    /**
+     * Groschen only: when the bank lists a cofrinho's yield itself (Pluggy's `INTEREST`), the estimated
+     * rows of the days it covers go, so the same money is not booked twice. Reconciled rows are locked
+     * and stay; the balance notice then shows the difference.
+     */
+    private fun replaceEstimatedYield(accountId: String, addedIds: List<String>) {
+        if (addedIds.isEmpty()) return
+        val rows = database.fetchTransactions(accountId = accountId, limit = Int.MAX_VALUE)
+        val confirmed = rows.filter { InvestmentSync.isConfirmedYield(it.rawSyncedData, it.amountCents) }.sortedBy { it.date }
+        val estimated = rows.filter { it.financialId?.startsWith(InvestmentSync.YIELD_ID_PREFIX) == true && !it.reconciled }
+        val replaced = confirmed.filter { it.id in addedIds }.flatMapTo(HashSet()) { row ->
+            Yields.replacedEstimates(estimated.associate { it.id to it.date }, row.date, confirmed.lastOrNull { it.date < row.date }?.date)
+        }
+        val gone = estimated.filter { it.id in replaced }
+        if (gone.isNotEmpty()) transactions.deleteTransactions(gone)
     }
 
     /**

@@ -2,6 +2,35 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.4.0 - 2026-12-23
+
+### Added
+
+- Mercado Pago panel: opening a linked account shows overview, statement, cofrinhos, yields and card, each figure marked as confirmed, estimated or taken from the statement
+- Cofrinhos 2.0: goals, icons, colours, history and monthly evolution, local cofrinhos fed by statement movements, and recognition words per account with a preview
+- Yields by day, week, month and year, by account and cofrinho, plus an optional CDI projection that never enters the budget
+- Card limits, open and closed bills, and installment plans with what is still to come
+- Statement filters by kind of operation (Pix, boleto, refund, cashback and more) and refunds linked to their purchase when only one fits
+- Connection diagnostics: what each Pluggy connection delivers, sync history, automatic sync interval and an anonymous technical file
+- Bank categories can also map a kind of operation to a budget category
+
+### Changed
+
+- A balance difference shows its possible causes before offering an adjustment
+- Card bill payments and transfers between your own linked accounts become transfers when both sides arrive
+- Refreshing from the panel asks the bank for its current balance when the connection allows it
+
+### Fixed
+
+- Money the bank invests automatically is no longer added on top of a balance that may already include it
+- A failed investments request is reported as an error instead of "no cofrinho found"
+- An ended or partly updated connection is named instead of looking empty
+- Two equal purchases on the same day are both kept, and a reconnected bank does not repeat old ones
+- An estimated yield gives way to the one the bank confirms later
+- Card installments from Open Finance are no longer moved one more time by their number
+- A card is no longer offered an adjustment to the bank's used limit, which includes future installments
+- Opening a cofrinho from the Cofrinhos screen shows its own transactions
+
 ## Groschen 0.3.0 - 2026-12-18
 
 ### Added

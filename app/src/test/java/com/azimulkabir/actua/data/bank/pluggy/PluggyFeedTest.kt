@@ -37,8 +37,14 @@ class PluggyFeedTest {
         assertEquals(152345L, download(account).balanceCents)
     }
 
-    @Test fun investedAddsToAvailable() {
-        assertEquals(15010L, startingBalance(withInvested(account(balance = 100.10), 50.0)))
+    /**
+     * Up to 0.3.0 this was the sum, 150.10. Pluggy documents banks whose balance already holds the
+     * invested money, and Open Finance Brasil defines the invested field as including the available
+     * one, so a sum counts the same money twice. The larger figure is used until the user confirms.
+     */
+    @Test fun investedNeverCountsTwice() {
+        assertEquals(10010L, startingBalance(withInvested(account(balance = 100.10), 50.0)))
+        assertEquals(15000L, startingBalance(withInvested(account(balance = 100.10), 150.0)))
     }
 
     @Test fun missingInvestedIsZero() {

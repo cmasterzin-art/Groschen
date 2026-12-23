@@ -53,6 +53,8 @@ data class BankSyncDownload(
     val balanceCents: Long? = null,
     /** Groschen only: Pluggy on the device, the bank's automatically invested ("rendendo") cents. */
     val investedCents: Long? = null,
+    /** Groschen only: everything else Pluggy said about the account, kept on this device. */
+    val snapshot: com.azimulkabir.actua.data.bank.institution.BankAccountSnapshot? = null,
 )
 
 /** A SimpleFIN account; Actual keys its `banks` row on [orgDomain] ?? [orgId] and names it [orgName]. */

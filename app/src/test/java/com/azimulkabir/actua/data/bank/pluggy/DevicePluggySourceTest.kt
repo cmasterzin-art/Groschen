@@ -19,7 +19,9 @@ class DevicePluggySourceTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path!!
                 if (path == "/auth") return MockResponse().setBody("""{"apiKey":"k"}""")
-                val (code, body) = routes[path] ?: (404 to "{}")
+                // Pluggy answers a connection without investments or bills with an empty list, not with an error.
+                val empty = """{"page":1,"totalPages":1,"results":[]}"""
+                val (code, body) = routes[path] ?: if (path.startsWith("/investments?") || path.startsWith("/bills?")) 200 to empty else 404 to "{}"
                 return MockResponse().setResponseCode(code).setBody(body)
             }
         }
@@ -198,8 +200,9 @@ class DevicePluggySourceTest {
         val result = source("item-1").accounts() as ProviderAccountsResult.Available
 
         assertEquals(listOf("a1"), result.accounts.map { it.id })
-        assertEquals(emptyList<String>(), result.problems)
-        assertEquals(listOf("Nenhum cofrinho encontrado para Mercado Pago"), result.notes)
+        // A refusal is reported as one; up to 0.3.0 it read as "no cofrinho found".
+        assertEquals(listOf("Não foi possível consultar os investimentos de Mercado Pago (HTTP 403). Isso não quer dizer que não existam"), result.problems)
+        assertEquals(emptyList<String>(), result.notes)
     }
 
     @Test fun investmentDownloadUsesMovements() {
@@ -223,5 +226,84 @@ class DevicePluggySourceTest {
         val download = source("item-1").download("investment:inv-1", "2026-12-01")
 
         assertEquals("reauth-required", download.status)
+    }
+
+    private val movements = "/v2/transactions?accountId=acc-1&dateFrom=2026-12-01"
+    private val noRows = 200 to """{"results":[],"next":null}"""
+
+    @Test fun partialUpdateDownloadsWithANote() {
+        routes["/items/item-1"] = 200 to """{"id":"item-1","status":"UPDATED","executionStatus":"PARTIAL_SUCCESS","connector":{"id":606,"name":"Mercado Pago"},
+            "statusDetail":{"accounts":{"isUpdated":true},"investments":{"isUpdated":false}}}"""
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1")
+        routes[movements] = noRows
+
+        val download = source("item-1").download("acc-1", "2026-12-01")
+
+        assertEquals("ok", download.status)
+        assertEquals("O Pluggy só conseguiu atualizar parte dos dados de Mercado Pago", download.problem)
+        assertEquals("mercado-pago", download.snapshot?.institutionId)
+        assertEquals(listOf("investments"), download.snapshot?.staleProducts)
+    }
+
+    @Test fun goneAccountOfAnEndedConsentAsksToRenew() {
+        routes["/items/item-1"] = 200 to
+            """{"id":"item-1","status":"UPDATED","consentExpiresAt":"2020-01-01T00:00:00.000Z","connector":{"name":"Mercado Pago"}}"""
+
+        val download = source("item-1").download("acc-1", "2026-12-01")
+
+        assertEquals("reauth-required", download.status)
+        assertEquals("Renove a conexão com Mercado Pago no Meu Pluggy", download.problem)
+    }
+
+    @Test fun userChoiceDecidesTheTotal() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1").replace(
+            """"bankData":{"closingBalance":100.5}""", """"bankData":{"closingBalance":100.5,"automaticallyInvestedBalance":10.5}""")
+        routes[movements] = noRows
+        fun total(relation: com.azimulkabir.actua.data.bank.institution.InvestedRelation?) = DevicePluggySource(
+            PluggyApiClient("id", "secret", OkHttpClient(), server.url("/")), listOf("item-1"), investedRelation = { relation },
+        ).download("acc-1", "2026-12-01").balanceCents
+
+        assertEquals(10050L, total(null))
+        assertEquals(11100L, total(com.azimulkabir.actua.data.bank.institution.InvestedRelation.SEPARATE))
+        assertEquals(1050L, total(com.azimulkabir.actua.data.bank.institution.InvestedRelation.CONTAINS_BALANCE))
+    }
+
+    @Test fun liveBalanceReplacesTheStoredOneOnlyWhenAsked() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1")
+        routes["/accounts/acc-1/balance"] = 200 to """{"balance":80.25,"updateDateTime":"2026-12-20T10:00:00.000Z"}"""
+        routes[movements] = noRows
+        fun read(live: Boolean) = DevicePluggySource(PluggyApiClient("id", "secret", OkHttpClient(), server.url("/")), listOf("item-1"), liveBalances = live)
+            .download("acc-1", "2026-12-01")
+
+        assertEquals(10050L, read(false).balanceCents)
+        assertEquals(null, read(false).snapshot?.balanceReadAt)
+        assertEquals(8025L, read(true).balanceCents)
+        assertEquals(java.time.Instant.parse("2026-12-20T10:00:00Z").toEpochMilli(), read(true).snapshot?.balanceReadAt)
+        routes["/accounts/acc-1/balance"] = 404 to "{}"
+        assertEquals(10050L, read(true).balanceCents)
+    }
+
+    @Test fun cardBringsLimitAndBillsAndSurvivesRefusedBills() {
+        item("item-1", "UPDATED", "Mercado Pago")
+        routes["/accounts/card-1"] = 200 to """{"id":"card-1","type":"CREDIT","name":"Cartão","balance":900.0,"currencyCode":"BRL","itemId":"item-1","updatedAt":"2026-12-10T12:00:00.000Z",
+            "creditData":{"creditLimit":5000,"availableCreditLimit":4100,"brand":"VISA","balanceDueDate":null}}"""
+        routes["/v2/transactions?accountId=card-1&dateFrom=2026-12-01"] = noRows
+        routes["/bills?accountId=card-1&page=1"] = 200 to """{"page":1,"totalPages":1,"results":[{"id":"b1","dueDate":"2026-12-10T00:00:00.000Z",
+            "billClosingDate":"2026-12-03T00:00:00.000Z","totalAmount":321.09,"payments":[{"amount":100}],"financeCharges":[{"type":"IOF","amount":1.5},{"type":"OTHER","amount":9}]}]}"""
+
+        val snapshot = requireNotNull(source("item-1").download("card-1", "2026-12-01").snapshot)
+        assertEquals(500000L, snapshot.card?.limitCents)
+        assertEquals(90000L, snapshot.card?.usedCents)
+        assertEquals(null, snapshot.card?.dueDay)
+        val bill = snapshot.bills.single()
+        assertEquals(listOf(32109L, 10000L, 150L), listOf(bill.totalCents, bill.paymentsCents, bill.chargesCents))
+        assertEquals(20261203 to 20261210, bill.closeDay to bill.dueDay)
+
+        routes["/bills?accountId=card-1&page=1"] = 403 to "{}"
+        val refused = source("item-1").download("card-1", "2026-12-01")
+        assertEquals("ok", refused.status)
+        assertEquals(com.azimulkabir.actua.data.bank.institution.DataState.ERROR, refused.snapshot?.billsState)
     }
 }

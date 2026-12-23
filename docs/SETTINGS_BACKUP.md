@@ -26,13 +26,13 @@ hand-edited file names it.
 Included: display, home, tab bar, budget list and account detail preferences, category status colours, favourites,
 foreign exchange rate preferences, location preferences, screen privacy, app lock (on or off, timeout, hide widget
 amounts; Actua stores no PIN), notification capture settings (patterns, keywords, allowed apps) without the review
-queue or the automation token, transaction import settings without the history, bank sync on open, and the server
+queue or the automation token, transaction import settings without the history, bank sync on open, the automatic bank sync interval, and the server
 address and fallback address (not secrets).
 
 ## Never included
 
 Backup passwords; Google Drive and WebDAV sign-in; trusted certificates; the receipt photo folder permission and receipt
-account mappings; widgets and the launcher icon; sync status and queues; per-device prompt counters; Android
+account mappings; widgets and the launcher icon; sync status and queues; bank snapshots and bank sync history; per-device prompt counters; Android
 permissions such as notification access.
 
 ## Optional server login

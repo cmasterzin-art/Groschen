@@ -25,6 +25,7 @@ internal fun BankSyncRoute(
     accounts: List<Account>,
     syncOnOpen: Boolean,
     onSyncOnOpenChange: (Boolean) -> Unit,
+    onDiagnostics: () -> Unit,
     mutate: (label: Int, action: () -> Boolean) -> Unit,
 ) {
     if (repository.activeMetadata?.isDemo == true) {
@@ -46,6 +47,7 @@ internal fun BankSyncRoute(
         linkableAccounts = accounts.filter { it.bankSyncSource == null && !it.closed },
         syncOnOpen = syncOnOpen,
         onSyncOnOpenChange = onSyncOnOpenChange,
+        onDiagnostics = onDiagnostics,
         onSaveSimpleFinToken = actions.saveSimpleFinToken,
         simpleFinDiscovery = state.simpleFinDiscovery.value,
         onDiscoverSimpleFin = actions.discoverSimpleFinAccounts,

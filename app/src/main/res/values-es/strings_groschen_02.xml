@@ -39,7 +39,7 @@
     <string name="cofrinhos_show_movements">Ver movimientos</string>
     <string name="cofrinhos_hide_movements">Ocultar movimientos</string>
     <string name="cofrinhos_rendendo">El banco informa como rindiendo</string>
-    <string name="cofrinhos_rendendo_note">Actualizado el %1$s. Ya se suma al saldo de la cuenta desde la 0.2.0.</string>
+    <string name="cofrinhos_rendendo_note">Actualizado el %1$s. El saldo de la cuenta puede incluirlo ya, por eso Groschen no suma los dos.</string>
     <string name="cofrinhos_keywords_title">Palabras del extracto</string>
     <string name="cofrinhos_keywords_off">Desactivado: ninguna línea del extracto se trata como hucha.</string>
     <string name="cofrinhos_keywords_help">Las líneas del extracto cuya descripción contiene una de estas palabras, separadas por comas, cuentan como movimiento de hucha. Déjalo vacío para desactivarlo.</string>

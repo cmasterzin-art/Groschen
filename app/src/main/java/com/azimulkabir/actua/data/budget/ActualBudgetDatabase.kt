@@ -89,6 +89,10 @@ class ActualBudgetDatabase private constructor(
         val reconciled: Boolean,
         /** The bank id this row was already imported under, or null for a manually entered row. */
         val financialId: String? = null,
+        /** Whether the bank had already posted it. */
+        val cleared: Boolean = false,
+        /** The bank row it was imported from, or null. */
+        val rawSyncedData: String? = null,
     )
 
     override fun close() = database.close()
@@ -397,7 +401,8 @@ class ActualBudgetDatabase private constructor(
     @Synchronized
     fun fuzzyMatchCandidates(accountId: String, amountCents: Long, dateFrom: Int, dateTo: Int): List<FuzzyMatchCandidate> =
         database.rawQuery(
-            """SELECT t.id, t.date, COALESCE(pm.targetId, t.description), t.reconciled, t.financial_id
+            """SELECT t.id, t.date, COALESCE(pm.targetId, t.description), t.reconciled, t.financial_id,
+                    t.cleared, t.raw_synced_data
                 FROM transactions t LEFT JOIN payee_mapping pm ON pm.id = t.description
                 WHERE t.acct = ? AND (t.tombstone = 0 OR t.tombstone IS NULL)
                   AND t.amount = ? AND t.date >= ? AND t.date <= ?""",
@@ -409,6 +414,8 @@ class ActualBudgetDatabase private constructor(
                 payeeId = cursor.stringOrNull(2),
                 reconciled = cursor.getInt(3) == 1,
                 financialId = cursor.stringOrNull(4),
+                cleared = cursor.intOrZero(5) == 1,
+                rawSyncedData = cursor.stringOrNull(6),
             ))
         } }
 
@@ -492,6 +499,16 @@ class ActualBudgetDatabase private constructor(
         ).use { cursor ->
             buildMap { while (cursor.moveToNext()) put(cursor.getString(0), cursor.stringOrNull(1)) }
         }
+    }
+
+    /** Every synced preference whose id starts with [prefix], id → value; rows without a value are left out. */
+    @Synchronized
+    fun fetchPreferencesWithPrefix(prefix: String): Map<String, String> {
+        if (!hasTable("preferences")) return emptyMap()
+        // substr, not LIKE: a prefix may hold `_` or `%`.
+        return database.rawQuery(
+            "SELECT id, value FROM preferences WHERE substr(id, 1, ?) = ? AND value IS NOT NULL", arrayOf(prefix.length.toString(), prefix),
+        ).use { cursor -> buildMap { while (cursor.moveToNext()) cursor.stringOrNull(1)?.let { put(cursor.getString(0), it) } } }
     }
 
     /**

@@ -25,7 +25,7 @@ class BackupRulesTest {
      * mappings and the bank's "rendendo" figure (a financial value that stays on this device).
      */
     private val deviceBoundStores = credentialStores +
-        setOf("actua-receipt-photo-folder.xml", "icon_preferences.xml", "receipt_account_mappings.xml", "groschen_invested_balance.xml")
+        setOf("actua-receipt-photo-folder.xml", "icon_preferences.xml", "receipt_account_mappings.xml", "groschen_invested_balance.xml", "groschen_bank_snapshots.xml", "groschen_sync_history.xml")
 
     @Test
     fun `credential stores are excluded from cloud backup and device transfer`() {

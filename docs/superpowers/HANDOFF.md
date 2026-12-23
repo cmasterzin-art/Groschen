@@ -120,3 +120,19 @@ em "Descobrir contas" e se a aplicação vira transferência.
 Precisa de aparelho: `DevicePluggyBankSyncTest.pluggyCategoryMapCategorizesNewRows`,
 `offBudgetPluggyRowStaysUncategorized` e `BankCategoryApplyTest` (só compilados aqui), e conferir com o Mercado Pago
 real quais categorias chegam e se os cofrinhos aparecem em "Descobrir contas" ou só no extrato.
+
+## Versão 0.4.0 (branch `versao-0-4`, 2026-12-23)
+
+Guia e decisões em `docs/MERCADO_PAGO.md`; pesquisa das APIs em `docs/MERCADO_PAGO_CAPACIDADES.md`.
+
+- Domínio novo em `data/bank/institution` (funções puras): `Institutions`, `BankBalance`, `StatementReader`, `Pots`, `Yields`,
+  `InstallmentPlans`, `RefundMatcher`, `OwnMoves`, `ProviderIds`, `BankPanels`, `BankDiagnostics`, `CdiClient`.
+- `BankSyncService` devolve `snapshots` e `outcomes`; `ActuaRepository.bankPanel` monta o painel. Telas em `ui/bankpanel`,
+  rotas em `BankPanelRoute`.
+- `PluggyFeed.accountTotalCents` não soma mais o auto-investido. O aviso "Igualar ao banco" continua para os outros bancos.
+- Textos em `strings_bank_panel.xml`, nos 9 idiomas. Capturas em `docs/superpowers/captures/0.4` (`-Pcapturas` regrava).
+- Erros da 0.3 corrigidos: ver `CHANGELOG.md`.
+
+Os testes da sincronização e do repositório rodam na JVM com SQLite real (`LocalBankSyncTest`, `BankPanelRepositoryTest`).
+Precisa de aparelho: `connectedInstrumentedAndroidTest` (só compilado aqui) e o roteiro de `docs/MERCADO_PAGO_VALIDACAO.md`,
+começando pela relação entre `balance` e `automaticallyInvestedBalance` e pela fonte dos cofrinhos.
