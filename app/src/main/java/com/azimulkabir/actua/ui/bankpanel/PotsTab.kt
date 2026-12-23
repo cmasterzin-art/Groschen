@@ -128,13 +128,16 @@ private fun PotCard(pot: PotView, hideDecimals: Boolean, today: LocalDate, actio
             PanelNote(text)
             MoneyLine(stringResource(R.string.panel_goal_remaining), pot.remainingCents, hideDecimals)
         }
+        // The lines add up to the balance, so the opening figure has to be among them.
+        if (pot.source == PotSource.LOCAL && pot.settings.openingCents != 0L) MoneyLine(stringResource(R.string.panel_pot_opening), pot.settings.openingCents, hideDecimals)
         if (pot.source != PotSource.RESERVED) {
             MoneyLine(stringResource(R.string.cofrinhos_saved), pot.depositedCents, hideDecimals)
             MoneyLine(stringResource(R.string.cofrinhos_withdrawn), pot.withdrawnCents, hideDecimals)
         }
         if (pot.source == PotSource.INVESTMENT) {
-            MoneyLine(stringResource(R.string.panel_yield_confirmed), pot.yield.confirmedCents, hideDecimals, color = MaterialTheme.colorScheme.success)
-            MoneyLine(stringResource(R.string.panel_yield_estimated), pot.yield.estimatedCents, hideDecimals)
+            val label = stringResource(R.string.panel_kind_yield) + " · "
+            MoneyLine(label + stringResource(R.string.panel_yield_confirmed).lowercase(), pot.yield.confirmedCents, hideDecimals, color = MaterialTheme.colorScheme.success)
+            MoneyLine(label + stringResource(R.string.panel_yield_estimated).lowercase(), pot.yield.estimatedCents, hideDecimals)
         }
         pot.rate?.let { rate ->
             val value = when {
