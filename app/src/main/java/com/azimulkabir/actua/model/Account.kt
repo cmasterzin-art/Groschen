@@ -24,4 +24,8 @@ data class Account(
     val lastSyncedBalanceCents: Long? = null,
     /** Groschen only: linked to a Pluggy investment (a cofrinho) rather than a bank account. */
     val isCofrinho: Boolean = false,
+    /** Groschen only: the bank behind the account, from [com.azimulkabir.actua.data.bank.institution.Institutions]. */
+    val institutionId: String? = null,
+    /** Groschen only: a Pluggy card, whose bank figure is the used limit with the installments to come. */
+    val bankReportsUsedLimit: Boolean = false,
 )
