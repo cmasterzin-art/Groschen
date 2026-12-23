@@ -39,7 +39,7 @@
     <string name="cofrinhos_show_movements">查看明细</string>
     <string name="cofrinhos_hide_movements">隐藏明细</string>
     <string name="cofrinhos_rendendo">银行显示的生息金额</string>
-    <string name="cofrinhos_rendendo_note">更新于 %1$s。自 0.2.0 起已计入账户余额。</string>
+    <string name="cofrinhos_rendendo_note">更新于 %1$s。账户余额可能已包含该金额，因此 Groschen 不会将两者相加。</string>
     <string name="cofrinhos_keywords_title">账单关键词</string>
     <string name="cofrinhos_keywords_off">已关闭：账单中的行不会被视为存钱罐。</string>
     <string name="cofrinhos_keywords_help">描述中包含这些关键词（以逗号分隔）之一的账单行将计为存钱罐收支。留空即可关闭。</string>

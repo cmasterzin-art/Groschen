@@ -23,6 +23,7 @@ object SettingsBackupPolicy {
         "screen_privacy_preferences" to { _ -> false },
         "app_lock_preferences" to { _ -> false },
         "bank_sync_on_open" to { _ -> false },
+        "groschen_automatic_sync" to { _ -> false },
         "transaction_import" to { key -> key == "history" },
         "notification_import" to { key ->
             key == "queue" || key == "automationToken" || key.startsWith("automationRejection") ||
@@ -40,7 +41,7 @@ object SettingsBackupPolicy {
         "actua-sync-status", "actua-sync-work", "actua-synced-log", "actua-schedule-poster",
         "active_budget", "bank_sync_new", "schedule_reminders", "credit_card_notifications",
         "rating_prompt", "whats_new", "support_prompt", "supporter_perks", "groschen_pluggy",
-        "groschen_invested_balance",
+        "groschen_invested_balance", "groschen_bank_snapshots", "groschen_sync_history",
     )
 
     fun isIncluded(file: String, key: String): Boolean {

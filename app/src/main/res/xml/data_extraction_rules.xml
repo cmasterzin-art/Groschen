@@ -20,6 +20,8 @@
         <exclude domain="sharedpref" path="icon_preferences.xml" />
         <exclude domain="sharedpref" path="receipt_account_mappings.xml" />
         <exclude domain="sharedpref" path="groschen_invested_balance.xml" />
+        <exclude domain="sharedpref" path="groschen_bank_snapshots.xml" />
+        <exclude domain="sharedpref" path="groschen_sync_history.xml" />
         <exclude domain="file" path="ReceiptPhotos" />
     </cloud-backup>
     <device-transfer>
@@ -36,6 +38,8 @@
         <exclude domain="sharedpref" path="icon_preferences.xml" />
         <exclude domain="sharedpref" path="receipt_account_mappings.xml" />
         <exclude domain="sharedpref" path="groschen_invested_balance.xml" />
+        <exclude domain="sharedpref" path="groschen_bank_snapshots.xml" />
+        <exclude domain="sharedpref" path="groschen_sync_history.xml" />
         <exclude domain="file" path="ReceiptPhotos" />
     </device-transfer>
 </data-extraction-rules>

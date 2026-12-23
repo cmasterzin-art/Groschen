@@ -39,7 +39,7 @@
     <string name="cofrinhos_show_movements">Show movements</string>
     <string name="cofrinhos_hide_movements">Hide movements</string>
     <string name="cofrinhos_rendendo">The bank reports as earning</string>
-    <string name="cofrinhos_rendendo_note">Updated on %1$s. Already included in the account balance since 0.2.0.</string>
+    <string name="cofrinhos_rendendo_note">Updated on %1$s. The account balance may already include it, so Groschen does not add the two.</string>
     <string name="cofrinhos_keywords_title">Statement words</string>
     <string name="cofrinhos_keywords_off">Off: no statement row is treated as a cofrinho.</string>
     <string name="cofrinhos_keywords_help">Statement rows whose description contains one of these words, separated by commas, count as cofrinho movements. Leave it empty to turn this off.</string>

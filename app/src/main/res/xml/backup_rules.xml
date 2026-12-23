@@ -18,6 +18,8 @@
     <exclude domain="sharedpref" path="icon_preferences.xml" />
     <exclude domain="sharedpref" path="receipt_account_mappings.xml" />
     <exclude domain="sharedpref" path="groschen_invested_balance.xml" />
+    <exclude domain="sharedpref" path="groschen_bank_snapshots.xml" />
+    <exclude domain="sharedpref" path="groschen_sync_history.xml" />
     <!-- Receipt photos are local to this device only. -->
     <exclude domain="file" path="ReceiptPhotos" />
 </full-backup-content>
