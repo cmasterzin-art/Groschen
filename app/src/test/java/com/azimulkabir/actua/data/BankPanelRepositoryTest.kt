@@ -176,4 +176,50 @@ class BankPanelRepositoryTest {
         repository.setOperationKind("t1", null)
         assertEquals(com.azimulkabir.actua.data.bank.institution.OperationKind.PIX_IN, repository.bankPanel("mp")!!.rows.first { it.id == "t1" }.reading.kind)
     }
+
+    @Test fun reviewedCategoriesAreWrittenOnceAndTakenBackSafely() {
+        val before = transactionRows()
+        val review = repository.categoryReview("2026-12")
+        // The cofrinho row only changed place: it needs no category.
+        assertEquals(setOf("t1", "t3"), review.groups.flatMap { it.rows }.mapTo(HashSet()) { it.id })
+        val (income, spending) = review.categories.partition { it.isIncome }.let { (a, b) -> a.first().id to b.map { it.id } }
+        val changes = mapOf("t1" to income, "t3" to spending[0])
+        assertEquals(2, repository.applyCategories(changes))
+        assertEquals(0, repository.applyCategories(mapOf("t3" to spending[1])))
+        assertTrue(repository.categoryReview("2026-12").groups.isEmpty())
+        // What the user changed after the batch is not undone.
+        repository.undoCategories(mapOf("t3" to spending[0]))
+        repository.applyCategories(mapOf("t3" to spending[1]))
+        assertEquals(1, repository.undoCategories(changes))
+        assertEquals(spending[1], repository.transactions().single { it.id == "t3" }.categoryId)
+        assertEquals(before, transactionRows())
+    }
+
+    @Test @Config(qualifiers = "pt-rBR") fun aPortugueseBudgetStartsWithBrazilianCategories() {
+        val names = repository.budgetGroups("2026-12").flatMap { group -> group.categories.map { it.name } }
+        assertTrue(names.containsAll(com.azimulkabir.actua.data.budget.BrazilianCategories.EXPENSES + com.azimulkabir.actua.data.budget.BrazilianCategories.INCOME))
+        assertEquals(names.distinct(), names)
+        assertTrue(repository.brazilianCategoryPlan().isEmpty())
+    }
+
+    @Test @Config(qualifiers = "pt-rBR") fun theOptionalChangeKeepsIdsAndCategories() {
+        SQLiteDatabase.openDatabase(files.databaseFile(budget.id).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("UPDATE categories SET name = 'Food' WHERE name = 'Alimentação'")
+            db.execSQL("UPDATE transactions SET category = '541836f1-e756-4473-a5d0-6c1d3f06c7fa' WHERE id = 't3'")
+            db.execSQL("DELETE FROM categories WHERE name = 'Moradia'")
+        }
+        assertEquals(listOf("Alimentação", "Moradia"), repository.brazilianCategoryPlan().map { it.to })
+        assertTrue(repository.useBrazilianCategories())
+        assertEquals("Alimentação", repository.transactions().single { it.id == "t3" }.category)
+        assertTrue(repository.brazilianCategoryPlan().isEmpty())
+    }
+
+    @Test fun suggestionsCanBeTakenBackInOneStep() {
+        repository.savePotSettings(PotSettings("local:praia", name = "Praia", accountId = "mp"))
+        repository.savePotSettings(PotSettings("local:carro", name = "Carro", accountId = "mp"))
+        repository.assignPotRows(mapOf("t2" to "local:praia"))
+        assertTrue(repository.bankPanel("mp")!!.unassigned.isEmpty())
+        repository.assignPotRows(mapOf("t2" to null))
+        assertEquals(listOf("t2"), repository.bankPanel("mp")!!.unassigned.map { it.transactionId })
+    }
 }

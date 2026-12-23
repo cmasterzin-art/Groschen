@@ -79,7 +79,10 @@ class BudgetFileManager(context: Context) {
         try {
             check(directory.mkdirs()) { "Unable to create budget directory" }
             // Groschen: budgets created here start in tracking mode. Imported ones keep their type.
-            BlankBudgetFactory.create(databaseFile(id), ActualBudgetDatabase.BUDGET_TYPE_TRACKING)
+            BlankBudgetFactory.create(
+                databaseFile(id), ActualBudgetDatabase.BUDGET_TYPE_TRACKING,
+                brazilian = com.azimulkabir.actua.data.preferences.BudgetDisplayFormats.isBrazilian(localizedContext.resources.configuration.locales[0]),
+            )
             metadataFile(id).writeText(JSONObject().put("id", id).put("budgetName", name).toString())
             return BudgetMetadata.fromJson(JSONObject(metadataFile(id).readText()))
         } catch (error: Exception) {
