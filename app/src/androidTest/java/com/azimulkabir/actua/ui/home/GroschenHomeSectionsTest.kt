@@ -15,6 +15,13 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.institution.HomeBank
+import com.azimulkabir.actua.data.bank.institution.LoanContract
+import com.azimulkabir.actua.data.bank.institution.LoanDue
+import com.azimulkabir.actua.data.bank.institution.PotSettings
+import com.azimulkabir.actua.data.bank.institution.PotSource
+import com.azimulkabir.actua.data.bank.institution.PotView
+import com.azimulkabir.actua.data.bank.institution.YieldAmount
 import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.model.Account
@@ -23,6 +30,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class GroschenHomeSectionsTest {
@@ -40,24 +48,46 @@ class GroschenHomeSectionsTest {
     private fun text(res: Int, vararg args: Any) =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(res, *args)
 
-    @Test fun trackingHomeShowsTheFiveBlocksInOrder() {
-        val sections = HomeLayout.default(tracking = true).visibleSections
-        compose.setContent {
-            MaterialTheme {
-                // Tall enough that every block is composed at once, so their positions can be compared.
-                HomeScreen(
-                    modifier = Modifier.requiredHeight(6_000.dp),
-                    projection = HomeDashboardProjection.empty().copy(groschen = figures),
-                    sections = sections,
-                    hasFab = true,
-                )
-            }
+    private val pot = PotView("reserved:corrente:1", PotSource.RESERVED, "Viagem", 50_000, PotSettings("reserved:corrente:1"), "corrente")
+    private val loan = LoanContract("1", "Crédito", null, outstandingCents = 20_000)
+    private val bank = HomeBank(
+        accountsCents = 150_000, potsCents = 50_000, potsInsideCents = 0, debtsCents = 20_000, doubts = emptySet(), pots = listOf(pot), yieldMonth = YieldAmount(),
+        dues = listOf(loan to LoanDue(LocalDate.of(2027, 1, 10), 10_000, projected = true)), pastDue = 0, updatedAt = null, stale = false,
+    )
+
+    private fun showHome(bank: HomeBank?) = compose.setContent {
+        MaterialTheme {
+            // Tall enough that every block is composed at once, so their positions can be compared.
+            HomeScreen(
+                modifier = Modifier.requiredHeight(6_000.dp),
+                projection = HomeDashboardProjection.empty().copy(groschen = figures),
+                sections = HomeLayout.default(tracking = true).visibleSections,
+                hasFab = true,
+                bank = bank,
+            )
         }
-        val tops = HomeSection.GROSCHEN.map { section ->
+    }
+
+    private fun assertInOrder(sections: List<HomeSection>) {
+        val tops = sections.map { section ->
             compose.onNodeWithTag(section.blockTag).assertExists().getUnclippedBoundsInRoot().top.value
         }
         assertEquals(tops.sorted(), tops)
         assertEquals(tops.size, tops.toSet().size)
+    }
+
+    private val fromBanks = listOf(HomeSection.NET_WORTH, HomeSection.MY_COFRINHOS, HomeSection.COMMITMENTS)
+
+    @Test fun trackingHomeShowsEveryBlockInOrderWithALinkedBank() {
+        showHome(bank)
+        assertInOrder(HomeSection.GROSCHEN)
+    }
+
+    /** Someone without cofrinhos or contracts keeps the Home they had: no empty blocks. */
+    @Test fun trackingHomeShowsTheFiveBlocksInOrderWithoutABank() {
+        showHome(null)
+        assertInOrder(HomeSection.GROSCHEN - fromBanks.toSet())
+        fromBanks.forEach { compose.onNodeWithTag(it.blockTag).assertDoesNotExist() }
     }
 
     @Test fun anOverspentLimitShowsAFullBarAndTheExcess() {
