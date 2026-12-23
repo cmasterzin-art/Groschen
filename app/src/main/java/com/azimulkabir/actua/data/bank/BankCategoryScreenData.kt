@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.data.bank
 
+import com.azimulkabir.actua.data.bank.institution.OperationKind
+
 /** One Pluggy category seen in the budget, how often, and what the user saved or may pick. */
 data class BankCategoryRow(
     val category: BankCategory,
@@ -21,6 +23,8 @@ data class ApplyRow(
     val isParent: Boolean,
     val parentId: String?,
     val raw: String?,
+    /** The kind of operation the bank's fields name; null when nothing says. */
+    val operation: OperationKind? = null,
 )
 
 /** Groschen only: pure assembly for the bank categories screen and its bulk apply. */
@@ -41,12 +45,21 @@ object BankCategoryScreenData {
             }
     }
 
+    /** Kinds of operation found in the statement, most used first, as rows after the Pluggy categories. */
+    fun operationRows(operations: List<OperationKind>, saved: Map<String, String>): List<BankCategoryRow> =
+        operations.filter { it in BankCategoryMap.CATEGORIZABLE }.groupingBy { it }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<OperationKind, Int>> { it.value }.thenBy { it.key })
+            .map { (kind, count) ->
+                val key = BankCategoryMap.operationKey(kind)
+                BankCategoryRow(BankCategory(key, kind.name), count, saved[key], suggestedCategoryId = null)
+            }
+
     /** Row id → budget category for every stored row the map may categorize now. */
     fun applyCandidates(rows: List<ApplyRow>, map: Map<String, String>, liveCategoryIds: Set<String>): Map<String, String> =
         rows.mapNotNull { row ->
             if (!BankCategoryMap.shouldApply(row.source, row.offBudget, row.categoryId, row.transferId, row.isParent, row.parentId)) {
                 return@mapNotNull null
             }
-            BankCategoryMap.categoryFor(row.raw, map, liveCategoryIds)?.let { row.id to it }
+            BankCategoryMap.categoryFor(row.raw, map, liveCategoryIds, row.operation)?.let { row.id to it }
         }.toMap()
 }
