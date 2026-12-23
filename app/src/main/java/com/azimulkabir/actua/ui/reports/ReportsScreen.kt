@@ -76,7 +76,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.rules.RuleEditorData
@@ -353,7 +353,7 @@ fun ReportsScreen(
                         modifier = Modifier.weight(1f),
                     )
                 } else {
-                    Text("Reports", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.ui_reports), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     if (showManage) manageButton()
                 }
                 Box {
@@ -374,7 +374,7 @@ fun ReportsScreen(
                     }
                     androidx.compose.material3.DropdownMenu(expanded = createMenuOpen, onDismissRequest = { createMenuOpen = false }) {
                         androidx.compose.material3.DropdownMenuItem(
-                            text = { Text("Create custom report") },
+                            text = { Text(stringResource(R.string.ui_create_custom_report)) },
                             leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                             onClick = { createMenuOpen = false; isCreatingReport = true },
                         )
@@ -435,7 +435,7 @@ fun ReportsScreen(
                 }
             }
             if (showDashboardPeriod && periodFailed) item {
-                Text("Couldn't load that period. Showing the dashboard as saved.",
+                Text(stringResource(R.string.ui_couldn_t_load_that_period_showing_the),
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             val unsupported = selected.widgets.filter { it.kind == ReportWidgetKind.UNSUPPORTED }
@@ -454,7 +454,7 @@ fun ReportsScreen(
                     ViewFilterBar(view, snapshot.accountOptions, snapshot.groupOptions,
                         onPreset = { datePreset = it }, onAccounts = { accountIds = it.toList() },
                         onGroups = { groupIds = it.toList() }, onOffBudget = { includeOffBudget = it })
-                    if (filterFailed) Text("Couldn't apply the filter. Showing the reports as saved.",
+                    if (filterFailed) Text(stringResource(R.string.ui_couldn_t_apply_the_filter_showing_the),
                         color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -649,12 +649,12 @@ fun ReportsScreen(
         var newPageName by rememberSaveable { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showCreatePageDialog = false },
-            title = { Text("New Dashboard Page") },
+            title = { Text(stringResource(R.string.ui_new_dashboard_page)) },
             text = {
                 OutlinedTextField(
                     value = newPageName,
                     onValueChange = { newPageName = it },
-                    label = { Text("Page name") },
+                    label = { Text(stringResource(R.string.ui_page_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("createPageNameField"),
                 )
@@ -671,12 +671,12 @@ fun ReportsScreen(
                     enabled = newPageName.isNotBlank(),
                     modifier = Modifier.testTag("confirmCreatePageButton"),
                 ) {
-                    Text("Create")
+                    Text(stringResource(R.string.ui_create))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCreatePageDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
         )
@@ -686,12 +686,12 @@ fun ReportsScreen(
         var renameValue by rememberSaveable(selected.id) { mutableStateOf(selected.name) }
         AlertDialog(
             onDismissRequest = { showRenamePageDialog = false },
-            title = { Text("Rename Dashboard Page") },
+            title = { Text(stringResource(R.string.ui_rename_dashboard_page)) },
             text = {
                 OutlinedTextField(
                     value = renameValue,
                     onValueChange = { renameValue = it },
-                    label = { Text("Page name") },
+                    label = { Text(stringResource(R.string.ui_page_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("renamePageField"),
                 )
@@ -708,12 +708,12 @@ fun ReportsScreen(
                     enabled = renameValue.isNotBlank(),
                     modifier = Modifier.testTag("confirmRenamePageButton"),
                 ) {
-                    Text("Rename")
+                    Text(stringResource(R.string.ui_rename))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRenamePageDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
         )
@@ -722,7 +722,7 @@ fun ReportsScreen(
     if (showDeletePageDialog && selected != null) {
         AlertDialog(
             onDismissRequest = { showDeletePageDialog = false },
-            title = { Text("Delete Page?") },
+            title = { Text(stringResource(R.string.ui_delete_page)) },
             text = { Text("Are you sure you want to delete \"${selected.name}\"? All cards on this page will be removed.") },
             confirmButton = {
                 TextButton(
@@ -732,12 +732,12 @@ fun ReportsScreen(
                     },
                     modifier = Modifier.testTag("confirmDeletePageButton"),
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeletePageDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
         )
@@ -747,10 +747,10 @@ fun ReportsScreen(
         val eligiblePages = snapshot.dashboards.filterNot { it.id == SAVED_PAGE_ID }
         AlertDialog(
             onDismissRequest = { reportToAddToDashboard = null },
-            title = { Text("Add to Dashboard") },
+            title = { Text(stringResource(R.string.ui_add_to_dashboard)) },
             text = {
                 if (eligiblePages.isEmpty()) {
-                    Text("No dashboard pages found. Create a dashboard page first.")
+                    Text(stringResource(R.string.ui_no_dashboard_pages_found_create_a_dash))
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         Text("Select a page to add \"${report.name}\":", style = MaterialTheme.typography.bodyMedium)
@@ -773,7 +773,7 @@ fun ReportsScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { reportToAddToDashboard = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
         )
@@ -783,7 +783,7 @@ fun ReportsScreen(
         val reportName = savedReports.firstOrNull { it.id == reportId }?.name ?: "this custom report"
         AlertDialog(
             onDismissRequest = { reportToDelete = null },
-            title = { Text("Delete Custom Report?") },
+            title = { Text(stringResource(R.string.ui_delete_custom_report)) },
             text = { Text("Are you sure you want to delete \"$reportName\"? Any dashboard widgets linked to it will also be removed.") },
             confirmButton = {
                 TextButton(
@@ -793,12 +793,12 @@ fun ReportsScreen(
                     },
                     modifier = Modifier.testTag("confirmDeleteReportButton"),
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { reportToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.ui_cancel))
                 }
             },
         )
@@ -898,7 +898,7 @@ private fun DrillDownSheet(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text("Open in Transactions")
+                        Text(stringResource(R.string.ui_open_in_transactions))
                     }
                 }
             }
@@ -908,7 +908,7 @@ private fun DrillDownSheet(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search transactions") },
+                placeholder = { Text(stringResource(R.string.ui_search_transactions)) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Search") },
                 trailingIcon = if (searchQuery.isNotEmpty()) {
                     {
@@ -931,7 +931,7 @@ private fun DrillDownSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Sort:",
+                    stringResource(R.string.ui_sort),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -969,7 +969,7 @@ private fun DrillDownSheet(
 
             if (segment.drillDownQuery == null && segment.transactionIds.size > 200) {
                 Text(
-                    "Showing the first 200.",
+                    stringResource(R.string.ui_showing_the_first_200),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1023,7 +1023,7 @@ private fun IncomeExpense(widget: ReportWidget, hideDecimals: Boolean, onDrillDo
     Text("Net ${formatMoneyCents(widget.valueCents ?: 0, hideDecimals)}",
         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
     if (points.isEmpty() || (points.all { it.primaryCents == 0L && it.secondaryCents == 0L } && (widget.categories.isEmpty() || widget.categories.all { it.spentCents == 0L }))) {
-        Text("No income or expenses in this period.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_income_or_expenses_in_this_period), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     GroupedBarChart(
@@ -1104,12 +1104,12 @@ private fun PeriodPickerDialog(
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose period") },
+        title = { Text(stringResource(R.string.ui_choose_period)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !yearly, onClick = { yearly = false }, label = { Text("Month") })
-                    FilterChip(selected = yearly, onClick = { yearly = true }, label = { Text("Year") })
+                    FilterChip(selected = !yearly, onClick = { yearly = false }, label = { Text(stringResource(R.string.ui_month)) })
+                    FilterChip(selected = yearly, onClick = { yearly = true }, label = { Text(stringResource(R.string.ui_year)) })
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     IconButton(onClick = { year -= 1 }) {
@@ -1141,7 +1141,7 @@ private fun PeriodPickerDialog(
                 Text("Show $year")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
     )
 }
 
@@ -1166,7 +1166,7 @@ private fun ViewFilterBar(
                 label = { Text(view.datePreset ?: "As saved") },
             )
             DropdownMenu(dateOpen, { dateOpen = false }) {
-                DropdownMenuItem(text = { Text("As saved") }, onClick = { onPreset(null); dateOpen = false })
+                DropdownMenuItem(text = { Text(stringResource(R.string.ui_as_saved)) }, onClick = { onPreset(null); dateOpen = false })
                 ReportViewFilter.datePresets.forEach { preset ->
                     DropdownMenuItem(text = { Text(preset) }, onClick = { onPreset(preset); dateOpen = false })
                 }
@@ -1178,7 +1178,7 @@ private fun ViewFilterBar(
                 label = { Text(if (view.accountIds.isEmpty()) "All accounts" else "${view.accountIds.size} accounts") },
             )
             DropdownMenu(accountOpen, { accountOpen = false }) {
-                DropdownMenuItem(text = { Text("All accounts") }, onClick = { onAccounts(emptySet()); accountOpen = false })
+                DropdownMenuItem(text = { Text(stringResource(R.string.ui_all_accounts)) }, onClick = { onAccounts(emptySet()); accountOpen = false })
                 accounts.forEach { account ->
                     val checked = account.id in view.accountIds
                     DropdownMenuItem(
@@ -1197,7 +1197,7 @@ private fun ViewFilterBar(
                 label = { Text(if (view.categoryGroupIds.isEmpty()) "All groups" else "${view.categoryGroupIds.size} groups") },
             )
             DropdownMenu(groupOpen, { groupOpen = false }) {
-                DropdownMenuItem(text = { Text("All groups") }, onClick = { onGroups(emptySet()); groupOpen = false })
+                DropdownMenuItem(text = { Text(stringResource(R.string.ui_all_groups)) }, onClick = { onGroups(emptySet()); groupOpen = false })
                 groups.forEach { group ->
                     val checked = group.id in view.categoryGroupIds
                     DropdownMenuItem(
@@ -1212,7 +1212,7 @@ private fun ViewFilterBar(
         }
         androidx.compose.material3.FilterChip(
             selected = view.includeOffBudget, onClick = { onOffBudget(!view.includeOffBudget) },
-            label = { Text("Off-budget") },
+            label = { Text(stringResource(R.string.ui_off_budget)) },
             modifier = Modifier.semantics { contentDescription = "Include off-budget accounts" },
         )
     }
@@ -1272,14 +1272,14 @@ private fun DashboardPicker(
                 HorizontalDivider()
                 if (onCreatePage != null) {
                     DropdownMenuItem(
-                        text = { Text("New dashboard page...") },
+                        text = { Text(stringResource(R.string.ui_new_dashboard_page_2)) },
                         leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                         onClick = { onOpenChange(false); onCreatePage() },
                     )
                 }
                 if (onRenamePage != null && selected.id != SAVED_PAGE_ID) {
                     DropdownMenuItem(
-                        text = { Text("Rename page...") },
+                        text = { Text(stringResource(R.string.ui_rename_page)) },
                         leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                         onClick = { onOpenChange(false); onRenamePage() },
                     )
@@ -1298,7 +1298,7 @@ private fun DashboardPicker(
                 }
                 if (onDeletePage != null && selected.id != SAVED_PAGE_ID && pages.count { it.id != SAVED_PAGE_ID } > 1) {
                     DropdownMenuItem(
-                        text = { Text("Delete page", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(stringResource(R.string.ui_delete_page_2), color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                         onClick = { onOpenChange(false); onDeletePage() },
                     )
@@ -1450,7 +1450,7 @@ internal fun WidgetBody(
 @Composable
 private fun ForecastBreakdownSection(breakdown: ForecastBreakdown, hideDecimals: Boolean, onOpenSchedule: ((String) -> Unit)?) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        Text("What drives this forecast?", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.ui_what_drives_this_forecast), style = MaterialTheme.typography.titleSmall)
         listOf(
             "Opening balance" to breakdown.openingCents,
             "Recorded transactions (net)" to breakdown.recordedNetCents,
@@ -1485,7 +1485,7 @@ private fun ForecastContributorList(
     val rest = contributors.drop(visible.size)
     Text(title, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelLarge)
     if (contributors.isEmpty()) {
-        Text("No scheduled contributions in this direction.", style = MaterialTheme.typography.bodySmall,
+        Text(stringResource(R.string.ui_no_scheduled_contributions_in_this_dir), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
@@ -1519,7 +1519,7 @@ private fun ForecastContributorList(
         }
     }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Text("Total", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.ui_total), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
         Text(formatMoneyCents(contributors.sumOf { it.amountCents }, hideDecimals), style = MaterialTheme.typography.labelMedium)
     }
     if (contributors.size > 5) {
@@ -1579,7 +1579,7 @@ private fun TrendChart(
     trendLine: Boolean = false,
 ) {
     if (points.isEmpty()) {
-        Text("No data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     val palette = rememberChartPalette()
@@ -1616,7 +1616,7 @@ private fun TrendChart(
 
 @Composable
 private fun CashFlow(points: List<ReportPoint>, hideDecimals: Boolean, onDrillDown: (ReportCategory) -> Unit) {
-    if (points.isEmpty()) { Text("No data", color = MaterialTheme.colorScheme.onSurfaceVariant); return }
+    if (points.isEmpty()) { Text(stringResource(R.string.ui_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant); return }
     GroupedBarChart(
         points = points,
         hideDecimals = hideDecimals,
@@ -1639,7 +1639,7 @@ private fun Spending(widget: ReportWidget, hideDecimals: Boolean, onDrillDown: (
                 onDrillDown(ReportCategory("This month", current, widget.valueTransactionIds, drillDownQuery = widget.valueDrillDownQuery))
             },
         ) {
-            Text("This month", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.ui_this_month), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(formatMoneyCents(current, hideDecimals), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
         Column(
@@ -1648,7 +1648,7 @@ private fun Spending(widget: ReportWidget, hideDecimals: Boolean, onDrillDown: (
                 onDrillDown(ReportCategory("Comparison", comparison, widget.comparisonTransactionIds, drillDownQuery = widget.comparisonDrillDownQuery))
             },
         ) {
-            Text("vs comparison", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.ui_vs_comparison), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(formatMoneyCents(comparison, hideDecimals), style = MaterialTheme.typography.titleMedium)
         }
     }
@@ -1767,7 +1767,7 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
                 }
             }
         }
-    } ?: Text("Tap a bar for details, or a segment to view its transactions",
+    } ?: Text(stringResource(R.string.ui_tap_a_bar_for_details_or_a_segment_to),
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     Canvas(
@@ -1917,7 +1917,7 @@ private fun CustomReport(
     summary()
     val segments = widget.categories.filter { it.spentCents != 0L }
     if (segments.isEmpty() && widget.points.all { it.primaryCents == 0L }) {
-        Text("No transactions match this report's filters.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_transactions_match_this_report_s_fi), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     when {
@@ -1937,7 +1937,7 @@ private fun CustomReport(
 @Composable
 private fun CategoryBars(widget: ReportWidget, hideDecimals: Boolean, onDrillDown: ((ReportCategory) -> Unit)? = null) {
     if (widget.categories.isEmpty()) {
-        Text("No data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     val maximum = widget.categories.maxOf { it.spentCents.absoluteValue }.coerceAtLeast(1)
@@ -1962,7 +1962,7 @@ private fun CalendarReport(widget: ReportWidget, hideDecimals: Boolean, onDrillD
         widget.points.mapNotNull { point -> runCatching { LocalDate.parse(point.period) }.getOrNull()?.let { it to point } }
     }
     if (dated.isEmpty()) {
-        Text("No data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     val palette = rememberChartPalette()
@@ -2135,11 +2135,11 @@ private fun DayBreakdown(
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close") }
+                androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_close)) }
                 androidx.compose.material3.TextButton(
                     onClick = onViewTransactions,
                     enabled = point.drillDownQuery != null || point.transactionIds.isNotEmpty(),
-                ) { Text("View transactions") }
+                ) { Text(stringResource(R.string.ui_view_transactions)) }
             }
         }
     }
@@ -2205,7 +2205,7 @@ private fun Sankey(
 ) {
     val diagram = widget.sankey
     if (diagram == null) {
-        Text("No transactions match this report's filters.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_transactions_match_this_report_s_fi), color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {
         SankeyChart(
             diagram = diagram,
@@ -2222,7 +2222,7 @@ private fun Sankey(
 @Composable
 private fun MonteCarlo(points: List<ReportPoint>, hideDecimals: Boolean) {
     if (points.isEmpty() || points.any { it.percentileCents.size != 5 }) {
-        Text("No data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     val palette = rememberChartPalette()
@@ -2244,7 +2244,7 @@ private fun MonteCarlo(points: List<ReportPoint>, hideDecimals: Boolean) {
         contentDescription = "Monte Carlo projection over ${points.size} years: median with shaded 25 to 75 and 10 to 90 percent ranges.",
     )
     Text(
-        "Median line · darker band 25–75% of outcomes · lighter band 10–90%",
+        stringResource(R.string.ui_median_line_darker_band_25_75_of_outco),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -2309,8 +2309,8 @@ private fun FullScreenWidget(
                 }
             }
             androidx.compose.material3.TabRow(selectedTabIndex = tab) {
-                androidx.compose.material3.Tab(selected = tab == 0, onClick = { onTabChange(0) }, text = { Text("Chart") })
-                androidx.compose.material3.Tab(selected = tab == 1, onClick = { onTabChange(1) }, text = { Text("Data table") })
+                androidx.compose.material3.Tab(selected = tab == 0, onClick = { onTabChange(0) }, text = { Text(stringResource(R.string.ui_chart)) })
+                androidx.compose.material3.Tab(selected = tab == 1, onClick = { onTabChange(1) }, text = { Text(stringResource(R.string.ui_data_table)) })
             }
             if (tab == 0) {
                 val header = calculateWidgetHeader(widget, hideDecimals)
@@ -2362,12 +2362,12 @@ private fun DataTableTab(
         if (onExport != null) item {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "The file has exact, unmasked amounts.",
+                    stringResource(R.string.ui_the_file_has_exact_unmasked_amounts),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                androidx.compose.material3.TextButton(onClick = onExport) { Text("Export to CSV") }
+                androidx.compose.material3.TextButton(onClick = onExport) { Text(stringResource(R.string.ui_export_to_csv)) }
             }
         }
         item {
@@ -2524,7 +2524,7 @@ private fun AddWidgetSheet(
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         Text(
-                            "No custom reports created yet",
+                            stringResource(R.string.ui_no_custom_reports_created_yet),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -2607,7 +2607,7 @@ private fun ReorderWidgetsSheet(
                     onClick = onDismiss,
                     modifier = Modifier.testTag("reorderWidgetsDoneButton"),
                 ) {
-                    Text("Done")
+                    Text(stringResource(R.string.ui_done))
                 }
             }
 

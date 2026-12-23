@@ -21,7 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
@@ -128,7 +128,7 @@ fun GlobalSearchScreen(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            placeholder = { Text("Search Groschen") },
+            placeholder = { Text(stringResource(R.string.ui_search_groschen)) },
             leadingIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } },
             trailingIcon = { Icon(Icons.Outlined.Search, "Search") },
             singleLine = true,
@@ -183,7 +183,7 @@ fun GlobalSearchScreen(
             }
         }
         if (term.isBlank()) {
-            Text("Search transactions, accounts, payees and categories",
+            Text(stringResource(R.string.ui_search_transactions_accounts_payees_an),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(24.dp))
         } else {
@@ -204,10 +204,10 @@ fun GlobalSearchScreen(
                 if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
                     item("transaction-search-status") {
                         when {
-                            loading -> Text("Searching…", modifier = Modifier.padding(20.dp))
-                            searchFailed -> Text("Search failed. Change the search to try again.", modifier = Modifier.padding(20.dp))
-                            hasMore -> TextButton(onClick = { page += 1 }) { Text("Load more transactions") }
-                            matchingTransactions.isEmpty() -> Text("No matching transactions", modifier = Modifier.padding(20.dp))
+                            loading -> Text(stringResource(R.string.ui_searching), modifier = Modifier.padding(20.dp))
+                            searchFailed -> Text(stringResource(R.string.ui_search_failed_change_the_search_to_try), modifier = Modifier.padding(20.dp))
+                            hasMore -> TextButton(onClick = { page += 1 }) { Text(stringResource(R.string.ui_load_more_transactions)) }
+                            matchingTransactions.isEmpty() -> Text(stringResource(R.string.ui_no_matching_transactions), modifier = Modifier.padding(20.dp))
                         }
                     }
                     if (onExportCsv != null && matchingTransactions.isNotEmpty() && !loading && !searchFailed) {

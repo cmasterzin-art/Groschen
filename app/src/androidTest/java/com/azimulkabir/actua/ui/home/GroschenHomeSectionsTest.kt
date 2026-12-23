@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.home
 
+import com.azimulkabir.actua.data.finance.MoneyFlow
+import com.azimulkabir.actua.data.finance.MoneyNature
+import com.azimulkabir.actua.data.finance.MoneySummary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -39,8 +42,7 @@ class GroschenHomeSectionsTest {
     private val figures = GroschenHomeFigures(
         overallBalanceCents = 150_000,
         accounts = listOf(Account(name = "Corrente", balance = 0, type = "checking", balanceCents = 150_000, id = "corrente")),
-        monthIncomeCents = 300_000,
-        monthExpenseCents = 120_000,
+        money = MoneySummary(mapOf(MoneyNature.INCOME to MoneyFlow(300_000, 0, 1), MoneyNature.EXPENSE to MoneyFlow(0, 120_000, 1), MoneyNature.PENDING to MoneyFlow(20_000, 35_000, 4))),
         cards = listOf(CardSummary("cartao", "Cartão", 30_000, null)),
         limits = listOf(LimitUsage("lazer", "Lazer", 45_000, 30_000), LimitUsage("mercado", "Mercado", 20_000, 80_000)),
     )

@@ -32,7 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import com.azimulkabir.actua.data.bank.institution.SuggestionReason
 import com.azimulkabir.actua.data.bank.institution.PotAmount
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.PanelAccount
@@ -106,13 +105,20 @@ internal fun LazyListScope.pots(panel: BankPanel, rules: PanelPotRules, hideDeci
             }
         }
     }
-    if (panel.suggestions.isNotEmpty()) item("suggestions") { SuggestionsCard(panel, hideDecimals, actions) }
+    item("suggestions") { SuggestionsCard(panel, hideDecimals, actions) }
     panel.pots.filterNot { it.missing }.forEach { pot -> item("pot-" + pot.key) { PotCard(pot, hideDecimals) { onOpenPot(pot.key) } } }
     // A suggested row is already above, waiting for its answer.
     panel.unassigned.filter { it.transactionId !in panel.suggestions }.takeIf { it.isNotEmpty() }?.let { rows -> item("unassigned") { UnassignedCard(panel, rows, hideDecimals, actions) } }
     panel.pots.filter { it.missing }.takeIf { it.isNotEmpty() }?.let { gone ->
         item("gone-title") { PanelTitle(stringResource(R.string.pot_missing_title)) }
-        gone.forEach { pot -> item("pot-" + pot.key) { PotCard(pot, hideDecimals) { onOpenPot(pot.key) } } }
+        gone.forEach { pot -> item("pot-" + pot.key) {
+            PotCard(pot, hideDecimals, extra = {
+                PanelNote(stringResource(if (pot.absent) R.string.worth_doubt_absent else R.string.pot_closed_note))
+                TextButton(onClick = { actions.onSavePot(pot.settings.copy(closed = pot.absent)) }) {
+                    Text(stringResource(if (pot.absent) R.string.pot_close_confirm else R.string.pot_restore))
+                }
+            }) { onOpenPot(pot.key) }
+        } }
     }
     if (panel.otherReserves.isNotEmpty()) item("other-reserves") {
         PanelCard {
@@ -143,25 +149,6 @@ internal fun PotCard(pot: PotView, hideDecimals: Boolean, extra: @Composable () 
         if (pot.amount != PotAmount.KNOWN) PanelNote(stringResource(pot.amount.label()))
         GoalLines(pot, hideDecimals)
         extra()
-    }
-}
-
-/** Links Groschen worked out and nobody confirmed. Nothing changes until the user accepts. */
-@Composable
-private fun SuggestionsCard(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions) {
-    var all by rememberSaveable { mutableStateOf(false) }
-    val names = panel.pots.associate { it.key to it.name }
-    val rows = panel.unassigned.filter { it.transactionId in panel.suggestions }
-    PanelCard {
-        PanelTitle(stringResource(R.string.pot_suggest_title))
-        rows.take(if (all) Int.MAX_VALUE else 5).forEach { row ->
-            val suggestion = panel.suggestions.getValue(row.transactionId)
-            MoneyLine(formatDate(row.date) + " · " + row.text, row.amountCents, hideDecimals, signed = true)
-            PanelNote(stringResource(if (suggestion.reason == SuggestionReason.NAME) R.string.pot_suggest_name else R.string.pot_suggest_balance, names[suggestion.potKey].orEmpty()))
-            TextButton(onClick = { actions.onAssignRows(mapOf(row.transactionId to suggestion.potKey)) }) { Text(stringResource(R.string.pot_accept)) }
-        }
-        if (!all && rows.size > 5) TextButton(onClick = { all = true }) { Text(stringResource(R.string.panel_show_more)) }
-        if (rows.size > 1) TextButton(onClick = { actions.onAssignRows(panel.suggestions.mapValues { it.value.potKey }) }) { Text(stringResource(R.string.pot_suggest_all, rows.size)) }
     }
 }
 

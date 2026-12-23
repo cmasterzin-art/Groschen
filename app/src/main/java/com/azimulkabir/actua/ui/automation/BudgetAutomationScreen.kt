@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.automation
 
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
@@ -38,7 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -197,14 +199,14 @@ fun BudgetAutomationScreen(
                     contributionEntries.forEach { (index, target) ->
                         AutomationSummaryCard(target = target, hideDecimalPlaces = hideDecimalPlaces, onClick = { editingIndex = index })
                     }
-                    AddButton(enabled = entries.size < 20, onClick = { addingType = BudgetTarget.Type.FIXED }) { Text("+ Add an automation") }
+                    AddButton(enabled = entries.size < 20, onClick = { addingType = BudgetTarget.Type.FIXED }) { Text(stringResource(R.string.ui_add_an_automation)) }
 
                     SectionHeader("Options", modifier = Modifier.padding(top = Spacing.md))
                     optionEntries.forEach { (index, target) ->
                         AutomationSummaryCard(target = target, hideDecimalPlaces = hideDecimalPlaces, onClick = { editingIndex = index })
                     }
-                    if (!hasLimit) AddButton(onClick = { addingType = BudgetTarget.Type.LIMIT }) { Text("+ Add balance cap") }
-                    if (!hasGoal) AddButton(onClick = { addingType = BudgetTarget.Type.GOAL }) { Text("+ Add long-term goal") }
+                    if (!hasLimit) AddButton(onClick = { addingType = BudgetTarget.Type.LIMIT }) { Text(stringResource(R.string.ui_add_balance_cap)) }
+                    if (!hasGoal) AddButton(onClick = { addingType = BudgetTarget.Type.GOAL }) { Text(stringResource(R.string.ui_add_long_term_goal)) }
 
                     errors.forEach { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     Spacer(Modifier.height(8.dp))
@@ -226,9 +228,9 @@ private data class AutomationSelection(val index: Int?, val type: BudgetTarget.T
 private fun EmptyAutomationsNote() {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.large) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("No automations yet", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.ui_no_automations_yet), fontWeight = FontWeight.SemiBold)
             Text(
-                "Add an automation to have Groschen suggest a budgeted amount for this category each month.",
+                stringResource(R.string.ui_add_an_automation_to_have_groschen_sug),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -244,7 +246,7 @@ private fun UnsupportedAutomationNotice(category: BudgetCategory, onBack: () -> 
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = category.name, onBack = onBack)
         Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text("Automations are read-only", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.ui_automations_are_read_only), style = MaterialTheme.typography.titleMedium)
             Text(
                 "This category contains $types automation settings that Groschen cannot safely edit yet. Nothing has been changed. Continue managing this category in Actual Budget.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -362,12 +364,12 @@ private fun EditorScaffold(
     if (confirmingDelete && onDelete != null) {
         AlertDialog(
             onDismissRequest = { confirmingDelete = false },
-            title = { Text("Remove this automation?") },
+            title = { Text(stringResource(R.string.ui_remove_this_automation)) },
             text = { Text("\"$title\" will be removed once you save.") },
-            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.ui_cancel)) } },
             confirmButton = {
                 TextButton(onClick = { confirmingDelete = false; onDelete() }) {
-                    Text("Remove", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.ui_remove), color = MaterialTheme.colorScheme.error)
                 }
             },
         )
@@ -468,13 +470,13 @@ private fun LimitEditor(
         AmountHero("Amount", amountCents, conventionalAmountEntry) { amountCents = it }
         Text(BudgetTarget.Type.LIMIT.explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionTitle("Configuration")
-        Text("Every", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.ui_every), style = MaterialTheme.typography.titleSmall)
         SegmentedChoice(
             options = BudgetTarget.LimitPeriod.entries.map { it to it.jsonValue.replaceFirstChar(Char::uppercase) },
             selected = period,
         ) { period = it }
         Text(
-            "A weekly or daily cap is scaled by the number of weeks/days in the month.",
+            stringResource(R.string.ui_a_weekly_or_daily_cap_is_scaled_by_the),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (period == BudgetTarget.LimitPeriod.WEEKLY) {
@@ -721,7 +723,7 @@ private fun ContributionEditor(
             BudgetTarget.Type.SCHEDULE -> {
                 if (scheduleFunding.isEmpty()) {
                     Text(
-                        "No schedules found. Create one from Schedules first.",
+                        stringResource(R.string.ui_no_schedules_found_create_one_from_sch),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
@@ -746,8 +748,8 @@ private fun ContributionEditor(
                         if (scheduleFull) "Cover each occurrence when it occurs" else "Save for the next occurrence",
                     ) { savingsModeMenu = true }
                     DropdownMenu(expanded = savingsModeMenu, onDismissRequest = { savingsModeMenu = false }) {
-                        DropdownMenuItem(text = { Text("Save for the next occurrence") }, onClick = { scheduleFull = false; savingsModeMenu = false })
-                        DropdownMenuItem(text = { Text("Cover each occurrence when it occurs") }, onClick = { scheduleFull = true; savingsModeMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.ui_save_for_the_next_occurrence)) }, onClick = { scheduleFull = false; savingsModeMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.ui_cover_each_occurrence_when_it_occurs)) }, onClick = { scheduleFull = true; savingsModeMenu = false })
                     }
                 }
             }
@@ -756,8 +758,8 @@ private fun ContributionEditor(
                 Box {
                     ChoiceField("Percentage of", if (percentagePrevious) "Last month" else "This month") { percentageOfMenu = true }
                     DropdownMenu(expanded = percentageOfMenu, onDismissRequest = { percentageOfMenu = false }) {
-                        DropdownMenuItem(text = { Text("This month") }, onClick = { percentagePrevious = false; percentageOfMenu = false })
-                        DropdownMenuItem(text = { Text("Last month") }, onClick = { percentagePrevious = true; percentageOfMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.ui_this_month)) }, onClick = { percentagePrevious = false; percentageOfMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.ui_last_month)) }, onClick = { percentagePrevious = true; percentageOfMenu = false })
                     }
                 }
                 Box {
@@ -790,15 +792,15 @@ private fun ContributionEditor(
                     ) { historicalModeMenu = true }
                     DropdownMenu(expanded = historicalModeMenu, onDismissRequest = { historicalModeMenu = false }) {
                         DropdownMenuItem(
-                            text = { Text("Average of previous months") },
+                            text = { Text(stringResource(R.string.ui_average_of_previous_months)) },
                             onClick = { historicalMode = BudgetTarget.HistoricalMode.AVERAGE; historicalModeMenu = false },
                         )
                         DropdownMenuItem(
-                            text = { Text("Average of previous weeks") },
+                            text = { Text(stringResource(R.string.ui_average_of_previous_weeks)) },
                             onClick = { historicalMode = BudgetTarget.HistoricalMode.WEEKLY_AVERAGE; historicalModeMenu = false },
                         )
                         DropdownMenuItem(
-                            text = { Text("Copy a previous month") },
+                            text = { Text(stringResource(R.string.ui_copy_a_previous_month)) },
                             onClick = { historicalMode = BudgetTarget.HistoricalMode.COPY; historicalModeMenu = false },
                         )
                     }
@@ -826,7 +828,7 @@ private fun ContributionEditor(
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
                             Text(
-                                "Add a balance cap automation to set the refill target.",
+                                stringResource(R.string.ui_add_a_balance_cap_automation_to_set_th),
                                 modifier = Modifier.padding(start = 10.dp),
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
@@ -834,7 +836,7 @@ private fun ContributionEditor(
                     }
                 } else {
                     Text(
-                        "Tops the category back up to its balance cap each month. No amount of its own.",
+                        stringResource(R.string.ui_tops_the_category_back_up_to_its_balan),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -842,7 +844,7 @@ private fun ContributionEditor(
             BudgetTarget.Type.REMAINDER -> {
                 NumberStepper("Weight", weight, 1..20) { weight = it }
                 Text(
-                    "Categories with higher weights get a bigger share of the leftover To Budget.",
+                    stringResource(R.string.ui_categories_with_higher_weights_get_a_b),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 SectionTitle("Optional cap")
@@ -947,7 +949,7 @@ private fun ContributionEditor(
                     datePickerFor = null
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { datePickerFor = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { datePickerFor = null }) { Text(stringResource(R.string.ui_cancel)) } },
         ) { DatePicker(picker) }
     }
 }
@@ -1145,7 +1147,7 @@ private fun simpleDatePicker(open: Boolean, current: String, onDismiss: () -> Un
                 onDismiss()
             }) { Text("OK") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
     ) { DatePicker(picker) }
 }
 

@@ -125,7 +125,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -380,6 +380,13 @@ fun BudgetScreen(
     onBudgetTypeChange: (String) -> Unit = {},
     /** Changes the device-local Hide income group switch; null leaves it out of Display options. */
     onHideIncomeGroupChange: ((Boolean) -> Unit)? = null,
+    /** Groschen: a tracking budget's Plan view is the month's summary with limits, instead of a table of budgeted amounts. */
+    trackingSummary: Boolean = false,
+    /** Portuguese names offered for the budget's untouched English defaults. */
+    categoryMigration: List<com.azimulkabir.actua.data.budget.BrazilianCategories.Change> = emptyList(),
+    onUseBrazilianCategories: () -> Unit = {},
+    /** Opens the batch review of movements without a category. */
+    onReviewCategories: () -> Unit = onShowUncategorizedTransactions,
 ) {
     // Tracking budgets (no "To Budget") read the budgeted column as a spending limit.
     CompositionLocalProvider(LocalTrackingBudget provides (overview.toBudgetCents == null)) {
@@ -552,6 +559,28 @@ fun BudgetScreen(
                 hideIncomeGroup = hideIncomeGroup,
                 onHideIncomeGroupChange = onHideIncomeGroupChange,
             )
+            if (trackingSummary && overview.toBudgetCents == null && budgetView == "Plan") {
+                val today = java.time.LocalDate.now()
+                val tracking = remember(groups, allTransactions, month, today, showHidden) {
+                    TrackingMonth.of(groups, allTransactions, java.time.YearMonth.parse(month), today, showHidden)
+                }
+                val refreshHaptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
+                PullToRefreshBox(isRefreshing, { refreshHaptics.refresh(); onRefresh() }, Modifier.fillMaxSize()) {
+                    TrackingBudgetContent(
+                        tracking, hideDecimalPlaces, bottomContentInset(hasFab), listState, categoryMigration,
+                        TrackingActions(
+                            onOpenCategory = { onShowCategoryTransactions(it, true, false) },
+                            onEditLimit = { group, category -> editingBudget = group to category },
+                            onCategoryMenu = { selectedCategory = it },
+                            onUncategorized = onShowUncategorizedTransactions,
+                            onReview = onReviewCategories,
+                            onAddCategory = if (groups.isNotEmpty()) ({ addingCategory = true }) else null,
+                            onUseBrazilianCategories = onUseBrazilianCategories,
+                        ),
+                    )
+                }
+                return@Column
+            }
             AnimatedVisibility(
                 visible = showCategoryFilters,
                 enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
@@ -3905,7 +3934,7 @@ private fun CategoryDetailsScreen(
                             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(transaction.payee.ifBlank { stringResource(R.string.budget_unknown_payee) }, fontWeight = FontWeight.SemiBold,
+                                Text(com.azimulkabir.actua.util.PrivacyText.title(transaction.payee.ifBlank { stringResource(R.string.budget_unknown_payee) }, transaction.notes), fontWeight = FontWeight.SemiBold,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(listOf(formatStoredDate(transaction.date), transaction.account)
                                     .filter(String::isNotBlank).joinToString(" · "),

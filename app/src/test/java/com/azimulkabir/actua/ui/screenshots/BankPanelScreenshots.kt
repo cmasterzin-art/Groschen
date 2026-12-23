@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -293,7 +294,7 @@ class BankPanelScreenshots {
 
     @Composable private fun InicioBanco(relation: ReservedRelation?) = androidx.compose.foundation.layout.Column {
         val bank = HomeBank.of(listOf(real(relation).let { panel -> panel.copy(loans = panel.loans.take(4)) }), listOf(HomeBank.Ledger("conta", 100_000, card = false, debt = false)), bankDay)!!
-        NetWorthSection(bank, false) {}
+        NetWorthSection(bank, false, { _, _ -> }) {}
         MyCofrinhosSection(bank, false) {}
         CommitmentsSection(bank, false) {}
     }
@@ -330,12 +331,26 @@ class BankPanelScreenshots {
     }
 
     @Test fun suggestionWaitsForTheUser() {
-        val answers = mutableListOf<Map<String, String>>()
+        val answers = mutableListOf<Map<String, String?>>()
         show { Real(PanelTab.POTS, BankPanelActions(onAssignRows = { answers += it })) }
+        compose.onNodeWithText("1 de 1 selecionadas").performClick()
+        compose.onNodeWithText("O saldo de Viagem exemplo mudou neste valor", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag("reviewSuggestions").performClick()
+        // The preview alone writes nothing.
         assertTrue(answers.isEmpty())
-        compose.onNodeWithText("O saldo de Viagem exemplo mudou neste valor").assertIsDisplayed()
-        compose.onNodeWithText("Aceitar").performClick()
-        assertEquals(listOf(mapOf("resgate" to "reserved:conta:" + SyntheticMercadoPago.uuid(1))), answers)
+        compose.onNodeWithTag("acceptSuggestions").performClick()
+        compose.onNodeWithText("Desfazer").performClick()
+        val key = "reserved:conta:" + SyntheticMercadoPago.uuid(1)
+        assertEquals(listOf(mapOf("resgate" to key), mapOf("resgate" to null)), answers)
+    }
+
+    @Test fun homeConfirmsTheRelationWithoutLeaving() {
+        val answers = mutableListOf<Pair<String, ReservedRelation>>()
+        val bank = HomeBank.of(listOf(real(null).copy(loans = emptyList())), listOf(HomeBank.Ledger("conta", 100_000, card = false, debt = false)), bankDay)!!
+        show { NetWorthSection(bank, false, { id, relation -> answers += id to relation }) {} }
+        compose.onNodeWithText("Confirmar saldos").performClick()
+        compose.onNodeWithText("São adicionais ao saldo", useUnmergedTree = true).performClick()
+        assertEquals(listOf("conta" to ReservedRelation.ADDITIONAL), answers)
     }
 
     @Test fun cofrinhoOpensItsOwnScreen() {

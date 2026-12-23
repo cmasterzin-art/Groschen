@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.reports.charts
 
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,7 +79,7 @@ fun BudgetAnalysisChart(
     chartHeight: androidx.compose.ui.unit.Dp = 180.dp,
 ) {
     if (points.isEmpty()) {
-        Text("No data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ui_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     val n = points.size
@@ -143,7 +145,7 @@ fun BudgetAnalysisChart(
                         style = MaterialTheme.typography.bodySmall, color = textColor,
                     )
                     if (onDrillDown != null && drillable(p)) {
-                        Text("Tap to view spending", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.ui_tap_to_view_spending), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

@@ -67,7 +67,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -165,6 +165,10 @@ fun HomeScreen(
     onAccountClick: (String) -> Unit = {},
     onSchedulesClick: () -> Unit = {},
     onTransactionsClick: () -> Unit = {},
+    /** The month's movements that wait for a category. */
+    onUncategorizedClick: () -> Unit = onTransactionsClick,
+    /** Saves whether an account's cofrinhos are in its balance, answered on Home; null leaves the question to the bank's screen. */
+    onReservedRelation: ((accountId: String, relation: com.azimulkabir.actua.data.bank.institution.ReservedRelation) -> Unit)? = null,
     onReportsClick: () -> Unit = {},
     onReportClick: (String) -> Unit = {},
     onCustomizeClick: () -> Unit = {},
@@ -240,7 +244,7 @@ fun HomeScreen(
                     HomeSection.OVERALL_BALANCE -> OverallBalanceSection(
                         groschen.overallBalanceCents, hideDecimalPlaces, onAccountsClick)
                     HomeSection.MONTH_INCOME_EXPENSES -> MonthIncomeExpensesSection(
-                        groschen.monthIncomeCents, groschen.monthExpenseCents, hideDecimalPlaces, onTransactionsClick)
+                        groschen.money, hideDecimalPlaces, onTransactionsClick, onUncategorizedClick)
                     HomeSection.ACCOUNTS -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         AccountsSection(
                             groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
@@ -250,7 +254,7 @@ fun HomeScreen(
                     HomeSection.CARDS -> CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
                     HomeSection.SPENDING_LIMITS -> SpendingLimitsSection(
                         groschen.limits, hideDecimalPlaces, onBudgetClick, onCategoryClick)
-                    HomeSection.NET_WORTH -> bank?.let { NetWorthSection(it, hideDecimalPlaces, onBankClick) }
+                    HomeSection.NET_WORTH -> bank?.let { NetWorthSection(it, hideDecimalPlaces, onReservedRelation, onBankClick) }
                     HomeSection.MY_COFRINHOS -> bank?.takeIf { it.pots.isNotEmpty() }?.let { MyCofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
                     HomeSection.COMMITMENTS -> bank?.takeIf { it.dues.isNotEmpty() || it.pastDue > 0 }?.let { CommitmentsSection(it, hideDecimalPlaces, onBankClick) }
                 }
@@ -740,7 +744,7 @@ private fun ActivityRow(transaction: Transaction, hideDecimals: Boolean, onClick
         ClearedMark(transaction)
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
-            Text(transaction.payee.ifBlank { stringResource(R.string.home_transaction) }, style = MaterialTheme.typography.bodyLarge,
+            Text(com.azimulkabir.actua.util.PrivacyText.title(transaction.payee.ifBlank { stringResource(R.string.home_transaction) }, transaction.notes), style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(transaction.category.ifBlank { transaction.account }, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
@@ -874,4 +878,4 @@ private fun scheduleLabel(item: ScheduleListItem): String {
     return listOfNotNull(due, item.accountName?.takeIf { it.isNotBlank() }).joinToString(" · ")
 }
 
-private val EMPTY_GROSCHEN_FIGURES = GroschenHomeFigures(0L, emptyList(), 0L, 0L, emptyList(), emptyList())
+private val EMPTY_GROSCHEN_FIGURES = GroschenHomeFigures(0L, emptyList(), com.azimulkabir.actua.data.finance.MoneySummary(), emptyList(), emptyList())

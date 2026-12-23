@@ -1,11 +1,11 @@
 package com.azimulkabir.actua.ui.home
 
+import com.azimulkabir.actua.data.finance.MoneySummary
 import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.Transaction
-import com.azimulkabir.actua.model.Type
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -25,23 +25,23 @@ data class LimitUsage(val categoryId: String, val name: String, val spentCents: 
 
 /**
  * The figures behind Groschen's Home sections, computed from lists the app already loads. Pure, so every rule
- * is pinned by tests: the overall balance and the account list leave cards and closed accounts out, income and
- * expense ignore transfers (card payments included) and count card purchases on their own date, and the limits
- * list the expense categories that have a limit, or spending without one, most used first.
- *
- * This does not reuse `AccountMonthlySummaryCalculator`, which counts a transfer to an off-budget account as
- * spending.
+ * is pinned by tests: the overall balance and the account list leave cards and closed accounts out, the month
+ * follows [MoneySummary] (card purchases on their own date), and the limits list the expense categories that
+ * have a limit, or spending without one, most used first.
  */
 data class GroschenHomeFigures(
     val overallBalanceCents: Long,
     val accounts: List<Account>,
-    val monthIncomeCents: Long,
-    val monthExpenseCents: Long,
+    /** The month's movements by nature, as every screen counts them. */
+    val money: MoneySummary,
     val cards: List<CardSummary>,
     val limits: List<LimitUsage>,
     /** The cofrinhos' total and this month's money in, out and yield; null without a cofrinho. */
     val cofrinhos: CofrinhosSummary? = null,
 ) {
+    val monthIncomeCents: Long get() = money.incomeCents
+    val monthExpenseCents: Long get() = money.expenseCents
+
     companion object {
         fun from(
             accounts: List<Account>,
@@ -53,42 +53,16 @@ data class GroschenHomeFigures(
         ): GroschenHomeFigures {
             val cardIds = cards.mapTo(HashSet()) { it.accountId }
             val open = accounts.filter { !it.closed && it.id !in cardIds }
-            var income = 0L
-            var expense = 0L
-            fun add(amountCents: Long, categoryIsIncome: Boolean?) {
-                when (categoryIsIncome) {
-                    true -> income += amountCents
-                    false -> expense -= amountCents
-                    null -> if (amountCents >= 0) income += amountCents else expense -= amountCents
-                }
-            }
-            monthTransactions.asSequence()
-                .filter { !it.isUpcoming && !it.startingBalance && !it.isTransfer() && it.inMonth(month) }
-                .forEach { transaction ->
-                    if (transaction.splits.isEmpty()) {
-                        add(transaction.amountCents, transaction.categoryIsIncome)
-                    } else {
-                        // Split lines hold absolute amounts; isOpposite flips the parent's direction.
-                        val parentOutflow = transaction.amountCents < 0
-                        transaction.splits.forEach { line ->
-                            val signed = if (parentOutflow xor line.isOpposite) -line.amountCents else line.amountCents
-                            add(signed, line.categoryIsIncome)
-                        }
-                    }
-                }
+            val money = MoneySummary.of(monthTransactions.filter { it.inMonth(month) })
             return GroschenHomeFigures(
                 overallBalanceCents = open.sumOf { it.balanceCents },
                 accounts = open,
-                monthIncomeCents = income,
-                monthExpenseCents = expense,
+                money = money,
                 cards = cards.filter { !it.closed }.map { it.summary(DayDate.from(today)) },
                 limits = limitUsages(groups),
                 cofrinhos = cofrinhosSummary(accounts, monthTransactions, month),
             )
         }
-
-        private fun Transaction.isTransfer(): Boolean =
-            type == Type.TRANSFER || transferAccountId != null || transferAccount != null
 
         private fun Transaction.inMonth(month: YearMonth): Boolean {
             val day = DayDate.fromIso(date) ?: date.filter(Char::isDigit).toIntOrNull()?.let(DayDate::fromYyyymmdd)

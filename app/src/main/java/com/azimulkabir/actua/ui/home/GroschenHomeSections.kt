@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
 import com.azimulkabir.actua.ui.components.BalanceVisibility
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.finance.MoneyFlow
+import com.azimulkabir.actua.data.finance.MoneySummary
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.ui.components.ActuaHeroAmount
@@ -71,7 +73,9 @@ fun OverallBalanceSection(cents: Long, hideDecimals: Boolean, onClick: () -> Uni
 
 /** The month's income and expenses, transfers and card payments left out, with the difference between them. */
 @Composable
-fun MonthIncomeExpensesSection(incomeCents: Long, expenseCents: Long, hideDecimals: Boolean, onClick: () -> Unit) {
+fun MonthIncomeExpensesSection(money: MoneySummary, hideDecimals: Boolean, onClick: () -> Unit, onUncategorizedClick: () -> Unit = onClick) {
+    val incomeCents = money.incomeCents
+    val expenseCents = money.expenseCents
     val net = incomeCents - expenseCents
     val scale = maxOf(incomeCents, expenseCents, 1L).toFloat()
     Column(Modifier.testTag(HomeSection.MONTH_INCOME_EXPENSES.blockTag)) {
@@ -98,10 +102,38 @@ fun MonthIncomeExpensesSection(incomeCents: Long, expenseCents: Long, hideDecima
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                             color = if (!BalanceVisibility.hidden && net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                     }
+                    if (money.pending.count > 0) PendingMoney(money.pending, hideDecimals, onUncategorizedClick)
+                    if (money.savedCents != 0L) {
+                        Spacer(Modifier.height(Spacing.md))
+                        SmallLine(stringResource(if (money.savedCents > 0) R.string.money_saved else R.string.money_taken_out),
+                            formatMoneyCents(kotlin.math.abs(money.savedCents), hideDecimals))
+                    }
                 }
             }
         }
     }
+}
+
+/** Movements nothing explains yet: outside income and expenses, never hidden. A tap opens them. */
+@Composable
+internal fun PendingMoney(pending: MoneyFlow, hideDecimals: Boolean, onClick: () -> Unit) {
+    Spacer(Modifier.height(Spacing.md))
+    Surface(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onClick).testTag("pendingMoney"),
+        color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(stringResource(R.string.money_pending_title, pending.count), style = MaterialTheme.typography.titleSmall)
+            SmallLine(stringResource(R.string.money_pending_in), formatMoneyCents(pending.inCents, hideDecimals))
+            SmallLine(stringResource(R.string.money_pending_out), formatMoneyCents(pending.outCents, hideDecimals))
+            SmallLine(stringResource(R.string.money_pending_net), formatMoneyCents(pending.netCents, hideDecimals, showPositiveSign = true))
+        }
+    }
+}
+
+@Composable
+internal fun SmallLine(label: String, value: String) = Row(Modifier.fillMaxWidth()) {
+    Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+    Spacer(Modifier.width(Spacing.sm))
+    Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
 }
 
 /** Full-width rows keep each amount beside its label, even when currency symbols take more space. */

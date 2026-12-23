@@ -18,7 +18,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +71,7 @@ class BankPanelActions(
     val onAdjust: (accountId: String, cents: Long) -> Unit = { _, _ -> },
     val onUseCardData: (accountId: String, closeDay: Int, dueDay: Int, limitCents: Long?) -> Unit = { _, _, _, _ -> },
     val onReservedChoice: (accountId: String, ReservedRelation?) -> Unit = { _, _ -> },
-    val onAssignRows: (Map<String, String>) -> Unit = {},
+    val onAssignRows: (Map<String, String?>) -> Unit = {},
     val onOperationKind: (transactionId: String, OperationKind?) -> Unit = { _, _ -> },
     val onLoanPayment: (paymentKey: String, rowId: String?) -> Unit = { _, _ -> },
     val onCategorize: (rowIds: List<String>, categoryId: String) -> Unit = { _, _ -> },

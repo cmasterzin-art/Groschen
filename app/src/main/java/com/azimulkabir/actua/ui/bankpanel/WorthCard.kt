@@ -13,7 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +54,10 @@ private fun WorthLines(panel: BankPanel, worth: NetWorth, hideDecimals: Boolean)
     worth.investedCents?.let { MoneyLine(stringResource(R.string.panel_earning), it, hideDecimals) }
     if (worth.reservedCents != 0L || worth.unknownPots > 0) MoneyLine(stringResource(R.string.worth_reserved), worth.reservedCents, hideDecimals)
     if (worth.unknownPots > 0) PanelNote(stringResource(R.string.worth_missing, worth.unknownPots))
+    if (worth.absentCents != 0L) {
+        MoneyLine(stringResource(R.string.worth_absent), worth.absentCents, hideDecimals)
+        PanelNote(stringResource(R.string.worth_doubt_absent))
+    }
     if (worth.investmentCents != 0L) MoneyLine(stringResource(R.string.worth_invested), worth.investmentCents, hideDecimals)
     MoneyLine(stringResource(R.string.panel_groschen_balance), panel.main?.balanceCents, hideDecimals)
     val total = worth.confirmedCents

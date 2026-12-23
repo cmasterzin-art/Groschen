@@ -72,7 +72,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -349,11 +349,11 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.EditSchedule, DetailDestination.FindSchedules,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
-    DetailDestination.BankCategories, DetailDestination.Cofrinhos, DetailDestination.BankPanel, DetailDestination.BankDiagnostics,
+    DetailDestination.BankCategories, DetailDestination.CategoryReview, DetailDestination.Cofrinhos, DetailDestination.BankPanel, DetailDestination.BankDiagnostics,
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, BankCategories, Cofrinhos, BankPanel, BankDiagnostics }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, BankCategories, CategoryReview, Cofrinhos, BankPanel, BankDiagnostics }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -827,6 +827,7 @@ fun AppNavigation(
     var dateFormat by settingsPreferenceState.dateFormat
     var numberFormat by settingsPreferenceState.numberFormat
     var budgetView by settingsPreferenceState.budgetView
+    var trackingBudgetView by remember { mutableStateOf(displayPreferences.trackingBudgetView) }
     var budgetDisplay by settingsPreferenceState.budgetDisplay
     val iconPreferences = remember(context) { IconPreferences(context) }
     // The Budget menu button shows the launcher icon the user chose; re-read on navigation.
@@ -3091,6 +3092,11 @@ fun AppNavigation(
                 onBack = { detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
             )
+            DetailDestination.CategoryReview -> CategoryReviewRoute(
+                modifier = contentModifier, repository = repository, dataVersion = dataVersion, month = shownBudgetMonth,
+                hideDecimals = hideDecimalPlaces, onBack = { detail = DetailDestination.Main },
+                mutate = { label, action -> mutate(label) { action() } },
+            )
             DetailDestination.Cofrinhos -> CofrinhosRoute(
                 modifier = contentModifier,
                 repository = repository,
@@ -3351,6 +3357,8 @@ fun AppNavigation(
                         detail = DetailDestination.Schedules
                     },
                     onTransactionsClick = { destination = MainDestination.Transactions },
+                    onUncategorizedClick = { detail = DetailDestination.CategoryReview },
+                    onReservedRelation = { id, relation -> mutate(R.string.panel_saving) { repository.setReservedRelation(id, relation) } },
                     onReportsClick = { detail = DetailDestination.Reports },
                     onReportClick = { id ->
                         requestedReportPageId = id
@@ -3378,11 +3386,20 @@ fun AppNavigation(
                     budgetType = budgetType,
                     onBudgetTypeChange = settingsBudgetTypeChange,
                     onHideIncomeGroupChange = settingsHideIncomeGroupInBudgetChange,
-                    budgetView = budgetView,
+                    budgetView = if (budgetOverview.toBudgetCents == null) trackingBudgetView else budgetView,
                     onBudgetViewChange = {
-                        displayPreferences.budgetView = it
-                        budgetView = it
+                        if (budgetOverview.toBudgetCents == null) {
+                            displayPreferences.trackingBudgetView = it
+                            trackingBudgetView = it
+                        } else {
+                            displayPreferences.budgetView = it
+                            budgetView = it
+                        }
                     },
+                    trackingSummary = true,
+                    categoryMigration = rememberCategoryMigration(repository, dataVersion),
+                    onUseBrazilianCategories = { mutate(R.string.navigation_saving_bank_categories) { repository.useBrazilianCategories() } },
+                    onReviewCategories = { detail = DetailDestination.CategoryReview },
                     categoryView = budgetCategoryView,
                     onCategoryViewChange = {
                         displayPreferences.budgetCategoryView = it
