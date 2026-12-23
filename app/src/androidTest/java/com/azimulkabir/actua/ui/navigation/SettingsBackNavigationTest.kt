@@ -69,14 +69,11 @@ class SettingsBackNavigationTest {
         composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_description)).assertExists()
         composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertDoesNotExist()
-        val defaultIconTop = composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_default))
-            .fetchSemanticsNode().boundsInRoot.top
-        val classicIconTop = composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_classic))
-            .fetchSemanticsNode().boundsInRoot.top
-        val darkIconTop = composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_dark))
-            .fetchSemanticsNode().boundsInRoot.top
-        assertEquals(defaultIconTop, classicIconTop, 1f)
-        assertTrue(darkIconTop > classicIconTop)
+        // Two icons a row, in AppIcon's order: the default beside the dark one, the classic set further down.
+        // Positions are unclipped: the classic icons start below the visible part of the list.
+        fun top(label: Int) = composeRule.onNodeWithText(strings.getString(label)).fetchSemanticsNode().positionInRoot.y
+        assertEquals(top(R.string.settings_app_icon_default), top(R.string.settings_app_icon_dark), 1f)
+        assertTrue(top(R.string.settings_app_icon_classic) > top(R.string.settings_app_icon_default))
 
         pressBack()
         composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()

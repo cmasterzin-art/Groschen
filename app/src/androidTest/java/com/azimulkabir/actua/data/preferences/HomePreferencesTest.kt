@@ -33,9 +33,11 @@ class HomePreferencesTest {
                 HomeSection.TOP_SPENDING,
                 HomeSection.SPENDING_PACE,
                 HomeSection.REPORTS,
-            ),
-            hidden = setOf(HomeSection.REPORTS),
+            ) + HomeSection.GROSCHEN,
+            hidden = setOf(HomeSection.REPORTS, HomeSection.SPENDING_LIMITS),
         )
+        // The screen saves every section, so the layout has to come back exactly as it was arranged.
+        assertEquals(HomeSection.entries.toSet(), customized.order.toSet())
         fresh.save(customized)
 
         // Simulate a restart by reading the layout back through a new instance over the same store.

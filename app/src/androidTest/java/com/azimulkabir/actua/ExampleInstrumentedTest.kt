@@ -19,6 +19,7 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.azimulkabir.actua.test", appContext.packageName)
+        // Groschen has its own applicationId; the code namespace is still Actua's.
+        assertEquals("io.github.cmasterzinart.groschen.test", appContext.packageName)
     }
 }
