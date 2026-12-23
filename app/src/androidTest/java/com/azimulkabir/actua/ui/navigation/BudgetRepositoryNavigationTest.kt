@@ -4,7 +4,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -91,7 +91,7 @@ class BudgetRepositoryNavigationTest {
     private fun waitForText(text: String) {
         // The category can be below the overview on the smaller CI emulator screens.
         compose.waitUntil(15_000) {
-            runCatching { compose.onNode(hasScrollAction()).performScrollToNode(hasText(text)) }.isSuccess &&
+            runCatching { compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text)) }.isSuccess &&
                 compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }
