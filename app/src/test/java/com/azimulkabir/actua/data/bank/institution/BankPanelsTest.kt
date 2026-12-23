@@ -26,7 +26,7 @@ class BankPanelsTest {
     private fun tx(id: String, account: String, date: Int, cents: Long, text: String = "", financialId: String? = "f-$id", transfer: String? = null,
         partner: String? = null, vararg raw: Pair<String, Any?>) = ActualTransaction(
         id = id, accountId = account, date = date, amountCents = cents, payeeId = null, payeeName = text, categoryId = null, categoryName = null, notes = null,
-        cleared = true, reconciled = false, transferId = transfer, isParent = false, parentId = null, tombstone = false, sortOrder = null, importedPayee = null,
+        cleared = raw.none { it.second == "PENDING" }, reconciled = false, transferId = transfer, isParent = false, parentId = null, tombstone = false, sortOrder = null, importedPayee = null,
         scheduleId = null, transferAccountId = partner, financialId = financialId,
         rawSyncedData = JSONObject(raw.toMap() + ("description" to text)).toString(),
     )
@@ -131,6 +131,8 @@ class BankPanelsTest {
         }
         val shown = panel(listOf(checking, card), rows).cards.single()
         assertEquals(10_000L, shown.openBillCents)
+        // A 0.3.0 row that posted but kept its "pending" copy is not on the open bill.
+        assertNull(panel(listOf(checking, card), rows.map { it.copy(cleared = true) }).cards.single().openBillCents)
         assertEquals(90_000L, shown.plans.single().remainingCents)
         assertEquals(9, shown.futureInstallments.size)
         assertEquals(YearMonth.of(2027, 1), shown.futureInstallments.first().first)

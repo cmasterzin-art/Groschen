@@ -310,7 +310,10 @@ class BankSyncService(
                     importedPayee = bank.importedPayee,
                     cleared = cleared,
                     pending = !row.row.booked && !cleared,
-                    rawSyncedData = original.rawSyncedData ?: bank.rawSyncedData,
+                    // Actual keeps the first copy. Groschen also reads the bank's state and id from it, and both
+                    // change when a pending Pluggy row posts, so that one change is taken.
+                    rawSyncedData = if (account.source == "pluggyai" && row.row.booked && ProviderIds.isPending(original.rawSyncedData)) bank.rawSyncedData
+                        else original.rawSyncedData ?: bank.rawSyncedData,
                 )
                 val updates = buildList {
                     if (ActualTransactionWriter.changedFields(original, linked).isNotEmpty()) add(original to linked)

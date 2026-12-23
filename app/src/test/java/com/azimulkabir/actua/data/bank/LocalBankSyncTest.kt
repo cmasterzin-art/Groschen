@@ -40,7 +40,7 @@ class LocalBankSyncTest {
 
     private fun row(id: String, date: Int, cents: Long, name: String = "Loja", booked: Boolean = true, provider: String? = null, type: String? = null) = BankSyncTransaction(
         financialId = id, date = date, amountCents = cents, payeeName = name, notes = name, booked = booked,
-        rawJson = org.json.JSONObject().put("id", id).put("description", name).putOpt("providerId", provider).putOpt("type", type).toString(),
+        rawJson = org.json.JSONObject().put("id", id).put("description", name).putOpt("providerId", provider).putOpt("type", type).put("status", if (booked) "POSTED" else "PENDING").toString(),
     )
 
     private fun sync(bank: Bank, account: String = "conta", day: LocalDate = LocalDate.of(2026, 9, 16)): BankSyncResult = BankSyncService(
@@ -87,6 +87,18 @@ class LocalBankSyncTest {
         val posted = rows().filter { it.amountCents == -1_000L }
         assertEquals(1, posted.size)
         assertTrue(posted.single().cleared)
+    }
+
+    @Test fun postedRowTakesTheDefinitiveIdOfTheBank() = budget {
+        val bank = Bank(listOf(row("p", 20260912, -1_000, booked = false, provider = "TEMP")))
+        sync(bank)
+        bank.rows = listOf(row("p", 20260912, -1_000, provider = "FINAL"))
+        assertEquals(1, sync(bank).updated)
+        assertTrue(rows().single { it.amountCents == -1_000L }.rawSyncedData!!.contains("FINAL"))
+        // Reconnected: another Pluggy id, the same id from the bank.
+        bank.rows = listOf(row("q", 20260912, -1_000, provider = "FINAL"))
+        assertEquals(0, sync(bank).imported)
+        assertEquals(99_000L, balance())
     }
 
     @Test fun reconnectedBankDoesNotDuplicateAndTwinsAreKept() = budget {

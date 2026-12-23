@@ -17,6 +17,10 @@ object ProviderIds {
         return id + "#" + json.optInt("creditCardMetadata.installmentNumber", 0)
     }
 
+    /** Whether the stored bank row says it had not posted yet. */
+    fun isPending(raw: String?): Boolean =
+        raw != null && runCatching { JSONObject(raw).optString("status") == "PENDING" }.getOrDefault(false)
+
     /**
      * [candidates] per new row, narrowed: a stored row with the same bank id is the only candidate and
      * belongs to that row alone; a posted stored row with another bank id is a different transaction. A

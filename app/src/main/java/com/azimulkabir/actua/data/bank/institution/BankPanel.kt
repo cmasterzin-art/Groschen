@@ -229,6 +229,8 @@ object BankPanels {
 
     fun read(row: ActualTransaction, card: Boolean, institution: Institution?): StatementReading =
         StatementReader.read(row.rawSyncedData, row.amountCents, card, institution, listOfNotNull(row.importedPayee ?: row.payeeName, row.notes).joinToString(" "))
+            // Up to 0.3.0 a row kept the "pending" copy after it posted; its cleared mark was always current.
+            .let { if (it.pending && row.cleared) it.copy(pending = false) else it }
 
     private fun potText(row: PanelRow): String = row.reading.original.ifBlank { row.title }
 

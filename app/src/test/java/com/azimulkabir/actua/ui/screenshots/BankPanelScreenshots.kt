@@ -89,7 +89,7 @@ class BankPanelScreenshots {
 
     private fun tx(account: String, date: Int, cents: Long, text: String, vararg raw: Pair<String, Any?>, transfer: String? = null, partner: String? = null,
         category: String? = null, id: String = "t${next++}", financialId: String = "f-$id") = ActualTransaction(
-        id = id, accountId = account, date = date, amountCents = cents, payeeId = null, payeeName = text, categoryId = null, categoryName = category, notes = null, cleared = true,
+        id = id, accountId = account, date = date, amountCents = cents, payeeId = null, payeeName = text, categoryId = null, categoryName = category, notes = null, cleared = raw.none { it.second == "PENDING" },
         reconciled = false, transferId = transfer, isParent = false, parentId = null, tombstone = false, sortOrder = -next.toDouble(), importedPayee = null, scheduleId = null,
         transferAccountId = partner, financialId = financialId, rawSyncedData = JSONObject(raw.toMap() + ("description" to text)).toString(),
     )
