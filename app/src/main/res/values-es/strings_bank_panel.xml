@@ -59,8 +59,6 @@
     <string name="panel_blocked">Bloqueado</string>
     <string name="panel_groschen_balance">Saldo en Groschen</string>
     <string name="panel_pending">Pendiente en Groschen</string>
-    <string name="panel_consolidated">Cuenta más huchas</string>
-    <string name="panel_consolidated_note">Suma solo las huchas que el banco lista como inversión.</string>
     <string name="panel_invested_question">El banco envió dos valores sin decir si uno contiene al otro. Groschen usa el mayor para no contar nada dos veces.</string>
     <string name="panel_invested_choose">Confirmar el saldo</string>
     <string name="panel_invested_title">¿Qué total muestra la app del banco?</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">Hucha</string>
     <string name="panel_pot_rate">Tasa</string>
     <string name="panel_pot_last_movement">Último movimiento el %1$s</string>
-    <string name="panel_pot_reserved_note">El banco no dice si este dinero ya está en el saldo, por eso no se suma.</string>
     <string name="panel_pot_edit">Editar</string>
     <string name="panel_pot_new">Nueva hucha</string>
-    <string name="panel_pot_history">Ver historial</string>
-    <string name="panel_pot_hide_history">Ocultar historial</string>
-    <string name="panel_pot_evolution">Saldo por mes</string>
     <string name="panel_pot_name">Nombre</string>
     <string name="panel_pot_goal">Meta (opcional)</string>
     <string name="panel_pot_opening">Saldo inicial</string>

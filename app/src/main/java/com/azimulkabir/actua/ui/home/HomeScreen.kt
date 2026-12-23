@@ -92,6 +92,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.institution.HomeBank
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.schedules.DayDate
@@ -158,6 +159,9 @@ fun HomeScreen(
     onCategoryClick: (String) -> Unit = {},
     onAccountsClick: () -> Unit = {},
     onCofrinhosClick: () -> Unit = onAccountsClick,
+    /** The linked banks' part; null without cofrinhos or contracts, and while it loads. */
+    bank: HomeBank? = null,
+    onBankClick: () -> Unit = onAccountsClick,
     onAccountClick: (String) -> Unit = {},
     onSchedulesClick: () -> Unit = {},
     onTransactionsClick: () -> Unit = {},
@@ -240,11 +244,15 @@ fun HomeScreen(
                     HomeSection.ACCOUNTS -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         AccountsSection(
                             groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
-                        groschen.cofrinhos?.let { CofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
+                        // Its own section lists them one by one.
+                        groschen.cofrinhos?.takeIf { bank == null || HomeSection.MY_COFRINHOS !in sections }?.let { CofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
                     }
                     HomeSection.CARDS -> CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
                     HomeSection.SPENDING_LIMITS -> SpendingLimitsSection(
                         groschen.limits, hideDecimalPlaces, onBudgetClick, onCategoryClick)
+                    HomeSection.NET_WORTH -> bank?.let { NetWorthSection(it, hideDecimalPlaces, onBankClick) }
+                    HomeSection.MY_COFRINHOS -> bank?.takeIf { it.pots.isNotEmpty() }?.let { MyCofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
+                    HomeSection.COMMITMENTS -> bank?.takeIf { it.dues.isNotEmpty() || it.pastDue > 0 }?.let { CommitmentsSection(it, hideDecimalPlaces, onBankClick) }
                 }
                 }
             }

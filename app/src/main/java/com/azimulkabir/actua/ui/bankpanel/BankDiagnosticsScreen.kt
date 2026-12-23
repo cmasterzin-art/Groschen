@@ -29,6 +29,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.institution.BankResource
 import com.azimulkabir.actua.data.bank.institution.ConnectionReport
 import com.azimulkabir.actua.data.bank.institution.DataState
+import com.azimulkabir.actua.data.bank.institution.DiagnosticsFile
 import com.azimulkabir.actua.data.bank.institution.DiagnosticsReport
 import com.azimulkabir.actua.data.bank.institution.ResourceReport
 import com.azimulkabir.actua.data.bank.institution.SyncRun
@@ -65,6 +66,8 @@ data class DiagnosticsState(
     val accountNames: Map<String, String> = emptyMap(),
     val divergences: List<DiagnosticsDivergence> = emptyList(),
     val intervalHours: Int = 24,
+    /** What changed since the file the user opened; null before one is opened. */
+    val changes: List<DiagnosticsFile.Change>? = null,
 )
 
 /** What the bank connection delivers, what it does not and why. The check only reads. */
@@ -78,6 +81,7 @@ fun BankDiagnosticsScreen(
     onIntervalChange: (Int) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onCompare: () -> Unit = {},
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize().testTag(BANK_DIAGNOSTICS_TAG)) {
@@ -103,6 +107,13 @@ fun BankDiagnosticsScreen(
                     PanelTitle(stringResource(R.string.diag_export_title))
                     PanelNote(stringResource(R.string.diag_export_note))
                     OutlinedButton(onClick = { confirming = true }, shape = actuaButtonShape(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.diag_export)) }
+                    TextButton(onClick = onCompare) { Text(stringResource(R.string.diag_compare)) }
+                    state.changes?.let { changes ->
+                        if (changes.isEmpty()) PanelNote(stringResource(R.string.diag_compare_same))
+                        changes.forEach { change ->
+                            TextLine(stringResource(change.resource.label()), side(change.before) + " → " + side(change.after))
+                        }
+                    }
                 }
             }
             if (state.divergences.isNotEmpty()) item("divergences") {
@@ -142,15 +153,21 @@ fun BankDiagnosticsScreen(
 }
 
 @Composable
+private fun side(value: Pair<DataState, Int?>?): String =
+    if (value == null) "–" else listOfNotNull(value.second?.toString(), stringResource(value.first.label())).joinToString(" · ")
+
+@Composable
 private fun ConnectionCard(connection: ConnectionReport) {
     PanelCard {
         PanelTitle(connection.connectorName ?: stringResource(R.string.pluggy_unknown_bank))
         TextLine(stringResource(R.string.panel_sync_state), stringResource(connection.state.label()))
         PanelNote(connection.bankUpdatedAt?.let { stringResource(R.string.panel_bank_updated, formatMoment(it.toEpochMilli())) } ?: stringResource(R.string.panel_bank_updated_unknown))
         connection.nextUpdateAt?.let { PanelNote(stringResource(R.string.diag_next_update, formatMoment(it.toEpochMilli()))) }
-        connection.consentExpiresAt?.let { PanelNote(stringResource(R.string.panel_consent_until, formatMoment(it.toEpochMilli()))) }
+        PanelNote(connection.consentExpiresAt?.let { stringResource(R.string.panel_consent_until, formatMoment(it.toEpochMilli())) } ?: stringResource(R.string.panel_consent_unknown))
         if (connection.state == DataState.CONSENT_EXPIRED) Text(stringResource(R.string.diag_renew), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         connection.resources.forEach { ResourceLine(it) }
+        connection.reserves?.let { PanelNote(stringResource(R.string.diag_reserves, it.recognized, it.count)) }
+        connection.unknownOperations.sumOf { it.rows }.takeIf { it > 0 }?.let { PanelNote(stringResource(R.string.diag_unknown_operations, it)) }
     }
 }
 

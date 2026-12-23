@@ -53,6 +53,21 @@ import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.NumberDisplay
 import com.azimulkabir.actua.ui.theme.ActuaTheme
+import com.azimulkabir.actua.data.bank.institution.HomeBank
+import com.azimulkabir.actua.data.bank.institution.PotObservation
+import com.azimulkabir.actua.data.bank.institution.PotRecord
+import com.azimulkabir.actua.data.bank.institution.PotSort
+import com.azimulkabir.actua.data.bank.institution.PotSource
+import com.azimulkabir.actua.data.bank.institution.PotsOverview
+import com.azimulkabir.actua.data.bank.institution.ReservedRelation
+import com.azimulkabir.actua.data.bank.institution.SyntheticMercadoPago
+import com.azimulkabir.actua.ui.bankpanel.PixContactsScreen
+import com.azimulkabir.actua.ui.bankpanel.PotDetailScreen
+import com.azimulkabir.actua.ui.cofrinhos.CofrinhosScreen
+import com.azimulkabir.actua.ui.cofrinhos.CofrinhosScreenModel
+import com.azimulkabir.actua.ui.home.CommitmentsSection
+import com.azimulkabir.actua.ui.home.MyCofrinhosSection
+import com.azimulkabir.actua.ui.home.NetWorthSection
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.json.JSONObject
 import org.junit.After
@@ -205,7 +220,8 @@ class BankPanelScreenshots {
         show { Panel(PanelTab.STATEMENT) }
         compose.onNodeWithText("Pix").performClick()
         compose.onNodeWithText("Movimentações: 2").assertIsDisplayed()
-        compose.onNodeWithText("Cliente Exemplo").performClick()
+        // The first one is the list of people on Pix; the row comes after it.
+        compose.onAllNodesWithText("Cliente Exemplo")[1].performClick()
         compose.onNodeWithText("***.982.247-**").assertIsDisplayed()
         compose.onNodeWithText("Tipo informado pelo banco.").assertIsDisplayed()
     }
@@ -225,6 +241,120 @@ class BankPanelScreenshots {
                 compose.waitForIdle()
                 assertEquals(next.name, 0, compose.onAllNodesWithText("R$", substring = true).fetchSemanticsNodes().size)
             }
+        }
+    }
+
+    // The account described by a real 0.4.0 diagnostics file, with invented figures: five reserved balances, five contracts.
+    private val bankDay = SyntheticMercadoPago.TODAY
+
+    private fun observation(day: LocalDate, cents: Long) = day.atTime(12, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli().let { PotObservation(it, it, cents, "BRL", PotSource.RESERVED) }
+
+    private fun real(relation: ReservedRelation? = null): BankPanel {
+        val pots = com.azimulkabir.actua.data.bank.pluggy.PluggySnapshots.reserved(SyntheticMercadoPago.NAMES.indices.map { SyntheticMercadoPago.reserve(it) })
+        val account = PanelAccount("conta", "Mercado Pago", SnapshotKind.BANK, 100_000, 100_000, 100_000, snapshot(SnapshotKind.BANK).copy(
+            balance = BankBalance(100_000, 100_000, 100_000, BalanceConfidence.CONFIRMED), pots = pots, hasReserved = true, consentExpiresAt = null,
+            loans = SyntheticMercadoPago.loans().map { com.azimulkabir.actua.data.bank.pluggy.PluggySnapshots.loan(it)!! }, loansState = DataState.AVAILABLE, cardsAuthorized = false))
+        fun key(n: Int) = "reserved:conta:" + SyntheticMercadoPago.uuid(n)
+        next = 0
+        fun pix(day: Int, cents: Long, name: String, n: Int, category: String? = null) = tx("conta", day, cents, "PIX $name", "operationType" to "PIX",
+            (if (cents > 0) "paymentData.payer.name" else "paymentData.receiver.name") to name,
+            (if (cents > 0) "paymentData.payer.documentNumber.value" else "paymentData.receiver.documentNumber.value") to "%011d".format(90000000000 + n), category = category)
+        val rows = listOf(
+            pix(20261218, -120_000, "Aluguel exemplo", 1, "Moradia"), pix(20261117, -120_000, "Aluguel exemplo", 1, "Moradia"), pix(20261018, -118_000, "Aluguel exemplo", 1),
+            pix(20261216, 35_000, "Pessoa Igual", 2), pix(20261212, -4_500, "Pessoa Igual", 3), tx("conta", 20261209, -2_000, "PIX sem dados", "operationType" to "PIX"),
+            tx("conta", 20261215, 25_000, "Resgate", "operationType" to "RESGATE_APLIC_FINANCEIRA", id = "resgate"),
+            tx("conta", 20261205, -50_000, "Reserva exemplo", "operationType" to "TRANSFERENCIA_SALDO_RESERVADO", id = "aplicacao"),
+            tx("conta", 20261110, -11_000, "Parcela Mercado Credito", "operationType" to "OPERACAO_CREDITO"),
+        )
+        val days = (0..5).map { bankDay.minusDays(60L - it * 10) }
+        val history = mapOf(
+            key(0) to listOf(300_000L, 330_120, 330_260, 375_400, 425_600, 425_000).mapIndexed { n, cents -> observation(days[n], cents) },
+            key(1) to listOf(observation(days[0], 200_000), observation(bankDay.minusDays(7), 225_000), observation(bankDay.minusDays(4), 200_050)),
+            key(3) to listOf(observation(days[2], 75_125)), key(4) to listOf(observation(days[3], 10_000)),
+        )
+        return BankPanels.build(PanelInput(
+            Institutions.MERCADO_PAGO, listOf(account), "conta", rows,
+            listOf(PotSettings(key(0), icon = "emergency", goalCents = 1_000_000), PotSettings(key(1), icon = "travel", color = 1, goalCents = 300_000), PotSettings(key(2), icon = "car", color = 2)),
+            emptyMap(), listOf("cofrinho"), mapOf("aplicacao" to key(0)), emptyMap(), emptyList(), null, now, bankDay, listOfNotNull(relation?.let { "conta" to it }).toMap(),
+            SyntheticMercadoPago.NAMES.withIndex().associate { (n, name) -> key(n) to PotRecord(name, days[0]) }, history,
+        ))
+    }
+
+    @Composable private fun Real(tab: PanelTab, actions: BankPanelActions = BankPanelActions(), relation: ReservedRelation? = null) = BankPanelScreen(
+        panel = real(relation), rules = PanelPotRules(defaultWords = listOf("cofrinho")), progress = null, refreshing = false, hideDecimals = false, actions = actions, today = bankDay, initialTab = tab)
+
+    @Composable private fun Detalhe() = PotDetailScreen(real().pots.first(), emptyList(), bankDay, false, BankPanelActions(), {})
+
+    @Composable private fun Consolidada(onSort: (PotSort) -> Unit = {}) = CofrinhosScreen(
+        model = CofrinhosScreenModel(emptyList(), emptyList()), rendendo = emptyList(), keywords = listOf("cofrinho"), month = java.time.YearMonth.of(2026, 12), hideDecimals = false,
+        onMonthChange = {}, onOpenAccount = {}, onSaveKeywords = {}, onBack = {}, overview = PotsOverview(listOf(real()), bankDay), onSort = onSort)
+
+    @Composable private fun Pix() = PixContactsScreen(real().pix, bankDay, false, BankPanelActions(), {}, {})
+
+    @Composable private fun InicioBanco(relation: ReservedRelation?) = androidx.compose.foundation.layout.Column {
+        val bank = HomeBank.of(listOf(real(relation).let { panel -> panel.copy(loans = panel.loans.take(4)) }), listOf(HomeBank.Ledger("conta", 100_000, card = false, debt = false)), bankDay)!!
+        NetWorthSection(bank, false) {}
+        MyCofrinhosSection(bank, false) {}
+        CommitmentsSection(bank, false) {}
+    }
+
+    @Test fun reservasVisaoClaro() = capture("mp-reservas-visao-geral", false) { Real(PanelTab.OVERVIEW) }
+    @Test fun reservasVisaoEscuro() = capture("mp-reservas-visao-geral", true) { Real(PanelTab.OVERVIEW) }
+    @Test fun reservasClaro() = capture("mp-reservas-cofrinhos", false) { Real(PanelTab.POTS) }
+    @Test fun reservasEscuro() = capture("mp-reservas-cofrinhos", true) { Real(PanelTab.POTS) }
+    @Test fun detalheClaro() = capture("cofrinho-detalhe", false) { Detalhe() }
+    @Test fun detalheEscuro() = capture("cofrinho-detalhe", true) { Detalhe() }
+    @Test fun detalheFonteGrande() = capture("cofrinho-detalhe", false, 1.3f) { Detalhe() }
+    @Test fun consolidadaClaro() = capture("cofrinhos-consolidado", false) { Consolidada() }
+    @Test fun consolidadaEscuro() = capture("cofrinhos-consolidado", true) { Consolidada() }
+    @Test fun creditoClaro() = capture("mp-credito", false) { Real(PanelTab.LOANS) }
+    @Test fun creditoEscuro() = capture("mp-credito", true) { Real(PanelTab.LOANS) }
+    @Test fun pixClaro() = capture("mp-pix", false) { Pix() }
+    @Test fun pixEscuro() = capture("mp-pix", true) { Pix() }
+    @Test fun semCartaoClaro() = capture("mp-sem-cartao", false) { Real(PanelTab.CARD) }
+    @Test fun semCartaoEscuro() = capture("mp-sem-cartao", true) { Real(PanelTab.CARD) }
+    @Test fun inicioBancoClaro() = capture("inicio-patrimonio", false) { InicioBanco(ReservedRelation.ADDITIONAL) }
+    @Test fun inicioBancoEscuro() = capture("inicio-patrimonio", true) { InicioBanco(null) }
+
+    /** Nothing about the total is written until the user picks a reading, and the impossible one cannot be picked. */
+    @Test fun worthIsConfirmedByTheUser() {
+        val choices = mutableListOf<ReservedRelation?>()
+        show { Real(PanelTab.OVERVIEW, BankPanelActions(onReservedChoice = { _, relation -> choices += relation })) }
+        compose.onNodeWithText("A confirmar").assertIsDisplayed()
+        compose.onNodeWithText("Conferir o patrimônio").performClick()
+        compose.onNodeWithText("Já estão incluídos no saldo", substring = true).performClick()
+        compose.onNodeWithText("Somam", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("São adicionais ao saldo", substring = true).performClick()
+        compose.onNodeWithText("Salvar").performClick()
+        assertEquals(listOf<ReservedRelation?>(ReservedRelation.ADDITIONAL), choices)
+    }
+
+    @Test fun suggestionWaitsForTheUser() {
+        val answers = mutableListOf<Map<String, String>>()
+        show { Real(PanelTab.POTS, BankPanelActions(onAssignRows = { answers += it })) }
+        assertTrue(answers.isEmpty())
+        compose.onNodeWithText("O saldo de Viagem exemplo mudou neste valor").assertIsDisplayed()
+        compose.onNodeWithText("Aceitar").performClick()
+        assertEquals(listOf(mapOf("resgate" to "reserved:conta:" + SyntheticMercadoPago.uuid(1))), answers)
+    }
+
+    @Test fun cofrinhoOpensItsOwnScreen() {
+        show { Real(PanelTab.POTS) }
+        compose.onNodeWithText("Reserva de teste").performClick()
+        compose.onNodeWithText("Evolução do saldo").assertIsDisplayed()
+        compose.onNodeWithText("Acompanhado desde", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun everyNewScreenHidesAmounts() {
+        BalanceVisibility.hidden = true
+        val screens = listOf<Pair<String, @Composable () -> Unit>>("detail" to { Detalhe() }, "all" to { Consolidada() }, "pix" to { Pix() }, "home" to { InicioBanco(ReservedRelation.ADDITIONAL) },
+            "overview" to { Real(PanelTab.OVERVIEW) }, "pots" to { Real(PanelTab.POTS) }, "loans" to { Real(PanelTab.LOANS) })
+        val shown = mutableStateOf(0)
+        show { key(shown.value) { screens[shown.value].second() } }
+        screens.indices.forEach { index ->
+            shown.value = index
+            compose.waitForIdle()
+            assertEquals(screens[index].first, 0, compose.onAllNodesWithText("R$", substring = true).fetchSemanticsNodes().size)
         }
     }
 }

@@ -51,6 +51,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import com.azimulkabir.actua.data.bank.institution.SuggestionReason
+import com.azimulkabir.actua.data.bank.institution.PotAmount
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.PanelAccount
 import com.azimulkabir.actua.data.bank.institution.PotAssignments
@@ -82,14 +86,14 @@ private val POT_ICONS: Map<String, Pair<ImageVector, Int>> = mapOf(
 private val POT_COLORS = listOf(0xFF3A8A68, 0xFFBD7A45, 0xFF5588BD, 0xFF966FC2, 0xFFCB645D, 0xFF8F8D3A).map { Color(it) }
 
 @Composable
-private fun PotIcon(settings: PotSettings) {
+internal fun PotIcon(settings: PotSettings) {
     val color = POT_COLORS[settings.color]
     Box(Modifier.size(40.dp).clip(CircleShape).background(color.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
         Icon((POT_ICONS[settings.icon] ?: POT_ICONS.getValue("savings")).first, contentDescription = null, tint = color)
     }
 }
 
-internal fun LazyListScope.pots(panel: BankPanel, rules: PanelPotRules, hideDecimals: Boolean, today: LocalDate, actions: BankPanelActions) {
+internal fun LazyListScope.pots(panel: BankPanel, rules: PanelPotRules, hideDecimals: Boolean, actions: BankPanelActions, onOpenPot: (String) -> Unit) {
     val banks = panel.accounts.filter { it.kind == SnapshotKind.BANK }
     item("pots-total") {
         PanelCard {
@@ -102,78 +106,63 @@ internal fun LazyListScope.pots(panel: BankPanel, rules: PanelPotRules, hideDeci
             }
         }
     }
-    panel.pots.forEach { pot -> item("pot-" + pot.key) { PotCard(pot, hideDecimals, today, actions) } }
-    if (panel.unassigned.isNotEmpty()) item("unassigned") { UnassignedCard(panel, hideDecimals, actions) }
-    if (banks.isNotEmpty()) item("pots-actions") { PotsActions(panel, banks, rules, hideDecimals, actions) }
-}
-
-@Composable
-private fun PotCard(pot: PotView, hideDecimals: Boolean, today: LocalDate, actions: BankPanelActions) {
-    var expanded by rememberSaveable(pot.key) { mutableStateOf(false) }
-    var editing by rememberSaveable(pot.key + "edit") { mutableStateOf(false) }
-    val name = pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }
-    PanelCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            PotIcon(pot.settings)
-            Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
-                Tag(stringResource(pot.source.label()), warn = pot.source == PotSource.LOCAL)
-            }
-            Text(formatMoneyCents(pot.balanceCents, hideDecimals), style = AmountTypography.headlineAmount)
-        }
-        pot.goalCents?.let { goal ->
-            val percent = pot.goalPercent ?: 0
-            val text = stringResource(R.string.panel_goal_progress, percent, formatMoneyCents(goal, hideDecimals))
-            LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = text })
-            PanelNote(text)
-            MoneyLine(stringResource(R.string.panel_goal_remaining), pot.remainingCents, hideDecimals)
-        }
-        // The lines add up to the balance, so the opening figure has to be among them.
-        if (pot.source == PotSource.LOCAL && pot.settings.openingCents != 0L) MoneyLine(stringResource(R.string.panel_pot_opening), pot.settings.openingCents, hideDecimals)
-        if (pot.source != PotSource.RESERVED) {
-            MoneyLine(stringResource(R.string.cofrinhos_saved), pot.depositedCents, hideDecimals)
-            MoneyLine(stringResource(R.string.cofrinhos_withdrawn), pot.withdrawnCents, hideDecimals)
-        }
-        if (pot.source == PotSource.INVESTMENT) {
-            val label = stringResource(R.string.panel_kind_yield) + " · "
-            MoneyLine(label + stringResource(R.string.panel_yield_confirmed).lowercase(), pot.yield.confirmedCents, hideDecimals, color = MaterialTheme.colorScheme.success)
-            MoneyLine(label + stringResource(R.string.panel_yield_estimated).lowercase(), pot.yield.estimatedCents, hideDecimals)
-        }
-        pot.rate?.let { rate ->
-            val value = when {
-                rate.indexerPercent != null && rate.indexer != null -> "%s%% %s".format(plainPercent(rate.indexerPercent), rate.indexer)
-                rate.fixedPercent != null -> "%s%%".format(plainPercent(rate.fixedPercent))
-                else -> null
-            }
-            if (value != null) TextLine(stringResource(R.string.panel_pot_rate), value)
-        }
-        pot.updatedAt?.let { PanelNote(stringResource(if (pot.source == PotSource.LOCAL) R.string.panel_pot_last_movement else R.string.panel_bank_updated,
-            if (pot.source == PotSource.LOCAL) formatDate(java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate()) else formatMoment(it))) }
-        if (pot.source == PotSource.RESERVED) PanelNote(stringResource(R.string.panel_pot_reserved_note))
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            TextButton(onClick = { editing = true }) { Text(stringResource(R.string.panel_pot_edit)) }
-            if (pot.movements.isNotEmpty() || pot.yields.isNotEmpty()) TextButton(onClick = { expanded = !expanded }) {
-                Text(stringResource(if (expanded) R.string.panel_pot_hide_history else R.string.panel_pot_history))
-            }
-        }
-        if (expanded) {
-            val months = pot.monthlyBalances(today)
-            if (months.size > 1) {
-                PanelNote(stringResource(R.string.panel_pot_evolution))
-                MonthBars(months.map { (month, cents) -> MonthBar(month, maxOf(0, cents), 0) }, hideDecimals)
-            }
-            pot.movements.take(50).forEach { row ->
-                // Out of the account is into the cofrinho.
-                MoneyLine(formatDate(row.date) + " · " + stringResource(if (row.amountCents < 0) R.string.panel_kind_application else R.string.panel_kind_redemption),
-                    -row.amountCents, hideDecimals, signed = true)
-                if (pot.source == PotSource.LOCAL) TextButton(onClick = { actions.onAssignRow(row.transactionId, PotAssignments.NOT_A_POT, row.text, false) }) {
-                    Text(stringResource(R.string.panel_assign_not_pot))
-                }
+    if (panel.suggestions.isNotEmpty()) item("suggestions") { SuggestionsCard(panel, hideDecimals, actions) }
+    panel.pots.filterNot { it.missing }.forEach { pot -> item("pot-" + pot.key) { PotCard(pot, hideDecimals) { onOpenPot(pot.key) } } }
+    // A suggested row is already above, waiting for its answer.
+    panel.unassigned.filter { it.transactionId !in panel.suggestions }.takeIf { it.isNotEmpty() }?.let { rows -> item("unassigned") { UnassignedCard(panel, rows, hideDecimals, actions) } }
+    panel.pots.filter { it.missing }.takeIf { it.isNotEmpty() }?.let { gone ->
+        item("gone-title") { PanelTitle(stringResource(R.string.pot_missing_title)) }
+        gone.forEach { pot -> item("pot-" + pot.key) { PotCard(pot, hideDecimals) { onOpenPot(pot.key) } } }
+    }
+    if (panel.otherReserves.isNotEmpty()) item("other-reserves") {
+        PanelCard {
+            PanelTitle(stringResource(R.string.pot_other_reserves))
+            PanelNote(stringResource(R.string.pot_other_reserves_note))
+            panel.otherReserves.forEach { pot ->
+                MoneyLine(pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }, pot.balanceCents.takeIf { pot.counts }, hideDecimals)
+                TextButton(onClick = { actions.onSavePot(pot.settings.copy(notPot = false)) }) { Text(stringResource(R.string.pot_restore)) }
             }
         }
     }
-    if (editing) PotDialog(pot.settings, name, onDismiss = { editing = false }, onSave = { editing = false; actions.onSavePot(it) },
-        onDelete = if (pot.source == PotSource.LOCAL) ({ editing = false; actions.onDeletePot(pot.key) }) else null)
+    if (banks.isNotEmpty()) item("pots-actions") { PotsActions(panel, banks, rules, hideDecimals, actions) }
+}
+
+/** A cofrinho in a list: name, where the figure comes from, balance and goal. The rest is one tap away. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun PotCard(pot: PotView, hideDecimals: Boolean, extra: @Composable () -> Unit = {}, onClick: () -> Unit) {
+    PanelCard(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            PotIcon(pot.settings)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }, style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) { PotTags(pot) }
+            }
+            if (pot.amount == PotAmount.KNOWN) Text(formatMoneyCents(pot.balanceCents, hideDecimals), style = AmountTypography.headlineAmount)
+        }
+        if (pot.amount != PotAmount.KNOWN) PanelNote(stringResource(pot.amount.label()))
+        GoalLines(pot, hideDecimals)
+        extra()
+    }
+}
+
+/** Links Groschen worked out and nobody confirmed. Nothing changes until the user accepts. */
+@Composable
+private fun SuggestionsCard(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions) {
+    var all by rememberSaveable { mutableStateOf(false) }
+    val names = panel.pots.associate { it.key to it.name }
+    val rows = panel.unassigned.filter { it.transactionId in panel.suggestions }
+    PanelCard {
+        PanelTitle(stringResource(R.string.pot_suggest_title))
+        rows.take(if (all) Int.MAX_VALUE else 5).forEach { row ->
+            val suggestion = panel.suggestions.getValue(row.transactionId)
+            MoneyLine(formatDate(row.date) + " · " + row.text, row.amountCents, hideDecimals, signed = true)
+            PanelNote(stringResource(if (suggestion.reason == SuggestionReason.NAME) R.string.pot_suggest_name else R.string.pot_suggest_balance, names[suggestion.potKey].orEmpty()))
+            TextButton(onClick = { actions.onAssignRows(mapOf(row.transactionId to suggestion.potKey)) }) { Text(stringResource(R.string.pot_accept)) }
+        }
+        if (!all && rows.size > 5) TextButton(onClick = { all = true }) { Text(stringResource(R.string.panel_show_more)) }
+        if (rows.size > 1) TextButton(onClick = { actions.onAssignRows(panel.suggestions.mapValues { it.value.potKey }) }) { Text(stringResource(R.string.pot_suggest_all, rows.size)) }
+    }
 }
 
 internal fun plainPercent(value: Double): String = localPercent(java.math.BigDecimal(value).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros())
@@ -187,7 +176,7 @@ internal fun amountOrNull(text: String): Result<Long?> =
     if (text.isBlank()) Result.success(null) else PastedAmount.parseCents(text, 2)?.let { Result.success(it) } ?: Result.failure(NumberFormatException())
 
 @Composable
-private fun PotDialog(settings: PotSettings, name: String, onDismiss: () -> Unit, onSave: (PotSettings) -> Unit, onDelete: (() -> Unit)? = null) {
+internal fun PotDialog(settings: PotSettings, name: String, onDismiss: () -> Unit, onSave: (PotSettings) -> Unit, onDelete: (() -> Unit)? = null) {
     var newName by rememberSaveable { mutableStateOf(settings.name ?: name) }
     var goal by rememberSaveable { mutableStateOf(settings.goalCents?.let(::plainAmount).orEmpty()) }
     var opening by rememberSaveable { mutableStateOf(settings.openingCents.takeIf { it != 0L }?.let(::plainAmount).orEmpty()) }
@@ -240,27 +229,28 @@ private fun PotDialog(settings: PotSettings, name: String, onDismiss: () -> Unit
 private fun plainAmount(cents: Long): String = java.math.BigDecimal.valueOf(cents, 2).toPlainString().replace('.', ',')
 
 @Composable
-private fun UnassignedCard(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions) {
+private fun UnassignedCard(panel: BankPanel, rows: List<PotMovement>, hideDecimals: Boolean, actions: BankPanelActions) {
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
     var all by rememberSaveable { mutableStateOf(false) }
     PanelCard {
         PanelTitle(stringResource(R.string.panel_unassigned_title))
         PanelNote(stringResource(R.string.panel_unassigned_note))
-        panel.unassigned.take(if (all) Int.MAX_VALUE else 5).forEach { row -> PotMovementLine(row, hideDecimals) { choosing = row.transactionId } }
-        if (!all && panel.unassigned.size > 5) TextButton(onClick = { all = true }) { Text(stringResource(R.string.panel_show_more)) }
+        rows.take(if (all) Int.MAX_VALUE else 5).forEach { row -> PotMovementLine(row, hideDecimals) { choosing = row.transactionId } }
+        if (!all && rows.size > 5) TextButton(onClick = { all = true }) { Text(stringResource(R.string.panel_show_more)) }
     }
-    panel.unassigned.firstOrNull { it.transactionId == choosing }?.let { row ->
-        var remember by rememberSaveable(row.transactionId) { mutableStateOf(true) }
+    rows.firstOrNull { it.transactionId == choosing }?.let { row ->
+        // Banks describe every cofrinho withdrawal alike: remembering one would send them all to the same place.
+        var remember by rememberSaveable(row.transactionId) { mutableStateOf(panel.pots.none { it.source == PotSource.RESERVED }) }
         AlertDialog(
             onDismissRequest = { choosing = null },
             title = { Text(stringResource(R.string.panel_assign_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(row.text, style = MaterialTheme.typography.bodyMedium)
-                    val pots = panel.pots.filter { it.source == PotSource.LOCAL && it.accountId == row.accountId }
+                    val pots = panel.pots.filter { it.source != PotSource.INVESTMENT && !it.missing && it.accountId == row.accountId }
                     if (pots.isEmpty()) PanelNote(stringResource(R.string.panel_assign_create_first))
                     pots.forEach { pot ->
-                        TextButton(onClick = { choosing = null; actions.onAssignRow(row.transactionId, pot.key, row.text, remember) }) { Text(pot.name) }
+                        TextButton(onClick = { choosing = null; actions.onAssignRow(row.transactionId, pot.key, row.text, remember) }) { Text(pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }) }
                     }
                     if (pots.isNotEmpty()) Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(remember, role = Role.Checkbox) { remember = it },

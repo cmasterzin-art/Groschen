@@ -59,8 +59,6 @@
     <string name="panel_blocked">Bloccato</string>
     <string name="panel_groschen_balance">Saldo in Groschen</string>
     <string name="panel_pending">In sospeso in Groschen</string>
-    <string name="panel_consolidated">Conto più salvadanai</string>
-    <string name="panel_consolidated_note">Somma solo i salvadanai che la banca elenca come investimenti.</string>
     <string name="panel_invested_question">La banca ha inviato due importi senza dire se uno contiene l’altro. Groschen usa il maggiore per non contare nulla due volte.</string>
     <string name="panel_invested_choose">Conferma il saldo</string>
     <string name="panel_invested_title">Quale totale mostra l’app della banca?</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">Salvadanaio</string>
     <string name="panel_pot_rate">Tasso</string>
     <string name="panel_pot_last_movement">Ultimo movimento il %1$s</string>
-    <string name="panel_pot_reserved_note">La banca non dice se questo denaro è già nel saldo, quindi non viene sommato.</string>
     <string name="panel_pot_edit">Modifica</string>
     <string name="panel_pot_new">Nuovo salvadanaio</string>
-    <string name="panel_pot_history">Vedi cronologia</string>
-    <string name="panel_pot_hide_history">Nascondi cronologia</string>
-    <string name="panel_pot_evolution">Saldo per mese</string>
     <string name="panel_pot_name">Nome</string>
     <string name="panel_pot_goal">Obiettivo (facoltativo)</string>
     <string name="panel_pot_opening">Saldo iniziale</string>

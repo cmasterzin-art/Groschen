@@ -157,6 +157,9 @@ data class BankPanel(
     /** What the statement alone adds up to in cofrinhos kept in Groschen. Never added to the bank's figure. */
     val statementPotsCents: Long get() = pots.filter { it.source == PotSource.LOCAL }.sumOf { it.balanceCents }
 
+    /** Money known to be earning. Reserved cofrinhos join it only once they are known to be apart from the balance. */
+    val earningCents: Long get() = (worth.investedCents ?: 0) + worth.investmentCents + if (worth.relation == ReservedRelation.ADDITIONAL) worth.reservedCents else 0
+
     /** Why there is no card, as far as the connection says. An empty list never proves there is none. */
     val cardAbsence: CardAbsence? get() = when {
         cards.isNotEmpty() -> null

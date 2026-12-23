@@ -1,0 +1,90 @@
+package com.azimulkabir.actua.ui.cofrinhos
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.institution.PotSettings
+import com.azimulkabir.actua.data.bank.institution.PotSort
+import com.azimulkabir.actua.data.bank.institution.PotSource
+import com.azimulkabir.actua.data.bank.institution.PotsOverview
+import com.azimulkabir.actua.ui.bankpanel.EvolutionCard
+import com.azimulkabir.actua.ui.bankpanel.MoneyLine
+import com.azimulkabir.actua.ui.bankpanel.PanelCard
+import com.azimulkabir.actua.ui.bankpanel.PanelNote
+import com.azimulkabir.actua.ui.bankpanel.PanelTitle
+import com.azimulkabir.actua.ui.bankpanel.PotCard
+import com.azimulkabir.actua.ui.bankpanel.localPercent
+import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.AmountTypography
+import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.success
+
+private fun PotSort.label(): Int = when (this) {
+    PotSort.NAME -> R.string.pot_sort_name
+    PotSort.BALANCE_HIGH -> R.string.pot_sort_high
+    PotSort.BALANCE_LOW -> R.string.pot_sort_low
+    PotSort.GOAL -> R.string.pot_sort_goal
+    PotSort.LAST_MOVEMENT -> R.string.pot_sort_last
+    PotSort.CUSTOM -> R.string.pot_sort_custom
+}
+
+/** The cofrinhos of every bank: the totals, how they changed, and each one a tap away. */
+internal fun LazyListScope.potsOverview(
+    overview: PotsOverview, sort: PotSort, hideDecimals: Boolean, onSort: (PotSort) -> Unit, onReorder: (List<PotSettings>) -> Unit, onOpenPot: (String) -> Unit,
+) {
+    val pots = sort.sorted(overview.pots)
+    item("pots-summary") {
+        PanelCard {
+            PanelTitle(stringResource(R.string.pot_total))
+            Text(formatMoneyCents(overview.listedCents, hideDecimals), style = AmountTypography.mediumHeroAmount)
+            PanelNote(stringResource(R.string.pot_count, overview.pots.size))
+            if (overview.unknown > 0) PanelNote(stringResource(R.string.worth_missing, overview.unknown))
+            if (overview.pots.any { it.source == PotSource.LOCAL }) {
+                MoneyLine(stringResource(R.string.panel_pots_statement_total), overview.statementCents, hideDecimals)
+                PanelNote(stringResource(R.string.panel_pots_statement_note))
+            }
+            MoneyLine(stringResource(R.string.pot_month_in), overview.monthInCents, hideDecimals)
+            MoneyLine(stringResource(R.string.pot_month_out), overview.monthOutCents, hideDecimals)
+            val earned = overview.monthYield
+            MoneyLine(stringResource(R.string.panel_yield_month) + " · " + stringResource(R.string.panel_yield_confirmed).lowercase(), earned.confirmedCents, hideDecimals, color = MaterialTheme.colorScheme.success)
+            if (earned.estimatedCents != 0L) MoneyLine(stringResource(R.string.panel_yield_month) + " · " + stringResource(R.string.panel_yield_estimated).lowercase(), earned.estimatedCents, hideDecimals)
+            overview.goals?.let { (saved, wanted) -> PanelNote(stringResource(R.string.pot_goals_progress, formatMoneyCents(saved, hideDecimals), formatMoneyCents(wanted, hideDecimals))) }
+        }
+    }
+    if (overview.pots.any { it.history.isNotEmpty() }) item("pots-evolution") { EvolutionCard(hideDecimals) { overview.evolution(it) } }
+    if (pots.size > 1) item("pots-sort") {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            PotSort.entries.forEach { FilterChip(selected = it == sort, onClick = { onSort(it) }, label = { Text(stringResource(it.label())) }) }
+        }
+    }
+    pots.forEachIndexed { index, pot ->
+        item("overview-" + pot.key) {
+            PotCard(pot, hideDecimals, extra = {
+                overview.share(pot)?.let { PanelNote(stringResource(R.string.pot_share, localPercent(java.math.BigDecimal.valueOf(it.toLong(), 1)))) }
+                if (sort == PotSort.CUSTOM) Row {
+                    fun swap(other: Int) = onReorder(pots.toMutableList().apply { add(other, removeAt(index)) }.mapIndexed { place, one -> one.settings.copy(order = place) })
+                    IconButton(onClick = { swap(index - 1) }, enabled = index > 0) { Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.pot_move_up, pot.name)) }
+                    IconButton(onClick = { swap(index + 1) }, enabled = index < pots.lastIndex) { Icon(Icons.Outlined.ArrowDownward, stringResource(R.string.pot_move_down, pot.name)) }
+                }
+            }) { onOpenPot(pot.key) }
+        }
+    }
+    if (overview.gone.isNotEmpty()) {
+        item("overview-gone") { PanelTitle(stringResource(R.string.pot_missing_title)) }
+        overview.gone.forEach { pot -> item("gone-" + pot.key) { PotCard(pot, hideDecimals) { onOpenPot(pot.key) } } }
+    }
+}

@@ -59,8 +59,6 @@
     <string name="panel_blocked">凍結中</string>
     <string name="panel_groschen_balance">Groschen の残高</string>
     <string name="panel_pending">Groschen の未処理分</string>
-    <string name="panel_consolidated">口座と貯金箱の合計</string>
-    <string name="panel_consolidated_note">銀行が投資として示す貯金箱だけを加算します。</string>
     <string name="panel_invested_question">銀行は 2 つの金額を送りましたが、一方が他方を含むかは不明です。二重計上を避けるため、Groschen は大きい方を使います。</string>
     <string name="panel_invested_choose">残高を確認</string>
     <string name="panel_invested_title">銀行アプリに表示される合計はどれですか？</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">貯金箱</string>
     <string name="panel_pot_rate">利率</string>
     <string name="panel_pot_last_movement">最後の取引: %1$s</string>
-    <string name="panel_pot_reserved_note">この金額が残高に含まれるかを銀行が示していないため、加算していません。</string>
     <string name="panel_pot_edit">編集</string>
     <string name="panel_pot_new">新しい貯金箱</string>
-    <string name="panel_pot_history">履歴を見る</string>
-    <string name="panel_pot_hide_history">履歴を隠す</string>
-    <string name="panel_pot_evolution">月ごとの残高</string>
     <string name="panel_pot_name">名前</string>
     <string name="panel_pot_goal">目標（任意）</string>
     <string name="panel_pot_opening">開始残高</string>

@@ -35,7 +35,9 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.CdiRate
 import com.azimulkabir.actua.data.bank.institution.InvestedRelation
+import com.azimulkabir.actua.data.bank.institution.OperationKind
 import com.azimulkabir.actua.data.bank.institution.PotRules
+import com.azimulkabir.actua.data.bank.institution.ReservedRelation
 import com.azimulkabir.actua.data.bank.institution.PotSettings
 import com.azimulkabir.actua.data.bank.institution.SyncProgress
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -47,7 +49,7 @@ const val BANK_PANEL_TAG = "bank_panel"
 
 enum class PanelTab(val label: Int) {
     OVERVIEW(R.string.panel_tab_overview), STATEMENT(R.string.panel_tab_statement), POTS(R.string.panel_tab_pots),
-    YIELDS(R.string.panel_tab_yields), CARD(R.string.panel_tab_card),
+    YIELDS(R.string.panel_tab_yields), LOANS(R.string.loan_tab), CARD(R.string.panel_tab_card),
 }
 
 /** The panel's extra data that is not part of [BankPanel]. */
@@ -68,6 +70,11 @@ class BankPanelActions(
     val onInvestedChoice: (accountId: String, InvestedRelation?) -> Unit = { _, _ -> },
     val onAdjust: (accountId: String, cents: Long) -> Unit = { _, _ -> },
     val onUseCardData: (accountId: String, closeDay: Int, dueDay: Int, limitCents: Long?) -> Unit = { _, _, _, _ -> },
+    val onReservedChoice: (accountId: String, ReservedRelation?) -> Unit = { _, _ -> },
+    val onAssignRows: (Map<String, String>) -> Unit = {},
+    val onOperationKind: (transactionId: String, OperationKind?) -> Unit = { _, _ -> },
+    val onLoanPayment: (paymentKey: String, rowId: String?) -> Unit = { _, _ -> },
+    val onCategorize: (rowIds: List<String>, categoryId: String) -> Unit = { _, _ -> },
     val fetchCdi: suspend () -> CdiRate? = { null },
 )
 
@@ -86,6 +93,19 @@ fun BankPanelScreen(
 ) {
     var tabName by rememberSaveable { mutableStateOf(initialTab.name) }
     var openRow by rememberSaveable { mutableStateOf<String?>(null) }
+    var openPot by rememberSaveable { mutableStateOf<String?>(null) }
+    var openPix by rememberSaveable { mutableStateOf(false) }
+    val opened = panel?.rows?.firstOrNull { it.id == openRow }
+    if (panel != null && opened != null) MovementDialog(opened, panel, hideDecimals, actions) { openRow = null }
+    val pot = panel?.pots?.firstOrNull { it.key == openPot }
+    if (panel != null && pot != null) {
+        PotDetailScreen(pot, panel.pots.filter { it.missing && it.accountId == pot.accountId && it.key != pot.key }, today, hideDecimals, actions, { openPot = null }, modifier)
+        return
+    }
+    if (panel != null && openPix) {
+        PixContactsScreen(panel.pix, today, hideDecimals, actions, { openRow = it }, { openPix = false }, modifier)
+        return
+    }
     Column(modifier.fillMaxSize().testTag(BANK_PANEL_TAG)) {
         ActuaScreenHeader(title = panel?.institution?.displayName.orEmpty(), onBack = actions.onBack) {
             IconButton(onClick = actions.onDiagnostics) {
@@ -100,8 +120,7 @@ fun BankPanelScreen(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Column
         }
-        // Only what this connection has: no card, no card tab.
-        val tabs = PanelTab.entries.filter { it != PanelTab.CARD || panel.cards.isNotEmpty() }
+        val tabs = PanelTab.entries
         val tab = tabs.firstOrNull { it.name == tabName } ?: PanelTab.OVERVIEW
         PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(tab), edgePadding = Spacing.sm) {
             tabs.forEach { Tab(selected = it == tab, onClick = { tabName = it.name }, text = { Text(stringResource(it.label)) }) }
@@ -116,15 +135,14 @@ fun BankPanelScreen(
         ) {
             when (tab) {
                 PanelTab.OVERVIEW -> overview(panel, hideDecimals, today, actions, open) { tabName = it.name }
-                PanelTab.STATEMENT -> statement(panel, hideDecimals, actions, open)
-                PanelTab.POTS -> pots(panel, rules, hideDecimals, today, actions)
+                PanelTab.STATEMENT -> statement(panel, hideDecimals, actions, open) { openPix = true }
+                PanelTab.POTS -> pots(panel, rules, hideDecimals, actions) { openPot = it }
                 PanelTab.YIELDS -> yields(panel, hideDecimals, actions)
+                PanelTab.LOANS -> loans(panel, hideDecimals, today, actions)
                 PanelTab.CARD -> cards(panel, hideDecimals, today, actions, open)
             }
         }
     }
-    val opened = panel?.rows?.firstOrNull { it.id == openRow }
-    if (panel != null && opened != null) MovementDialog(opened, panel, hideDecimals, actions) { openRow = null }
 }
 
 @Composable

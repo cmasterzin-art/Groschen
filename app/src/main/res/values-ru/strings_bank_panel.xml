@@ -59,8 +59,6 @@
     <string name="panel_blocked">Заблокировано</string>
     <string name="panel_groschen_balance">Баланс в Groschen</string>
     <string name="panel_pending">Ожидает в Groschen</string>
-    <string name="panel_consolidated">Счёт и копилки</string>
-    <string name="panel_consolidated_note">Учитываются только копилки, которые банк показывает как инвестиции.</string>
     <string name="panel_invested_question">Банк прислал две суммы и не указал, входит ли одна в другую. Groschen берёт большую, чтобы ничего не посчитать дважды.</string>
     <string name="panel_invested_choose">Подтвердить баланс</string>
     <string name="panel_invested_title">Какую сумму показывает приложение банка?</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">Копилка</string>
     <string name="panel_pot_rate">Ставка</string>
     <string name="panel_pot_last_movement">Последняя операция %1$s</string>
-    <string name="panel_pot_reserved_note">Банк не указывает, входят ли эти деньги в баланс, поэтому они не прибавляются.</string>
     <string name="panel_pot_edit">Изменить</string>
     <string name="panel_pot_new">Новая копилка</string>
-    <string name="panel_pot_history">Показать историю</string>
-    <string name="panel_pot_hide_history">Скрыть историю</string>
-    <string name="panel_pot_evolution">Баланс по месяцам</string>
     <string name="panel_pot_name">Название</string>
     <string name="panel_pot_goal">Цель (необязательно)</string>
     <string name="panel_pot_opening">Начальный баланс</string>

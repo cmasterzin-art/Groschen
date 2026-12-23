@@ -178,10 +178,6 @@ data class PotView(
             EvolutionPoint(row.date, point.cents - row.amountCents, true)
         }.drop(1).filter { range.start(today)?.let { start -> it.date >= start } != false }
 
-    /** Balance at the end of each month, from today's figure and the movements Groschen knows. */
-    fun monthlyBalances(today: LocalDate): List<Pair<java.time.YearMonth, Long>> =
-        Pots.monthlyBalances(balanceCents, movements.map { it.date to -it.amountCents } + yields.map { it.date to it.cents }, today)
-
     val goalCents: Long? get() = settings.goalCents
     val remainingCents: Long? get() = goalCents?.let { maxOf(0, it - balanceCents) }
 
@@ -200,13 +196,5 @@ object Pots {
     fun withoutListed(reserved: List<ReservedPot>, listed: List<Pair<String, Long>>): List<ReservedPot> {
         val left = listed.map { (name, cents) -> normalize(name) to cents }.toMutableList()
         return reserved.filterNot { pot -> pot.name != null && left.remove(normalize(pot.name) to pot.cents) }
-    }
-
-    /** Balance at the end of each of the last [months] months, oldest first, walking back from today's. */
-    fun monthlyBalances(balanceCents: Long, changes: List<Pair<LocalDate, Long>>, today: LocalDate, months: Int = 12): List<Pair<java.time.YearMonth, Long>> {
-        val first = changes.minOfOrNull { java.time.YearMonth.from(it.first) } ?: return emptyList()
-        val current = java.time.YearMonth.from(today)
-        return generateSequence(maxOf(first, current.minusMonths(months - 1L))) { it.plusMonths(1) }.takeWhile { it <= current }
-            .map { month -> month to balanceCents - changes.filter { java.time.YearMonth.from(it.first) > month }.sumOf { it.second } }.toList()
     }
 }

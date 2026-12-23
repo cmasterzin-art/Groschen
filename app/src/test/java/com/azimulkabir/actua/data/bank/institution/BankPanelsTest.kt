@@ -92,11 +92,6 @@ class BankPanelsTest {
         assertTrue(panel(listOf(checking), rows, listOf(travel, car), answers = rows.associate { it.id to PotAssignments.NOT_A_POT }).unassigned.isEmpty())
     }
 
-    @Test fun potEvolutionWalksBackFromToday() {
-        val months = Pots.monthlyBalances(6_000, listOf(LocalDate.of(2026, 10, 5) to 5_000L, LocalDate.of(2026, 12, 1) to 1_000L), LocalDate.of(2026, 12, 20))
-        assertEquals(listOf(YearMonth.of(2026, 10) to 5_000L, YearMonth.of(2026, 11) to 5_000L, YearMonth.of(2026, 12) to 6_000L), months)
-    }
-
     @Test fun oldSumIsExplainedToTheCent() {
         // 0.3.0 booked 100,00 + 40,00; the bank balance is now read as 100,00.
         val account = account("conta", SnapshotKind.BANK, 14_000, bank = 10_000,
@@ -180,6 +175,9 @@ class BankPanelsTest {
         assertNull(panel.worth.confirmedCents)
         // The cofrinhos hold more than the account, so they cannot be inside it.
         assertEquals(listOf(ReservedRelation.ADDITIONAL), panel.worth.readings.map { it.relation })
+        // A projection never starts from money that may be counted twice.
+        assertEquals(100_000L, panel.earningCents)
+        assertEquals(100_000 + SyntheticMercadoPago.CENTS.sum(), synthetic(relation = ReservedRelation.ADDITIONAL).earningCents)
         assertEquals(100_000 + SyntheticMercadoPago.CENTS.sum(), synthetic(relation = ReservedRelation.ADDITIONAL).worth.confirmedCents)
     }
 

@@ -28,11 +28,16 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
     ACCOUNTS("Accounts", R.string.home_accounts),
     CARDS("Cards", R.string.home_cards),
     SPENDING_LIMITS("Spending limits", R.string.home_spending_limits),
+
+    // From the linked banks. They draw nothing without cofrinhos or contracts.
+    NET_WORTH("Net worth", R.string.home_net_worth),
+    MY_COFRINHOS("My pots", R.string.home_my_pots),
+    COMMITMENTS("Upcoming commitments", R.string.home_dues),
     ;
 
     companion object {
         /** Groschen's own sections, in their default order: the whole default Home of a tracking budget. */
-        val GROSCHEN: List<HomeSection> = listOf(OVERALL_BALANCE, MONTH_INCOME_EXPENSES, ACCOUNTS, CARDS, SPENDING_LIMITS)
+        val GROSCHEN: List<HomeSection> = listOf(OVERALL_BALANCE, NET_WORTH, MONTH_INCOME_EXPENSES, MY_COFRINHOS, COMMITMENTS, ACCOUNTS, CARDS, SPENDING_LIMITS)
     }
 }
 

@@ -59,8 +59,6 @@
     <string name="panel_blocked">Blocked</string>
     <string name="panel_groschen_balance">Balance in Groschen</string>
     <string name="panel_pending">Pending in Groschen</string>
-    <string name="panel_consolidated">Account plus pots</string>
-    <string name="panel_consolidated_note">Adds only the pots the bank lists as investments.</string>
     <string name="panel_invested_question">The bank sent two figures without saying whether one contains the other. Groschen uses the larger one so nothing is counted twice.</string>
     <string name="panel_invested_choose">Confirm the balance</string>
     <string name="panel_invested_title">Which total does the bank app show?</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">Pot</string>
     <string name="panel_pot_rate">Rate</string>
     <string name="panel_pot_last_movement">Last movement on %1$s</string>
-    <string name="panel_pot_reserved_note">The bank does not say whether this money is already in the balance, so it is not added to it.</string>
     <string name="panel_pot_edit">Edit</string>
     <string name="panel_pot_new">New pot</string>
-    <string name="panel_pot_history">See history</string>
-    <string name="panel_pot_hide_history">Hide history</string>
-    <string name="panel_pot_evolution">Balance per month</string>
     <string name="panel_pot_name">Name</string>
     <string name="panel_pot_goal">Goal (optional)</string>
     <string name="panel_pot_opening">Opening balance</string>

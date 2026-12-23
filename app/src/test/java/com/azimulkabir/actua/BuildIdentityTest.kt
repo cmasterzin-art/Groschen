@@ -11,9 +11,9 @@ class BuildIdentityTest {
     }
 
     @Test
-    fun versionIsGroschen040() {
-        // Groschen restarted at 0.1.0 (versionCode 1); 0.4.0 is versionCode 4.
-        assertEquals("0.4.0", BuildConfig.VERSION_NAME)
-        assertEquals(4, BuildConfig.VERSION_CODE)
+    fun versionIsGroschen041() {
+        // Groschen restarted at 0.1.0 (versionCode 1); 0.4.1 is versionCode 5.
+        assertEquals("0.4.1", BuildConfig.VERSION_NAME)
+        assertEquals(5, BuildConfig.VERSION_CODE)
     }
 }

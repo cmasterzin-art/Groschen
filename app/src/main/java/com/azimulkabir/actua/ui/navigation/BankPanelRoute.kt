@@ -21,6 +21,7 @@ import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.BankSyncProgress
 import com.azimulkabir.actua.data.bank.institution.CdiClient
 import com.azimulkabir.actua.data.bank.institution.DiagnosticsExport
+import com.azimulkabir.actua.data.bank.institution.DiagnosticsFile
 import com.azimulkabir.actua.data.bank.institution.DiagnosticsReport
 import com.azimulkabir.actua.data.bank.institution.Institutions
 import com.azimulkabir.actua.data.bank.institution.SyncRun
@@ -108,6 +109,11 @@ internal fun BankPanelRoute(
             onUseCardData = { id, close, due, limit ->
                 mutate(save) { repository.setCreditCard(id, close, CreditCardCycle.PaymentDue.DayOfMonth(due), limit) }
             },
+            onReservedChoice = { id, relation -> mutate(save) { repository.setReservedRelation(id, relation) } },
+            onAssignRows = { answers -> mutate(save) { repository.assignPotRows(answers) } },
+            onOperationKind = { id, kind -> mutate(save) { repository.setOperationKind(id, kind) } },
+            onLoanPayment = { key, row -> mutate(save) { repository.answerLoanPayment(key, row) } },
+            onCategorize = { rows, category -> mutate(save) { repository.categorizeRows(rows, category) } },
             fetchCdi = { withContext(Dispatchers.IO) { try { CdiClient().latest() } catch (_: IOException) { null } } },
         ),
     )
@@ -155,6 +161,26 @@ internal fun BankDiagnosticsRoute(
             onMessage(if (ok) saved else saveFailed)
         }
     }
+    var changes by remember { mutableStateOf<List<DiagnosticsFile.Change>?>(null) }
+    val notDiagnostics = stringResource(R.string.diag_compare_bad)
+    val compare = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        val current = report ?: return@rememberLauncherForActivityResult
+        if (uri != null) scope.launch {
+            val older = withContext(Dispatchers.IO) {
+                try {
+                    // A diagnostics file is a few kilobytes; anything much larger is something else.
+                    context.contentResolver.openInputStream(uri)?.reader(Charsets.UTF_8)?.use { input ->
+                        val text = StringBuilder()
+                        val part = CharArray(8_192)
+                        while (text.length < 1_000_000) { val read = input.read(part); if (read < 0) break; text.appendRange(part, 0, read) }
+                        DiagnosticsFile.parse(text.toString())
+                    }
+                } catch (_: IOException) { null }
+            }
+            val now = DiagnosticsFile.parse(DiagnosticsExport.toJson(current, BuildConfig.VERSION_NAME).toString())
+            if (older == null || now == null) onMessage(notDiagnostics) else changes = older.changesTo(now)
+        }
+    }
     BankDiagnosticsScreen(
         state = DiagnosticsState(
             configured = repository.pluggyOnDevice() && repository.pluggyStoredOnDevice, running = running, report = report, problem = problem,
@@ -162,11 +188,11 @@ internal fun BankDiagnosticsRoute(
             divergences = accounts.filter { it.bankSyncSource == "pluggyai" }.mapNotNull { account ->
                 bankBalanceDifference(account)?.let { DiagnosticsDivergence(account.name, it) }
             },
-            intervalHours = loaded.interval,
+            intervalHours = loaded.interval, changes = changes,
         ),
         hideDecimals = hideDecimals,
         onRun = {
-            running = true; problem = null
+            running = true; problem = null; changes = null
             scope.launch {
                 try {
                     report = withContext(Dispatchers.IO) { repository.bankDiagnostics() }
@@ -186,5 +212,6 @@ internal fun BankDiagnosticsRoute(
         onIntervalChange = { hours -> PluggyDailySync.setIntervalHours(context, hours); version += 1 },
         onBack = onBack,
         modifier = modifier,
+        onCompare = { compare.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
     )
 }

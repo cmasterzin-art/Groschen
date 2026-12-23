@@ -59,8 +59,6 @@
     <string name="panel_blocked">Bloqué</string>
     <string name="panel_groschen_balance">Solde dans Groschen</string>
     <string name="panel_pending">En attente dans Groschen</string>
-    <string name="panel_consolidated">Compte et tirelires</string>
-    <string name="panel_consolidated_note">N’ajoute que les tirelires que la banque présente comme placements.</string>
     <string name="panel_invested_question">La banque a envoyé deux montants sans dire si l’un contient l’autre. Groschen retient le plus grand pour ne rien compter deux fois.</string>
     <string name="panel_invested_choose">Confirmer le solde</string>
     <string name="panel_invested_title">Quel total affiche l’appli de la banque ?</string>
@@ -137,12 +135,8 @@
     <string name="panel_pot_unnamed">Tirelire</string>
     <string name="panel_pot_rate">Taux</string>
     <string name="panel_pot_last_movement">Dernier mouvement le %1$s</string>
-    <string name="panel_pot_reserved_note">La banque ne dit pas si cet argent est déjà dans le solde, il n’y est donc pas ajouté.</string>
     <string name="panel_pot_edit">Modifier</string>
     <string name="panel_pot_new">Nouvelle tirelire</string>
-    <string name="panel_pot_history">Voir l’historique</string>
-    <string name="panel_pot_hide_history">Masquer l’historique</string>
-    <string name="panel_pot_evolution">Solde par mois</string>
     <string name="panel_pot_name">Nom</string>
     <string name="panel_pot_goal">Objectif (facultatif)</string>
     <string name="panel_pot_opening">Solde initial</string>

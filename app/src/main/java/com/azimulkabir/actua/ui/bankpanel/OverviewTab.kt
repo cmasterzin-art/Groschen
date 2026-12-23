@@ -47,6 +47,7 @@ internal fun LazyListScope.overview(
             PanelNote(stringResource(R.string.panel_month_note))
         }
     }
+    if (panel.worth.reservedCents != 0L || panel.worth.unknownPots > 0 || panel.worth.investmentCents != 0L) item("worth") { WorthCard(panel, hideDecimals, actions) }
     if (panel.pots.isNotEmpty()) item("pots") {
         PanelCard(onClick = { onTab(PanelTab.POTS) }) {
             PanelTitle(stringResource(R.string.panel_tab_pots))
@@ -56,6 +57,15 @@ internal fun LazyListScope.overview(
                 MoneyLine(stringResource(R.string.panel_pots_statement_total), panel.statementPotsCents, hideDecimals)
                 PanelNote(stringResource(R.string.panel_pots_statement_note))
             }
+        }
+    }
+    if (panel.loans.isNotEmpty()) item("loans") {
+        val summary = com.azimulkabir.actua.data.bank.institution.LoansSummary.of(panel.loans, today)
+        PanelCard(onClick = { onTab(PanelTab.LOANS) }) {
+            PanelTitle(stringResource(R.string.loan_title))
+            MoneyLine(stringResource(R.string.loan_outstanding), summary.outstandingCents.takeIf { summary.withoutOutstanding < summary.active.size || summary.active.isEmpty() }, hideDecimals, bold = true)
+            if (summary.withoutOutstanding > 0) PanelNote(stringResource(R.string.loan_without_debt, summary.withoutOutstanding))
+            summary.next?.let { (_, due) -> DueLine(stringResource(R.string.loan_next), due, hideDecimals) }
         }
     }
     panel.cards.forEach { card ->
@@ -103,10 +113,6 @@ private fun BalanceCard(panel: BankPanel, main: PanelAccount, hideDecimals: Bool
         MoneyLine(stringResource(R.string.panel_groschen_balance), main.balanceCents, hideDecimals)
         val pending = main.balanceCents - main.clearedCents
         if (pending != 0L) MoneyLine(stringResource(R.string.panel_pending), pending, hideDecimals, signed = true)
-        if (panel.pots.any { it.source == com.azimulkabir.actua.data.bank.institution.PotSource.INVESTMENT }) {
-            MoneyLine(stringResource(R.string.panel_consolidated), panel.worth.confirmedCents, hideDecimals, bold = true)
-            PanelNote(stringResource(R.string.panel_consolidated_note))
-        }
         if (balance?.confidence == BalanceConfidence.ESTIMATED) PanelNote(stringResource(R.string.panel_invested_question))
         // Offered while the two figures leave a doubt, and afterwards to change the answer.
         if (balance?.confidence == BalanceConfidence.ESTIMATED || panel.investedChoice != null) {
@@ -190,7 +196,7 @@ private fun SyncCard(panel: BankPanel) {
         PanelNote(snapshot?.bankUpdatedAt?.let { stringResource(R.string.panel_bank_updated, formatMoment(it)) } ?: stringResource(R.string.panel_bank_updated_unknown))
         snapshot?.balanceReadAt?.let { PanelNote(stringResource(R.string.panel_balance_read, formatMoment(it))) }
         snapshot?.fetchedAt?.let { PanelNote(stringResource(R.string.panel_read_at, formatMoment(it))) }
-        snapshot?.consentExpiresAt?.let { PanelNote(stringResource(R.string.panel_consent_until, formatMoment(it))) }
+        if (snapshot != null) PanelNote(snapshot.consentExpiresAt?.let { stringResource(R.string.panel_consent_until, formatMoment(it)) } ?: stringResource(R.string.panel_consent_unknown))
         PanelNote(stringResource(R.string.panel_sync_cache_note))
         if (panel.history.isNotEmpty()) TextButton(onClick = { expanded = !expanded }) {
             Text(stringResource(if (expanded) R.string.panel_history_hide else R.string.panel_history_show))
