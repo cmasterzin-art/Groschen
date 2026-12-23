@@ -572,7 +572,6 @@ fun BudgetScreen(
                             onOpenCategory = { onShowCategoryTransactions(it, true, false) },
                             onEditLimit = { group, category -> editingBudget = group to category },
                             onCategoryMenu = { selectedCategory = it },
-                            onUncategorized = onShowUncategorizedTransactions,
                             onReview = onReviewCategories,
                             onAddCategory = if (groups.isNotEmpty()) ({ addingCategory = true }) else null,
                             onUseBrazilianCategories = onUseBrazilianCategories,

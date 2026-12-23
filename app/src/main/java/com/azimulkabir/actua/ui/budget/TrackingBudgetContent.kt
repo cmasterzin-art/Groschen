@@ -91,7 +91,6 @@ internal class TrackingActions(
     val onOpenCategory: (BudgetCategory) -> Unit,
     val onEditLimit: (BudgetGroup, BudgetCategory) -> Unit,
     val onCategoryMenu: (BudgetCategory) -> Unit,
-    val onUncategorized: () -> Unit,
     val onReview: () -> Unit,
     val onAddCategory: (() -> Unit)?,
     val onUseBrazilianCategories: () -> Unit,
@@ -113,7 +112,7 @@ internal fun TrackingBudgetContent(
         if (migration.isNotEmpty()) item("migration") { MigrationCard(migration, actions.onUseBrazilianCategories) }
         if (month.money.pending.count > 0) item("pending") {
             Column {
-                PendingMoney(month.money.pending, hideDecimals, actions.onUncategorized)
+                PendingMoney(month.money.pending, hideDecimals, actions.onReview)
                 FilledTonalButton(onClick = actions.onReview, modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm).testTag("reviewPending")) {
                     Text(stringResource(R.string.review_open))
                 }
