@@ -1,11 +1,15 @@
 package com.azimulkabir.actua.data.bank.pluggy
 
+import com.azimulkabir.actua.data.bank.institution.BankBalance
+import com.azimulkabir.actua.data.bank.institution.Institution
+import com.azimulkabir.actua.data.bank.institution.InvestedRelation
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlin.math.floor
 
 /**
@@ -21,22 +25,27 @@ internal object PluggyFeed {
     fun accountsResponse(accounts: List<JSONObject>): JSONObject =
         JSONObject().put("status", "ok").put("data", JSONObject().put("accounts", JSONArray(accounts)))
 
-    /**
-     * The account's balance in cents. A bank account also counts the money its bank invests
-     * automatically (`bankData.automaticallyInvestedBalance`, Mercado Pago's "rendendo"), which
-     * Pluggy leaves out of `balance`; Actual's server uses `balance` alone. A card is negated.
-     */
-    fun accountTotalCents(account: JSONObject): Long {
-        val balance = account.optDouble("balance", 0.0).takeIf { it.isFinite() } ?: 0.0
-        if (account.optString("type") == "CREDIT") return -roundHalfUp(balance * 100)
-        val invested = account.optJSONObject("bankData")?.optDouble("automaticallyInvestedBalance", 0.0)
-            ?.takeIf { it.isFinite() } ?: 0.0
-        return roundHalfUp((balance + invested) * 100)
-    }
+    /** A card's balance in cents, negated as in Actual. */
+    private fun cardTotalCents(account: JSONObject): Long =
+        -roundHalfUp((account.optDouble("balance", 0.0).takeIf { it.isFinite() } ?: 0.0) * 100)
 
     /**
-     * The bank's "rendendo" figure (`bankData.automaticallyInvestedBalance`) in cents, already part of
-     * [accountTotalCents]; null for cards and when Pluggy sends none.
+     * A bank account's figures. `balance` is the available amount and
+     * `bankData.automaticallyInvestedBalance` (Mercado Pago's "rendendo") may or may not repeat it;
+     * [BankBalance.resolve] decides the total without adding money of unknown relation.
+     */
+    fun bankBalance(account: JSONObject, institution: Institution? = null, userChoice: InvestedRelation? = null): BankBalance =
+        BankBalance.resolve(
+            roundHalfUp((account.optDouble("balance", 0.0).takeIf { it.isFinite() } ?: 0.0) * 100),
+            investedCents(account), institution, userChoice,
+        )
+
+    fun accountTotalCents(account: JSONObject, institution: Institution? = null, userChoice: InvestedRelation? = null): Long =
+        if (account.optString("type") == "CREDIT") cardTotalCents(account) else bankBalance(account, institution, userChoice).totalCents
+
+    /**
+     * The bank's "rendendo" figure (`bankData.automaticallyInvestedBalance`) in cents, as the bank
+     * reports it; null for cards and when Pluggy sends none.
      */
     fun investedCents(account: JSONObject): Long? {
         if (account.optString("type") == "CREDIT") return null
@@ -47,7 +56,12 @@ internal object PluggyFeed {
     }
 
     /** [startDate] is `YYYY-MM-DD`; rows dated (UTC) before it are left out, as Actual does. */
-    fun transactionsResponse(account: JSONObject, transactions: List<JSONObject>, startDate: String): JSONObject {
+    fun transactionsResponse(
+        account: JSONObject,
+        transactions: List<JSONObject>,
+        startDate: String,
+        totalCents: Long = accountTotalCents(account),
+    ): JSONObject {
         val credit = account.optString("type") == "CREDIT"
         val updatedAt = account.optInstant("updatedAt")
             ?: return JSONObject().put("status", "ok").put("data", JSONObject().put("error", "Pluggy account has no update date"))
@@ -55,7 +69,7 @@ internal object PluggyFeed {
         val sandbox = account.optString("owner") == SANDBOX_OWNER
         val start = LocalDate.parse(startDate)
 
-        val startingBalance = accountTotalCents(account)
+        val startingBalance = totalCents
         val balances = JSONArray().put(
             JSONObject()
                 .put("balanceAmount", JSONObject().put("amount", startingBalance).put("currency", account.opt("currencyCode")))
@@ -96,15 +110,27 @@ internal object PluggyFeed {
         )
     }
 
-    /** An installment is dated in its own month: purchase date plus (installment − 1) months, day clamped. */
+    /**
+     * An installment is dated in its own month: purchase date plus (installment − 1) months, day clamped.
+     * Without a purchase date Actual shifts `date` itself, but on Open Finance Pluggy already dates the
+     * second and later installments on their bill, so shifting again would push them months ahead. Then
+     * the bill month the bank reports decides, and without one `date` stays as sent.
+     */
     private fun correctedDate(trans: JSONObject, date: Instant): Instant {
         val metadata = trans.optJSONObject("creditCardMetadata") ?: return date
         if (!metadata.has("installmentNumber") || metadata.isNull("installmentNumber")) return date
         val number = metadata.optInt("installmentNumber")
-        val base = metadata.optInstant("purchaseDate") ?: date
         // plusMonths keeps the day when it exists and clamps it to the month's last day otherwise.
-        val shifted = base.atOffset(ZoneOffset.UTC).plusMonths((number - 1).toLong())
-        return shifted.toInstant()
+        fun shifted(base: Instant) = base.atOffset(ZoneOffset.UTC).plusMonths((number - 1).toLong()).toInstant()
+        metadata.optInstant("purchaseDate")?.let { return shifted(it) }
+        val openFinance = trans.nonBlank("providerId") != null ||
+            listOf("billId", "billPostDate", "billForecastDate", "paymentType").any { metadata.nonBlank(it) != null }
+        if (!openFinance || number < 2) return shifted(date)
+        val billed = metadata.optInstant("billPostDate")
+            ?: metadata.nonBlank("billForecastDate")?.take(7)?.let { runCatching { LocalDate.parse("$it-15").atStartOfDay(ZoneOffset.UTC).toInstant() }.getOrNull() }
+            ?: return date
+        fun distance(instant: Instant) = kotlin.math.abs(ChronoUnit.DAYS.between(instant, billed))
+        return if (distance(shifted(date)) < distance(date)) shifted(date) else date
     }
 
     private fun payeeName(trans: JSONObject): String {

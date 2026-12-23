@@ -14,6 +14,11 @@ object InvestmentSync {
 
     private const val MAX_TRANSFER_DAYS = 3L
 
+    /** Whether an investment row is yield the bank listed itself (Pluggy's `INTEREST` added to the position). */
+    fun isConfirmedYield(rawSyncedData: String?, amountCents: Long): Boolean =
+        amountCents > 0 && rawSyncedData != null &&
+            runCatching { org.json.JSONObject(rawSyncedData).optString("type") == "INTEREST" }.getOrDefault(false)
+
     /**
      * The yield to record when the investment is worth [bankCents], Groschen shows [groschenCents]
      * and the last sync was [days] days ago: a gain of at most 0.1% of the value per day (well above

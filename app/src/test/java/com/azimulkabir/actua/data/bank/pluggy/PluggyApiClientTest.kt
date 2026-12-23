@@ -112,4 +112,37 @@ class PluggyApiClientTest {
         client.accounts("item-1")
         repeat(server.requestCount) { assertFalse(server.takeRequest().requestUrl.toString().contains(secret)) }
     }
+
+    private val waits = mutableListOf<Long>()
+    private val patient = PluggyApiClient("client-id", secret, OkHttpClient(), server.url("/"), sleep = { waits += it })
+
+    @Test fun limitedRequestWaitsAsLongAsAsked() {
+        server.enqueue(auth())
+        server.enqueue(json("{}", 429).setHeader("RateLimit-Reset", "7"))
+        server.enqueue(json("""{"id":"a1"}"""))
+        assertEquals("a1", patient.account("a1").getString("id"))
+        assertEquals(listOf(7_000L), waits)
+    }
+
+    @Test fun failuresBackOffAndThenAreReported() {
+        server.enqueue(auth())
+        repeat(3) { server.enqueue(json("{}", 503)) }
+        assertEquals(503, assertThrows(PluggyHttpException::class.java) { patient.account("a1") }.status)
+        assertEquals(listOf(1_000L, 2_000L), waits)
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test fun aLongLimitIsReportedInsteadOfWaited() {
+        server.enqueue(auth())
+        server.enqueue(json("{}", 429).setHeader("Retry-After", "600"))
+        assertEquals(429, assertThrows(PluggyHttpException::class.java) { patient.account("a1") }.status)
+        assertEquals(emptyList<Long>(), waits)
+    }
+
+    @Test fun aRefusalIsNotRepeated() {
+        server.enqueue(auth())
+        server.enqueue(json("{}", 404))
+        assertEquals(404, assertThrows(PluggyHttpException::class.java) { patient.bills("card") }.status)
+        assertEquals(2, server.requestCount)
+    }
 }

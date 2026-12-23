@@ -1,9 +1,11 @@
 package com.azimulkabir.actua.data.bank.pluggy
 
+import com.azimulkabir.actua.data.bank.institution.InvestedRelation
 import com.azimulkabir.actua.data.network.ActualServerClient
 import com.azimulkabir.actua.data.network.BankSyncDownload
 import com.azimulkabir.actua.data.network.BankSyncFeedParsing
 import com.azimulkabir.actua.data.network.ProviderAccountsResult
+import java.time.Instant
 
 /** Where Pluggy accounts and transactions come from: straight from Pluggy on this device, or via an Actual server. */
 interface PluggyAiSource {
@@ -26,24 +28,52 @@ class DevicePluggySource(
     private val outdatedMessage: (bank: String) -> String = { "O Pluggy não conseguiu atualizar $it na última tentativa" },
     private val refused: (status: Int) -> String = { "O Pluggy recusou o pedido (HTTP $it)" },
     private val noInvestments: (bank: String) -> String = { "Nenhum cofrinho encontrado para $it" },
+    private val investmentsFailed: (bank: String, status: Int) -> String =
+        { bank, status -> "Não foi possível consultar os investimentos de $bank (HTTP $status). Isso não quer dizer que não existam" },
+    private val partialMessage: (bank: String) -> String = { "O Pluggy só conseguiu atualizar parte dos dados de $it" },
+    /** The relation the user confirmed for a Pluggy account id, if any. */
+    private val investedRelation: (accountId: String) -> InvestedRelation? = { null },
+    /**
+     * Ask the bank itself for each bank account's balance before reading Pluggy's copy. Only for a refresh
+     * the user asked for: it spends the bank's monthly quota of balance reads.
+     */
+    private val liveBalances: Boolean = false,
+    private val now: () -> Instant = Instant::now,
 ) : PluggyAiSource {
+    private val items = mutableMapOf<String, PluggyItem>()
+
+    /** Each item is asked once per sync: its linked accounts share the answer. */
+    private fun item(id: String): PluggyItem = items.getOrPut(id) { client.item(id) }
+
     override fun accounts(): ProviderAccountsResult {
         val problems = mutableListOf<String>()
-        val listedBanks = mutableListOf<String>()
+        val banksWithoutInvestments = mutableListOf<String>()
+        val bankTotals = mutableMapOf<String, Long>()
         var investmentsFound = false
         // A mistyped or deleted Item ID is named; the other banks stay listable. Refused
         // credentials and a lost connection still fail the whole listing.
         val accounts = itemIds.flatMap { itemId ->
             try {
-                val item = client.item(itemId)
-                if (item.needsRenewal()) {
+                val item = item(itemId)
+                if (item.needsRenewal(now())) {
                     problems += renewMessage(item.connectorName ?: unknownBank)
                     emptyList()
                 } else {
-                    val investments = investmentAccounts(itemId)
+                    val bank = item.connectorName ?: unknownBank
+                    val listed = client.accounts(itemId)
+                    listed.filter { it.optString("type") != "CREDIT" }.forEach {
+                        bankTotals[it.optString("id")] = PluggyFeed.accountTotalCents(it, PluggySnapshots.institution(it, item), null)
+                    }
+                    val investments = try {
+                        client.investments(itemId).filter(PluggyInvestmentFeed::isActive).map(PluggyInvestmentFeed::asAccount)
+                            .also { if (it.isEmpty()) banksWithoutInvestments += bank }
+                    } catch (error: PluggyHttpException) {
+                        // Not every connector offers investments, but a refusal is not "none": it is said.
+                        problems += investmentsFailed(bank, error.status)
+                        emptyList()
+                    }
                     investmentsFound = investmentsFound || investments.isNotEmpty()
-                    listedBanks += item.connectorName ?: unknownBank
-                    client.accounts(itemId) + investments
+                    listed + investments
                 }
             } catch (error: PluggyHttpException) {
                 problems += if (error.status == 404) itemNotFound(itemId) else refused(error.status)
@@ -54,55 +84,104 @@ class DevicePluggySource(
         return when (val parsed = BankSyncFeedParsing.pluggyAccounts(PluggyFeed.accountsResponse(accounts))) {
             // Spec 1b.7: say plainly when no linked bank lists a cofrinho, so a first real test can tell.
             is ProviderAccountsResult.Available -> parsed.copy(
+                // The shared reader adds the invested figure as Actual's client does; here the resolved total is shown.
+                accounts = parsed.accounts.map { account -> bankTotals[account.id]?.let { account.copy(balance = it / 100.0) } ?: account },
                 problems = problems,
-                notes = if (investmentsFound) emptyList() else listedBanks.distinct().map(noInvestments),
+                notes = if (investmentsFound) emptyList() else banksWithoutInvestments.distinct().map(noInvestments),
             )
             is ProviderAccountsResult.Error -> parsed
         }
     }
 
-    /** Not every connector offers investments: a refusal only leaves this item's out. */
-    private fun investmentAccounts(itemId: String): List<org.json.JSONObject> = try {
-        client.investments(itemId).filter(PluggyInvestmentFeed::isActive).map(PluggyInvestmentFeed::asAccount)
-    } catch (_: PluggyHttpException) {
-        emptyList()
+    private fun renew(accountId: String, item: PluggyItem) =
+        BankSyncDownload(accountId, emptyList(), "reauth-required", renewMessage(item.connectorName ?: unknownBank))
+
+    /**
+     * After a consent ends Pluggy answers 404 for its accounts. When one of the user's items needs
+     * renewal, that is the cause worth telling; otherwise the account really is gone.
+     */
+    private fun <T> orRenewal(accountId: String, found: (T) -> BankSyncDownload, read: () -> T): BankSyncDownload {
+        val value = try {
+            read()
+        } catch (error: PluggyHttpException) {
+            if (error.status != 404) throw error
+            val ended = itemIds.firstNotNullOfOrNull { id ->
+                try { item(id).takeIf { it.needsRenewal(now()) } } catch (_: PluggyHttpException) { null }
+            } ?: throw error
+            return renew(accountId, ended)
+        }
+        return found(value)
     }
 
-    private fun downloadInvestment(accountId: String, startDate: String): BankSyncDownload {
-        val investment = client.investment(accountId.removePrefix(PluggyInvestmentFeed.INVESTMENT_PREFIX))
-        val item = investment.optString("itemId").takeIf(String::isNotBlank)?.let(client::item)
-        if (item != null && item.needsRenewal()) {
-            return BankSyncDownload(accountId, emptyList(), "reauth-required", renewMessage(item.connectorName ?: unknownBank))
-        }
-        val movements = client.investmentTransactions(investment.optString("id"))
-        val download = BankSyncFeedParsing.singleDownload(
-            PluggyInvestmentFeed.transactionsResponse(investment, movements, startDate), accountId,
-        )
-        return if (item?.status == "OUTDATED" && download.problem == null) {
-            download.copy(problem = outdatedMessage(item.connectorName ?: unknownBank))
-        } else download
+    /** What the user should know about a download Pluggy could not fully refresh; null when it did. */
+    private fun staleNote(item: PluggyItem?): String? = when {
+        item == null -> null
+        // OUTDATED: the last refresh failed but can be retried; Pluggy still has the earlier rows.
+        item.status == "OUTDATED" -> outdatedMessage(item.connectorName ?: unknownBank)
+        item.staleProducts.isNotEmpty() -> partialMessage(item.connectorName ?: unknownBank)
+        else -> null
     }
+
+    private fun downloadInvestment(accountId: String, startDate: String): BankSyncDownload =
+        orRenewal(accountId, found@{ investment ->
+            val item = investment.optString("itemId").takeIf(String::isNotBlank)?.let(::item)
+            if (item != null && item.needsRenewal(now())) return@found renew(accountId, item)
+            val movements = client.investmentTransactions(investment.optString("id"))
+            val download = BankSyncFeedParsing.singleDownload(
+                PluggyInvestmentFeed.transactionsResponse(investment, movements, startDate), accountId,
+            )
+            download.copy(
+                problem = download.problem ?: staleNote(item),
+                snapshot = PluggySnapshots.investment(investment, item, now().toEpochMilli()),
+            )
+        }) { client.investment(accountId.removePrefix(PluggyInvestmentFeed.INVESTMENT_PREFIX)) }
 
     override fun download(accountId: String, startDate: String): BankSyncDownload {
         if (accountId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)) return downloadInvestment(accountId, startDate)
-        val account = client.account(accountId)
-        val item = account.optString("itemId").takeIf(String::isNotBlank)?.let(client::item)
-        if (item != null && item.needsRenewal()) {
-            return BankSyncDownload(accountId, emptyList(), "reauth-required", renewMessage(item.connectorName ?: unknownBank))
-        }
-        val feed = PluggyFeed.transactionsResponse(account, client.transactions(accountId, startDate), startDate)
-        val download = BankSyncFeedParsing.singleDownload(feed, accountId).copy(investedCents = PluggyFeed.investedCents(account))
-        // OUTDATED: the last refresh failed but can be retried; Pluggy still has the earlier rows.
-        return if (item?.status == "OUTDATED" && download.problem == null) {
-            download.copy(problem = outdatedMessage(item.connectorName ?: unknownBank))
-        } else download
+        return orRenewal(accountId, found@{ account ->
+            val item = account.optString("itemId").takeIf(String::isNotBlank)?.let(::item)
+            if (item != null && item.needsRenewal(now())) return@found renew(accountId, item)
+            val institution = PluggySnapshots.institution(account, item)
+            val card = account.optString("type") == "CREDIT"
+            val relation = investedRelation(accountId)
+            val readAt = if (liveBalances && !card) readLiveBalance(accountId, account) else null
+            val balance = if (card) null else PluggyFeed.bankBalance(account, institution, relation)
+            // Bills are extra: without them the card still syncs, and the panel says why they are missing.
+            val bills = if (!card) null else try {
+                Result.success(client.bills(accountId))
+            } catch (error: PluggyHttpException) {
+                Result.failure(error)
+            }
+            val feed = PluggyFeed.transactionsResponse(
+                account, client.transactions(accountId, startDate), startDate, PluggyFeed.accountTotalCents(account, institution, relation),
+            )
+            val download = BankSyncFeedParsing.singleDownload(feed, accountId)
+            download.copy(
+                problem = download.problem ?: staleNote(item),
+                investedCents = PluggyFeed.investedCents(account),
+                snapshot = PluggySnapshots.account(account, item, institution, balance, bills, now().toEpochMilli())
+                    .let { if (readAt != null) it.copy(balanceReadAt = readAt.toEpochMilli()) else it },
+            )
+        }) { client.account(accountId) }
     }
 
-    private fun PluggyItem.needsRenewal(): Boolean = status in RENEWAL_STATUSES
-
-    private companion object {
-        /** The user has to act in Meu Pluggy (Pluggy's item statuses; OUTDATED only needs a retry). */
-        val RENEWAL_STATUSES = setOf("LOGIN_ERROR", "WAITING_USER_INPUT", "WAITING_USER_ACTION")
+    /**
+     * Puts the bank's current balance into [account] and returns when the bank dated it. Any refusal
+     * (connector without it, quota spent, bank down) keeps the balance of the last update.
+     */
+    private fun readLiveBalance(accountId: String, account: org.json.JSONObject): Instant? = try {
+        val live = client.liveBalance(accountId)
+        val bank = account.optJSONObject("bankData") ?: org.json.JSONObject().also { account.put("bankData", it) }
+        // With overdraft in use the stored balance carries an adjustment this answer does not have.
+        if (!live.has("balance") || live.isNull("balance") || bank.optDouble("overdraftUsedLimit", 0.0) > 0) null else {
+            account.put("balance", live.get("balance"))
+            listOf("closingBalance", "automaticallyInvestedBalance").forEach { key ->
+                if (live.has(key) && !live.isNull(key)) bank.put(key, live.get(key))
+            }
+            with(PluggyFeed) { live.optInstant("updateDateTime") } ?: now()
+        }
+    } catch (_: PluggyHttpException) {
+        null
     }
 }
 
