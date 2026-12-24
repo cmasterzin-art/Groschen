@@ -3624,9 +3624,10 @@ class ActuaRepository(context: Context) {
         val offBudget = accounts.filter { it.offBudget }.mapTo(HashSet()) { it.id }
         val rows = db.fetchTransactions(limit = Int.MAX_VALUE).filter { !it.isParent && it.transferId == null && !it.startingBalance && it.accountId !in offBudget }
         val snapshots = bankSnapshots()
+        val types = accounts.associate { it.id to it.type }
         val links = db.fetchBankSyncAccounts().associateBy { it.id }
         fun partyKey(row: ActualTransaction): String? = links[row.accountId]?.takeIf { row.rawSyncedData != null }
-            ?.let { BankPanels.read(row, false, institutionOf(it, snapshots[it.id])).partyKey } ?: row.payeeId?.let { "payee:$it" }
+            ?.let { BankPanels.read(row, accountKind(it, snapshots[it.id], types[it.id]) == SnapshotKind.CARD, institutionOf(it, snapshots[it.id])).partyKey } ?: row.payeeId?.let { "payee:$it" }
         val groups = db.fetchCategoryGroups()
         val rules = db.fetchRules()
         val context = db.ruleContext()

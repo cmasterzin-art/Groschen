@@ -53,4 +53,15 @@ class TrackingMonthTest {
         assertEquals(-50, change(50, 100))
         assertEquals(999, change(1_000_000, 1))
     }
+
+    @Test fun previousCategoryTotalsExcludeStartingBalanceAndOffBudget() {
+        val rows = listOf(
+            tx("a", "20261110", -4_000, "mercado"),
+            tx("open", "20261101", 50_000, "salario", income = true).copy(startingBalance = true),
+            tx("off", "20261112", -9_000, "mercado").copy(accountOffBudget = true),
+        )
+        val month = TrackingMonth.of(groups, rows, YearMonth.of(2026, 12), LocalDate.of(2026, 12, 22))
+        assertEquals(4_000L, month.categories.first { it.category.id == "mercado" }.previousCents)
+        assertEquals(0L, month.income.single().previousCents)
+    }
 }
