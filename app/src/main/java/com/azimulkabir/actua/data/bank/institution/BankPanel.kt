@@ -201,11 +201,22 @@ data class PanelInput(
 object BankPanels {
     /** Meu Pluggy refreshes daily; two missed days mean the figures are old. */
     private const val STALE_HOURS = 48L
+    private val BALANCE_PRODUCTS = setOf("accounts", "transactions")
 
     private val MOVES = setOf(OperationKind.OWN_TRANSFER, OperationKind.CARD_PAYMENT, OperationKind.APPLICATION, OperationKind.REDEMPTION)
 
     fun isStale(snapshot: BankAccountSnapshot, now: Instant): Boolean = snapshot.itemStatus == "OUTDATED" || snapshot.staleProducts.isNotEmpty() ||
+        isOld(snapshot, now)
+
+    private fun isOld(snapshot: BankAccountSnapshot, now: Instant): Boolean =
         snapshot.bankUpdatedAt?.let { ChronoUnit.HOURS.between(Instant.ofEpochMilli(maxOf(it, snapshot.balanceReadAt ?: 0)), now) >= STALE_HOURS } == true
+
+    /** Like [isStale], but only for what moves a balance: an investment or loan product left behind does not count. */
+    fun isBalanceStale(snapshot: BankAccountSnapshot, now: Instant): Boolean = snapshot.itemStatus == "OUTDATED" || isOld(snapshot, now) ||
+        (snapshot.bankUpdatedAt == null && ChronoUnit.HOURS.between(Instant.ofEpochMilli(snapshot.balanceReadAt ?: snapshot.fetchedAt), now) >= STALE_HOURS) ||
+        (snapshot.kind == SnapshotKind.CARD && snapshot.billsState == DataState.ERROR) ||
+        snapshot.staleProducts.any { it in BALANCE_PRODUCTS || (snapshot.kind == SnapshotKind.CARD && it == "creditCards") } ||
+        state(snapshot, now) == DataState.CONSENT_EXPIRED
 
     /** The connection's state, from the last snapshot. A consent that ended wins over everything else. */
     fun state(snapshot: BankAccountSnapshot?, now: Instant): DataState = when {

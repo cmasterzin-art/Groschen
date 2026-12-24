@@ -1,0 +1,483 @@
+package com.azimulkabir.actua.data.forecast
+
+import com.azimulkabir.actua.data.bank.institution.BalanceConfidence
+import com.azimulkabir.actua.data.bank.institution.BankAccountSnapshot
+import com.azimulkabir.actua.data.bank.institution.BankBalance
+import com.azimulkabir.actua.data.bank.institution.BankPanel
+import com.azimulkabir.actua.data.bank.institution.BankPanels
+import com.azimulkabir.actua.data.bank.institution.CardBill
+import com.azimulkabir.actua.data.bank.institution.DataState
+import com.azimulkabir.actua.data.bank.institution.Institution
+import com.azimulkabir.actua.data.bank.institution.LoanContract
+import com.azimulkabir.actua.data.bank.institution.LoanPayment
+import com.azimulkabir.actua.data.bank.institution.PanelAccount
+import com.azimulkabir.actua.data.bank.institution.PanelInput
+import com.azimulkabir.actua.data.bank.institution.PotAmount
+import com.azimulkabir.actua.data.bank.institution.ReservedPot
+import com.azimulkabir.actua.data.bank.institution.ReservedRelation
+import com.azimulkabir.actua.data.bank.institution.SnapshotKind
+import com.azimulkabir.actua.data.budget.model.ActualAccount
+import com.azimulkabir.actua.data.budget.model.ActualAccountType
+import com.azimulkabir.actua.data.schedules.ActualScheduleSummary
+import com.azimulkabir.actua.data.schedules.DayDate
+import com.azimulkabir.actua.data.schedules.RecurConfig
+import com.azimulkabir.actua.data.schedules.ScheduleAmountOp
+import com.azimulkabir.actua.data.schedules.ScheduleDateCondition
+import com.azimulkabir.actua.data.schedules.ScheduleListItem
+import com.azimulkabir.actua.data.schedules.ScheduleStatus
+import com.azimulkabir.actua.data.schedules.ScheduledAmount
+import com.azimulkabir.actua.model.CreditCardCycle.StatementDue
+import com.azimulkabir.actua.model.LoanConfig
+import com.azimulkabir.actua.model.LoanStatus
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+class ForecastBuilderTest {
+    private val today = LocalDate.of(2026, 4, 16)
+    private val now = today.atTime(12, 0).toInstant(ZoneOffset.UTC)
+
+    private fun account(id: String, cents: Long, type: ActualAccountType = ActualAccountType.CHECKING, offBudget: Boolean = false, closed: Boolean = false) =
+        ActualAccount(id, id, type, offBudget, closed, 0.0, cents)
+
+    private fun day(value: Int) = DayDate.fromYyyymmdd(value)!!
+
+    private fun schedule(
+        id: String, date: Int, cents: Long, monthly: Boolean = false, account: String? = "mp", op: ScheduleAmountOp = ScheduleAmountOp.EXACT,
+        next: Int = date, transfer: String? = null, completed: Boolean = false, daily: Boolean = false,
+    ) = ForecastSchedule(ScheduleListItem(ActualScheduleSummary(
+        id, id, null, day(next), null, null, account, null, ScheduledAmount.Fixed(cents), op, "is",
+        if (monthly || daily) ScheduleDateCondition.Recurring(RecurConfig.parse(org.json.JSONObject("""{"start":"${day(date).iso}","frequency":"${if (daily) "daily" else "monthly"}","interval":1}"""))!!)
+        else ScheduleDateCondition.Fixed(day(date)),
+        postsTransaction = false, completed = completed, customUpcomingLength = null, sortOrder = null, isCustom = false,
+        conditionsJson = null, actionsJson = null, categoryId = null,
+    ), ScheduleStatus.UPCOMING, account, null), transfer)
+
+    private fun row(id: String, date: Int, cents: Long, account: String = "mp", schedule: String? = null, transfer: String? = null) =
+        StatementRow(id, account, day(date).localDate, cents, id, scheduleId = schedule, transferAccountId = transfer)
+
+    private val rent = schedule("aluguel", 20260420, -70_000)
+    private val salary = schedule("salario", 20260421, 100_000)
+    private val rentKey = "sched:mp:aluguel:20260420"
+
+    private fun source(
+        accounts: List<ActualAccount> = listOf(account("mp", 120_000)), schedules: List<ForecastSchedule> = listOf(rent), rows: List<StatementRow> = emptyList(),
+        links: Map<String, String> = emptyMap(), overrides: Map<String, ForecastOverride> = emptyMap(), panels: List<BankPanel> = emptyList(),
+        cards: List<ForecastCard> = emptyList(), loans: List<LoanStatus> = emptyList(), margin: Long = 20_000, on: LocalDate = today,
+    ) = ForecastSource(on, now, accounts, panels, schedules, cards, loans, rows, margin, links, overrides)
+
+    private fun build(source: ForecastSource) = requireNotNull(ForecastBuilder.build(source))
+
+    private fun panel(
+        pots: List<ReservedPot> = emptyList(), relation: ReservedRelation? = null, loans: List<LoanContract> = emptyList(),
+        loansState: DataState = DataState.AVAILABLE, balance: Long = 120_000, card: BankAccountSnapshot? = null, updated: java.time.Instant = now,
+    ): BankPanel {
+        val snapshot = BankAccountSnapshot(SnapshotKind.BANK, updated.toEpochMilli(), bankUpdatedAt = updated.toEpochMilli(),
+            balance = BankBalance(balance, null, balance, BalanceConfidence.CONFIRMED), pots = pots, loans = loans, loansState = loansState)
+        val accounts = listOfNotNull(PanelAccount("mp", "mp", SnapshotKind.BANK, balance, balance, balance, snapshot),
+            card?.let { PanelAccount("card", "card", SnapshotKind.CARD, -50_000, -50_000, null, it) })
+        return BankPanels.build(PanelInput(Institution("mercado-pago", "Mercado Pago"), accounts, "mp", emptyList(), emptyList(), emptyMap(), emptyList(),
+            emptyMap(), emptyMap(), emptyList(), null, now, today, reservedChoices = relation?.let { mapOf("mp" to it) }.orEmpty()))
+    }
+
+    private fun pot(cents: Long, amount: PotAmount = PotAmount.KNOWN) = ReservedPot("p", "Praia", cents, amount = amount)
+
+    // Lifecycle
+
+    @Test fun workedExampleThroughTheBuilder() {
+        val forecast = build(source(schedules = listOf(rent, salary)))
+        assertEquals(2_000L, forecast.dailyAllowanceCents)
+        assertEquals(rentKey, forecast.nextCommitment?.key)
+        assertEquals(listOf(CommitmentStatus.PLANNED, CommitmentStatus.PLANNED), forecast.commitments.map { it.status })
+    }
+
+    @Test fun buildingTwiceNeverDuplicates() {
+        val source = source(schedules = listOf(rent, salary))
+        assertEquals(build(source), build(source))
+        val keys = build(source).commitments.map { it.key }
+        assertEquals(keys.distinct(), keys)
+    }
+
+    @Test fun oneExactDebitPaysTheRentAndUndoingBringsItBack() {
+        val paid = source(accounts = listOf(account("mp", 50_000)), rows = listOf(row("pix", 20260418, -70_000)), on = LocalDate.of(2026, 4, 18))
+        val forecast = build(paid)
+        assertEquals(CommitmentStatus.PAID, forecast.commitments.single().status)
+        assertEquals("pix", forecast.commitments.single().matched?.id)
+        assertEquals(30_000L, forecast.calculation.freeCents)
+        val undone = build(paid.copy(links = mapOf(rentKey to ForecastPreferences.NONE)))
+        assertEquals(CommitmentStatus.PLANNED, undone.commitments.single().status)
+        assertEquals(-40_000L, undone.calculation.freeCents)
+        // The balance itself never depends on the link.
+        assertEquals(forecast.availableCents, undone.availableCents)
+    }
+
+    @Test fun debitsFurtherAwayOrOfAnotherAmountDoNotPay() {
+        val rows = listOf(row("cedo", 20260412, -70_000), row("outro", 20260416, -69_999), row("entrada", 20260416, 70_000))
+        assertEquals(CommitmentStatus.PLANNED, build(source(rows = rows)).commitments.single().status)
+    }
+
+    @Test fun moneyPutInACofrinhoPaysNoBill() {
+        val saved = row("cofrinho", 20260416, -70_000).copy(onlyMoved = true)
+        val due = schedule("aluguel", 20260417, -70_000)
+        assertEquals(CommitmentStatus.PLANNED, build(source(schedules = listOf(due), rows = listOf(saved))).commitments.single().status)
+        assertEquals("pix", build(source(schedules = listOf(due), rows = listOf(saved, row("pix", 20260416, -70_000)))).commitments.single().matched?.id)
+    }
+
+    @Test fun twoCompatibleDebitsWaitForTheUserAndSuspend() {
+        val ambiguous = source(schedules = listOf(schedule("aluguel", 20260415, -70_000)), rows = listOf(row("a", 20260414, -70_000), row("b", 20260416, -70_000)))
+        val forecast = build(ambiguous)
+        val key = forecast.commitments.single().key
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, forecast.commitments.single().status)
+        assertEquals(setOf("a", "b"), forecast.commitments.single().candidates.mapTo(HashSet()) { it.id })
+        assertNull(forecast.dailyAllowanceCents)
+        assertEquals(listOf(ForecastDoubtKind.AMBIGUOUS_MATCH), forecast.doubts.map { it.kind })
+        val chosen = build(ambiguous.copy(links = mapOf(key to "tx:b")))
+        assertEquals("b", chosen.commitments.single().matched?.id)
+        assertNotNull(chosen.dailyAllowanceCents)
+        assertNotNull(build(ambiguous.copy(links = mapOf(key to ForecastPreferences.NONE))).dailyAllowanceCents)
+    }
+
+    @Test fun ambiguousIncomeDoesNotSuspend() {
+        val forecast = build(source(schedules = listOf(schedule("salario", 20260415, 1_000)), rows = listOf(row("a", 20260414, 1_000), row("b", 20260416, 1_000))))
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, forecast.commitments.single().status)
+        assertNotNull(forecast.dailyAllowanceCents)
+    }
+
+    @Test fun oneDebitNeverPaysTwoBills() {
+        val both = source(schedules = listOf(schedule("luz", 20260415, -5_000), schedule("agua", 20260415, -5_000)), rows = listOf(row("a", 20260415, -5_000)))
+        assertEquals(setOf(CommitmentStatus.NEEDS_REVIEW), build(both).commitments.mapTo(HashSet()) { it.status })
+        // Two devices could each have chosen it for another bill: only one keeps it.
+        val twice = build(both.copy(links = mapOf("sched:mp:luz:20260415" to "tx:a", "sched:mp:agua:20260415" to "tx:a")))
+        assertEquals(1, twice.commitments.count { it.status == CommitmentStatus.PAID })
+    }
+
+    @Test fun actualsOwnLinkPaysAndADeletedTransactionDoesNot() {
+        val linked = build(source(rows = listOf(row("t", 20260418, -71_500, schedule = "aluguel")), on = LocalDate.of(2026, 4, 20)))
+        assertEquals(CommitmentStatus.PAID, linked.commitments.single().status)
+        assertEquals(CommitmentStatus.PLANNED, build(source(links = mapOf(rentKey to "tx:gone"))).commitments.single().status)
+    }
+
+    @Test fun approximateAmountsAskFirst() {
+        val energy = schedule("luz", 20260415, -10_000, op = ScheduleAmountOp.APPROXIMATE)
+        val forecast = build(source(schedules = listOf(energy), rows = listOf(row("a", 20260415, -10_400))))
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, forecast.commitments.single().status)
+        assertNull(forecast.dailyAllowanceCents)
+    }
+
+    @Test fun recurringScheduleKeepsOneOccurrencePerDate() {
+        // Actual already moved on to May: April was paid or skipped, so nothing is owed for it.
+        val moved = schedule("net", 20260110, -10_000, monthly = true, next = 20260510)
+        assertTrue(build(source(schedules = listOf(moved))).commitments.isEmpty())
+        val late = build(source(schedules = listOf(schedule("net", 20260110, -10_000, monthly = true, next = 20260410))))
+        assertEquals(listOf("sched:mp:net:20260410"), late.commitments.map { it.key })
+        assertEquals(10_000L, late.calculation.openOutflowCents)
+    }
+
+    // Overrides
+
+    @Test fun dueDateAndDismissalRecalculateAndRevert() {
+        val moved = build(source(overrides = mapOf(rentKey to ForecastOverride(dueDate = LocalDate.of(2026, 4, 25)))))
+        assertEquals(LocalDate.of(2026, 4, 25), moved.commitments.single().dueDate)
+        assertEquals(rentKey, moved.commitments.single().key)
+        assertEquals(30_000L, moved.calculation.freeCents)
+        assertEquals(100_000L, build(source(overrides = mapOf(rentKey to ForecastOverride(dueDate = LocalDate.of(2026, 5, 2))))).calculation.freeCents)
+        val dismissed = build(source(overrides = mapOf(rentKey to ForecastOverride(dismissed = true))))
+        assertTrue(dismissed.commitments.isEmpty())
+        assertEquals(listOf(rentKey), dismissed.dismissed.map { it.key })
+        assertEquals(100_000L, dismissed.calculation.freeCents)
+        assertEquals(30_000L, build(source()).calculation.freeCents)
+    }
+
+    @Test fun aCommitmentMovedPastTheMonthIsCountedInTheNextOne() {
+        val overrides = mapOf(rentKey to ForecastOverride(dueDate = LocalDate.of(2026, 5, 2)))
+        val may = build(source(overrides = overrides, on = LocalDate.of(2026, 5, 1)))
+        assertEquals(listOf(rentKey), may.commitments.map { it.key })
+    }
+
+    @Test fun overridesSurviveTheirText() {
+        val both = ForecastOverride(LocalDate.of(2026, 4, 25), dismissed = true)
+        assertEquals(both, ForecastOverride.parse(both.toJson()))
+        assertNull(ForecastOverride().toJson())
+        assertNull(ForecastOverride.parse("broken"))
+    }
+
+    // Accounts and cofrinhos
+
+    @Test fun onlySpendableAccountsCount() {
+        val accounts = listOf(account("mp", 100_000), account("carteira", 5_000, ActualAccountType.OTHER), account("poupanca", 1, ActualAccountType.SAVINGS),
+            account("fora", 2, offBudget = true), account("fechada", 4, closed = true), account("invest", 8, ActualAccountType.INVESTMENT), account("card", -16, ActualAccountType.CREDIT))
+        assertEquals(105_000L, build(source(accounts = accounts, schedules = emptyList(), cards = listOf(ForecastCard("card", "card", -16, emptyList())))).availableCents)
+        assertNull(ForecastBuilder.build(source(accounts = accounts.drop(2))))
+    }
+
+    @Test fun aPixAlreadyDebitedIsNotTakenAgain() {
+        val forecast = build(source(schedules = emptyList(), rows = listOf(row("pix", 20260415, -30_000))))
+        assertEquals(120_000L, forecast.availableCents)
+        assertEquals(0L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun aFutureTransactionIsACommitmentNotTodaysMoney() {
+        // The ledger already holds both rows; the salary of the 25th is not money yet.
+        val rows = listOf(row("conta", 20260418, -10_000), row("credito", 20260425, 50_000))
+        val forecast = build(source(accounts = listOf(account("mp", 160_000)), schedules = emptyList(), rows = rows))
+        assertEquals(120_000L, forecast.availableCents)
+        assertEquals(90_000L, forecast.calculation.freeCents)
+        assertEquals(50_000L, forecast.calculation.expectedInflowCents)
+    }
+
+    @Test fun aFutureTransactionOfAScheduleCountsOnce() {
+        val rows = listOf(row("t", 20260420, -70_000, schedule = "aluguel"))
+        val forecast = build(source(accounts = listOf(account("mp", 50_000)), rows = rows))
+        assertEquals(70_000L, forecast.calculation.openOutflowCents)
+        assertEquals(1, forecast.commitments.size)
+    }
+
+    @Test fun transfersBetweenSpendableAccountsAreNotCommitments() {
+        val accounts = listOf(account("mp", 120_000), account("carteira", 0, ActualAccountType.OTHER))
+        assertTrue(build(source(accounts = accounts, schedules = listOf(schedule("saque", 20260420, -5_000, transfer = "carteira")))).commitments.isEmpty())
+        assertTrue(build(source(schedules = listOf(schedule("assinatura", 20260420, -5_000, account = "card")))).commitments.isEmpty())
+    }
+
+    @Test fun includedCofrinhosAreTakenOnceAndAdditionalOnesNever() {
+        val included = build(source(schedules = emptyList(), panels = listOf(panel(listOf(pot(30_000)), ReservedRelation.INCLUDED))))
+        assertEquals(30_000L, included.reservedCents)
+        assertEquals(90_000L, included.availableCents)
+        val additional = build(source(schedules = emptyList(), panels = listOf(panel(listOf(pot(30_000)), ReservedRelation.ADDITIONAL))))
+        assertEquals(120_000L, additional.availableCents)
+        assertNotNull(additional.dailyAllowanceCents)
+    }
+
+    @Test fun cofrinhoDoubtsSuspend() {
+        fun kinds(panel: BankPanel) = build(source(panels = listOf(panel))).also { assertNull(it.dailyAllowanceCents) }.doubts.map { it.kind }
+        assertEquals(listOf(ForecastDoubtKind.RESERVED_RELATION), kinds(panel(listOf(pot(30_000)))))
+        assertEquals(listOf(ForecastDoubtKind.UNKNOWN_POT), kinds(panel(listOf(pot(0, PotAmount.MISSING)), ReservedRelation.ADDITIONAL)))
+        assertEquals(listOf(ForecastDoubtKind.CONTRADICTION), kinds(panel(listOf(pot(900_000)), ReservedRelation.INCLUDED)))
+    }
+
+    @Test fun oldBankDataSuspendsAndSaysSince() {
+        val old = now.minusSeconds(3 * 86_400)
+        val forecast = build(source(panels = listOf(panel(updated = old))))
+        assertEquals(listOf(ForecastDoubtKind.STALE), forecast.doubts.map { it.kind })
+        assertEquals(old.toEpochMilli(), forecast.updatedAt)
+        assertNotNull(build(source(panels = listOf(panel()))).dailyAllowanceCents)
+    }
+
+    // Cards
+
+    private fun due(date: Int, statement: Long, paid: Long, left: Long) = StatementDue(statement, paid, left, day(date))
+
+    @Test fun theUnpaidStatementIsReservedOnce() {
+        val accounts = listOf(account("mp", 120_000), account("card", -50_000, ActualAccountType.CREDIT))
+        // March's statement was not paid either: April's already carries it.
+        val card = ForecastCard("card", "Cartão", -50_000, listOf(due(20260325, 10_000, 0, 10_000), due(20260425, 40_000, 0, 40_000), due(20260525, 50_000, 0, 50_000)))
+        val forecast = build(source(accounts = accounts, schedules = emptyList(), cards = listOf(card), rows = listOf(row("compra", 20260414, -9_000, account = "card"))))
+        assertEquals(40_000L, forecast.calculation.openOutflowCents)
+        assertEquals(listOf("card:card:20260325", "card:card:20260425"), forecast.commitments.map { it.key })
+        assertEquals(120_000L, forecast.availableCents)
+    }
+
+    @Test fun aPaidStatementIsShownPaid() {
+        val card = ForecastCard("card", "Cartão", 0, listOf(due(20260410, 40_000, 40_000, 0)))
+        val forecast = build(source(schedules = emptyList(), cards = listOf(card)))
+        assertEquals(CommitmentStatus.PAID, forecast.commitments.single().status)
+        assertEquals(0L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun aScheduleThatPaysTheCardIsNotAddedToTheBill() {
+        val card = ForecastCard("card", "Cartão", -40_000, listOf(due(20260425, 40_000, 0, 40_000)))
+        val forecast = build(source(schedules = listOf(schedule("fatura", 20260424, -39_000, transfer = "card")), cards = listOf(card)))
+        assertEquals(40_000L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun aPaymentAlreadyOnTheCardDoesNotPayTheRest() {
+        val card = ForecastCard("card", "Cartão", -20_000, listOf(due(20260417, 40_000, 20_000, 20_000)))
+        val rows = listOf(row("saida", 20260416, -20_000), row("credito", 20260416, 20_000, account = "card"))
+        assertEquals(20_000L, build(source(schedules = emptyList(), cards = listOf(card), rows = rows)).calculation.openOutflowCents)
+        // Without the card's side the bank has only shown the debit.
+        assertEquals(0L, build(source(schedules = emptyList(), cards = listOf(card), rows = rows.take(1))).calculation.openOutflowCents)
+    }
+
+    @Test fun aCardWithoutADueDateSuspendsUntilItGetsOne() {
+        val card = ForecastCard("card", "Cartão", -50_000, null)
+        val forecast = build(source(schedules = emptyList(), cards = listOf(card)))
+        assertNull(forecast.dailyAllowanceCents)
+        assertEquals(listOf(ForecastDoubtKind.CARD_UNRELIABLE), forecast.doubts.map { it.kind })
+        val key = forecast.doubts.single().commitmentKey!!
+        val dated = build(source(schedules = emptyList(), cards = listOf(card), overrides = mapOf(key to ForecastOverride(LocalDate.of(2026, 4, 28)))))
+        assertEquals(50_000L, dated.calculation.openOutflowCents)
+        assertNotNull(dated.dailyAllowanceCents)
+        assertNotNull(build(source(schedules = emptyList(), cards = listOf(card.copy(balanceCents = 0)))).dailyAllowanceCents)
+    }
+
+    @Test fun theBanksOwnBillServesACardWithoutSettings() {
+        val snapshot = BankAccountSnapshot(SnapshotKind.CARD, now.toEpochMilli(), bankUpdatedAt = now.toEpochMilli(),
+            bills = listOf(CardBill("b", 20260422, 20260412, 30_000, null, 0, 0)), billsState = DataState.AVAILABLE)
+        val forecast = build(source(schedules = emptyList(), panels = listOf(panel(card = snapshot)), cards = listOf(ForecastCard("card", "Cartão", -50_000, null))))
+        assertEquals(listOf("card:card:20260422"), forecast.commitments.map { it.key })
+        assertEquals(30_000L, forecast.calculation.openOutflowCents)
+    }
+
+    // Loans
+
+    private val contract = LoanContract("L1", "Mercado Crédito", null, firstDueDay = 20260120, outstandingCents = 60_000, periodicity = "MONTHLY",
+        paid = 3, due = 3, pastDue = 0, payments = listOf(LoanPayment(20260220, 20_000, false), LoanPayment(20260320, 20_000, false)))
+
+    @Test fun anActiveContractReservesItsInstallmentAndASettledOneNothing() {
+        val active = build(source(schedules = emptyList(), panels = listOf(panel(loans = listOf(contract)))))
+        assertEquals(listOf("loan:L1:20260420"), active.commitments.map { it.key })
+        assertEquals(20_000L, active.calculation.openOutflowCents)
+        val settled = contract.copy(outstandingCents = 0, paid = 6, due = 0, contractCents = 120_000)
+        val closed = build(source(schedules = emptyList(), panels = listOf(panel(loans = listOf(settled)))))
+        assertTrue(closed.commitments.isEmpty())
+        assertNotNull(closed.dailyAllowanceCents)
+    }
+
+    @Test fun aContractWithoutAmountOrDateSuspends() {
+        listOf(contract.copy(payments = emptyList()), contract.copy(firstDueDay = null), contract.copy(paid = null, due = null, pastDue = null, firstDueDay = null)).forEach { loan ->
+            val forecast = build(source(schedules = emptyList(), panels = listOf(panel(loans = listOf(loan)))))
+            assertNull(forecast.dailyAllowanceCents)
+            assertEquals(listOf(ForecastDoubtKind.LOAN_UNRELIABLE), forecast.doubts.map { it.kind })
+            val key = forecast.doubts.single().commitmentKey!!
+            assertNotNull(build(source(schedules = emptyList(), panels = listOf(panel(loans = listOf(loan))), overrides = mapOf(key to ForecastOverride(dismissed = true)))).dailyAllowanceCents)
+        }
+        assertEquals(listOf(ForecastDoubtKind.LOANS_ERROR), build(source(panels = listOf(panel(loansState = DataState.ERROR)))).doubts.map { it.kind })
+    }
+
+    @Test fun overdueInstallmentsAreStillOwed() {
+        val late = contract.copy(due = 2, pastDue = 1, paid = 2, payments = listOf(LoanPayment(20260120, 20_000, false), LoanPayment(20260220, 20_000, false)))
+        val forecast = build(source(schedules = emptyList(), panels = listOf(panel(loans = listOf(late)))))
+        assertEquals(listOf("loan:L1:20260320", "loan:L1:20260420"), forecast.commitments.map { it.key })
+        assertEquals(40_000L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun aTrackedLoanYieldsToItsOwnSchedule() {
+        val loan = LoanStatus("car", "Carro", -500_000, LoanConfig(1_000_000, 5.0, 30_000, paymentDay = 25), false)
+        assertEquals(30_000L, build(source(schedules = emptyList(), loans = listOf(loan))).calculation.openOutflowCents)
+        assertEquals(31_000L, build(source(schedules = listOf(schedule("carro", 20260425, -31_000, transfer = "car")), loans = listOf(loan))).calculation.openOutflowCents)
+        assertEquals(0L, build(source(schedules = emptyList(), loans = listOf(loan), rows = listOf(row("p", 20260415, 30_000, account = "car")))).calculation.openOutflowCents)
+        assertEquals(listOf(ForecastDoubtKind.LOAN_UNRELIABLE), build(source(schedules = emptyList(), loans = listOf(loan.copy(config = loan.config.copy(paymentDay = null))))).doubts.map { it.kind })
+    }
+
+    @Test fun repeatedPostingsAreAssignedToOnlyTheirOwnDay() {
+        val recurring = schedule("bus", 20260416, -500, daily = true)
+        val future = row("ticket", 20260418, -500, schedule = "bus")
+        val forecast = build(source(schedules = listOf(recurring), rows = listOf(future)))
+        assertEquals(15, forecast.commitments.size)
+        assertEquals(7_500L, forecast.calculation.openOutflowCents)
+        val paid = build(source(schedules = listOf(recurring), rows = listOf(future), on = today.plusDays(2)))
+        assertEquals(today.plusDays(2), paid.commitments.single { it.matched != null }.dueDate)
+        assertEquals(7_000L, paid.calculation.openOutflowCents)
+    }
+
+    @Test fun twoLinkedDebitsRequireReviewAndUndoOverridesAutomaticLinks() {
+        val rows = listOf("a", "b").map { row(it, 20260416, -70_000, schedule = "aluguel") }
+        val ambiguous = source(rows = rows)
+        assertNull(build(ambiguous).dailyAllowanceCents)
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, build(ambiguous).commitments.single().status)
+        val undone = build(ambiguous.copy(links = mapOf(rentKey to ForecastPreferences.NONE)))
+        assertEquals(70_000L, undone.calculation.openOutflowCents)
+        assertEquals(CommitmentStatus.PLANNED, undone.commitments.single().status)
+    }
+
+    @Test fun anEditedCreditCannotKeepPayingRentAndARepeatedDebitIsStillDue() {
+        val rows = listOf(row("changed", 20260416, 70_000), row("old", 20260415, -600), row("new", 20260417, -600))
+        val forecast = build(source(rows = rows, links = mapOf(rentKey to "tx:changed")))
+        assertEquals(70_600L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun ambiguousCreditDoesNotRepeatInTheProjection() {
+        val rows = listOf(row("one", 20260416, 100_000), row("two", 20260416, 100_000))
+        val forecast = build(source(schedules = listOf(schedule("salary", 20260417, 100_000)), rows = rows))
+        assertNotNull(forecast.dailyAllowanceCents)
+        assertEquals(0L, forecast.calculation.expectedInflowCents)
+    }
+
+    @Test fun allWorthDoubtsHoldTheSuggestionEvenWithoutAnyReportedPots() {
+        val bank = panel()
+        com.azimulkabir.actua.data.bank.institution.WorthDoubt.entries.forEach { doubt ->
+            val worth = bank.worth.copy(doubts = setOf(doubt))
+            val forecast = build(source(panels = listOf(bank.copy(worths = mapOf("mp" to worth)))))
+            assertNull(doubt.name, forecast.dailyAllowanceCents)
+        }
+    }
+
+    @Test fun aFutureTransferCoversOnlyItsShareOfTheBill() {
+        val card = ForecastCard("card", "Card", -40_000, listOf(due(20260425, 40_000, 0, 40_000)))
+        val transfer = row("transfer", 20260420, -12_000, transfer = "card")
+        val forecast = build(source(schedules = emptyList(), cards = listOf(card), rows = listOf(transfer)))
+        assertEquals(listOf(-12_000L, -28_000L), forecast.openOutflows.map { it.cents })
+        assertEquals(40_000L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun anUnpaidBankBillIsNotSettledByAnEmptyLocalLedger() {
+        val bill = CardBill("invoice", 20260422, 20260412, 30_000, null, 0, 0)
+        val card = BankAccountSnapshot(SnapshotKind.CARD, now.toEpochMilli(), bankUpdatedAt = now.toEpochMilli(),
+            bills = listOf(bill), billsState = DataState.AVAILABLE)
+        val forecast = build(source(schedules = emptyList(), panels = listOf(panel(card = card)), cards = listOf(ForecastCard("card", "Card", 0, null))))
+        assertEquals(30_000L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun sameDayInstallmentsShareOneCalendarKeyAndMissingAmountsSuspend() {
+        val part = com.azimulkabir.actua.data.bank.institution.LoanDue(today, 10_000L, false)
+        fun result(cents: Long?) = build(source(schedules = emptyList(), panels = listOf(panel(loans = listOf(
+            contract.copy(due = 2, balloons = listOf(part, part.copy(cents = cents))),
+        )))))
+        assertEquals(-25_000L, result(15_000L).commitments.single().cents)
+        assertNull(result(null).dailyAllowanceCents)
+        assertNull(result(0L).dailyAllowanceCents)
+    }
+
+    @Test fun partialPaymentLeavesTheRestAndFeesAreAlreadyInTheMinimum() {
+        val loan = LoanStatus("car", "Car", -500_000, LoanConfig(1_000_000, 5.0, 30_000, escrowOrFeesCents = 1_000, paymentDay = 20), false)
+        val forecast = build(source(schedules = emptyList(), loans = listOf(loan), rows = listOf(row("part", 20260415, 5_000, account = "car"))))
+        assertEquals(25_000L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun rangeMidpointPreservesActualRoundingAboveDoublePrecision() {
+        assertEquals(9_007_199_254_740_993L, ScheduledAmount.Range(9_007_199_254_740_992L, 9_007_199_254_740_993L).postAmount)
+        assertEquals(-50L, ScheduledAmount.Range(-51L, -50L).postAmount)
+    }
+
+    @Test fun aCorrectionBeyondNextMonthRemainsReversibleAndIsCountedWhenDue() {
+        val june = LocalDate.of(2026, 6, 25)
+        val data = source(overrides = mapOf(rentKey to ForecastOverride(dueDate = june)))
+        assertEquals(0L, build(data).calculation.openOutflowCents)
+        assertEquals(rentKey, build(data).postponed.single().key)
+        val later = build(data.copy(today = june.minusDays(1)))
+        assertEquals(june, later.nextCommitment?.dueDate)
+        assertEquals(70_000L, later.calculation.openOutflowCents)
+    }
+
+    @Test fun failedLoanRefreshAndOldSnapshotsWithoutBankTimestampsSuspend() {
+        val bank = panel()
+        val account = bank.accounts.single()
+        val current = requireNotNull(account.snapshot)
+        fun check(snapshot: BankAccountSnapshot) = build(source(panels = listOf(bank.copy(accounts = listOf(account.copy(snapshot = snapshot))))))
+        assertNull(check(current.copy(staleProducts = listOf("loans"))).dailyAllowanceCents)
+        assertNull(check(current.copy(bankUpdatedAt = null, fetchedAt = now.minusSeconds(3 * 86_400L).toEpochMilli())).dailyAllowanceCents)
+        assertNotNull(check(current.copy(staleProducts = listOf("investments"))).dailyAllowanceCents)
+    }
+
+    @Test fun theCreditOnlyChangesTheAllowanceOncePosted() {
+        val data = source(accounts = listOf(account("mp", 140_000)), schedules = listOf(rent, salary),
+            rows = listOf(row("rent", 20260420, -70_000), row("salary", 20260421, 100_000)), on = today.plusDays(5))
+        val forecast = build(data)
+        assertEquals(12_000L, forecast.dailyAllowanceCents)
+        assertEquals(0L, forecast.calculation.expectedInflowCents)
+        assertEquals(20_000L, forecast.calculation.days.last().projectedCents)
+    }
+
+    @Test fun anUndonePaymentRemainsOpenAcrossTheMonthBoundary() {
+        val monthly = schedule("aluguel", 20260420, -70_000, monthly = true, next = 20260520)
+        val posted = row("rent", 20260420, -70_000, schedule = "aluguel")
+        val data = source(schedules = listOf(monthly), rows = listOf(posted), on = LocalDate.of(2026, 5, 1))
+        assertEquals(70_000L, build(data).calculation.openOutflowCents)
+        val undone = build(data.copy(links = mapOf(rentKey to ForecastPreferences.NONE)))
+        assertEquals(140_000L, undone.calculation.openOutflowCents)
+        assertEquals(rentKey, undone.nextCommitment?.key)
+    }
+}

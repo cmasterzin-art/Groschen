@@ -46,7 +46,7 @@ internal data class TrackingMonth(
             val current = transactions.filter { it.day() in month.atDay(1).key()..month.atEndOfMonth().key() }
             val earlier = transactions.filter { it.day() in from..until }
             val earlierByCategory = HashMap<String, Long>()
-            earlier.filterNot { it.isUpcoming }.forEach { row ->
+            earlier.filterNot { it.isUpcoming || it.startingBalance || it.accountOffBudget }.forEach { row ->
                 if (row.splits.isEmpty()) row.categoryId?.let { earlierByCategory.merge(it, row.amountCents, Long::plus) }
                 else row.splits.forEach { line ->
                     val cents = if ((row.amountCents < 0) xor line.isOpposite) -line.amountCents else line.amountCents

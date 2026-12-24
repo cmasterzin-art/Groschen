@@ -172,6 +172,14 @@ import com.azimulkabir.actua.data.rules.RuleChoice
 import com.azimulkabir.actua.data.rules.RuleEditorData
 import com.azimulkabir.actua.data.rules.RulePreviewChoices
 import com.azimulkabir.actua.data.rules.TransactionRulePreview
+import com.azimulkabir.actua.data.forecast.DailyForecast
+import com.azimulkabir.actua.data.forecast.ForecastBuilder
+import com.azimulkabir.actua.data.forecast.ForecastCard
+import com.azimulkabir.actua.data.forecast.ForecastOverride
+import com.azimulkabir.actua.data.forecast.ForecastPreferences
+import com.azimulkabir.actua.data.forecast.ForecastSchedule
+import com.azimulkabir.actua.data.forecast.ForecastSource
+import com.azimulkabir.actua.data.forecast.StatementRow
 import com.azimulkabir.actua.data.schedules.ActualScheduleWriter
 import com.azimulkabir.actua.data.schedules.ActualScheduleSummary
 import com.azimulkabir.actua.data.schedules.DayDate
@@ -1410,6 +1418,90 @@ class ActuaRepository(context: Context) {
 
     /** Gives uncategorized rows the category the user accepted. Rows that got one meanwhile are left alone. */
     fun categorizeRows(rowIds: List<String>, categoryId: String): Boolean = (actualWriter?.setCategories(rowIds.associateWith { categoryId }) ?: 0) > 0
+
+    /**
+     * Groschen only: how much can be spent each day until the end of the month, from the money already there.
+     * Reads only; null without an open account to spend from.
+     */
+    fun dailyForecast(
+        today: java.time.LocalDate = java.time.LocalDate.now(),
+        nonWorkingDays: com.azimulkabir.actua.data.home.NonWorkingDays = com.azimulkabir.actua.data.home.NonWorkingDays(),
+        now: java.time.Instant = java.time.Instant.now(),
+    ): DailyForecast? {
+        val db = actualDatabase ?: return null
+        val day = DayDate.from(today)
+        val accounts = db.fetchAccounts()
+        val panels = bankPanels(today, now)
+        val configs = db.fetchCreditCardConfigs()
+        val bankCards = panels.flatMap { it.accounts }.filter { it.kind == SnapshotKind.CARD }.mapTo(HashSet()) { it.id }
+        val cards = accounts.filter { !it.closed && (it.id in configs || it.id in bankCards || it.type == com.azimulkabir.actua.data.budget.model.ActualAccountType.CREDIT) }
+        val from = DayDate(today.year, today.monthValue, 1).addingMonths(-1).yyyymmdd
+        val recent = db.fetchTransactions(limit = Int.MAX_VALUE, startDate = from).filter { it.parentId == null && !it.tombstone }
+        val future = recent.filter { it.date > day.yyyymmdd }.groupBy { it.accountId }.mapValues { (_, rows) -> rows.sumOf { it.amountCents } }
+        fun balanceToday(account: com.azimulkabir.actua.data.budget.model.ActualAccount) = account.balanceCents - (future[account.id] ?: 0L)
+        val dues = db.fetchCreditCardStatementDues(cards.flatMap { account ->
+            val cycle = configs[account.id]?.let { CreditCardCycle(it.statementDay, it.paymentDue) } ?: return@flatMap emptyList()
+            // The open statement goes last: it may still close and fall due this month.
+            val open = cycle.cycleRange(day).second
+            (cycle.statementDueCycles(day).map { it.end to it.dueDate } + (open to cycle.dueDate(open))).map { (end, due) ->
+                ActualBudgetDatabase.StatementDueRequest(account.id, end, due, balanceToday(account))
+            }
+        }, through = day)
+        val links = strippedPreferences(db, ForecastPreferences.LINK_PREFIX)
+        val linked = links.values.mapNotNull(ForecastPreferences::transactionId).toSet() - recent.mapTo(HashSet()) { it.id }
+        val payees = db.fetchPayees().associate { it.id to it.transferAccountId }
+        // What the bank, or the user correcting it, says each row is.
+        val kinds = panels.flatMap { it.rows }.associate { it.id to it.reading.kind }
+        return ForecastBuilder.build(ForecastSource(
+            today = today, now = now, accounts = accounts, panels = panels,
+            schedules = schedules(day, nonWorkingDays).map { ForecastSchedule(it, it.schedule.payeeId?.let(payees::get)) },
+            cards = cards.map { ForecastCard(it.id, it.name, balanceToday(it), dues[it.id]) },
+            loans = loans().map { it.copy(balanceCents = it.balanceCents - (future[it.accountId] ?: 0L)) },
+            rows = (recent + db.fetchTransactionsByIds(linked.toList())).map { row ->
+                val text = row.payeeName ?: row.importedPayee ?: row.notes.orEmpty()
+                StatementRow(row.id, row.accountId, com.azimulkabir.actua.data.bank.institution.day(row.date), row.amountCents,
+                    com.azimulkabir.actua.util.PrivacyText.title(text, row.notes), row.scheduleId, row.transferAccountId, row.startingBalance,
+                    com.azimulkabir.actua.data.finance.MoneyClassifier.onlyMoved(row.categoryId, kinds[row.id]))
+            },
+            marginCents = ForecastPreferences.margin(db.fetchPreferences(listOf(ForecastPreferences.MARGIN))[ForecastPreferences.MARGIN]),
+            links = links,
+            overrides = strippedPreferences(db, ForecastPreferences.OVERRIDE_PREFIX).mapNotNull { (key, value) -> ForecastOverride.parse(value)?.let { key to it } }.toMap(),
+            nonWorkingDays = nonWorkingDays,
+        ))
+    }
+
+    private fun strippedPreferences(db: ActualBudgetDatabase, prefix: String): Map<String, String> =
+        db.fetchPreferencesWithPrefix(prefix).mapKeys { it.key.removePrefix(prefix) }
+
+    /** Saves what the user wants left at the end of the month. */
+    fun saveForecastMargin(cents: Long): Boolean {
+        require(cents >= 0) { "The safety margin can't be negative" }
+        return savePreferences(mapOf(ForecastPreferences.MARGIN to cents.toString()))
+    }
+
+    /**
+     * Says which transaction pays a commitment; null undoes the link and keeps it undone. The transaction
+     * itself never changes. False when it no longer exists or already pays another commitment.
+     */
+    @Synchronized
+    fun linkForecast(commitmentKey: String, transactionId: String?): Boolean {
+        val db = actualDatabase ?: return false
+        val value = transactionId?.let { id ->
+            val row = db.fetchTransaction(id) ?: return false
+            if (row.startingBalance || row.amountCents == 0L) return false
+            ForecastPreferences.transaction(id).also { link ->
+                if (strippedPreferences(db, ForecastPreferences.LINK_PREFIX).any { it.key != commitmentKey && it.value == link }) return false
+            }
+        } ?: ForecastPreferences.NONE
+        return savePreferences(mapOf(ForecastPreferences.LINK_PREFIX + commitmentKey to value))
+    }
+
+    /** Forgets the user's answer, so the statement is searched again. */
+    fun forgetForecastLink(commitmentKey: String): Boolean = savePreferences(mapOf(ForecastPreferences.LINK_PREFIX + commitmentKey to null))
+
+    /** Saves a corrected due date or a dismissal; an empty one goes back to the original. */
+    fun overrideForecast(commitmentKey: String, override: ForecastOverride): Boolean =
+        savePreferences(mapOf(ForecastPreferences.OVERRIDE_PREFIX + commitmentKey to override.toJson()))
 
     private fun savePreferences(values: Map<String, String?>): Boolean {
         val entities = actualEntities ?: return false
@@ -3624,9 +3716,10 @@ class ActuaRepository(context: Context) {
         val offBudget = accounts.filter { it.offBudget }.mapTo(HashSet()) { it.id }
         val rows = db.fetchTransactions(limit = Int.MAX_VALUE).filter { !it.isParent && it.transferId == null && !it.startingBalance && it.accountId !in offBudget }
         val snapshots = bankSnapshots()
+        val types = accounts.associate { it.id to it.type }
         val links = db.fetchBankSyncAccounts().associateBy { it.id }
         fun partyKey(row: ActualTransaction): String? = links[row.accountId]?.takeIf { row.rawSyncedData != null }
-            ?.let { BankPanels.read(row, false, institutionOf(it, snapshots[it.id])).partyKey } ?: row.payeeId?.let { "payee:$it" }
+            ?.let { BankPanels.read(row, accountKind(it, snapshots[it.id], types[it.id]) == SnapshotKind.CARD, institutionOf(it, snapshots[it.id])).partyKey } ?: row.payeeId?.let { "payee:$it" }
         val groups = db.fetchCategoryGroups()
         val rules = db.fetchRules()
         val context = db.ruleContext()

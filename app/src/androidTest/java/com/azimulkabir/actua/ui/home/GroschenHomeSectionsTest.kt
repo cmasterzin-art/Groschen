@@ -9,7 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.foundation.layout.requiredHeight
@@ -25,6 +25,10 @@ import com.azimulkabir.actua.data.bank.institution.PotSettings
 import com.azimulkabir.actua.data.bank.institution.PotSource
 import com.azimulkabir.actua.data.bank.institution.PotView
 import com.azimulkabir.actua.data.bank.institution.YieldAmount
+import com.azimulkabir.actua.data.budget.model.ActualAccount
+import com.azimulkabir.actua.data.budget.model.ActualAccountType
+import com.azimulkabir.actua.data.forecast.ForecastBuilder
+import com.azimulkabir.actua.data.forecast.ForecastSource
 import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.model.Account
@@ -57,6 +61,12 @@ class GroschenHomeSectionsTest {
         dues = listOf(loan to LoanDue(LocalDate.of(2027, 1, 10), 10_000, projected = true)), pastDue = 0, updatedAt = null, stale = false,
     )
 
+    private val forecast = ForecastBuilder.build(ForecastSource(
+        LocalDate.of(2026, 4, 16), java.time.Instant.EPOCH,
+        listOf(ActualAccount("corrente", "Corrente", ActualAccountType.CHECKING, false, false, 0.0, 150_000)),
+        emptyList(), emptyList(), emptyList(), emptyList(), emptyList(),
+    ))
+
     private fun showHome(bank: HomeBank?) = compose.setContent {
         MaterialTheme {
             // Tall enough that every block is composed at once, so their positions can be compared.
@@ -65,7 +75,7 @@ class GroschenHomeSectionsTest {
                 projection = HomeDashboardProjection.empty().copy(groschen = figures),
                 sections = HomeLayout.default(tracking = true).visibleSections,
                 hasFab = true,
-                bank = bank,
+                bank = bank, forecast = forecast,
             )
         }
     }
@@ -86,7 +96,7 @@ class GroschenHomeSectionsTest {
     }
 
     /** Someone without cofrinhos or contracts keeps the Home they had: no empty blocks. */
-    @Test fun trackingHomeShowsTheFiveBlocksInOrderWithoutABank() {
+    @Test fun trackingHomeShowsTheSixBlocksInOrderWithoutABank() {
         showHome(null)
         assertInOrder(HomeSection.GROSCHEN - fromBanks.toSet())
         fromBanks.forEach { compose.onNodeWithTag(it.blockTag).assertDoesNotExist() }

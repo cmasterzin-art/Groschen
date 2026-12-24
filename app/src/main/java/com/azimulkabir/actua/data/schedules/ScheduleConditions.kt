@@ -2,13 +2,13 @@ package com.azimulkabir.actua.data.schedules
 
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.floor
 
 sealed interface ScheduledAmount {
     val postAmount: Long
     data class Fixed(val cents: Long) : ScheduledAmount { override val postAmount = cents }
     data class Range(val first: Long, val second: Long) : ScheduledAmount {
-        override val postAmount: Long = floor((first + second).toDouble() / 2 + .5).toLong()
+        // Actual rounds midpoint ties toward positive infinity. Divide first to avoid overflowing the sum.
+        override val postAmount: Long = first.floorDiv(2L) + second.floorDiv(2L) + ((first or second) and 1L)
     }
 }
 enum class ScheduleAmountOp(val stored: String) { EXACT("is"), APPROXIMATE("isapprox"), BETWEEN("isbetween") }

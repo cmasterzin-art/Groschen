@@ -184,7 +184,7 @@ class HomeDashboardProjectionTest {
             listOf(
                 "Ready to Budget", "Greeting", "Favorite Categories", "Favorite Accounts", "Upcoming", "This Month", "Top Spending", "Spending Pace", "Reports", "Recent Activity",
                 // Groschen's tracking-mode sections come after Actua's, so the envelope order is unchanged.
-                "Overall balance", "Month's income and expenses", "Accounts", "Cards", "Spending limits",
+                "What can I spend today?", "Overall balance", "Month's income and expenses", "Accounts", "Cards", "Spending limits",
                 "Net worth", "My pots", "Upcoming commitments",
             ),
             HomeSection.entries.map { it.title },

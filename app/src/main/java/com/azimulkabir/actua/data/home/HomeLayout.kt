@@ -23,6 +23,7 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
     RECENT_ACTIVITY("Recent Activity", R.string.home_recent_activity),
 
     // Groschen's tracking-mode sections. Declared after Actua's so an envelope budget keeps Actua's order.
+    DAILY_FORECAST("What can I spend today?", R.string.forecast_section),
     OVERALL_BALANCE("Overall balance", R.string.home_overall_balance),
     MONTH_INCOME_EXPENSES("Month's income and expenses", R.string.home_month_income_expenses),
     ACCOUNTS("Accounts", R.string.home_accounts),
@@ -37,7 +38,7 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
 
     companion object {
         /** Groschen's own sections, in their default order: the whole default Home of a tracking budget. */
-        val GROSCHEN: List<HomeSection> = listOf(OVERALL_BALANCE, NET_WORTH, MONTH_INCOME_EXPENSES, MY_COFRINHOS, COMMITMENTS, ACCOUNTS, CARDS, SPENDING_LIMITS)
+        val GROSCHEN: List<HomeSection> = listOf(DAILY_FORECAST, OVERALL_BALANCE, NET_WORTH, MONTH_INCOME_EXPENSES, MY_COFRINHOS, COMMITMENTS, ACCOUNTS, CARDS, SPENDING_LIMITS)
     }
 }
 
@@ -188,9 +189,20 @@ object HomeLayoutCodec {
             val json = JSONObject(raw)
             val order = json.getJSONArray("order").toSectionList()
             val hidden = json.optJSONArray("hidden")?.toSectionList()?.toSet() ?: emptySet()
-            HomeLayout(order, hidden)
+            withDailyForecast(HomeLayout(order, hidden), tracking)
         }.getOrNull() ?: return HomeLayout.default(tracking)
         return HomeLayoutPlanner.sanitize(decoded, tracking)
+    }
+
+    /**
+     * A layout saved before the daily forecast existed: a tracking budget gets it above Groschen's other sections,
+     * an envelope budget gets it hidden, to be turned on in Customize Home.
+     */
+    private fun withDailyForecast(layout: HomeLayout, tracking: Boolean): HomeLayout {
+        val section = HomeSection.DAILY_FORECAST
+        if (section in layout.order) return layout
+        val index = layout.order.indexOfFirst { it in HomeSection.GROSCHEN }.takeIf { it >= 0 } ?: layout.order.size
+        return HomeLayout(layout.order.toMutableList().apply { add(index, section) }, if (tracking) layout.hidden else layout.hidden + section)
     }
 
     private fun JSONArray.toSectionList(): List<HomeSection> =

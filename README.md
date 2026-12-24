@@ -40,6 +40,13 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 - Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
 - Orçamentos locais nunca usam uma sessão do Actual para conectar bancos. Em um orçamento sincronizado com o Actual, as credenciais do aparelho têm prioridade. Sem elas, o app pode usar as credenciais do servidor conectado.
 
+### Quanto posso gastar hoje? (0.5.0)
+
+- **Sugestão de gasto diário no Início:** calcula quanto você pode gastar por dia até o fim do mês considerando apenas o dinheiro já disponível, os compromissos em aberto e a margem de segurança escolhida, sempre arredondando para baixo em centavos.
+- **Ver cálculo:** mostra saldo disponível, pagamentos reservados, margem de segurança editável e a projeção dia a dia (sem a entrada vs com a entrada prevista). Permite corrigir vencimentos ou remover previsões duplicadas com efeito imediato.
+- **Calendário de previsão e conciliação:** acompanha cada compromisso nos estados **Previsto**, **A conferir** e **Pago**. Em caso de ambiguidade ou dúvida sobre saldo/cofrinhos/crédito, o app suspende a sugestão e exibe o motivo. Desfazer uma associação preserva o lançamento original no extrato.
+- **100% local e compatível com o Actual:** preferências, vínculos e ajustes ficam apenas em `preferences` (`groschen-forecast-*`), sem alterar o esquema do banco nem criar lançamentos fictícios.
+
 ### Orçamento que mostra o mês (0.4.2)
 
 <img src="docs/superpowers/captures/0.4.2/orcamento-claro.png" width="200" alt="Orçamento em modo claro"> <img src="docs/superpowers/captures/0.4.2/orcamento-escuro.png" width="200" alt="Orçamento em modo escuro"> <img src="docs/superpowers/captures/0.4.2/revisao-categorias-claro.png" width="200" alt="Revisão de categorias">

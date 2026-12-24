@@ -88,6 +88,8 @@ fun CalculatorAmountSheet(
     onForeignToggle: () -> Unit = {},
     /** Changes the currency or rate; shown as an edit button beside the chip when set. */
     onForeignEdit: (() -> Unit)? = null,
+    /** When the caller has no live amount field above the keypad. */
+    showDisplay: Boolean = false,
 ) {
     val calculator = remember(conventionalAmountEntry, signedEntry) {
         CalculatorAmountState(
@@ -139,7 +141,7 @@ fun CalculatorAmountSheet(
                     CompactCalculatorPad(
                         calculator = calculator,
                         conventionalAmountEntry = conventionalAmountEntry,
-                        showDisplay = false,
+                        showDisplay = showDisplay,
                         // Any key press commits a Clear, so Undo only lasts until the next key.
                         onValueChange = { cents -> undoSnapshot = null; onApply(cents) },
                         onExpressionChange = onExpressionChange,

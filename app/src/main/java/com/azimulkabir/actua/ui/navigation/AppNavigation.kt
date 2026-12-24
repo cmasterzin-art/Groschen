@@ -105,9 +105,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -350,10 +347,11 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
     DetailDestination.BankCategories, DetailDestination.CategoryReview, DetailDestination.Cofrinhos, DetailDestination.BankPanel, DetailDestination.BankDiagnostics,
+    DetailDestination.ForecastCalculation, DetailDestination.ForecastCalendar,
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, BankCategories, CategoryReview, Cofrinhos, BankPanel, BankDiagnostics }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, BankCategories, CategoryReview, Cofrinhos, BankPanel, BankDiagnostics, ForecastCalculation, ForecastCalendar }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -556,14 +554,7 @@ fun AppNavigation(
     var syncStatus by remember { mutableStateOf(syncStatusStore.read()) }
     val budgetSelectionState = rememberBudgetSelectionState()
     var homeToday by remember { mutableStateOf(java.time.LocalDate.now()) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(lifecycle) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) homeToday = java.time.LocalDate.now()
-        }
-        lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer) }
-    }
+    DayChangeEffect { homeToday = it }
     var budgetMonth by budgetSelectionState.budgetMonth
     // The selected month's data loads off the main thread. The previous month stays on screen
     // until the new one arrives, and the screen reads its month from the data it shows so an edit
@@ -3111,6 +3102,19 @@ fun AppNavigation(
                 onBack = { detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
             )
+            DetailDestination.ForecastCalculation, DetailDestination.ForecastCalendar -> NavigationBranch { ForecastRoute(
+                modifier = contentModifier, repository = repository, dataVersion = dataVersion, today = homeToday, nonWorkingDays = homeMonthStart.nonWorkingDays,
+                calendar = detail == DetailDestination.ForecastCalendar, hideDecimals = hideDecimalPlaces, conventionalAmountEntry = conventionalAmountEntry,
+                onOpenBank = { id ->
+                    val panel = accounts.firstOrNull { it.id == id && hasBankPanel(it) }
+                    bankPanelAccountId = panel?.id
+                    detail = if (panel != null) DetailDestination.BankPanel else DetailDestination.Cofrinhos
+                },
+                onOpenCards = { detail = DetailDestination.CreditCards },
+                onOpenLoans = { detail = DetailDestination.Loans },
+                onBack = { detail = DetailDestination.Main },
+                mutate = { label, action -> mutate(label) { action() } },
+            ) }
             DetailDestination.BankPanel -> BankPanelRoute(
                 modifier = contentModifier,
                 repository = repository,
@@ -3301,7 +3305,7 @@ fun AppNavigation(
                     modifier = contentModifier,
                 )
             } else when (shownDestination) {
-                MainDestination.Home -> HomeScreen(
+                MainDestination.Home -> NavigationBranch { HomeScreen(
                     firstAccount = if (accounts.isEmpty() && repository.activeMetadata?.isUserLocalOnly == true) {
                         {
                             FirstLocalAccount(
@@ -3344,6 +3348,9 @@ fun AppNavigation(
                     onAccountsClick = { destination = MainDestination.Accounts },
                     onCofrinhosClick = { detail = DetailDestination.Cofrinhos },
                     bank = rememberHomeBank(repository, dataVersion),
+                    forecast = rememberDailyForecast(repository, dataVersion, homeToday, homeMonthStart.nonWorkingDays, HomeSection.DAILY_FORECAST in homeLayout.visibleSections),
+                    onForecastCalculationClick = { detail = DetailDestination.ForecastCalculation },
+                    onForecastCalendarClick = { detail = DetailDestination.ForecastCalendar },
                     onBankClick = {
                         accounts.firstOrNull(::hasBankPanel)?.let { bankPanelAccountId = it.id; detail = DetailDestination.BankPanel }
                             ?: run { detail = DetailDestination.Cofrinhos }
@@ -3368,7 +3375,7 @@ fun AppNavigation(
                     onCustomizeClick = { detail = DetailDestination.CustomizeHome },
                     returnToRootRequest = rootRequests[MainDestination.Home] ?: 0,
                     hasFab = hasFab,
-                )
+                ) }
                 MainDestination.Budget -> NavigationBranch { BudgetScreen(
                     contentModifier,
                     groups = budgetGroups,

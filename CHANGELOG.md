@@ -2,6 +2,22 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.5.0 - 2026-12-23
+
+### Added
+
+- Daily spending forecast ("Quanto posso gastar hoje?") on Home: conservative daily allowance until the end of the month in exact cents (always rounded down), free amount, remaining days including today, and next commitment
+- Calculation breakdown ("Ver cálculo"): available balance, open commitments, editable safety margin, due-date override, duplicate forecast dismissal with undo, and day-by-day balance projection comparing conservative vs expected income
+- Forecast calendar ("Abrir calendário"): monthly commitments with source and lifecycle state (Previsto, A conferir, Pago), projected end-of-day balances, candidate confirmation for ambiguous debits, and reversible unlink that preserves original transactions
+- Reversible forecast preferences, overrides and links stored in Actual's `preferences` table (`groschen-forecast-*`), with no SQLite schema changes and no synthetic transactions
+- Automatic suspension of the daily suggestion whenever data is incomplete, stale or ambiguous (cofrinho reserve doubts, unknown pot amounts, ambiguous statement matches, missing credit/loan amounts or due dates)
+
+### Fixed
+
+- Excluded starting-balance and off-budget rows from previous-month category comparisons in tracking budgets
+- Used actual credit-card detection when computing counterparty keys in batch category review
+- Fixed backup archive extraction on Windows where `renameTo` fails on pre-created temp files
+
 ## Groschen 0.4.2 - 2026-12-23
 
 ### Added

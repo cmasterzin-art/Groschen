@@ -292,7 +292,7 @@ class BudgetFileManager(context: Context) {
             val extracted = FileInputStream(archive).use { extractArchive(it, staging) }
             ActualBudgetDatabase.validate(extracted.database)
             val metadata = BudgetMetadata.fromJson(JSONObject(extracted.metadata.readText()))
-            val detached = File.createTempFile("actua-restore-", ".sqlite", root)
+            val detached = File(root, "actua-restore-${UUID.randomUUID()}.sqlite")
             check(extracted.database.renameTo(detached))
             return detached to metadata
         } finally {
