@@ -654,6 +654,14 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 ## Actua-only features (not in Actual)
 
+- **Groschen daily forecast** projects spendable account balances through the end
+  of the local calendar month. Future income appears only in the second projection.
+  Schedule occurrences, unpaid bills and installments are read from the budget and
+  bank panels. The margin, explicit statement links (including a decision to keep a
+  row unlinked), corrected dates and dismissals use synced `groschen-forecast-*`
+  preferences scoped to the budget. Inferred matches are recomputed locally.
+  Forecasts create no ledger rows and change neither schedules nor the Actual schema.
+
 - **AI statement import** ([#2084](https://github.com/azimul-kabir/actua/issues/2084))
   reads PNG and JPEG images and PDFs the on-device importer cannot read. After consent,
   the configured provider receives page images or on-device OCR text. Actua validates

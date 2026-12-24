@@ -162,6 +162,10 @@ fun HomeScreen(
     /** The linked banks' part; null without cofrinhos or contracts, and while it loads. */
     bank: HomeBank? = null,
     onBankClick: () -> Unit = onAccountsClick,
+    /** The daily suggestion; null while it loads and without an account to spend from. */
+    forecast: com.azimulkabir.actua.data.forecast.DailyForecast? = null,
+    onForecastCalculationClick: () -> Unit = {},
+    onForecastCalendarClick: () -> Unit = {},
     onAccountClick: (String) -> Unit = {},
     onSchedulesClick: () -> Unit = {},
     onTransactionsClick: () -> Unit = {},
@@ -241,6 +245,7 @@ fun HomeScreen(
                         projection.favoriteReports, onReportClick, onReportsClick)
                     HomeSection.RECENT_ACTIVITY -> RecentActivitySection(
                         projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
+                    HomeSection.DAILY_FORECAST -> forecast?.let { DailyForecastSection(it, hideDecimalPlaces, onForecastCalculationClick, onForecastCalendarClick) }
                     HomeSection.OVERALL_BALANCE -> OverallBalanceSection(
                         groschen.overallBalanceCents, hideDecimalPlaces, onAccountsClick)
                     HomeSection.MONTH_INCOME_EXPENSES -> MonthIncomeExpensesSection(

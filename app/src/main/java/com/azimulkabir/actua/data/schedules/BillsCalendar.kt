@@ -35,6 +35,21 @@ object BillsCalendarEngine {
     fun daysInMonth(year: Int, month: Int) =
         (1..DayDate.lastDay(year, month)).map { DayDate(year, month, it) }
 
+    /** The month's occurrences on Actual's own dates, before the user's weekend moves where they are drawn. */
+    internal fun occurrenceDates(schedule: ActualScheduleSummary, year: Int, month: Int): List<DayDate> {
+        val start = DayDate(year, month, 1)
+        val end = DayDate(year, month, DayDate.lastDay(year, month))
+        return when (val condition = schedule.dateCondition) {
+            is ScheduleDateCondition.Recurring -> buildSet {
+                schedule.nextDate?.takeIf { it.year == year && it.month == month }?.let(::add)
+                addAll(ScheduleRecurrence.upcomingDates(condition.config, 40, start)
+                    .filter { it in start..end })
+            }.sorted()
+            is ScheduleDateCondition.Fixed -> listOf(condition.day).filter { it.year == year && it.month == month }
+            else -> listOfNotNull(schedule.nextDate).filter { it.year == year && it.month == month }
+        }
+    }
+
     fun itemsForSchedules(
         schedules: List<ScheduleListItem>,
         paymentDates: Map<String, Set<DayDate>>,
@@ -44,8 +59,6 @@ object BillsCalendarEngine {
         today: DayDate = DayDate.today(),
         nonWorkingDays: NonWorkingDays = NonWorkingDays(),
     ): List<BillCalendarItem> {
-        val start = DayDate(year, month, 1)
-        val end = DayDate(year, month, DayDate.lastDay(year, month))
         return buildList {
             schedules.forEach { listItem ->
                 val schedule = listItem.schedule
@@ -55,15 +68,7 @@ object BillsCalendarEngine {
                     }
                     return@forEach
                 }
-                val dates = when (val condition = schedule.dateCondition) {
-                    is ScheduleDateCondition.Recurring -> buildSet {
-                        schedule.nextDate?.takeIf { it.year == year && it.month == month }?.let(::add)
-                        addAll(ScheduleRecurrence.upcomingDates(condition.config, 40, start)
-                            .filter { it in start..end })
-                    }.sorted()
-                    is ScheduleDateCondition.Fixed -> listOf(condition.day).filter { it.year == year && it.month == month }
-                    else -> listOfNotNull(schedule.nextDate).filter { it.year == year && it.month == month }
-                }
+                val dates = occurrenceDates(schedule, year, month)
                 dates.forEachIndexed { index, date ->
                     val status = when {
                         date == schedule.nextDate -> listItem.status
@@ -161,7 +166,7 @@ object BillsCalendarEngine {
         isRecurring = listItem.schedule.isRecurring,
     )
 
-    private fun occurrencePaid(
+    internal fun occurrencePaid(
         schedule: ActualScheduleSummary,
         date: DayDate,
         nextDate: DayDate?,

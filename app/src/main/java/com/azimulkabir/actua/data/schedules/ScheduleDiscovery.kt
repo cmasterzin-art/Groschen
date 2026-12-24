@@ -3,7 +3,6 @@ package com.azimulkabir.actua.data.schedules
 import com.azimulkabir.actua.data.budget.model.ActualAccount
 import java.util.UUID
 import kotlin.math.abs
-import kotlin.math.roundToLong
 
 /** Detects recurring transactions using the same sweeps and ranking as Actuali iOS. */
 object ScheduleDiscovery {
@@ -25,7 +24,8 @@ object ScheduleDiscovery {
             date = ScheduleDateCondition.Recurring(config), postsTransaction = false)
     }
 
-    fun approxThreshold(amount: Long): Long = (abs(amount).toDouble() * 0.075).roundToLong()
+    /** Actual's 7.5% tolerance, rounded to the nearest cent without overflowing the product. */
+    fun approxThreshold(amount: Long): Long = abs(amount / 40) * 3 + (abs(amount % 40) * 3 + 20) / 40
     fun rank(first: DayDate, second: DayDate) = 1.0 / (abs(first.daysUntil(second)).toDouble() + 1.0)
 
     fun discover(accounts: List<ActualAccount>, loadCandidates: (String, Int) -> List<Candidate>,

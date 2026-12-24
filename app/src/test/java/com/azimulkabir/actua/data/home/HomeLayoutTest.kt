@@ -9,7 +9,7 @@ import org.junit.Test
 class HomeLayoutTest {
     /** Groschen's tracking-mode sections, in their default order. */
     private val groschen = listOf(
-        HomeSection.OVERALL_BALANCE, HomeSection.NET_WORTH, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.MY_COFRINHOS, HomeSection.COMMITMENTS, HomeSection.ACCOUNTS,
+        HomeSection.DAILY_FORECAST, HomeSection.OVERALL_BALANCE, HomeSection.NET_WORTH, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.MY_COFRINHOS, HomeSection.COMMITMENTS, HomeSection.ACCOUNTS,
         HomeSection.CARDS, HomeSection.SPENDING_LIMITS,
     )
 
@@ -202,6 +202,25 @@ class HomeLayoutTest {
         assertEquals(HomeSection.GREETING, decoded.order[1])
         // The rest keeps the user's saved arrangement.
         assertEquals(withoutGreeting.drop(1).reversed().filterNot { it == HomeSection.READY_TO_BUDGET }, decoded.order.drop(2).take(withoutGreeting.size - 1))
+    }
+
+    private val beforeTheForecast = HomeLayout(HomeSection.GROSCHEN - HomeSection.DAILY_FORECAST + actua, actua.toSet())
+
+    @Test fun aTrackingLayoutSavedBeforeTheForecastShowsItAboveGroschensSections() {
+        val saved = beforeTheForecast.copy(order = listOf(HomeSection.REPORTS) + (beforeTheForecast.order - HomeSection.REPORTS))
+        val decoded = HomeLayoutCodec.decode(HomeLayoutCodec.encode(saved), tracking = true)
+        assertEquals(listOf(HomeSection.REPORTS, HomeSection.DAILY_FORECAST, HomeSection.OVERALL_BALANCE), decoded.order.take(3))
+        assertTrue(HomeSection.DAILY_FORECAST in decoded.visibleSections)
+        assertEquals(saved.hidden, decoded.hidden)
+    }
+
+    @Test fun anEnvelopeLayoutSavedBeforeTheForecastKeepsItHiddenUntilTurnedOn() {
+        val decoded = HomeLayoutCodec.decode(HomeLayoutCodec.encode(beforeTheForecast), tracking = false)
+        assertFalse(HomeSection.DAILY_FORECAST in decoded.visibleSections)
+        assertTrue(HomeSection.DAILY_FORECAST in HomeLayoutPlanner.offered(tracking = false))
+        val shown = HomeLayoutPlanner.setHidden(decoded, HomeSection.DAILY_FORECAST, false, tracking = false)
+        assertEquals(shown, HomeLayoutCodec.decode(HomeLayoutCodec.encode(shown), tracking = false))
+        assertTrue(HomeSection.DAILY_FORECAST in shown.visibleSections)
     }
 
     @Test fun the_greeting_is_offered_to_everyone() {

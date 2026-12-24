@@ -101,6 +101,14 @@ data class LoanContract(
         return (informed + if (fits) projected else emptyList()).sortedBy { it.date }.take(limit)
     }
 
+    /** The installments the bank counts as past due, dated by the interval; null when their dates cannot be told. */
+    fun overdue(today: LocalDate): List<LoanDue>? {
+        val late = (pastDue ?: 0).takeIf { it > 0 } ?: return emptyList()
+        val first = firstDueDay?.let(::day)
+        if (first == null || paid == null || periodicity !in STEPS) return null
+        return (paid until paid + late).map { LoanDue(step(first, it), installmentCents, true) }.takeIf { list -> list.all { it.date <= today } }
+    }
+
     private fun step(first: LocalDate, times: Int): LocalDate {
         val (count, unit) = STEPS.getValue(periodicity!!)
         return first.plus(times.toLong() * count, unit)
