@@ -126,6 +126,7 @@ import com.azimulkabir.actua.ui.components.RenameDialog
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.accentSuccessColor
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 
@@ -680,8 +681,9 @@ private fun AccountsSummary(
 
 @Composable
 internal fun accountBalanceColor(cents: Long) = when {
-    // Money at rest is not good news or bad news: only a debt gets a color.
-    cents > 0 -> MaterialTheme.colorScheme.onSurface
+    // Money at rest is not good news or bad news: only a debt gets a color,
+    // unless the user asked for the accent on amounts.
+    cents > 0 -> accentSuccessColor(MaterialTheme.colorScheme.primary) ?: MaterialTheme.colorScheme.onSurface
     cents < 0 -> MaterialTheme.colorScheme.danger
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }

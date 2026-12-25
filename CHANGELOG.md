@@ -2,7 +2,7 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
-## Unreleased
+## Groschen 0.6.0 - 2026-12-25
 
 ### Changed
 

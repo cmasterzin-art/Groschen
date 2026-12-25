@@ -2265,8 +2265,8 @@ private val CategoryChipVerticalPadding = 2.dp
 private val PillLineGap = 4.dp
 
 /**
- * One paragraph lets the note wrap beside the category pill and continue underneath it. Tags are inline pills
- * with the category pill's padding and shape, so both read as the same kind of chip.
+ * One paragraph lets the note wrap beside the category and continue underneath it. The category is plain text;
+ * a transfer is a pill, because it opens the other side. Tags are inline pills with that pill's padding and shape, so both read as the same kind of chip.
  */
 @Composable
 private fun TransactionCategoryAndNote(
@@ -2311,8 +2311,8 @@ private fun TransactionCategoryAndNote(
         }
     }
     BoxWithConstraints(modifier) {
-        fun chipPlaceholder(size: IntSize, maxPillWidth: Dp) = with(density) {
-            val pillWidth = size.width.toDp() + CategoryChipHorizontalPadding * 2
+        fun chipPlaceholder(size: IntSize, maxPillWidth: Dp, padding: Dp = CategoryChipHorizontalPadding) = with(density) {
+            val pillWidth = size.width.toDp() + padding * 2
             Placeholder(
                 width = minOf(pillWidth, maxPillWidth).toSp(),
                 height = (size.height.toDp() + CategoryChipVerticalPadding * 2).toSp(),
@@ -2322,7 +2322,7 @@ private fun TransactionCategoryAndNote(
         val contents = buildMap {
             if (category != null && categorySize != null) {
                 // Long category names still leave room for the note on the first line.
-                put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f)) {
+                put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f, if (transfer) CategoryChipHorizontalPadding else 1.dp)) {
                     CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true, onClick = onCategoryClick)
                 })
             }
