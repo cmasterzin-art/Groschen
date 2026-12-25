@@ -9,8 +9,8 @@ import org.junit.Test
 class HomeLayoutTest {
     /** Groschen's tracking-mode sections, in their default order. */
     private val groschen = listOf(
-        HomeSection.DAILY_FORECAST, HomeSection.OVERALL_BALANCE, HomeSection.NET_WORTH, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.MY_COFRINHOS, HomeSection.COMMITMENTS, HomeSection.ACCOUNTS,
-        HomeSection.CARDS, HomeSection.SPENDING_LIMITS,
+        HomeSection.DAILY_FORECAST, HomeSection.OVERALL_BALANCE, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.ACCOUNTS, HomeSection.MY_COFRINHOS,
+        HomeSection.CARDS, HomeSection.COMMITMENTS, HomeSection.SPENDING_LIMITS, HomeSection.NET_WORTH,
     )
 
     /** Actua's sections, in Actua's order. */

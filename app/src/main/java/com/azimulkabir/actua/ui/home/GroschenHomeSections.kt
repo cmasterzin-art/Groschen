@@ -1,7 +1,6 @@
 package com.azimulkabir.actua.ui.home
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,8 +33,9 @@ import com.azimulkabir.actua.data.finance.MoneyFlow
 import com.azimulkabir.actua.data.finance.MoneySummary
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.model.Account
-import com.azimulkabir.actua.ui.components.ActuaHeroAmount
-import com.azimulkabir.actua.ui.components.ActuaHeroSize
+import com.azimulkabir.actua.ui.components.AttentionSheet
+import com.azimulkabir.actua.ui.components.HeroFigure
+import com.azimulkabir.actua.ui.components.HeroSlab
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
@@ -45,29 +45,12 @@ import com.azimulkabir.actua.ui.theme.success
 /** The test tag of a Home section's whole block: its [HomeSection] name in lower case, after `home_`. */
 internal val HomeSection.blockTag: String get() = "home_" + name.lowercase()
 
-/** The sum of the open accounts that are not credit cards, large, in the tinted hero container. */
+/** The sum of the open accounts that are not credit cards, on the screen's slab. */
 @Composable
 fun OverallBalanceSection(cents: Long, hideDecimals: Boolean, onClick: () -> Unit) {
-    Column(Modifier.testTag(HomeSection.OVERALL_BALANCE.blockTag)) {
-        DashboardSectionHeader(stringResource(HomeSection.OVERALL_BALANCE.titleRes))
-        CollapsibleBody {
-            Surface(
-                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal).fillMaxWidth()
-                    .clip(MaterialTheme.shapes.large).clickable(onClick = onClick),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ) {
-                ActuaHeroAmount(
-                    amount = formatMoneyCents(cents, hideDecimals),
-                    modifier = Modifier.padding(vertical = Spacing.xs),
-                    caption = stringResource(R.string.home_overall_balance_caption),
-                    amountColor = if (cents < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer,
-                    captionColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
-                    size = ActuaHeroSize.Medium,
-                )
-            }
-        }
+    HeroSlab(Modifier.testTag(HomeSection.OVERALL_BALANCE.blockTag).padding(horizontal = Spacing.screenHorizontal), onClick) {
+        HeroFigure(stringResource(HomeSection.OVERALL_BALANCE.titleRes), formatMoneyCents(cents, hideDecimals))
+        Text(stringResource(R.string.home_overall_balance_caption), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -92,7 +75,7 @@ fun MonthIncomeExpensesSection(money: MoneySummary, hideDecimals: Boolean, onCli
                         MaterialTheme.colorScheme.success, incomeCents / scale, incoming = true)
                     Spacer(Modifier.height(Spacing.lg))
                     CashFlowRow(stringResource(R.string.home_expenses), expenseCents, hideDecimals,
-                        MaterialTheme.colorScheme.error, expenseCents / scale, incoming = false)
+                        MaterialTheme.colorScheme.onSurface, expenseCents / scale, incoming = false)
                     HorizontalDivider(Modifier.padding(vertical = Spacing.md))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.home_month_result), Modifier.weight(1f),
@@ -102,7 +85,6 @@ fun MonthIncomeExpensesSection(money: MoneySummary, hideDecimals: Boolean, onCli
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                             color = if (!BalanceVisibility.hidden && net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                     }
-                    if (money.pending.count > 0) PendingMoney(money.pending, hideDecimals, onUncategorizedClick)
                     if (money.savedCents != 0L) {
                         Spacer(Modifier.height(Spacing.md))
                         SmallLine(stringResource(if (money.savedCents > 0) R.string.money_saved else R.string.money_taken_out),
@@ -110,24 +92,18 @@ fun MonthIncomeExpensesSection(money: MoneySummary, hideDecimals: Boolean, onCli
                     }
                 }
             }
+            if (money.pending.count > 0) PendingMoney(money.pending, hideDecimals, Modifier.padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.sm), onUncategorizedClick)
         }
     }
 }
 
 /** Movements nothing explains yet: outside income and expenses, never hidden. A tap opens them. */
 @Composable
-internal fun PendingMoney(pending: MoneyFlow, hideDecimals: Boolean, onClick: () -> Unit) {
-    Spacer(Modifier.height(Spacing.md))
-    Surface(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onClick).testTag("pendingMoney"),
-        color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
-        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(stringResource(R.string.money_pending_title, pending.count), style = MaterialTheme.typography.titleSmall)
-            SmallLine(stringResource(R.string.money_pending_in), formatMoneyCents(pending.inCents, hideDecimals))
-            SmallLine(stringResource(R.string.money_pending_out), formatMoneyCents(pending.outCents, hideDecimals))
-            SmallLine(stringResource(R.string.money_pending_net), formatMoneyCents(pending.netCents, hideDecimals, showPositiveSign = true))
-        }
-    }
-}
+internal fun PendingMoney(pending: MoneyFlow, hideDecimals: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) = AttentionSheet(
+    stringResource(R.string.attention_uncategorized, pending.count),
+    stringResource(R.string.attention_uncategorized_note, formatMoneyCents(pending.inCents, hideDecimals), formatMoneyCents(pending.outCents, hideDecimals)),
+    modifier.testTag("pendingMoney"), onClick,
+)
 
 @Composable
 internal fun SmallLine(label: String, value: String) = Row(Modifier.fillMaxWidth()) {
@@ -170,7 +146,8 @@ fun AccountsSection(
     onAccountClick: (String) -> Unit,
 ) {
     Column(Modifier.testTag(HomeSection.ACCOUNTS.blockTag)) {
-        DashboardSectionHeader(stringResource(HomeSection.ACCOUNTS.titleRes))
+        // The total beside the name, so the balance needs no block of its own.
+        DashboardSectionHeader(stringResource(HomeSection.ACCOUNTS.titleRes), formatMoneyCents(accounts.sumOf { it.balanceCents }, hideDecimals).takeIf { accounts.isNotEmpty() })
         CollapsibleBody {
             if (accounts.isEmpty()) {
                 DashboardEmptyCard(stringResource(R.string.home_no_accounts), onAccountsClick)

@@ -95,7 +95,7 @@ android {
 // `-Pcapturas` records the JVM screenshots into docs/superpowers/captures; without it they only render.
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", providers.gradleProperty("capturas").isPresent.toString())
-    systemProperty("groschen.captures.dir", rootProject.file("docs/superpowers/captures/0.5.0").absolutePath)
+    systemProperty("groschen.captures.dir", rootProject.file("docs/superpowers/captures/revisao-design").absolutePath)
 }
 
 // The benchmark build is installed next to the real app, never over it: same application ID and signing

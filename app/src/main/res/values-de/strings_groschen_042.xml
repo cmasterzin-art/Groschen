@@ -2,10 +2,6 @@
 <resources>
     <string name="schedule_reminder_due">Fällig am %1$s</string>
     <string name="account_new_from_sync">%1$s neue von der Bank</string>
-    <string name="money_pending_line">Noch einzuordnen: %1$d (Eingänge %2$s, Ausgänge %3$s)</string>
-    <string name="money_pending_title">Noch einzuordnen: %1$d</string>
-    <string name="money_pending_in">Eingänge</string>
-    <string name="money_pending_out">Ausgänge</string>
     <string name="money_pending_net">Differenz</string>
     <string name="money_saved">In Spartöpfe und Anlagen gelegt</string>
     <string name="money_taken_out">Aus Spartöpfen und Anlagen entnommen</string>
@@ -22,7 +18,6 @@
     <string name="pot_batch_in">Eingelegt</string>
     <string name="pot_batch_out">Entnommen</string>
     <string name="batch_undo">Rückgängig</string>
-    <string name="review_open">Gesammelt prüfen</string>
     <string name="review_title">Kategorien prüfen</string>
     <string name="review_note">Tippe auf eine Zeile, um die Kategorie zu ändern. Vor der Bestätigung wird nichts gespeichert.</string>
     <string name="review_done">Eingeordnet: %1$d</string>

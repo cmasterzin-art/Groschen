@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.BillStatus
 import com.azimulkabir.actua.data.bank.institution.BillView
@@ -98,10 +98,10 @@ private fun LimitCard(card: CardPanel, hideDecimals: Boolean, actions: BankPanel
         }
         PanelNote(stringResource(R.string.panel_card_used_note))
         val dated = card.bills.firstOrNull { it.bill.closeDay != null }?.bill
-        if (dated != null) TextButton(onClick = {
+        if (dated != null) SheetAction(onClick = {
             actions.onUseCardData(card.account.id, requireNotNull(dated.closeDay) % 100, dated.dueDay % 100, limit)
         }) { Text(stringResource(R.string.panel_card_use_dates)) }
-        TextButton(onClick = { actions.onOpenRegister(card.account.id) }) { Text(stringResource(R.string.panel_open_register)) }
+        SheetAction(onClick = { actions.onOpenRegister(card.account.id) }) { Text(stringResource(R.string.panel_open_register)) }
     }
 }
 

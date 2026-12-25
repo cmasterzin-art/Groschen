@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.PotMovement
 import com.azimulkabir.actua.data.bank.institution.SuggestionReason
@@ -93,7 +94,7 @@ internal fun SuggestionsCard(panel: BankPanel, hideDecimals: Boolean, actions: B
     if (last.isNotEmpty()) PanelCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.pot_batch_done, last.size), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = { actions.onAssignRows(last.associateWith { null }); last = emptyList() }) { Text(stringResource(R.string.batch_undo)) }
+            SheetAction(onClick = { actions.onAssignRows(last.associateWith { null }); last = emptyList() }) { Text(stringResource(R.string.batch_undo)) }
         }
     }
     if (previewing) AlertDialog(
@@ -110,7 +111,7 @@ internal fun SuggestionsCard(panel: BankPanel, hideDecimals: Boolean, actions: B
             }
         },
         confirmButton = {
-            TextButton(modifier = Modifier.testTag("acceptSuggestions"), onClick = {
+            SheetAction(modifier = Modifier.testTag("acceptSuggestions"), onClick = {
                 previewing = false
                 last = chosen.map { it.transactionId }
                 actions.onAssignRows(chosen.associate { it.transactionId to potOf(it) })

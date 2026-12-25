@@ -74,7 +74,7 @@ class AccountsScreenTest {
         val scheme = lightColorScheme(primary = accent)
         val state = CategoryStatusColorState(context)
         val originalSetting = state.colorBudgetedAmounts
-        var expectedGreen = Color.Unspecified
+        var expectedPositive = Color.Unspecified
         var expectedRed = Color.Unspecified
 
         try {
@@ -83,7 +83,7 @@ class AccountsScreenTest {
                 MaterialTheme(colorScheme = scheme) {
                     CompositionLocalProvider(LocalCategoryStatusColors provides state) {
                         if (!state.colorBudgetedAmounts) {
-                            expectedGreen = scheme.success
+                            expectedPositive = scheme.onSurface
                             expectedRed = scheme.danger
                         }
                         AccountsScreen(accounts = listOf(positive, negative, empty), showMonthlySummary = false)
@@ -102,7 +102,7 @@ class AccountsScreenTest {
                 assertTrue("${account.name} balance should render $expected", containsColor)
             }
 
-            assertBalanceColor(positive, expectedGreen)
+            assertBalanceColor(positive, expectedPositive)
             assertBalanceColor(negative, expectedRed)
             assertBalanceColor(empty, scheme.onSurfaceVariant)
 

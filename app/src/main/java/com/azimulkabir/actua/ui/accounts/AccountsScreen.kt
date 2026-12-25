@@ -50,7 +50,6 @@ import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.MoveToInbox
 import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapVert
@@ -69,7 +68,6 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -80,7 +78,6 @@ import androidx.compose.material3.Surface
 import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -112,8 +109,8 @@ import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaMenuItem
 import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
-import com.azimulkabir.actua.ui.components.ActuaHeroAmount
-import com.azimulkabir.actua.ui.components.ActuaHeroSize
+import com.azimulkabir.actua.ui.components.HeroFigure
+import com.azimulkabir.actua.ui.components.HeroSlab
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSheetAction
 import com.azimulkabir.actua.ui.components.ActuaSheetCard
@@ -130,7 +127,6 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
-import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 
 private data class AccountSection(val title: String, val accounts: List<Account>)
@@ -338,7 +334,8 @@ fun AccountsScreen(
                 Surface(
                     // Flat drops the tinted, raised pill behind the header actions.
                     shape = MaterialTheme.shapes.extraLarge,
-                    color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                    // The same bare actions as every other screen's header.
+                    color = androidx.compose.ui.graphics.Color.Transparent,
                     tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -644,15 +641,10 @@ private fun AccountsSummary(
     } else null
     val totalText = formatMoneyCents(total, hideDecimalPlaces)
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm)) {
-        ActuaHeroAmount(
-            amount = totalText,
-            caption = stringResource(R.string.transactions_all_accounts),
-            captionColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            amountColor = accountBalanceColor(total),
-            size = ActuaHeroSize.Medium,
-            onClickLabel = stringResource(R.string.budget_all_transactions),
-            onClick = onClick,
-        )
+        HeroSlab(Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm), onClick) {
+            HeroFigure(stringResource(R.string.transactions_all_accounts), totalText)
+            Text(stringResource(R.string.budget_all_transactions) + " ›", style = MaterialTheme.typography.bodyMedium)
+        }
         if (summary != null) {
             val (stats, period) = summary
             ActuaSectionCard {
@@ -673,11 +665,10 @@ private fun AccountsSummary(
                     ) {
                         SummaryStat(stringResource(R.string.home_income), stats.incomeCents, hideDecimalPlaces = hideDecimalPlaces)
                         SummaryStat(stringResource(R.string.home_expenses), stats.expenseCents, Alignment.CenterHorizontally, hideDecimalPlaces)
-                        SummaryStat(stringResource(R.string.home_net), stats.netCents, Alignment.End, hideDecimalPlaces)
+                        SummaryStat(stringResource(R.string.money_pending_net), stats.netCents, Alignment.End, hideDecimalPlaces)
                     }
                     if (stats.pending.count > 0) Text(
-                        stringResource(R.string.money_pending_line, stats.pending.count,
-                            formatMoneyCents(stats.pending.inCents, hideDecimalPlaces), formatMoneyCents(stats.pending.outCents, hideDecimalPlaces)),
+                        stringResource(R.string.attention_uncategorized, stats.pending.count),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = Spacing.sm).testTag("accountSummaryPending"),
                     )
@@ -689,7 +680,8 @@ private fun AccountsSummary(
 
 @Composable
 internal fun accountBalanceColor(cents: Long) = when {
-    cents > 0 -> MaterialTheme.colorScheme.success
+    // Money at rest is not good news or bad news: only a debt gets a color.
+    cents > 0 -> MaterialTheme.colorScheme.onSurface
     cents < 0 -> MaterialTheme.colorScheme.danger
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
@@ -744,9 +736,8 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
                 .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(sectionLabel, style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            MonetaryText(total, hideDecimalPlaces, color = accountBalanceColor(total))
+            Text(sectionLabel, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            MonetaryText(total, hideDecimalPlaces, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.Outlined.KeyboardArrowDown,
                 contentDescription = stringResource(if (collapsed) R.string.home_expand_section else R.string.home_collapse_section, sectionLabel),
                 tint = MaterialTheme.colorScheme.primary,
@@ -867,7 +858,7 @@ private fun AccountRow(
                 Text(account.name, style = nameStyle)
                 if (newTransactions > 0) Text(newBankTransactionsLabel(newTransactions),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                val subtitle = creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · Spend ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
+                val subtitle = creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
                     ?: if (showTypeLabel) com.azimulkabir.actua.ui.components.accountTypeLabel(account.type) else null
                 if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
                 if (com.azimulkabir.actua.ui.transactions.bankBalanceDifference(account) != null) {

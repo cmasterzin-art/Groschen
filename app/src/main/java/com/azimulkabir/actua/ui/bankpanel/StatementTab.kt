@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.Evidence
 import com.azimulkabir.actua.data.bank.institution.OperationAnswers
@@ -84,7 +85,7 @@ private fun StatementList(panel: BankPanel, hideDecimals: Boolean, onOpenRow: (S
             if (rows.isEmpty()) PanelNote(stringResource(R.string.panel_state_empty))
             else MoneyLine(stringResource(R.string.panel_statement_sum, rows.size), rows.sumOf { it.amountCents }, hideDecimals, signed = true)
             rows.take(shown).forEach { row -> StatementLine(row, hideDecimals) { onOpenRow(row.id) } }
-            if (rows.size > shown) TextButton(onClick = { shown += PAGE }) { Text(stringResource(R.string.panel_show_more)) }
+            if (rows.size > shown) SheetAction(onClick = { shown += PAGE }) { Text(stringResource(R.string.panel_show_more)) }
         }
     }
 }
@@ -106,7 +107,7 @@ private fun RefundReviewCard(reviews: List<RefundReview>, hideDecimals: Boolean,
                     review.candidates.forEach { purchase ->
                         StatementLine(purchase, hideDecimals) { choosing = null; actions.onAnswerRefund(review.refund.id, purchase.id) }
                     }
-                    TextButton(onClick = { choosing = null; actions.onAnswerRefund(review.refund.id, "") }) { Text(stringResource(R.string.panel_refund_none)) }
+                    SheetAction(onClick = { choosing = null; actions.onAnswerRefund(review.refund.id, "") }) { Text(stringResource(R.string.panel_refund_none)) }
                 }
             },
             confirmButton = { TextButton(onClick = { choosing = null }) { Text(stringResource(R.string.action_cancel)) } },
@@ -141,7 +142,7 @@ internal fun MovementDialog(row: PanelRow, panel: BankPanel, hideDecimals: Boole
                 reading.maskedDocument?.let { TextLine(stringResource(R.string.panel_detail_document), it) }
                 reading.installment?.let { TextLine(stringResource(R.string.panel_detail_installment), "${it.number}/${it.total}") }
                 TextLine(stringResource(R.string.panel_detail_category), row.transaction.categoryName ?: stringResource(R.string.bank_categories_none))
-                TextButton(onClick = { changing = true }) { Text(stringResource(R.string.detail_change_kind)) }
+                SheetAction(onClick = { changing = true }) { Text(stringResource(R.string.detail_change_kind)) }
                 if (reading.original.isNotBlank()) {
                     PanelNote(stringResource(R.string.panel_detail_original))
                     Text(reading.original, style = MaterialTheme.typography.bodyMedium)
@@ -152,7 +153,7 @@ internal fun MovementDialog(row: PanelRow, panel: BankPanel, hideDecimals: Boole
                         PanelNote(stringResource(R.string.panel_refund_of))
                         Text(purchase.title + " · " + formatDate(purchase.date) + " · " + formatMoneyCents(purchase.amountCents, hideDecimals), style = MaterialTheme.typography.bodyMedium)
                     }
-                    if (refund.confirmedByUser) TextButton(onClick = { onDismiss(); actions.onAnswerRefund(row.id, null) }) { Text(stringResource(R.string.panel_refund_undo)) }
+                    if (refund.confirmedByUser) SheetAction(onClick = { onDismiss(); actions.onAnswerRefund(row.id, null) }) { Text(stringResource(R.string.panel_refund_undo)) }
                 }
                 panel.refunds.filter { it.purchase?.id == row.id }.forEach {
                     MoneyLine(stringResource(R.string.panel_refunded_on, formatDate(it.refund.date)), it.refund.amountCents, hideDecimals, signed = true)
@@ -171,9 +172,9 @@ private fun KindDialog(row: PanelRow, actions: BankPanelActions, onDismiss: () -
     title = { Text(stringResource(R.string.detail_change_kind)) },
     text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            if (row.reading.evidence == Evidence.USER) TextButton(onClick = { onDismiss(); actions.onOperationKind(row.id, null) }) { Text(stringResource(R.string.detail_kind_undo)) }
+            if (row.reading.evidence == Evidence.USER) SheetAction(onClick = { onDismiss(); actions.onOperationKind(row.id, null) }) { Text(stringResource(R.string.detail_kind_undo)) }
             OperationAnswers.CHOICES.filter { it != row.reading.kind }.forEach { kind ->
-                TextButton(onClick = { onDismiss(); actions.onOperationKind(row.id, kind) }) { Text(stringResource(kind.label())) }
+                SheetAction(onClick = { onDismiss(); actions.onOperationKind(row.id, kind) }) { Text(stringResource(kind.label())) }
             }
         }
     },

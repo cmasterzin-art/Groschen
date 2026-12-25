@@ -49,7 +49,7 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 
 ### Orçamento que mostra o mês (0.4.2)
 
-<img src="docs/superpowers/captures/0.4.2/orcamento-claro.png" width="200" alt="Orçamento em modo claro"> <img src="docs/superpowers/captures/0.4.2/orcamento-escuro.png" width="200" alt="Orçamento em modo escuro"> <img src="docs/superpowers/captures/0.4.2/revisao-categorias-claro.png" width="200" alt="Revisão de categorias">
+<img src="docs/superpowers/captures/revisao-design/orcamento-claro.png" width="200" alt="Orçamento em modo claro"> <img src="docs/superpowers/captures/revisao-design/orcamento-escuro.png" width="200" alt="Orçamento em modo escuro"> <img src="docs/superpowers/captures/revisao-design/revisao-categorias-claro.png" width="200" alt="Revisão de categorias">
 
 - **O mesmo mês em todas as telas:** Início, Contas, Orçamento e relatórios usam uma só classificação. Resgates, aplicações e transferências próprias não contam como receita nem despesa; o que não tem categoria aparece separado, com entradas, saídas e resultado. As regras estão em [docs/CLASSIFICACAO_FINANCEIRA.md](docs/CLASSIFICACAO_FINANCEIRA.md).
 - **Limites opcionais:** cada categoria mostra o gasto real, o mês anterior e, se você quiser, um limite com barra e alerta. A tabela continua no menu do Orçamento, e o modo de envelopes não mudou.
@@ -60,7 +60,7 @@ Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app també
 
 Cada cofrinho reservado no banco aparece com nome, saldo, meta, histórico e movimentações. O Groschen só soma os cofrinhos ao saldo depois que você confirma, em **Conferir o patrimônio**, se eles já estão incluídos. A aba **Crédito** mostra contratos, saldo devedor e próximas parcelas, e o Início ganhou patrimônio líquido, cofrinhos e compromissos.
 
-<img src="docs/superpowers/captures/0.4.1/cofrinhos-consolidado-claro.png" width="200" alt="Cofrinhos em modo claro"> <img src="docs/superpowers/captures/0.4.1/cofrinho-detalhe-escuro.png" width="200" alt="Um cofrinho em modo escuro"> <img src="docs/superpowers/captures/0.4.1/mp-credito-claro.png" width="200" alt="Crédito em modo claro">
+<img src="docs/superpowers/captures/revisao-design/cofrinhos-consolidado-claro.png" width="200" alt="Cofrinhos em modo claro"> <img src="docs/superpowers/captures/revisao-design/cofrinho-detalhe-escuro.png" width="200" alt="Um cofrinho em modo escuro"> <img src="docs/superpowers/captures/0.4.1/mp-credito-claro.png" width="200" alt="Crédito em modo claro">
 
 Detalhes em [docs/COFRINHOS_MERCADO_PAGO.md](docs/COFRINHOS_MERCADO_PAGO.md) e [docs/CREDITO_MERCADO_PAGO.md](docs/CREDITO_MERCADO_PAGO.md).
 
@@ -68,7 +68,7 @@ Detalhes em [docs/COFRINHOS_MERCADO_PAGO.md](docs/COFRINHOS_MERCADO_PAGO.md) e [
 
 Tocar em uma conta vinculada do Mercado Pago abre um painel com visão geral, extrato, cofrinhos, rendimentos, crédito e cartão. Cada valor diz se veio do banco, se foi calculado pelo extrato ou se é uma estimativa.
 
-<img src="docs/superpowers/captures/0.4/mp-visao-geral-claro.png" width="200" alt="Visão geral do Mercado Pago em modo claro"> <img src="docs/superpowers/captures/0.4/mp-cofrinhos-escuro.png" width="200" alt="Cofrinhos em modo escuro"> <img src="docs/superpowers/captures/0.4/mp-cartao-claro.png" width="200" alt="Cartão em modo claro">
+<img src="docs/superpowers/captures/revisao-design/mp-visao-geral-claro.png" width="200" alt="Visão geral do Mercado Pago em modo claro"> <img src="docs/superpowers/captures/revisao-design/mp-cofrinhos-escuro.png" width="200" alt="Cofrinhos em modo escuro"> <img src="docs/superpowers/captures/revisao-design/mp-cartao-claro.png" width="200" alt="Cartão em modo claro">
 
 - **Dinheiro rendendo:** a 0.2 e a 0.3 somavam esse valor ao disponível, o que podia contar o mesmo dinheiro duas vezes. A 0.4 usa o maior dos dois e pede que você confirme em **Confirmar o saldo**. Se aparecer uma diferença igual ao valor rendendo, faça isso antes de criar um ajuste.
 - **Diferença de saldo:** o painel mostra o valor do banco, o do Groschen e as causas possíveis. Nada é gravado sem a sua confirmação.
@@ -101,13 +101,13 @@ Toque no bloco Cofrinhos do Início, ou em **Contas → ⋮ → Cofrinhos**. A t
 
 O extrato é lido por palavras: por padrão cofrinho, reserva, reservado, caixinha e dinheiro guardado, sem diferença entre maiúsculas e acentos. Mude em **Palavras do extrato**; deixar vazio desliga.
 
-<img src="docs/superpowers/captures/0.3/cofrinhos-claro.png" width="240" alt="Tela Cofrinhos em modo claro"> <img src="docs/superpowers/captures/0.3/categorias-do-banco-escuro.png" width="240" alt="Categorias do banco, modo escuro">
+<img src="docs/superpowers/captures/revisao-design/cofrinhos-claro.png" width="240" alt="Tela Cofrinhos em modo claro"> <img src="docs/superpowers/captures/revisao-design/categorias-do-banco-escuro.png" width="240" alt="Categorias do banco, modo escuro">
 
 ### Visual
 
 A versão 0.2 traz paleta própria, em verde e cobre, com contraste AA no claro e no escuro. Ela também traz algarismos de largura fixa nos valores e um ícone novo. A paleta violeta do Actua continua em **Ajustes → Cor de destaque**.
 
-<img src="docs/superpowers/captures/0.2/inicio-claro.png" width="240" alt="Início em modo claro"> <img src="docs/superpowers/captures/0.2/lancamentos-conta-escuro.png" width="240" alt="Conta com aviso do banco, modo escuro">
+<img src="docs/superpowers/captures/revisao-design/inicio-completo-claro.png" width="240" alt="Início em modo claro"> <img src="docs/superpowers/captures/revisao-design/lancamentos-conta-escuro.png" width="240" alt="Conta com aviso do banco, modo escuro">
 
 ## Funções herdadas do Actua
 

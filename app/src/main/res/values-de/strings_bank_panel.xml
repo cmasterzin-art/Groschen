@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">Kontoauszug</string>
     <string name="panel_tab_pots">Spardosen</string>
     <string name="panel_tab_yields">Erträge</string>
-    <string name="panel_tab_card">Karte</string>
     <string name="panel_kind_pix_in">Pix erhalten</string>
     <string name="panel_kind_pix_out">Pix gesendet</string>
     <string name="panel_kind_pix_qr">Zahlung per QR-Code</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">Dieser Monat</string>
     <string name="panel_in">Eingänge</string>
     <string name="panel_out">Ausgänge</string>
-    <string name="panel_month_note">Ohne Überweisungen zwischen deinen Konten, Spardosen und Kartenabrechnungen.</string>
     <string name="panel_latest">Letzte Bewegungen</string>
     <string name="panel_see_statement">Kontoauszug ansehen</string>
     <string name="panel_divergence_title">Abweichung bei %1$s</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">Synchronisierung läuft</string>
     <string name="panel_syncing_account">%1$d von %2$d: %3$s</string>
     <string name="panel_syncing_writing">Bewegungen werden gespeichert</string>
-    <string name="panel_history_show">Verlauf anzeigen</string>
-    <string name="panel_history_hide">Verlauf ausblenden</string>
     <string name="panel_history_counts">Neu: %1$d · aktualisiert: %2$d · zugeordnet: %3$d</string>
     <string name="panel_history_kept">Die früheren Daten wurden behalten.</string>
     <string name="panel_detail_date">Datum</string>

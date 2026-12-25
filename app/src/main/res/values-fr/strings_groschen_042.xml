@@ -2,10 +2,6 @@
 <resources>
     <string name="schedule_reminder_due">Échéance : %1$s</string>
     <string name="account_new_from_sync">%1$s nouvelles de la banque</string>
-    <string name="money_pending_line">À classer : %1$d (entrées %2$s, sorties %3$s)</string>
-    <string name="money_pending_title">À classer : %1$d</string>
-    <string name="money_pending_in">Entrées</string>
-    <string name="money_pending_out">Sorties</string>
     <string name="money_pending_net">Différence</string>
     <string name="money_saved">Mis de côté en tirelires et placements</string>
     <string name="money_taken_out">Retiré des tirelires et placements</string>
@@ -22,7 +18,6 @@
     <string name="pot_batch_in">Déposé</string>
     <string name="pot_batch_out">Retiré</string>
     <string name="batch_undo">Annuler</string>
-    <string name="review_open">Vérifier par lot</string>
     <string name="review_title">Vérifier les catégories</string>
     <string name="review_note">Touchez une ligne pour changer sa catégorie. Rien n\'est enregistré avant confirmation.</string>
     <string name="review_done">Classées : %1$d</string>

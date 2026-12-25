@@ -2,10 +2,6 @@
 <resources>
     <string name="schedule_reminder_due">Срок: %1$s</string>
     <string name="account_new_from_sync">Новых из банка: %1$s</string>
-    <string name="money_pending_line">Ждут классификации: %1$d (приход %2$s, расход %3$s)</string>
-    <string name="money_pending_title">Ждут классификации: %1$d</string>
-    <string name="money_pending_in">Поступления</string>
-    <string name="money_pending_out">Списания</string>
     <string name="money_pending_net">Разница</string>
     <string name="money_saved">Отложено в копилки и вложения</string>
     <string name="money_taken_out">Снято с копилок и вложений</string>
@@ -22,7 +18,6 @@
     <string name="pot_batch_in">Внесено</string>
     <string name="pot_batch_out">Снято</string>
     <string name="batch_undo">Отменить</string>
-    <string name="review_open">Проверить пакетом</string>
     <string name="review_title">Проверка категорий</string>
     <string name="review_note">Нажмите строку, чтобы сменить категорию. До подтверждения ничего не сохраняется.</string>
     <string name="review_done">Распределено: %1$d</string>

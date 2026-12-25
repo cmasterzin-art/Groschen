@@ -2,10 +2,6 @@
 <resources>
     <string name="schedule_reminder_due">Scadenza %1$s</string>
     <string name="account_new_from_sync">%1$s nuove dalla banca</string>
-    <string name="money_pending_line">Da classificare: %1$d (entrate %2$s, uscite %3$s)</string>
-    <string name="money_pending_title">Da classificare: %1$d</string>
-    <string name="money_pending_in">Entrate</string>
-    <string name="money_pending_out">Uscite</string>
     <string name="money_pending_net">Differenza</string>
     <string name="money_saved">Messo da parte in salvadanai e investimenti</string>
     <string name="money_taken_out">Prelevato da salvadanai e investimenti</string>
@@ -22,7 +18,6 @@
     <string name="pot_batch_in">Versato</string>
     <string name="pot_batch_out">Prelevato</string>
     <string name="batch_undo">Annulla</string>
-    <string name="review_open">Rivedi in blocco</string>
     <string name="review_title">Rivedi le categorie</string>
     <string name="review_note">Tocca una riga per cambiare categoria. Nulla viene salvato prima della conferma.</string>
     <string name="review_done">Classificati: %1$d</string>

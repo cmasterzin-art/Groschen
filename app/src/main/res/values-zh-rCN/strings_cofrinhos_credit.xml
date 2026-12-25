@@ -128,4 +128,9 @@
     <string name="pot_institution_label">银行</string>
     <string name="loan_status_active">进行中的合同</string>
     <string name="loan_status_settled">已结清的合同</string>
+    <string name="attention_uncategorized">未分类：%1$d</string>
+    <string name="attention_uncategorized_note">收入 %1$s 和支出 %2$s 尚未计入结果</string>
+    <string name="account_all_cleared">全部已确认</string>
+    <string name="panel_all_earning">全部金额都在产生收益</string>
+    <string name="pot_sorted_by">排序：%1$s</string>
 </resources>

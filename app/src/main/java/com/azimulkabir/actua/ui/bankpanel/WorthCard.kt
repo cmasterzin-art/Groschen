@@ -26,6 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.AttentionSheet
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.NetWorth
 import com.azimulkabir.actua.data.bank.institution.ReservedRelation
@@ -39,11 +41,15 @@ internal fun WorthCard(panel: BankPanel, hideDecimals: Boolean, actions: BankPan
     val main = panel.main ?: return
     val worth = panel.worth
     var checking by rememberSaveable { mutableStateOf(false) }
-    PanelCard {
-        PanelTitle(stringResource(R.string.worth_total))
-        WorthLines(panel, worth, hideDecimals)
-        // Asked while it is open, and kept at hand to review the answer.
-        if (worth.reservedCents != 0L) TextButton(onClick = { checking = true }) { Text(stringResource(R.string.worth_title)) }
+    val total = worth.confirmedCents
+    var open by rememberSaveable { mutableStateOf(false) }
+    if (total == null) AttentionSheet(stringResource(R.string.worth_title), stringResource(R.string.worth_question)) { if (worth.reservedCents != 0L) checking = true else open = !open }
+    if (total != null || open) PanelCard {
+        if (open) WorthLines(panel, worth, hideDecimals) else MoneyLine(stringResource(R.string.worth_total), total, hideDecimals, bold = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+            SheetAction(onClick = { open = !open }) { Text(stringResource(if (open) R.string.loan_details_hide else R.string.loan_details)) }
+            if (worth.reservedCents != 0L) SheetAction(onClick = { checking = true }) { Text(stringResource(R.string.worth_title)) }
+        }
     }
     if (checking) WorthDialog(panel, worth, hideDecimals, { checking = false }) { checking = false; actions.onReservedChoice(main.id, it) }
 }

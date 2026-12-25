@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">Выписка</string>
     <string name="panel_tab_pots">Копилки</string>
     <string name="panel_tab_yields">Доход</string>
-    <string name="panel_tab_card">Карта</string>
     <string name="panel_kind_pix_in">Получен Pix</string>
     <string name="panel_kind_pix_out">Отправлен Pix</string>
     <string name="panel_kind_pix_qr">Оплата по QR-коду</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">В этом месяце</string>
     <string name="panel_in">Поступления</string>
     <string name="panel_out">Расходы</string>
-    <string name="panel_month_note">Без переводов между вашими счетами, копилок и оплаты карты.</string>
     <string name="panel_latest">Последние операции</string>
     <string name="panel_see_statement">Смотреть выписку</string>
     <string name="panel_divergence_title">Расхождение: %1$s</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">Синхронизация</string>
     <string name="panel_syncing_account">%1$d из %2$d: %3$s</string>
     <string name="panel_syncing_writing">Сохранение операций</string>
-    <string name="panel_history_show">Показать историю синхронизации</string>
-    <string name="panel_history_hide">Скрыть историю синхронизации</string>
     <string name="panel_history_counts">Новые: %1$d · обновлены: %2$d · сопоставлены: %3$d</string>
     <string name="panel_history_kept">Прежние данные сохранены.</string>
     <string name="panel_detail_date">Дата</string>

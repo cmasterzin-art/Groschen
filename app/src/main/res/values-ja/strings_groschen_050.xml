@@ -3,12 +3,10 @@
     <string name="forecast_section">今日はいくら使える?</string>
     <string name="forecast_period">%3$s%1$d日〜%2$d日</string>
     <string name="forecast_period_day">%2$s%1$d日</string>
-    <string name="forecast_daily">1日の支出の目安</string>
     <string name="forecast_free_days">今日を含む今後%2$d日間で%1$s使えます。</string>
     <string name="forecast_free_today">月末の今日は%1$s使えます。</string>
     <string name="forecast_next">次の支払い予定</string>
     <string name="forecast_next_line">%1$s %2$s • %3$s</string>
-    <string name="forecast_next_none">月末まで未払いの予定はありません。</string>
     <string name="forecast_see_calculation">計算を見る ›</string>
     <string name="forecast_open_calendar">カレンダーを開く ›</string>
     <string name="forecast_risk">最初に不足する日: %1$s</string>

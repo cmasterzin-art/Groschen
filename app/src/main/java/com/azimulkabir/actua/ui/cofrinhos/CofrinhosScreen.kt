@@ -102,7 +102,8 @@ fun CofrinhosScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             if (shown != null) potsOverview(shown, sort, hideDecimals, onSort, onReorder, onOpenPot)
-            item { MonthSwitcher(month, onMonthChange) }
+            // It only moves the statement figures below; the cofrinhos above are today's.
+            if (shown == null || model.statement.isNotEmpty()) item { MonthSwitcher(month, onMonthChange) }
             if (shown == null && model.listed.isEmpty() && model.statement.isEmpty() && rendendo.isEmpty()) item {
                 Text(
                     stringResource(R.string.cofrinhos_empty),

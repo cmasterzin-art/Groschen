@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
@@ -16,7 +14,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Surface
 import com.azimulkabir.actua.R
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.AttentionRow
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
@@ -37,9 +39,6 @@ internal fun bankBalanceDifference(account: Account): Long? {
 internal fun bankNoticeAmounts(account: Account, difference: Long): Pair<Long, Long> =
     (account.clearedCents + difference) to account.clearedCents
 
-/** Text and button color on the notice's copper container, so the action reads in light and dark. */
-internal fun bankNoticeContentColor(scheme: androidx.compose.material3.ColorScheme) = scheme.onTertiaryContainer
-
 /** Says the bank reports another balance and offers a confirmed reconciliation adjustment for the gap. */
 @Composable
 fun BankBalanceNotice(
@@ -51,31 +50,14 @@ fun BankBalanceNotice(
 ) {
     var confirming by rememberSaveable(account.id) { mutableStateOf(false) }
     val (bank, groschen) = bankNoticeAmounts(account, difference)
-    Card(
-        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
-    ) {
-        Column(Modifier.padding(Spacing.lg)) {
-            Text(
-                stringResource(
-                    R.string.bank_balance_differs,
-                    formatMoneyCents(bank, hideDecimalPlaces),
-                    formatMoneyCents(groschen, hideDecimalPlaces),
-                ),
-                color = bankNoticeContentColor(MaterialTheme.colorScheme),
-                style = MaterialTheme.typography.bodyMedium,
+    // An attention line on a white sheet: it waits for the user, it is not an alarm.
+    Surface(modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(bottom = Spacing.md)) {
+            AttentionRow(
+            stringResource(R.string.bank_balance_differs, formatMoneyCents(bank, hideDecimalPlaces), formatMoneyCents(groschen, hideDecimalPlaces)),
+            if (account.bankReportsUsedLimit) stringResource(R.string.panel_card_adjust_warning) else null,
             )
-            if (account.bankReportsUsedLimit) Text(
-                stringResource(R.string.panel_card_adjust_warning),
-                color = bankNoticeContentColor(MaterialTheme.colorScheme),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            TextButton(
-                onClick = { confirming = true },
-                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                    contentColor = bankNoticeContentColor(MaterialTheme.colorScheme),
-                ),
-            ) { Text(stringResource(R.string.bank_balance_match), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) }
+            SheetAction(onClick = { confirming = true }, modifier = Modifier.padding(start = 50.dp)) { Text(stringResource(R.string.bank_balance_match)) }
         }
     }
     if (confirming) {

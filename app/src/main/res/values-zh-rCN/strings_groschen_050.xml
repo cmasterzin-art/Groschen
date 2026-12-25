@@ -3,12 +3,10 @@
     <string name="forecast_section">今天可以花多少?</string>
     <string name="forecast_period">%3$s%1$d日至%2$d日</string>
     <string name="forecast_period_day">%2$s%1$d日</string>
-    <string name="forecast_daily">每日支出建议</string>
     <string name="forecast_free_days">未来%2$d天(含今天)可用%1$s。</string>
     <string name="forecast_free_today">今天是本月最后一天,可用%1$s。</string>
     <string name="forecast_next">下一笔待付</string>
     <string name="forecast_next_line">%1$s,%2$s • %3$s</string>
-    <string name="forecast_next_none">到月底没有待付款项。</string>
     <string name="forecast_see_calculation">查看计算 ›</string>
     <string name="forecast_open_calendar">打开日历 ›</string>
     <string name="forecast_risk">首个风险日期:%1$s</string>

@@ -16,7 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.CdiRate
@@ -49,7 +52,8 @@ const val BANK_PANEL_TAG = "bank_panel"
 
 enum class PanelTab(val label: Int) {
     OVERVIEW(R.string.panel_tab_overview), STATEMENT(R.string.panel_tab_statement), POTS(R.string.panel_tab_pots),
-    YIELDS(R.string.panel_tab_yields), LOANS(R.string.loan_tab), CARD(R.string.panel_tab_card),
+    /** Contracts and cards: what is owed. */
+    CREDIT(R.string.loan_tab),
 }
 
 /** The panel's extra data that is not part of [BankPanel]. */
@@ -122,8 +126,10 @@ fun BankPanelScreen(
         }
         val tabs = PanelTab.entries
         val tab = tabs.firstOrNull { it.name == tabName } ?: PanelTab.OVERVIEW
-        PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(tab), edgePadding = Spacing.sm) {
-            tabs.forEach { Tab(selected = it == tab, onClick = { tabName = it.name }, text = { Text(stringResource(it.label)) }) }
+        PrimaryTabRow(selectedTabIndex = tabs.indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
+            tabs.forEach { Tab(selected = it == tab, onClick = { tabName = it.name }, text = { Text(stringResource(it.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        // Large fonts and long languages shrink to the tab instead of losing letters.
+                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 14.sp)) }) }
         }
         val open: (String) -> Unit = { openRow = it }
         LazyColumn(
@@ -136,10 +142,14 @@ fun BankPanelScreen(
             when (tab) {
                 PanelTab.OVERVIEW -> overview(panel, hideDecimals, today, actions, open) { tabName = it.name }
                 PanelTab.STATEMENT -> statement(panel, hideDecimals, actions, open) { openPix = true }
-                PanelTab.POTS -> pots(panel, rules, hideDecimals, actions) { openPot = it }
-                PanelTab.YIELDS -> yields(panel, hideDecimals, actions)
-                PanelTab.LOANS -> loans(panel, hideDecimals, today, actions)
-                PanelTab.CARD -> cards(panel, hideDecimals, today, actions, open)
+                PanelTab.POTS -> {
+                    pots(panel, rules, hideDecimals, actions) { openPot = it }
+                    yields(panel, hideDecimals, actions)
+                }
+                PanelTab.CREDIT -> {
+                    loans(panel, hideDecimals, today, actions)
+                    cards(panel, hideDecimals, today, actions, open)
+                }
             }
         }
     }

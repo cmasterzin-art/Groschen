@@ -3,13 +3,11 @@
     <string name="forecast_section">What can I spend today?</string>
     <string name="forecast_period">%3$s %1$d to %2$d</string>
     <string name="forecast_period_day">%2$s %1$d</string>
-    <string name="forecast_daily">Daily spending suggestion</string>
     <!-- Never shown for one day: forecast_free_today is. -->
     <string name="forecast_free_days" tools:ignore="PluralsCandidate">%1$s free for the next %2$d days, today included.</string>
     <string name="forecast_free_today">%1$s free for today, the last day of the month.</string>
     <string name="forecast_next">Next commitment</string>
     <string name="forecast_next_line">%1$s on %2$s • %3$s</string>
-    <string name="forecast_next_none">Nothing left to pay until the end of the month.</string>
     <string name="forecast_see_calculation">See calculation ›</string>
     <string name="forecast_open_calendar">Open calendar ›</string>
     <string name="forecast_risk">First date at risk: %1$s</string>

@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
@@ -69,7 +67,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,7 +80,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -125,6 +121,7 @@ import com.azimulkabir.actua.ui.components.categoryStatusDotsShown
 import com.azimulkabir.actua.ui.components.accountTypeLabel
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
+import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.success
@@ -132,7 +129,6 @@ import com.azimulkabir.actua.ui.theme.warning
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import androidx.compose.ui.text.style.TextAlign
-import kotlin.math.round
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 
 /**
@@ -246,7 +242,8 @@ fun HomeScreen(
                     HomeSection.RECENT_ACTIVITY -> RecentActivitySection(
                         projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
                     HomeSection.DAILY_FORECAST -> forecast?.let { DailyForecastSection(it, hideDecimalPlaces, onForecastCalculationClick, onForecastCalendarClick) }
-                    HomeSection.OVERALL_BALANCE -> OverallBalanceSection(
+                    // One slab a screen: with the forecast on it, the balance is beside "Accounts".
+                    HomeSection.OVERALL_BALANCE -> if (forecast == null || HomeSection.DAILY_FORECAST !in sections || HomeSection.ACCOUNTS !in sections) OverallBalanceSection(
                         groschen.overallBalanceCents, hideDecimalPlaces, onAccountsClick)
                     HomeSection.MONTH_INCOME_EXPENSES -> MonthIncomeExpensesSection(
                         groschen.money, hideDecimalPlaces, onTransactionsClick, onUncategorizedClick)
@@ -256,7 +253,7 @@ fun HomeScreen(
                         // Its own section lists them one by one.
                         groschen.cofrinhos?.takeIf { bank == null || HomeSection.MY_COFRINHOS !in sections }?.let { CofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
                     }
-                    HomeSection.CARDS -> CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
+                    HomeSection.CARDS -> if (groschen.cards.isNotEmpty()) CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
                     HomeSection.SPENDING_LIMITS -> SpendingLimitsSection(
                         groschen.limits, hideDecimalPlaces, onBudgetClick, onCategoryClick)
                     HomeSection.NET_WORTH -> bank?.let { NetWorthSection(it, hideDecimalPlaces, onReservedRelation, onBankClick) }
@@ -770,7 +767,7 @@ private val LocalSectionCollapse = compositionLocalOf { SectionCollapse(null, fa
  * is one tap target with the cards' corner radius that collapses or expands the section.
  */
 @Composable
-internal fun DashboardSectionHeader(title: String) {
+internal fun DashboardSectionHeader(title: String, figure: String? = null) {
     val collapse = LocalSectionCollapse.current
     val toggle = collapse.section?.let { section -> { collapse.onToggle(section) } }
     val label = stringResource(if (collapse.collapsed) R.string.home_expand_section else R.string.home_collapse_section, title)
@@ -779,7 +776,8 @@ internal fun DashboardSectionHeader(title: String) {
         .then(if (toggle != null) Modifier.clickable(role = Role.Button, onClickLabel = label, onClick = toggle) else Modifier)
         .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        if (figure != null) Text(figure, style = AmountTypography.rowAmount, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = Spacing.sm))
         if (toggle != null) {
             val rotation by animateFloatAsState(if (collapse.collapsed) 0f else 180f, tween(250), label = "chevron")
             Icon(Icons.Outlined.ExpandMore, contentDescription = null, Modifier.size(22.dp).rotate(rotation),

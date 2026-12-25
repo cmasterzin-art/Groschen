@@ -92,13 +92,15 @@ class GroschenHomeSectionsTest {
 
     @Test fun trackingHomeShowsEveryBlockInOrderWithALinkedBank() {
         showHome(bank)
-        assertInOrder(HomeSection.GROSCHEN)
+        assertInOrder(HomeSection.GROSCHEN - HomeSection.OVERALL_BALANCE)
+        // The forecast is the one highlight; the balance is beside "Accounts".
+        compose.onNodeWithTag(HomeSection.OVERALL_BALANCE.blockTag).assertDoesNotExist()
     }
 
     /** Someone without cofrinhos or contracts keeps the Home they had: no empty blocks. */
-    @Test fun trackingHomeShowsTheSixBlocksInOrderWithoutABank() {
+    @Test fun trackingHomeShowsItsBlocksInOrderWithoutABank() {
         showHome(null)
-        assertInOrder(HomeSection.GROSCHEN - fromBanks.toSet())
+        assertInOrder(HomeSection.GROSCHEN - fromBanks.toSet() - HomeSection.OVERALL_BALANCE)
         fromBanks.forEach { compose.onNodeWithTag(it.blockTag).assertDoesNotExist() }
     }
 

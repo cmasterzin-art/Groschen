@@ -15,16 +15,16 @@ orçamento antes. Não coloque valores, nomes ou capturas reais no repositório.
 
 | # | O que comparar com o app do Mercado Pago | Onde no Groschen | Se for diferente |
 |---|---|---|---|
-| 1 | Saldo total | Visão geral → Confirmar o saldo | Escolha o total igual ao do app. Anote se o rendendo estava dentro ou fora do disponível |
+| 1 | Saldo total | Resumo → Confirmar o saldo | Escolha o total igual ao do app. Anote se o rendendo estava dentro ou fora do disponível |
 | 2 | Cada cofrinho: quantidade, nome e saldo | Cofrinhos | Devem ser os mesmos do app. Se faltar valor, anote e gere um diagnóstico |
-| 3 | O total do app com e sem os cofrinhos | Visão geral → Conferir o patrimônio | Escolha a resposta cujo total é igual ao do app. Se nenhum for, deixe "Ainda não sei" |
+| 3 | O total do app com e sem os cofrinhos | Resumo → Conferir o patrimônio | Escolha a resposta cujo total é igual ao do app. Se nenhum for, deixe "Ainda não sei" |
 | 4 | Guardar R$ 1 e retirar R$ 1 de um cofrinho | Extrato, no dia seguinte | Confira o tipo, a transferência e se não houve duplicação |
-| 5 | Rendimento de um dia | Rendimentos | Veja se vem como confirmado, por cofrinho ou só na conta |
+| 5 | Rendimento de um dia | Cofrinhos → Rendimentos | Veja se vem como confirmado, por cofrinho ou só na conta |
 | 6 | Pix enviado, recebido e por QR | Extrato → detalhe | Confira o tipo, a contraparte e "Tipo informado pelo banco" |
 | 7 | Dois Pix iguais no mesmo dia | Extrato | Os dois devem existir, também depois de sincronizar de novo |
-| 8 | Limite total, usado e disponível | Cartão | Confirme que o usado inclui parcelas futuras |
-| 9 | Fatura aberta e última fechada | Cartão | A aberta soma as compras pendentes; confira a diferença |
-| 10 | Uma compra parcelada | Cartão → Parcelamentos | Confira a parcela atual e o que falta. Repita quando a próxima chegar |
+| 8 | Limite total, usado e disponível | Crédito | Confirme que o usado inclui parcelas futuras |
+| 9 | Fatura aberta e última fechada | Crédito | A aberta soma as compras pendentes; confira a diferença |
+| 10 | Uma compra parcelada | Crédito → Parcelamentos | Confira a parcela atual e o que falta. Repita quando a próxima chegar |
 | 11 | Pagamento da fatura | Extrato e Cartão | Deve virar transferência, sem contar como gasto duas vezes |
 | 12 | Um estorno e um cashback | Extrato | Confira o tipo e a compra ligada |
 | 13 | Compra pendente que foi lançada | Extrato | Deve continuar uma só |

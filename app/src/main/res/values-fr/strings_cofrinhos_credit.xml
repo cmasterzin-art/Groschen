@@ -128,4 +128,9 @@
     <string name="pot_institution_label">Banque</string>
     <string name="loan_status_active">Actif</string>
     <string name="loan_status_settled">Soldé</string>
+    <string name="attention_uncategorized">Sans catégorie : %1$d</string>
+    <string name="attention_uncategorized_note">%1$s d’entrées et %2$s de sorties encore hors du résultat</string>
+    <string name="account_all_cleared">Tout est confirmé</string>
+    <string name="panel_all_earning">Tout ce montant est rémunéré</string>
+    <string name="pot_sorted_by">Tri : %1$s</string>
 </resources>

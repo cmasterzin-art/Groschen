@@ -161,14 +161,14 @@ enum class AccentPalette(private val light: AccentColors?, private val dark: Acc
             Color(0xFF4D6357), Color(0xFFFFFFFF), Color(0xFFCFE9D9), Color(0xFF0A1F15),
             Color(0xFF9A4F24), Color(0xFFFFFFFF), Color(0xFFFFDBC9), Color(0xFF341100),
             Color(0xFFDCE5DD), Color(0xFF404943), Color(0xFF707973), Color(0xFFC0C9C1),
-            Color(0xFFF1F7F2), Color(0xFFEBF2EC), Color(0xFFE5ECE6), Color(0xFFDFE6E0),
+            Color(0xFFF7F9F7), Color(0xFFFFFFFF), Color(0xFFE8EDE9), Color(0xFFDFE6E0),
         ),
         dark = AccentColors(
             Color(0xFF8FD5B4), Color(0xFF003826), Color(0xFF00513A), Color(0xFFABF2CF),
             Color(0xFFB3CCBE), Color(0xFF1F352A), Color(0xFF354B40), Color(0xFFCFE9D9),
             Color(0xFFFFB68E), Color(0xFF552100), Color(0xFF783410), Color(0xFFFFDBC9),
             Color(0xFF404943), Color(0xFFC0C9C1), Color(0xFF8A938C), Color(0xFF404943),
-            Color(0xFF1A1F1C), Color(0xFF1E2421), Color(0xFF282E2B), Color(0xFF333936),
+            Color(0xFF161A18), Color(0xFF1C211E), Color(0xFF282E2B), Color(0xFF333936),
         ),
     ),
     Violet(null, null),
@@ -283,7 +283,12 @@ enum class AccentPalette(private val light: AccentColors?, private val dark: Acc
             return applyAccent(base, derived.colors(darkTheme), derived.colors(!darkTheme).primary)
         }
         val accent = (if (darkTheme) dark else light) ?: return base
-        return applyAccent(base, accent, if (darkTheme) (light ?: return base).primary else (dark ?: return base).primary)
+        // Groschen is a ledger: white sheets on a quiet page, so what is on a sheet stands out by itself.
+        val page = if (this != Groschen) base else (if (darkTheme) Color(0xFF0F1210) else Color(0xFFF0F3F1)).let {
+            // The shared red is an alarm; a limit passed or a debt is information, so it is a brick red.
+            base.copy(background = it, surface = it, error = if (darkTheme) Color(0xFFF2A79D) else Color(0xFFBA2D22), onError = if (darkTheme) Color(0xFF4A0B05) else Color.White)
+        }
+        return applyAccent(page, accent, if (darkTheme) (light ?: return base).primary else (dark ?: return base).primary)
     }
 
     private fun applyAccent(base: ColorScheme, accent: AccentColors, inversePrimary: Color): ColorScheme {
@@ -319,14 +324,14 @@ enum class AccentPalette(private val light: AccentColors?, private val dark: Acc
 // Bills. These live here rather than as scattered hex literals per screen, and
 // pick a theme-appropriate tone from the current background rather than a
 // single hardcoded value that only reads correctly in light mode.
-private val SuccessGreenLight = Color(0xFF16A34A)
-private val SuccessGreenDark = Color(0xFF4ADE80)
+private val SuccessGreenLight = Color(0xFF15803D)
+private val SuccessGreenDark = Color(0xFF7BD9A5)
 private val WarningAmberLight = Color(0xFFF97316)
 private val WarningAmberDark = Color(0xFFFFA726)
 // The Material dark error tone is a pale salmon meant for error text, which doesn't read as red
 // in a fill or status color, so overspending uses this saturated red in both themes instead.
-private val DangerRedLight = Color(0xFFE0201A)
-private val DangerRedDark = Color(0xFFEF4444)
+private val DangerRedLight = Color(0xFFBA2D22)
+private val DangerRedDark = Color(0xFFF2786B)
 
 /** The Catppuccin theme being drawn, or null. Status colors, charts and the like follow it when it is set. */
 val LocalCatppuccin = staticCompositionLocalOf<CatppuccinTheme?> { null }

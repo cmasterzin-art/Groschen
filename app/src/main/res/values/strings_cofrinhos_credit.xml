@@ -128,4 +128,9 @@
     <string name="pot_institution_label">Bank</string>
     <string name="loan_status_active">Active contract</string>
     <string name="loan_status_settled">Settled contract</string>
+    <string name="attention_uncategorized">Without a category: %1$d</string>
+    <string name="attention_uncategorized_note">%1$s in and %2$s out are not in the result yet</string>
+    <string name="account_all_cleared">Everything confirmed</string>
+    <string name="panel_all_earning">All of it is earning</string>
+    <string name="pot_sorted_by">Order: %1$s</string>
 </resources>

@@ -5,7 +5,6 @@ import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import com.azimulkabir.actua.data.preferences.monochromeRes
 import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import com.azimulkabir.actua.ui.navigation.detailNavigationMotion
@@ -57,7 +56,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.lazy.LazyColumn
@@ -72,6 +70,7 @@ import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.MoreVert
@@ -85,7 +84,6 @@ import androidx.compose.material.icons.outlined.Percent
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -100,7 +98,6 @@ import androidx.compose.material.icons.outlined.Output
 import androidx.compose.material.icons.outlined.Input
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Edit
@@ -116,7 +113,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -162,15 +158,12 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
@@ -240,7 +233,6 @@ import com.azimulkabir.actua.model.TargetFunding
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.signedBalanceColor
 import com.azimulkabir.actua.ui.theme.statusTextColor
-import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.warning
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.LayoutStyle
@@ -250,9 +242,7 @@ import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
 import com.azimulkabir.actua.ui.transactions.PickerTextField
-import java.text.NumberFormat
 import java.util.Locale
-import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 
@@ -1405,11 +1395,11 @@ private fun BudgetToolbar(
                     .semantics(mergeDescendants = true) { contentDescription = menuLabel }
                     .padding(horizontal = 4.dp),
             ) {
-                // The monochrome layer keeps the adaptive-icon safe zone, so it is drawn larger than a plain 24dp glyph.
+                // The menu holds the budgets and how this screen looks; a launcher glyph said neither.
                 Icon(
-                    painterResource(appIcon.monochromeRes),
+                    Icons.Outlined.Menu,
                     contentDescription = null,
-                    modifier = Modifier.size(46.dp),
+                    modifier = Modifier.padding(start = 8.dp).size(24.dp),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
                 Icon(

@@ -14,13 +14,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalance
@@ -44,7 +42,16 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Edit
+import com.azimulkabir.actua.ui.components.ActuaCardDivider
+import com.azimulkabir.actua.ui.components.HeroFigure
+import com.azimulkabir.actua.ui.components.HeroSlab
+import com.azimulkabir.actua.ui.components.SheetAction
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -113,36 +120,32 @@ internal fun TrackingBudgetContent(
         item("summary") { SummaryCard(month, hideDecimals) }
         if (migration.isNotEmpty()) item("migration") { MigrationCard(migration, actions.onUseBrazilianCategories) }
         if (month.money.pending.count > 0) item("pending") {
-            Column {
-                PendingMoney(month.money.pending, hideDecimals, actions.onReview)
-                FilledTonalButton(onClick = actions.onReview, modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm).testTag("reviewPending")) {
-                    Text(stringResource(R.string.review_open))
-                }
-            }
+            Box(Modifier.testTag("reviewPending")) { PendingMoney(month.money.pending, hideDecimals, onClick = actions.onReview) }
         }
         if (month.limitCents > 0) item("limits") { LimitsCard(month, hideDecimals) }
         item("spending-title") { SectionTitle(stringResource(R.string.track_spending)) }
         if (month.categories.isEmpty()) item("spending-empty") {
             Card { Text(stringResource(R.string.track_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        itemsIndexed(month.categories, key = { index, it -> "category-${it.category.id ?: index}" }) { _, item -> CategoryCard(item, hideDecimals, actions) }
+        // One sheet, one line each: twelve boxes said nothing twelve times.
+        if (month.categories.isNotEmpty()) item("categories") { CategorySheet(month.categories) { CategoryLine(it, hideDecimals, actions) } }
         if (month.quiet.isNotEmpty()) item("quiet-toggle") {
             TextButton(onClick = { quietChoice = !showQuiet }, modifier = Modifier.testTag("quietCategories")) {
                 Text(stringResource(if (showQuiet) R.string.track_quiet_hide else R.string.track_quiet_show, month.quiet.size))
             }
         }
-        if (showQuiet) itemsIndexed(month.quiet, key = { index, it -> "quiet-${it.category.id ?: index}" }) { _, item -> CategoryCard(item, hideDecimals, actions) }
+        if (showQuiet && month.quiet.isNotEmpty()) item("quiet") { CategorySheet(month.quiet) { CategoryLine(it, hideDecimals, actions) } }
         if (month.income.isNotEmpty()) {
             item("income-title") { SectionTitle(stringResource(R.string.track_income)) }
-            itemsIndexed(month.income, key = { index, it -> "income-${it.category.id ?: index}" }) { _, item -> IncomeCard(item, hideDecimals, actions) }
+            item("income") { CategorySheet(month.income) { IncomeLine(it, hideDecimals, actions) } }
         }
         actions.onAddCategory?.let { add -> item("add") { TextButton(onClick = add) { Text(stringResource(R.string.track_add_category)) } } }
     }
 }
 
 @Composable
-private fun SectionTitle(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(top = Spacing.sm).semantics { heading() })
+private fun SectionTitle(text: String) = Text(text, style = MaterialTheme.typography.titleMedium,
+    modifier = Modifier.padding(top = Spacing.md).semantics { heading() })
 
 @Composable
 private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
@@ -154,23 +157,21 @@ private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit)
 private fun SummaryCard(month: TrackingMonth, hideDecimals: Boolean) {
     var explained by rememberSaveable { mutableStateOf(false) }
     val money = month.money
-    Surface(Modifier.fillMaxWidth().testTag("trackingSummary"), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
-        Column(Modifier.padding(Spacing.lg)) {
-            Text(stringResource(R.string.home_month_result), style = MaterialTheme.typography.labelLarge)
-            Text(formatMoneyCents(money.resultCents, hideDecimals, showPositiveSign = true), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, maxLines = 1)
-            Spacer(Modifier.height(Spacing.md))
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-                Figure(stringResource(R.string.home_income), money.incomeCents, change(money.incomeCents, month.previous.incomeCents), hideDecimals, Modifier.weight(1f))
-                Figure(stringResource(R.string.home_expenses), money.expenseCents, change(money.expenseCents, month.previous.expenseCents), hideDecimals, Modifier.weight(1f))
-            }
-            HorizontalDivider(Modifier.padding(vertical = Spacing.md), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
+    HeroSlab(Modifier.testTag("trackingSummary")) {
+        val ink = LocalContentColor.current
+        HeroFigure(stringResource(R.string.home_month_result), formatMoneyCents(money.resultCents, hideDecimals, showPositiveSign = true))
+        Row(Modifier.padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+            Figure(stringResource(R.string.home_income), money.incomeCents, change(money.incomeCents, month.previous.incomeCents), hideDecimals, Modifier.weight(1f))
+            Figure(stringResource(R.string.home_expenses), money.expenseCents, change(money.expenseCents, month.previous.expenseCents), hideDecimals, Modifier.weight(1f))
+        }
+        Text(comparedWith(month), style = MaterialTheme.typography.bodySmall)
+        SheetAction(onClick = { explained = !explained }, modifier = Modifier.testTag("explainSummary")) {
+            Text(stringResource(R.string.track_explain), color = ink)
+            Icon(if (explained) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = ink)
+        }
+        if (explained) {
             SmallLine(stringResource(R.string.track_saved_month), formatMoneyCents(money.savedCents, hideDecimals))
-            Text(comparedWith(month), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs))
-            TextButton(onClick = { explained = !explained }, contentPadding = PaddingValues(0.dp), modifier = Modifier.testTag("explainSummary")) {
-                Text(stringResource(R.string.track_explain), color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
-            if (explained) Explanation(money, hideDecimals)
+            Explanation(money, hideDecimals)
         }
     }
 }
@@ -181,7 +182,7 @@ private fun Explanation(money: MoneySummary, hideDecimals: Boolean) = Column(ver
     money.flows.entries.filter { it.key != MoneyNature.OPENING && it.key != MoneyNature.OFF_BUDGET && it.value.count > 0 }.forEach { (nature, flow) ->
         SmallLine(stringResource(nature.label()), formatMoneyCents(flow.netCents, hideDecimals, showPositiveSign = true))
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
+    HorizontalDivider(color = LocalContentColor.current.copy(alpha = 0.25f))
     SmallLine(stringResource(R.string.track_cash_flow), formatMoneyCents(money.cashFlowCents, hideDecimals, showPositiveSign = true))
     Text(stringResource(R.string.track_explain_note), style = MaterialTheme.typography.bodySmall)
 }
@@ -249,63 +250,59 @@ private fun LimitBar(spent: Long, limit: Long) {
     )
 }
 
+@Composable
+private fun CategorySheet(items: List<TrackedCategory>, line: @Composable (TrackedCategory) -> Unit) =
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column { items.forEachIndexed { index, item -> if (index > 0) ActuaCardDivider(inset = 68.dp); line(item) } }
+    }
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CategoryCard(item: TrackedCategory, hideDecimals: Boolean, actions: TrackingActions) {
+private fun CategoryLine(item: TrackedCategory, hideDecimals: Boolean, actions: TrackingActions) {
     val category = item.category
-    Surface(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).combinedClickable(
-            onClick = { actions.onOpenCategory(category) }, onLongClick = { actions.onCategoryMenu(category) },
-        ).testTag("tracked_${category.id}"),
-        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
+    val limit = item.limitCents
+    Row(
+        Modifier.fillMaxWidth().combinedClickable(onClick = { actions.onOpenCategory(category) }, onLongClick = { actions.onCategoryMenu(category) })
+            .testTag("tracked_${category.id}").padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.md, bottom = Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.padding(Spacing.lg)) {
-            CategoryBadge(category)
-            Spacer(Modifier.width(Spacing.md))
-            Column(Modifier.weight(1f)) {
-                Row {
-                    Text(category.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(formatMoneyCents(item.spentCents, hideDecimals), style = AmountTypography.rowAmount, fontWeight = FontWeight.SemiBold)
-                }
-                val limit = item.limitCents
-                if (limit != null) LimitBar(item.spentCents, limit)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        if (limit != null) Text(
-                            if (item.exceeded) stringResource(R.string.home_limit_over, formatMoneyCents(item.spentCents - limit, hideDecimals))
-                            else stringResource(R.string.track_left, formatMoneyCents(item.remainingCents ?: 0, hideDecimals), formatMoneyCents(limit, hideDecimals), item.percent ?: 0),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (item.exceeded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (item.previousCents > 0) Text(stringResource(R.string.track_before, formatMoneyCents(item.previousCents, hideDecimals)),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    TextButton(onClick = { actions.onEditLimit(item.group, category) }, modifier = Modifier.heightIn(min = 48.dp).testTag("limit_${category.id}")) {
-                        Text(stringResource(if (limit == null) R.string.track_set_limit else R.string.track_edit_limit))
-                    }
-                }
+        CategoryBadge(category)
+        Spacer(Modifier.width(Spacing.md))
+        Column(Modifier.weight(1f)) {
+            Row {
+                Text(category.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.width(Spacing.sm))
+                Text(formatMoneyCents(item.spentCents, hideDecimals), style = AmountTypography.rowAmount)
             }
+            if (limit != null) LimitBar(item.spentCents, limit)
+            if (limit != null) Text(
+                if (item.exceeded) stringResource(R.string.home_limit_over, formatMoneyCents(item.spentCents - limit, hideDecimals))
+                else stringResource(R.string.track_left, formatMoneyCents(item.remainingCents ?: 0, hideDecimals), formatMoneyCents(limit, hideDecimals), item.percent ?: 0),
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs),
+                color = if (item.exceeded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            ) else if (item.previousCents > 0) Text(stringResource(R.string.track_before, formatMoneyCents(item.previousCents, hideDecimals)),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = { actions.onEditLimit(item.group, category) }, modifier = Modifier.testTag("limit_${category.id}")) {
+            Icon(Icons.Outlined.Edit, contentDescription = stringResource(if (limit == null) R.string.track_set_limit else R.string.track_edit_limit) + ": " + category.name,
+                tint = if (limit == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
     }
 }
 
 @Composable
-private fun IncomeCard(item: TrackedCategory, hideDecimals: Boolean, actions: TrackingActions) = Surface(
-    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { actions.onOpenCategory(item.category) },
-    shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
+private fun IncomeLine(item: TrackedCategory, hideDecimals: Boolean, actions: TrackingActions) = Row(
+    Modifier.fillMaxWidth().clickable { actions.onOpenCategory(item.category) }.padding(horizontal = Spacing.lg, vertical = Spacing.md), verticalAlignment = Alignment.CenterVertically,
 ) {
-    Row(Modifier.padding(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
-        CategoryBadge(item.category)
-        Spacer(Modifier.width(Spacing.md))
-        Column(Modifier.weight(1f)) {
-            Text(item.category.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            if (item.previousCents > 0) Text(stringResource(R.string.track_before, formatMoneyCents(item.previousCents, hideDecimals)),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        // Income categories hold what they received as negative spending.
-        Text(formatMoneyCents(-item.spentCents, hideDecimals), style = AmountTypography.rowAmount, color = MaterialTheme.colorScheme.success)
+    CategoryBadge(item.category)
+    Spacer(Modifier.width(Spacing.md))
+    Column(Modifier.weight(1f)) {
+        Text(item.category.name, style = MaterialTheme.typography.bodyLarge)
+        if (item.previousCents > 0) Text(stringResource(R.string.track_before, formatMoneyCents(item.previousCents, hideDecimals)),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    // Income categories hold what they received as negative spending.
+    Text(formatMoneyCents(-item.spentCents, hideDecimals), style = AmountTypography.rowAmount, color = MaterialTheme.colorScheme.success)
 }
 
 /** The untouched English defaults, and exactly what would change. */
