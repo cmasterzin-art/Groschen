@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.azimulkabir.actua.ui.components.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.CdiRate
 import com.azimulkabir.actua.data.bank.institution.ProjectionInput
@@ -145,7 +145,7 @@ internal fun ProjectionCard(principal: Long, hideDecimals: Boolean, actions: Ban
         OutlinedTextField(percent, { percent = it }, label = { Text(stringResource(R.string.panel_projection_percent)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(days, { days = it }, label = { Text(stringResource(R.string.panel_projection_days)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         val rate = cdi
-        if (rate == null) TextButton(enabled = !loading, onClick = {
+        if (rate == null) SheetAction(enabled = !loading, onClick = {
             loading = true; failed = false
             scope.launch { cdi = actions.fetchCdi(); failed = cdi == null; loading = false }
         }) { Text(stringResource(if (loading) R.string.panel_projection_loading else R.string.panel_projection_fetch)) }

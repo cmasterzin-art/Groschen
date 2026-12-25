@@ -3,12 +3,10 @@
     <string name="forecast_section">Quanto posso spendere oggi?</string>
     <string name="forecast_period">%1$d - %2$d %3$s</string>
     <string name="forecast_period_day">%1$d %2$s</string>
-    <string name="forecast_daily">Spesa giornaliera suggerita</string>
     <string name="forecast_free_days">%1$s liberi per i prossimi %2$d giorni, oggi compreso.</string>
     <string name="forecast_free_today">%1$s liberi per oggi, ultimo giorno del mese.</string>
     <string name="forecast_next">Prossimo impegno</string>
     <string name="forecast_next_line">%1$s il %2$s • %3$s</string>
-    <string name="forecast_next_none">Niente da pagare fino a fine mese.</string>
     <string name="forecast_see_calculation">Vedi il calcolo ›</string>
     <string name="forecast_open_calendar">Apri il calendario ›</string>
     <string name="forecast_risk">Prima data a rischio: %1$s</string>

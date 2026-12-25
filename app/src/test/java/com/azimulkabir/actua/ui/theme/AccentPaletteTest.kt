@@ -77,9 +77,23 @@ class AccentPaletteTest {
             for (accent in AccentPalette.presets) {
                 val scheme = accent.colorScheme(dark)
                 assertTrue(scheme.primary != base.primary)
+                // Groschen has a page and a red of its own; its contrast is checked in GroschenPaletteTest.
+                if (accent == AccentPalette.Groschen) continue
                 assertEquals(base.background, scheme.background)
                 assertEquals(base.surface, scheme.surface)
                 assertEquals(base.error, scheme.error)
+            }
+        }
+    }
+
+    /** Sheets are told from the page by their tone alone, and what colors say is legible on both. */
+    @Test
+    fun groschenSheetsStandOutFromThePage() {
+        for (dark in listOf(false, true)) {
+            val scheme = AccentPalette.Groschen.colorScheme(dark)
+            assertTrue(scheme.background != scheme.surfaceContainer)
+            for (surface in listOf(scheme.background, scheme.surfaceContainer)) {
+                for (ink in listOf(scheme.primary, scheme.tertiary, scheme.error, scheme.onSurfaceVariant)) assertTrue(contrast(ink, surface) >= 4.5)
             }
         }
     }

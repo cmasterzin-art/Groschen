@@ -2,10 +2,6 @@
 <resources>
     <string name="schedule_reminder_due">Vence el %1$s</string>
     <string name="account_new_from_sync">%1$s nuevas del banco</string>
-    <string name="money_pending_line">Pendientes de clasificar: %1$d (entradas %2$s, salidas %3$s)</string>
-    <string name="money_pending_title">Pendientes de clasificar: %1$d</string>
-    <string name="money_pending_in">Entradas</string>
-    <string name="money_pending_out">Salidas</string>
     <string name="money_pending_net">Diferencia</string>
     <string name="money_saved">Guardado en huchas e inversiones</string>
     <string name="money_taken_out">Retirado de huchas e inversiones</string>
@@ -22,7 +18,6 @@
     <string name="pot_batch_in">Guardado</string>
     <string name="pot_batch_out">Retirado</string>
     <string name="batch_undo">Deshacer</string>
-    <string name="review_open">Revisar en lote</string>
     <string name="review_title">Revisar categorías</string>
     <string name="review_note">Toca una fila para cambiar la categoría. Nada se guarda antes de confirmar.</string>
     <string name="review_done">Clasificadas: %1$d</string>

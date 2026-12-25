@@ -78,7 +78,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -189,10 +188,11 @@ import com.azimulkabir.actua.ui.components.tagSegments
 import com.azimulkabir.actua.ui.components.rememberActualTagColors
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
-import com.azimulkabir.actua.ui.components.ActuaHeroAmount
-import com.azimulkabir.actua.ui.components.ActuaHeroSize
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.HeroFigure
+import com.azimulkabir.actua.ui.components.HeroSlab
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.ui.components.ActuaSheetTitle
 import com.azimulkabir.actua.ui.components.ActuaSheetContent
 import com.azimulkabir.actua.ui.components.ActuaSheetCard
@@ -207,9 +207,6 @@ import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
-import java.text.NumberFormat
-import java.util.Locale
-import kotlin.math.absoluteValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -686,7 +683,8 @@ fun TransactionsScreen(
             Surface(
                 // Flat drops the tinted, raised pill behind the header actions.
                 shape = MaterialTheme.shapes.extraLarge,
-                color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                // The same bare actions as every other screen's header.
+                    color = androidx.compose.ui.graphics.Color.Transparent,
                 tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1170,7 +1168,7 @@ fun TransactionsScreen(
                             // Sticky, so it keeps an opaque background under the day label: the page in
                             // Card, a full-width date band in Flat with the label over the row text.
                             Text(formatTransactionDate(date), style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = if (flatLayout) {
                                     Modifier.fillMaxWidth().background(actuaFlatBandColor())
                                         .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)
@@ -1736,41 +1734,22 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
         verticalArrangement = Arrangement.spacedBy(if (flat) 0.dp else 8.dp)) {
         if (showSummary) {
             val balanceText = formatMoneyCents(account.balanceCents, hideDecimals)
-            ActuaHeroAmount(
-                amount = balanceText,
-                caption = stringResource(R.string.account_balance),
-                captionColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                amountColor = when {
-                    account.balanceCents > 0 -> MaterialTheme.colorScheme.success
-                    account.balanceCents < 0 -> MaterialTheme.colorScheme.danger
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                size = ActuaHeroSize.Medium,
-                contentDescription = stringResource(R.string.account_balance_description, balanceText),
-            )
-        }
-        if (showSummary) RegisterSection {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    BalanceColumn(stringResource(R.string.transaction_cleared), account.clearedCents, hideDecimals, Modifier.weight(1f), alignment = Alignment.Start)
-                    BalanceColumn(stringResource(R.string.transaction_uncleared), account.unclearedCents, hideDecimals, Modifier.weight(1f), alignment = Alignment.End)
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    Modifier.fillMaxWidth().clickable(onClick = toggleBalance),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+            val balanceDescription = stringResource(R.string.account_balance_description, balanceText)
+            // The state of the balance is one line on the slab; the parts open under it.
+            HeroSlab(if (flat) Modifier.padding(horizontal = 16.dp) else Modifier, onClick = toggleBalance) {
+                HeroFigure(stringResource(R.string.account_balance), balanceText,
+                    Modifier.clearAndSetSemantics { contentDescription = balanceDescription })
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.transaction_reconciled),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        if (account.unclearedCents == 0L) stringResource(R.string.account_all_cleared)
+                        else stringResource(R.string.transaction_uncleared) + ": " + formatMoneyCents(account.unclearedCents, hideDecimals),
+                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
                     )
                     Icon(
                         Icons.Outlined.ExpandMore,
                         contentDescription = if (balanceExpanded) stringResource(R.string.account_reconciled_details_collapse)
                         else stringResource(R.string.account_reconciled_details_show),
-                        modifier = Modifier.padding(start = 8.dp).size(20.dp).rotate(balanceArrowRotation),
+                        modifier = Modifier.size(20.dp).rotate(balanceArrowRotation),
                     )
                 }
                 AnimatedVisibility(
@@ -1778,11 +1757,12 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                     enter = fadeIn(tween(180)) + expandVertically(tween(260)),
                     exit = fadeOut(tween(120)) + shrinkVertically(tween(220)),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DetailAmount(stringResource(R.string.transaction_cleared), account.clearedCents, hideDecimals)
+                        DetailAmount(stringResource(R.string.transaction_uncleared), account.unclearedCents, hideDecimals)
+                        DetailAmount(stringResource(R.string.transaction_reconciled), account.reconciledCents, hideDecimals)
                         card?.availableCreditCents?.let { DetailAmount(stringResource(R.string.account_available_credit), it, hideDecimals) }
                         card?.config?.limitCents?.let { DetailAmount(stringResource(R.string.account_credit_limit), it, hideDecimals) }
-                        if (card != null) HorizontalDivider()
-                        DetailAmount(stringResource(R.string.transaction_reconciled), account.reconciledCents, hideDecimals)
                     }
                 }
             }
@@ -1871,8 +1851,9 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                 modifier = Modifier.fillMaxWidth().background(actuaFlatBandColor())
                     .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm))
         }
-        if (showNotes && !flat) Text(stringResource(R.string.account_note), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-        if (showNotes) RegisterSection(divided = !flat) {
+        if (showNotes && !flat && note.isNotBlank()) Text(stringResource(R.string.account_note), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        if (showNotes && !flat && note.isBlank()) SheetAction(onClick = { noteEditorOpen = true }) { Text(stringResource(R.string.account_add_note)) }
+        else if (showNotes) RegisterSection(divided = !flat) {
             Text(
                 text = note.ifBlank { stringResource(R.string.account_add_note) },
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { noteEditorOpen = true }
@@ -2096,7 +2077,6 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(presentation.title,
                 style = MaterialTheme.typography.bodyLarge.copy(fontStyle = if (upcoming) FontStyle.Italic else FontStyle.Normal),
-                fontWeight = FontWeight.SemiBold,
                 color = if (upcoming) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (isNew) Text(stringResource(R.string.transactions_new_from_bank_sync), style = MaterialTheme.typography.labelMedium,
@@ -2136,7 +2116,7 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
                 Text(it, style = MaterialTheme.typography.labelMedium,
                     color = when {
                         runningBalanceCents == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                        runningBalanceCents > 0 -> MaterialTheme.colorScheme.success
+                        runningBalanceCents > 0 -> MaterialTheme.colorScheme.onSurfaceVariant
                         runningBalanceCents < 0 -> MaterialTheme.colorScheme.danger
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
@@ -2285,8 +2265,8 @@ private val CategoryChipVerticalPadding = 2.dp
 private val PillLineGap = 4.dp
 
 /**
- * One paragraph lets the note wrap beside the category pill and continue underneath it. Tags are inline pills
- * with the category pill's padding and shape, so both read as the same kind of chip.
+ * One paragraph lets the note wrap beside the category and continue underneath it. The category is plain text;
+ * a transfer is a pill, because it opens the other side. Tags are inline pills with that pill's padding and shape, so both read as the same kind of chip.
  */
 @Composable
 private fun TransactionCategoryAndNote(
@@ -2331,8 +2311,8 @@ private fun TransactionCategoryAndNote(
         }
     }
     BoxWithConstraints(modifier) {
-        fun chipPlaceholder(size: IntSize, maxPillWidth: Dp) = with(density) {
-            val pillWidth = size.width.toDp() + CategoryChipHorizontalPadding * 2
+        fun chipPlaceholder(size: IntSize, maxPillWidth: Dp, padding: Dp = CategoryChipHorizontalPadding) = with(density) {
+            val pillWidth = size.width.toDp() + padding * 2
             Placeholder(
                 width = minOf(pillWidth, maxPillWidth).toSp(),
                 height = (size.height.toDp() + CategoryChipVerticalPadding * 2).toSp(),
@@ -2342,7 +2322,7 @@ private fun TransactionCategoryAndNote(
         val contents = buildMap {
             if (category != null && categorySize != null) {
                 // Long category names still leave room for the note on the first line.
-                put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f)) {
+                put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f, if (transfer) CategoryChipHorizontalPadding else 1.dp)) {
                     CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true, onClick = onCategoryClick)
                 })
             }
@@ -2394,17 +2374,19 @@ private fun TransactionNoteParagraph(
 @Composable
 private fun CategoryChip(label: String, transfer: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false,
     onClick: (() -> Unit)? = null) {
+    if (!transfer) {
+        Text(label, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = if (singleLine) 1 else Int.MAX_VALUE, overflow = if (singleLine) TextOverflow.Ellipsis else TextOverflow.Clip)
+        return
+    }
     Surface(
         // A transfer's pill opens the other side of the transfer, as Actual's transfer arrow does.
         modifier = if (onClick != null) modifier.clip(actuaPillShape()).clickable(onClick = onClick) else modifier,
-        // Rows now sit on surfaceContainer cards, so the category pill uses the next tone up.
-        color = if (transfer) MaterialTheme.colorScheme.secondaryContainer
-            else MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = MaterialTheme.colorScheme.secondaryContainer,
         shape = actuaPillShape(),
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium,
-            color = if (transfer) MaterialTheme.colorScheme.onSecondaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
             maxLines = if (singleLine) 1 else Int.MAX_VALUE,
             overflow = if (singleLine) TextOverflow.Ellipsis else TextOverflow.Clip,
             modifier = Modifier.padding(horizontal = CategoryChipHorizontalPadding, vertical = CategoryChipVerticalPadding))
@@ -2419,7 +2401,8 @@ private fun ClearedIndicator(cleared: Boolean, onClick: (() -> Unit)? = null, mo
         modifier = modifier.size(18.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         shape = CircleShape,
-        color = if (cleared) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = androidx.compose.ui.graphics.Color.Transparent,
+        border = if (cleared) null else androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.tertiary),
     ) {
         Icon(
             if (reconciled) Icons.Outlined.Lock else Icons.Rounded.Check,
@@ -2428,8 +2411,8 @@ private fun ClearedIndicator(cleared: Boolean, onClick: (() -> Unit)? = null, mo
                 cleared -> stringResource(R.string.transaction_cleared)
                 else -> stringResource(R.string.transaction_uncleared)
             },
-            tint = if (cleared) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
-            modifier = Modifier.padding(3.dp),
+            tint = if (cleared) MaterialTheme.colorScheme.outline else androidx.compose.ui.graphics.Color.Transparent,
+            modifier = Modifier.padding(1.dp),
         )
     }
 }
@@ -2631,7 +2614,7 @@ internal fun formatTransactionDate(value: String): String {
 
 @Composable
 private fun Amount(value: Long, weight: FontWeight, hideDecimalPlaces: Boolean, modifier: Modifier = Modifier, muted: Boolean = false) {
-    val baseColor = if (value >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    val baseColor = if (value > 0) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.onSurface
     Text(formatMoneyCents(value, hideDecimalPlaces, showPositiveSign = true),
         style = AmountTypography.rowAmount.copy(fontWeight = weight, fontStyle = if (muted) FontStyle.Italic else FontStyle.Normal),
         textAlign = TextAlign.End,

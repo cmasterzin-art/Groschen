@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">Estratto conto</string>
     <string name="panel_tab_pots">Salvadanai</string>
     <string name="panel_tab_yields">Rendimenti</string>
-    <string name="panel_tab_card">Carta</string>
     <string name="panel_kind_pix_in">Pix ricevuto</string>
     <string name="panel_kind_pix_out">Pix inviato</string>
     <string name="panel_kind_pix_qr">Pagamento con codice QR</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">Questo mese</string>
     <string name="panel_in">Entrate</string>
     <string name="panel_out">Uscite</string>
-    <string name="panel_month_note">Esclusi i trasferimenti tra i tuoi conti, i salvadanai e i pagamenti della carta.</string>
     <string name="panel_latest">Ultimi movimenti</string>
     <string name="panel_see_statement">Vedi estratto conto</string>
     <string name="panel_divergence_title">Differenza in %1$s</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">Sincronizzazione in corso</string>
     <string name="panel_syncing_account">%1$d di %2$d: %3$s</string>
     <string name="panel_syncing_writing">Salvataggio dei movimenti</string>
-    <string name="panel_history_show">Vedi cronologia di sincronizzazione</string>
-    <string name="panel_history_hide">Nascondi cronologia di sincronizzazione</string>
     <string name="panel_history_counts">Nuovi: %1$d · aggiornati: %2$d · abbinati: %3$d</string>
     <string name="panel_history_kept">I dati precedenti sono stati mantenuti.</string>
     <string name="panel_detail_date">Data</string>

@@ -38,7 +38,7 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
 
     companion object {
         /** Groschen's own sections, in their default order: the whole default Home of a tracking budget. */
-        val GROSCHEN: List<HomeSection> = listOf(DAILY_FORECAST, OVERALL_BALANCE, NET_WORTH, MONTH_INCOME_EXPENSES, MY_COFRINHOS, COMMITMENTS, ACCOUNTS, CARDS, SPENDING_LIMITS)
+        val GROSCHEN: List<HomeSection> = listOf(DAILY_FORECAST, OVERALL_BALANCE, MONTH_INCOME_EXPENSES, ACCOUNTS, MY_COFRINHOS, CARDS, COMMITMENTS, SPENDING_LIMITS, NET_WORTH)
     }
 }
 

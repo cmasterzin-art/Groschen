@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -188,7 +189,7 @@ class GroschenScreenshots {
         val events = mutableListOf<String>()
         capture("orcamento", dark = false) { Orcamento { events += it } }
         val list = compose.onNodeWithTag("trackingBudget")
-        compose.onNodeWithText("Aguardando classificação: 2").assertIsDisplayed()
+        compose.onNodeWithText("Sem categoria: 2").assertIsDisplayed()
         list.performScrollToNode(hasTestTag("reviewPending")); compose.onNodeWithTag("reviewPending").performClick()
         list.performScrollToNode(hasTestTag("exceededLimits")); compose.onNodeWithText("Acima do limite: Alimentação").assertIsDisplayed()
         list.performScrollToNode(hasTestTag("tracked_transporte")); compose.onNodeWithTag("tracked_transporte").performClick()
@@ -351,11 +352,12 @@ class GroschenScreenshots {
         assertTrue("balance outside the screen: $bounds vs $screen", bounds.left >= screen.left && bounds.right <= screen.right)
     }
 
-    /** The "match the bank" button reads on the notice's copper container in both themes. */
-    @Test fun bankNoticeButtonUsesNoticeContentColor() {
+    /** What waits for the user is copper on a white sheet: it has to read there in both themes. */
+    @Test fun attentionReadsOnTheSheet() {
         for (dark in listOf(false, true)) {
             val scheme = com.azimulkabir.actua.ui.theme.AccentPalette.Groschen.colorScheme(dark)
-            assertEquals(scheme.onTertiaryContainer, com.azimulkabir.actua.ui.transactions.bankNoticeContentColor(scheme))
+            val ratio = androidx.core.graphics.ColorUtils.calculateContrast(scheme.tertiary.toArgb(), scheme.surfaceContainer.toArgb())
+            assertTrue("copper is $ratio:1 on the sheet", ratio >= 4.5)
         }
     }
 

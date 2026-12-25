@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">Relevé</string>
     <string name="panel_tab_pots">Tirelires</string>
     <string name="panel_tab_yields">Rendements</string>
-    <string name="panel_tab_card">Carte</string>
     <string name="panel_kind_pix_in">Pix reçu</string>
     <string name="panel_kind_pix_out">Pix envoyé</string>
     <string name="panel_kind_pix_qr">Paiement par QR code</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">Ce mois-ci</string>
     <string name="panel_in">Entrées</string>
     <string name="panel_out">Sorties</string>
-    <string name="panel_month_note">Sans les virements entre vos comptes, les tirelires et les paiements de carte.</string>
     <string name="panel_latest">Derniers mouvements</string>
     <string name="panel_see_statement">Voir le relevé</string>
     <string name="panel_divergence_title">Écart sur %1$s</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">Synchronisation</string>
     <string name="panel_syncing_account">%1$d sur %2$d : %3$s</string>
     <string name="panel_syncing_writing">Enregistrement des mouvements</string>
-    <string name="panel_history_show">Voir l’historique de synchronisation</string>
-    <string name="panel_history_hide">Masquer l’historique de synchronisation</string>
     <string name="panel_history_counts">Nouveaux : %1$d · mis à jour : %2$d · rapprochés : %3$d</string>
     <string name="panel_history_kept">Les données précédentes ont été conservées.</string>
     <string name="panel_detail_date">Date</string>

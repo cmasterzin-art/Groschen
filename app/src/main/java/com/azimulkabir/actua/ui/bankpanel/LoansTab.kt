@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.DataState
 import com.azimulkabir.actua.data.bank.institution.LoanContract
@@ -80,7 +81,7 @@ private fun LoanCard(loan: LoanContract, panel: BankPanel, hideDecimals: Boolean
         loan.pastDue?.takeIf { it > 0 }?.let { PanelNote(stringResource(R.string.loan_past_due, it), MaterialTheme.colorScheme.error) }
         loan.settlementDay?.takeIf { status == LoanStatus.SETTLED }?.let { TextLine(stringResource(R.string.loan_settled_on), formatDay(it)) }
         if (open) LoanDetails(loan, upcoming, panel, hideDecimals, actions)
-        TextButton(onClick = { open = !open }) { Text(stringResource(if (open) R.string.loan_details_hide else R.string.loan_details)) }
+        SheetAction(onClick = { open = !open }) { Text(stringResource(if (open) R.string.loan_details_hide else R.string.loan_details)) }
     }
 }
 
@@ -125,16 +126,16 @@ private fun PaymentLine(match: LoanPaymentMatch, panel: BankPanel, hideDecimals:
     if (match.payment.extra) PanelNote(stringResource(R.string.loan_extra))
     when {
         match.rowId != null -> PanelNote(stringResource(R.string.loan_in_statement))
-        match.candidates.isNotEmpty() -> TextButton(onClick = { choosing = true }) { Text(stringResource(R.string.loan_find)) }
+        match.candidates.isNotEmpty() -> SheetAction(onClick = { choosing = true }) { Text(stringResource(R.string.loan_find)) }
     }
-    if (match.confirmedByUser) TextButton(onClick = { actions.onLoanPayment(match.key, null) }) { Text(stringResource(R.string.pot_continue_undo)) }
+    if (match.confirmedByUser) SheetAction(onClick = { actions.onLoanPayment(match.key, null) }) { Text(stringResource(R.string.pot_continue_undo)) }
     if (choosing) AlertDialog(
         onDismissRequest = { choosing = false },
         title = { Text(stringResource(R.string.loan_find)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 panel.rows.filter { it.id in match.candidates }.forEach { row -> StatementLine(row, hideDecimals) { choosing = false; actions.onLoanPayment(match.key, row.id) } }
-                TextButton(onClick = { choosing = false; actions.onLoanPayment(match.key, "") }) { Text(stringResource(R.string.panel_refund_none)) }
+                SheetAction(onClick = { choosing = false; actions.onLoanPayment(match.key, "") }) { Text(stringResource(R.string.panel_refund_none)) }
             }
         },
         confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.action_cancel)) } },

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.PotAmount
 import com.azimulkabir.actua.data.bank.institution.PotAssignments
 import com.azimulkabir.actua.data.bank.institution.PotSettings
@@ -88,7 +89,7 @@ fun PotDetailScreen(
                     GoalLines(pot, hideDecimals)
                     pot.updatedAt?.let { PotDate(pot, it) }
                     pot.record?.missingSince?.let { PanelNote(stringResource(R.string.pot_missing, formatDate(it)), MaterialTheme.colorScheme.error) }
-                    TextButton(onClick = { editing = true }) { Text(stringResource(R.string.panel_pot_edit)) }
+                    SheetAction(onClick = { editing = true }) { Text(stringResource(R.string.panel_pot_edit)) }
                 }
             }
             item("figures") {
@@ -127,22 +128,22 @@ fun PotDetailScreen(
                         // Out of the account is into the cofrinho.
                         MoneyLine(formatDate(row.date) + " · " + stringResource(if (row.amountCents < 0) R.string.panel_kind_application else R.string.panel_kind_redemption),
                             -row.amountCents, hideDecimals, signed = true)
-                        if (pot.source != PotSource.INVESTMENT) TextButton(onClick = { actions.onAssignRow(row.transactionId, PotAssignments.NOT_A_POT, row.text, false) }) {
+                        if (pot.source != PotSource.INVESTMENT) SheetAction(onClick = { actions.onAssignRow(row.transactionId, PotAssignments.NOT_A_POT, row.text, false) }) {
                             Text(stringResource(R.string.panel_assign_not_pot))
                         }
                     }
-                    if (pot.movements.size > shown) TextButton(onClick = { shown += PAGE }) { Text(stringResource(R.string.panel_show_more)) }
+                    if (pot.movements.size > shown) SheetAction(onClick = { shown += PAGE }) { Text(stringResource(R.string.panel_show_more)) }
                 }
             }
             if (pot.source == PotSource.RESERVED) item("identity") {
                 PanelCard {
                     if (pot.settings.continues != null) {
-                        TextButton(onClick = { actions.onSavePot(pot.settings.copy(continues = null)) }) { Text(stringResource(R.string.pot_continue_undo)) }
+                        SheetAction(onClick = { actions.onSavePot(pot.settings.copy(continues = null)) }) { Text(stringResource(R.string.pot_continue_undo)) }
                     } else if (gone.isNotEmpty()) {
-                        TextButton(onClick = { joining = true }) { Text(stringResource(R.string.pot_continue)) }
+                        SheetAction(onClick = { joining = true }) { Text(stringResource(R.string.pot_continue)) }
                         PanelNote(stringResource(R.string.pot_continue_note))
                     }
-                    TextButton(onClick = { onBack(); actions.onSavePot(pot.settings.copy(notPot = true)) }) { Text(stringResource(R.string.pot_not_pot)) }
+                    SheetAction(onClick = { onBack(); actions.onSavePot(pot.settings.copy(notPot = true)) }) { Text(stringResource(R.string.pot_not_pot)) }
                     PanelNote(stringResource(R.string.pot_other_reserves_note))
                 }
             }
@@ -156,7 +157,7 @@ fun PotDetailScreen(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 gone.forEach { old ->
-                    TextButton(onClick = {
+                    SheetAction(onClick = {
                         joining = false
                         actions.onSavePot(pot.settings.continuing(old))
                     }) { Text(old.name.ifBlank { stringResource(R.string.panel_pot_unnamed) } + " · " + formatMoneyCents(old.balanceCents, hideDecimals)) }
@@ -181,13 +182,13 @@ internal fun PotTags(pot: PotView) {
 }
 
 @Composable
-internal fun GoalLines(pot: PotView, hideDecimals: Boolean) {
+internal fun GoalLines(pot: PotView, hideDecimals: Boolean, remaining: Boolean = true) {
     val goal = pot.goalCents ?: return
     val percent = pot.goalPercent ?: 0
     val text = stringResource(R.string.panel_goal_progress, percent, formatMoneyCents(goal, hideDecimals))
     LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = text })
     PanelNote(text)
-    MoneyLine(stringResource(R.string.panel_goal_remaining), pot.remainingCents, hideDecimals)
+    if (remaining) MoneyLine(stringResource(R.string.panel_goal_remaining), pot.remainingCents, hideDecimals)
 }
 
 @Composable

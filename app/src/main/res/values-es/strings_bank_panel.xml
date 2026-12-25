@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">Extracto</string>
     <string name="panel_tab_pots">Huchas</string>
     <string name="panel_tab_yields">Rendimientos</string>
-    <string name="panel_tab_card">Tarjeta</string>
     <string name="panel_kind_pix_in">Pix recibido</string>
     <string name="panel_kind_pix_out">Pix enviado</string>
     <string name="panel_kind_pix_qr">Pago con código QR</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">Este mes</string>
     <string name="panel_in">Entradas</string>
     <string name="panel_out">Salidas</string>
-    <string name="panel_month_note">No incluye transferencias entre tus cuentas, huchas ni pagos de la tarjeta.</string>
     <string name="panel_latest">Últimos movimientos</string>
     <string name="panel_see_statement">Ver extracto</string>
     <string name="panel_divergence_title">Diferencia en %1$s</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">Sincronizando</string>
     <string name="panel_syncing_account">%1$d de %2$d: %3$s</string>
     <string name="panel_syncing_writing">Guardando movimientos</string>
-    <string name="panel_history_show">Ver historial de sincronización</string>
-    <string name="panel_history_hide">Ocultar historial de sincronización</string>
     <string name="panel_history_counts">Nuevos: %1$d · actualizados: %2$d · conciliados: %3$d</string>
     <string name="panel_history_kept">Se conservaron los datos anteriores.</string>
     <string name="panel_detail_date">Fecha</string>

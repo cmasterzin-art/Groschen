@@ -100,8 +100,7 @@ class DailyForecastUiTest {
 
     @Test fun homeSuggestsTheAmountOfTheExample() {
         show("previsao-inicio") { Home(forecast()) }
-        text("16 A 30 DE ABRIL").assertIsDisplayed()
-        text("Sugestão de gasto diário").assertIsDisplayed()
+        text("Quanto posso gastar hoje?").assertIsDisplayed()
         compose.onNodeWithTag("forecastAmount").assertIsDisplayed()
         text("300,00 livres para os próximos 15 dias, incluindo hoje.").assertIsDisplayed()
         text("Aluguel em 20/04 •").assertIsDisplayed()

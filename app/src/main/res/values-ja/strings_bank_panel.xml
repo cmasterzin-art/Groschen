@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">明細</string>
     <string name="panel_tab_pots">貯金箱</string>
     <string name="panel_tab_yields">運用益</string>
-    <string name="panel_tab_card">カード</string>
     <string name="panel_kind_pix_in">Pix 受取</string>
     <string name="panel_kind_pix_out">Pix 送金</string>
     <string name="panel_kind_pix_qr">QR コード決済</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">今月</string>
     <string name="panel_in">入金</string>
     <string name="panel_out">出金</string>
-    <string name="panel_month_note">自分の口座間の振替、貯金箱、カード請求の支払いは含みません。</string>
     <string name="panel_latest">最近の取引</string>
     <string name="panel_see_statement">明細を見る</string>
     <string name="panel_divergence_title">%1$s の差額</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">同期中</string>
     <string name="panel_syncing_account">%2$d 件中 %1$d 件目: %3$s</string>
     <string name="panel_syncing_writing">取引を保存中</string>
-    <string name="panel_history_show">同期履歴を見る</string>
-    <string name="panel_history_hide">同期履歴を隠す</string>
     <string name="panel_history_counts">新規: %1$d · 更新: %2$d · 照合: %3$d</string>
     <string name="panel_history_kept">以前のデータを保持しました。</string>
     <string name="panel_detail_date">日付</string>

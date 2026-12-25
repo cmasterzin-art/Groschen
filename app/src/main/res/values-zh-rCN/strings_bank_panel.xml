@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">对账单</string>
     <string name="panel_tab_pots">储蓄罐</string>
     <string name="panel_tab_yields">收益</string>
-    <string name="panel_tab_card">卡</string>
     <string name="panel_kind_pix_in">收到 Pix</string>
     <string name="panel_kind_pix_out">发出 Pix</string>
     <string name="panel_kind_pix_qr">二维码付款</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">本月</string>
     <string name="panel_in">收入</string>
     <string name="panel_out">支出</string>
-    <string name="panel_month_note">不含您账户之间的转账、储蓄罐和信用卡还款。</string>
     <string name="panel_latest">最近交易</string>
     <string name="panel_see_statement">查看对账单</string>
     <string name="panel_divergence_title">%1$s 的差额</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">正在同步</string>
     <string name="panel_syncing_account">第 %1$d 个，共 %2$d 个：%3$s</string>
     <string name="panel_syncing_writing">正在保存交易</string>
-    <string name="panel_history_show">查看同步历史</string>
-    <string name="panel_history_hide">隐藏同步历史</string>
     <string name="panel_history_counts">新增：%1$d · 更新：%2$d · 匹配：%3$d</string>
     <string name="panel_history_kept">已保留之前的数据。</string>
     <string name="panel_detail_date">日期</string>

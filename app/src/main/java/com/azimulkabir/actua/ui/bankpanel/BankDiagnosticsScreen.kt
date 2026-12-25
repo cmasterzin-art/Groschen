@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankResource
 import com.azimulkabir.actua.data.bank.institution.ConnectionReport
 import com.azimulkabir.actua.data.bank.institution.DataState
@@ -107,7 +108,7 @@ fun BankDiagnosticsScreen(
                     PanelTitle(stringResource(R.string.diag_export_title))
                     PanelNote(stringResource(R.string.diag_export_note))
                     OutlinedButton(onClick = { confirming = true }, shape = actuaButtonShape(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.diag_export)) }
-                    TextButton(onClick = onCompare) { Text(stringResource(R.string.diag_compare)) }
+                    SheetAction(onClick = onCompare) { Text(stringResource(R.string.diag_compare)) }
                     state.changes?.let { changes ->
                         if (changes.isEmpty()) PanelNote(stringResource(R.string.diag_compare_same))
                         changes.forEach { change ->

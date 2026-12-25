@@ -3,12 +3,10 @@
     <string name="forecast_section">Сколько можно потратить сегодня?</string>
     <string name="forecast_period">%1$d–%2$d, %3$s</string>
     <string name="forecast_period_day">%1$d, %2$s</string>
-    <string name="forecast_daily">Рекомендуемая трата в день</string>
     <string name="forecast_free_days">Свободно %1$s, дней до конца месяца с сегодняшним: %2$d.</string>
     <string name="forecast_free_today">Свободно %1$s на сегодня, последний день месяца.</string>
     <string name="forecast_next">Ближайший платёж</string>
     <string name="forecast_next_line">%1$s, %2$s • %3$s</string>
-    <string name="forecast_next_none">До конца месяца платить больше нечего.</string>
     <string name="forecast_see_calculation">Посмотреть расчёт ›</string>
     <string name="forecast_open_calendar">Открыть календарь ›</string>
     <string name="forecast_risk">Первая дата риска: %1$s</string>

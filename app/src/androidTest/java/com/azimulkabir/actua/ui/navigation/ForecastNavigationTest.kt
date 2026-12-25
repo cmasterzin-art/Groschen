@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.R
@@ -55,7 +56,10 @@ class ForecastNavigationTest {
             waitFor("forecastAmount")
             compose.onNodeWithText(context.getString(R.string.forecast_see_calculation)).performScrollTo().performClick()
             waitFor("forecastCalculation")
-            compose.onNodeWithText(context.getString(R.string.forecast_open_calendar)).performScrollTo().performClick()
+            // On a short screen the first scroll that shows the button leaves it behind the floating tab bar,
+            // so bring its row (after the steps) to the top.
+            compose.onNodeWithTag("forecastCalculation").performScrollToIndex(1)
+            compose.onNodeWithText(context.getString(R.string.forecast_open_calendar)).performClick()
             waitFor("forecastCalendar")
             pressBack()
             waitFor("forecastCalculation")

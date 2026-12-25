@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.model.Type
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -62,23 +63,29 @@ class TransactionRowNotesTest {
         assertTrue(withBalance.layoutInput.constraints.maxWidth < withoutBalance.layoutInput.constraints.maxWidth)
     }
 
-    @Test fun theCategoryPillKeepsItsBackgroundWhenANoteIsPresent() {
+    /** A category is plain text; a transfer keeps its pill, because it can be tapped. */
+    @Test fun onlyATransferIsAPillBesideANote() {
         val pill = Color(0xFFA5D6A7)
-        val withNote = transaction.copy(notes = "Short note")
+        var shown by mutableStateOf(transaction.copy(notes = "Short note"))
         compose.setContent {
-            MaterialTheme(colorScheme = lightColorScheme(surfaceContainerHighest = pill)) {
+            MaterialTheme(colorScheme = lightColorScheme(secondaryContainer = pill)) {
                 TransactionRow(
-                    withNote, hideDecimalPlaces = false, showDate = false, showAccount = false,
+                    shown, hideDecimalPlaces = false, showDate = false, showAccount = false,
                     onClick = {}, onLongClick = {}, tagColors = emptyMap(),
                 )
             }
         }
+        fun edgeOfLabel(): Color {
+            val label = "Groceries •\u00A0Short note"
+            val placeholder = requireNotNull(textLayout(label).placeholderRects.single())
+            val pixels = compose.onNodeWithText(label, useUnmergedTree = true).captureToImage().toPixelMap()
+            val y = placeholder.center.y.toInt().coerceIn(0, pixels.height - 1)
+            return pixels[(placeholder.left.toInt() + 5).coerceIn(0, pixels.width - 1), y]
+        }
 
-        val label = "Groceries •\u00A0Short note"
-        val placeholder = requireNotNull(textLayout(label).placeholderRects.single())
-        val pixels = compose.onNodeWithText(label, useUnmergedTree = true).captureToImage().toPixelMap()
-        val y = placeholder.center.y.toInt().coerceIn(0, pixels.height - 1)
-        assertEquals(pill, pixels[(placeholder.left.toInt() + 5).coerceIn(0, pixels.width - 1), y])
+        assertTrue(edgeOfLabel() != pill)
+        compose.runOnIdle { shown = shown.copy(type = Type.TRANSFER, transferAccount = "Savings") }
+        assertEquals(pill, edgeOfLabel())
     }
 
     @Test fun aTagIsAPillPaddedLikeTheCategoryPill() {

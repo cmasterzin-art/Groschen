@@ -60,6 +60,11 @@ class AccountDetailsTest {
         closed = false,
     )
 
+    /** The whole slab opens its parts. */
+    private fun openDetails() {
+        compose.onNode(hasContentDescriptionContaining(strings.getString(R.string.account_reconciled_details_show))).performClick()
+    }
+
     private fun hasContentDescriptionContaining(substring: String) = SemanticsMatcher(
         "ContentDescription contains '$substring'"
     ) { node ->
@@ -67,7 +72,7 @@ class AccountDetailsTest {
     }
 
     @Test
-    fun clearedBalanceAndUnclearedAreAlwaysVisible() {
+    fun balanceAndWhatIsNotClearedAreAlwaysVisible() {
         compose.setContent {
             MaterialTheme {
                 AccountDetails(account("acct-always-visible"), null, "", {},
@@ -75,9 +80,8 @@ class AccountDetailsTest {
             }
         }
 
-        compose.onNode(hasContentDescriptionContaining(strings.getString(R.string.transaction_cleared))).assertExists()
         compose.onNode(hasContentDescriptionContaining(strings.getString(R.string.account_balance))).assertExists()
-        compose.onNode(hasContentDescriptionContaining(strings.getString(R.string.transaction_uncleared))).assertExists()
+        compose.onNode(hasText(strings.getString(R.string.transaction_uncleared), substring = true)).assertExists()
     }
 
     @Test
@@ -89,12 +93,11 @@ class AccountDetailsTest {
             }
         }
 
-        // Only the toggle row itself says "Reconciled" until it is expanded.
+        compose.onAllNodesWithText(strings.getString(R.string.transaction_reconciled)).assertCountEquals(0)
+
+        openDetails()
+
         compose.onAllNodesWithText(strings.getString(R.string.transaction_reconciled)).assertCountEquals(1)
-
-        compose.onNodeWithText(strings.getString(R.string.transaction_reconciled)).performClick()
-
-        compose.onAllNodesWithText(strings.getString(R.string.transaction_reconciled)).assertCountEquals(2)
     }
 
     @Test
@@ -110,10 +113,10 @@ class AccountDetailsTest {
         compose.onNode(hasText(strings.getString(R.string.account_available_credit))).assertDoesNotExist()
         compose.onNode(hasText(strings.getString(R.string.account_credit_limit))).assertDoesNotExist()
 
-        compose.onNodeWithText(strings.getString(R.string.transaction_reconciled)).performClick()
+        openDetails()
 
-        val order = compose.onAllNodesWithText(strings.getString(R.string.account_available_credit)).fetchSemanticsNodes() +
-            compose.onAllNodesWithText(strings.getString(R.string.account_credit_limit)).fetchSemanticsNodes()
+        val order = compose.onAllNodesWithText(strings.getString(R.string.account_available_credit), useUnmergedTree = true).fetchSemanticsNodes() +
+            compose.onAllNodesWithText(strings.getString(R.string.account_credit_limit), useUnmergedTree = true).fetchSemanticsNodes()
         // Available credit must appear before Credit limit in layout order (top to bottom).
         assert(order[0].boundsInRoot.top < order[1].boundsInRoot.top)
     }

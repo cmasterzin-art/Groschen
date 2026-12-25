@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import com.azimulkabir.actua.ui.components.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.PixBook
 import com.azimulkabir.actua.data.bank.institution.PixContact
 import com.azimulkabir.actua.data.bank.institution.PixContacts
@@ -80,7 +80,7 @@ private fun ContactCard(whole: PixContact, start: LocalDate?, hideDecimals: Bool
         whole.recurring?.let { PanelNote(stringResource(R.string.pix_recurring, it.dayOfMonth)) }
         if (open) {
             PixContacts.suggestion(whole)?.let { suggestion ->
-                TextButton(onClick = { actions.onCategorize(suggestion.rowIds, suggestion.categoryId) }) { Text(stringResource(R.string.pix_suggest, suggestion.categoryName, suggestion.rowIds.size)) }
+                SheetAction(onClick = { actions.onCategorize(suggestion.rowIds, suggestion.categoryId) }) { Text(stringResource(R.string.pix_suggest, suggestion.categoryName, suggestion.rowIds.size)) }
             }
             contact.rows.take(30).forEach { row -> StatementLine(row, hideDecimals) { onOpenRow(row.id) } }
         }

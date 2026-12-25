@@ -15,12 +15,10 @@ edição, busca e conciliação. Contas de outros bancos continuam abrindo diret
 
 | Aba | O que mostra |
 |---|---|
-| Visão geral | saldo, disponível, rendendo, conta mais cofrinhos, mês, cofrinhos, fatura, últimas movimentações, diferença de saldo e sincronização |
+| Resumo | saldo e suas partes, conta mais cofrinhos, totais de cofrinhos, dívidas e faturas, mês, últimas movimentações, diferença de saldo e sincronização |
 | Extrato | movimentações por tipo (Pix, transferências, compras, estornos etc.), detalhes e estornos a conferir |
-| Cofrinhos | cada cofrinho com meta, histórico e evolução; movimentações sem cofrinho; palavras de reconhecimento |
-| Rendimentos | dia, 7 dias, mês, mês passado, ano, total, histórico, por conta e cofrinho; projeção pelo CDI |
-| Crédito | contratos, saldo devedor, parcelas e pagamentos |
-| Cartão | limites, fatura aberta e fechadas, parcelamentos e pagamentos; sem cartão, explica o que a conexão disse |
+| Cofrinhos | cada cofrinho com meta, histórico e evolução; movimentações sem cofrinho; palavras de reconhecimento; rendimentos por período, conta e cofrinho; projeção pelo CDI |
+| Crédito | contratos, saldo devedor, parcelas e pagamentos; cartões: limites, fatura aberta e fechadas, parcelamentos e pagamentos; sem cartão, explica o que a conexão disse |
 
 ### De onde vem cada valor
 

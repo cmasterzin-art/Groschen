@@ -2,6 +2,17 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.6.0 - 2026-12-25
+
+### Changed
+
+- New look: white sheets on a quiet page, one highlighted figure per screen, and color kept for income, debts and what needs attention
+- Home shows the balance beside "Accounts" when the daily forecast is on, no longer repeats it in a block of its own, and leaves out the empty cards block
+- The bank panel has four tabs instead of six: yields are under Cofrinhos, and cards are with loans under Credit. The overview shows each figure once
+- Accounts, the account register and the budget lead with one figure; cleared, uncleared and reconciled parts open with a tap on the balance
+- Budget categories share one list, with a pencil to set or change a limit
+- Uncategorized movements and bank differences are a single line that opens what to do, instead of colored boxes
+
 ## Groschen 0.5.0 - 2026-12-23
 
 ### Added

@@ -190,10 +190,8 @@ class BankPanelScreenshots {
     @Test fun extratoEscuro() = capture("mp-extrato", true) { Panel(PanelTab.STATEMENT) }
     @Test fun cofrinhosClaro() = capture("mp-cofrinhos", false) { Panel(PanelTab.POTS) }
     @Test fun cofrinhosEscuro() = capture("mp-cofrinhos", true) { Panel(PanelTab.POTS) }
-    @Test fun rendimentosClaro() = capture("mp-rendimentos", false) { Panel(PanelTab.YIELDS) }
-    @Test fun rendimentosEscuro() = capture("mp-rendimentos", true) { Panel(PanelTab.YIELDS) }
-    @Test fun cartaoClaro() = capture("mp-cartao", false) { Panel(PanelTab.CARD) }
-    @Test fun cartaoEscuro() = capture("mp-cartao", true) { Panel(PanelTab.CARD) }
+    @Test fun cartaoClaro() = capture("mp-cartao", false) { Panel(PanelTab.CREDIT) }
+    @Test fun cartaoEscuro() = capture("mp-cartao", true) { Panel(PanelTab.CREDIT) }
     @Test fun diagnosticoClaro() = capture("diagnostico", false) { Diagnostico() }
     @Test fun diagnosticoEscuro() = capture("diagnostico", true) { Diagnostico() }
 
@@ -299,6 +297,39 @@ class BankPanelScreenshots {
         CommitmentsSection(bank, false) {}
     }
 
+    /** The whole Home of someone with a linked bank: what the user really opens every day. */
+    @Composable private fun InicioCompleto(relation: ReservedRelation?) {
+        val zone = java.time.ZoneId.of("UTC")
+        fun schedule(id: String, name: String, date: Int, cents: Long) = com.azimulkabir.actua.data.schedules.DayDate.fromYyyymmdd(date)!!.let { day ->
+            com.azimulkabir.actua.data.forecast.ForecastSchedule(com.azimulkabir.actua.data.schedules.ScheduleListItem(com.azimulkabir.actua.data.schedules.ActualScheduleSummary(id, name, null, day, null, null, "conta", null,
+                com.azimulkabir.actua.data.schedules.ScheduledAmount.Fixed(cents), com.azimulkabir.actua.data.schedules.ScheduleAmountOp.EXACT, "is", com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed(day),
+                false, false, null, null, false, null, null, null), com.azimulkabir.actua.data.schedules.ScheduleStatus.UPCOMING, "conta", null))
+        }
+        val forecast = com.azimulkabir.actua.data.forecast.ForecastBuilder.build(com.azimulkabir.actua.data.forecast.ForecastSource(
+            bankDay, bankDay.atStartOfDay(zone).toInstant(), listOf(com.azimulkabir.actua.data.budget.model.ActualAccount("conta", "Conta", com.azimulkabir.actua.data.budget.model.ActualAccountType.CHECKING, false, false, 0.0, 184_210)),
+            emptyList(), listOf(schedule("luz", "Conta de luz", 20261227, -18_740)), emptyList(), emptyList(), emptyList(), 20_000, emptyMap(), emptyMap()))
+        val accounts = listOf(
+            com.azimulkabir.actua.model.Account(name = "Mercado Pago", balance = 1_842, type = "checking", balanceCents = 184_210, id = "conta"),
+            com.azimulkabir.actua.model.Account(name = "Carteira", balance = 120, type = "other", balanceCents = 12_000, id = "carteira"),
+        )
+        val bank = HomeBank.of(listOf(real(relation).let { panel -> panel.copy(loans = panel.loans.take(4)) }), listOf(HomeBank.Ledger("conta", 184_210, card = false, debt = false)), bankDay)!!
+        com.azimulkabir.actua.ui.home.HomeScreen(
+            projection = com.azimulkabir.actua.ui.home.HomeDashboardProjection.empty().copy(groschen = com.azimulkabir.actua.ui.home.GroschenHomeFigures(
+                overallBalanceCents = 196_210, accounts = accounts,
+                money = com.azimulkabir.actua.data.finance.MoneySummary(mapOf(
+                    com.azimulkabir.actua.data.finance.MoneyNature.INCOME to com.azimulkabir.actua.data.finance.MoneyFlow(450_000, 0, 1),
+                    com.azimulkabir.actua.data.finance.MoneyNature.EXPENSE to com.azimulkabir.actua.data.finance.MoneyFlow(0, 252_823, 9),
+                    com.azimulkabir.actua.data.finance.MoneyNature.PENDING to com.azimulkabir.actua.data.finance.MoneyFlow(20_000, 35_000, 4))),
+                cards = emptyList(), limits = listOf(com.azimulkabir.actua.ui.home.LimitUsage("a", "Alimentação", 41_850, 60_000)),
+            )),
+            sections = com.azimulkabir.actua.data.home.HomeLayout.default(tracking = true).visibleSections, bank = bank, forecast = forecast,
+        )
+    }
+
+    @Test fun inicioCompletoClaro() = capture("inicio-completo", false) { InicioCompleto(ReservedRelation.ADDITIONAL) }
+    @Test fun inicioCompletoEscuro() = capture("inicio-completo", true) { InicioCompleto(null) }
+    @Test fun inicioCompletoFonteGrande() = capture("inicio-completo", false, 1.3f) { InicioCompleto(ReservedRelation.ADDITIONAL) }
+
     @Test fun reservasVisaoClaro() = capture("mp-reservas-visao-geral", false) { Real(PanelTab.OVERVIEW) }
     @Test fun reservasVisaoEscuro() = capture("mp-reservas-visao-geral", true) { Real(PanelTab.OVERVIEW) }
     @Test fun reservasClaro() = capture("mp-reservas-cofrinhos", false) { Real(PanelTab.POTS) }
@@ -308,12 +339,10 @@ class BankPanelScreenshots {
     @Test fun detalheFonteGrande() = capture("cofrinho-detalhe", false, 1.3f) { Detalhe() }
     @Test fun consolidadaClaro() = capture("cofrinhos-consolidado", false) { Consolidada() }
     @Test fun consolidadaEscuro() = capture("cofrinhos-consolidado", true) { Consolidada() }
-    @Test fun creditoClaro() = capture("mp-credito", false) { Real(PanelTab.LOANS) }
-    @Test fun creditoEscuro() = capture("mp-credito", true) { Real(PanelTab.LOANS) }
+    @Test fun creditoClaro() = capture("mp-credito", false) { Real(PanelTab.CREDIT) }
+    @Test fun creditoEscuro() = capture("mp-credito", true) { Real(PanelTab.CREDIT) }
     @Test fun pixClaro() = capture("mp-pix", false) { Pix() }
     @Test fun pixEscuro() = capture("mp-pix", true) { Pix() }
-    @Test fun semCartaoClaro() = capture("mp-sem-cartao", false) { Real(PanelTab.CARD) }
-    @Test fun semCartaoEscuro() = capture("mp-sem-cartao", true) { Real(PanelTab.CARD) }
     @Test fun inicioBancoClaro() = capture("inicio-patrimonio", false) { InicioBanco(ReservedRelation.ADDITIONAL) }
     @Test fun inicioBancoEscuro() = capture("inicio-patrimonio", true) { InicioBanco(null) }
 
@@ -321,7 +350,8 @@ class BankPanelScreenshots {
     @Test fun worthIsConfirmedByTheUser() {
         val choices = mutableListOf<ReservedRelation?>()
         show { Real(PanelTab.OVERVIEW, BankPanelActions(onReservedChoice = { _, relation -> choices += relation })) }
-        compose.onNodeWithText("A confirmar").assertIsDisplayed()
+        // No total is shown, only that there is something to check.
+        compose.onNodeWithText("Patrimônio calculado").assertDoesNotExist()
         compose.onNodeWithText("Conferir o patrimônio").performClick()
         compose.onNodeWithText("Já estão incluídos no saldo", substring = true).performClick()
         compose.onNodeWithText("Somam", substring = true, useUnmergedTree = true).assertDoesNotExist()
@@ -363,7 +393,7 @@ class BankPanelScreenshots {
     @Test fun everyNewScreenHidesAmounts() {
         BalanceVisibility.hidden = true
         val screens = listOf<Pair<String, @Composable () -> Unit>>("detail" to { Detalhe() }, "all" to { Consolidada() }, "pix" to { Pix() }, "home" to { InicioBanco(ReservedRelation.ADDITIONAL) },
-            "overview" to { Real(PanelTab.OVERVIEW) }, "pots" to { Real(PanelTab.POTS) }, "loans" to { Real(PanelTab.LOANS) })
+            "overview" to { Real(PanelTab.OVERVIEW) }, "pots" to { Real(PanelTab.POTS) }, "loans" to { Real(PanelTab.CREDIT) })
         val shown = mutableStateOf(0)
         show { key(shown.value) { screens[shown.value].second() } }
         screens.indices.forEach { index ->

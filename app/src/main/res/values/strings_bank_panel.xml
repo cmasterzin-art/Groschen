@@ -23,7 +23,6 @@
     <string name="panel_tab_statement">Statement</string>
     <string name="panel_tab_pots">Savings pots</string>
     <string name="panel_tab_yields">Yield</string>
-    <string name="panel_tab_card">Card</string>
     <string name="panel_kind_pix_in">Pix received</string>
     <string name="panel_kind_pix_out">Pix sent</string>
     <string name="panel_kind_pix_qr">QR code payment</string>
@@ -68,7 +67,6 @@
     <string name="panel_this_month">This month</string>
     <string name="panel_in">Money in</string>
     <string name="panel_out">Money out</string>
-    <string name="panel_month_note">Transfers between your accounts, pots and card bill payments are left out.</string>
     <string name="panel_latest">Latest movements</string>
     <string name="panel_see_statement">See statement</string>
     <string name="panel_divergence_title">Difference in %1$s</string>
@@ -99,8 +97,6 @@
     <string name="panel_syncing">Syncing</string>
     <string name="panel_syncing_account">%1$d of %2$d: %3$s</string>
     <string name="panel_syncing_writing">Saving movements</string>
-    <string name="panel_history_show">See sync history</string>
-    <string name="panel_history_hide">Hide sync history</string>
     <string name="panel_history_counts">New: %1$d · updated: %2$d · matched: %3$d</string>
     <string name="panel_history_kept">The earlier data was kept.</string>
     <string name="panel_detail_date">Date</string>
