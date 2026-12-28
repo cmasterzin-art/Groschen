@@ -5,6 +5,6 @@
     <string name="g080_backup_local_note">Importa aggiunge uno ZIP all’elenco senza cambiare il budget. Per conservare una copia fuori dall’app, tocca Esporta accanto a una copia salvata.</string>
     <string name="g080_backup_list_error">Impossibile leggere l’elenco delle copie.</string>
     <string name="g080_backup_export_warning">Lo ZIP contiene i tuoi dati finanziari senza password. Salvalo in un luogo privato. L’esportazione non modifica il budget.</string>
-    <string name="g080_backup_restore_warning">La copia scelta sostituirà il budget aperto. I movimenti non saranno uniti e la sincronizzazione con il server sarà scollegata. Per conservare le modifiche successive, esporta prima una copia recente.</string>
+    <string name="g080_backup_restore_warning">La copia scelta sostituirà il budget aperto. I movimenti non saranno uniti. Il collegamento cloud attuale sarà mantenuto, ma lo stato della sincronizzazione sarà azzerato e potrebbe essere necessario configurarla di nuovo. Per conservare le modifiche successive, esporta prima una copia recente.</string>
     <string name="g080_backup_revert_warning">Sostituire il budget con lo stato salvato prima del primo ripristino? Il punto di recupero verrà consumato.</string>
 </resources>

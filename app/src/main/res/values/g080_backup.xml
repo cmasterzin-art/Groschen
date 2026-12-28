@@ -5,6 +5,6 @@
     <string name="g080_backup_local_note">Import adds a ZIP to the list without changing the budget. To keep a copy outside the app, choose Export next to a saved copy.</string>
     <string name="g080_backup_list_error">Could not read the list of backups.</string>
     <string name="g080_backup_export_warning">The ZIP contains your financial data without a password. Save it in a private location. Exporting does not change your budget.</string>
-    <string name="g080_backup_restore_warning">This replaces the open budget with the selected copy. Transactions are not merged and server sync is disconnected. Export a recent copy first if you want to keep later edits.</string>
+    <string name="g080_backup_restore_warning">This replaces the open budget with the selected copy. Transactions are not merged. The current cloud link is preserved, but sync state is reset and may need to be set up again. Export a recent copy first if you want to keep later edits.</string>
     <string name="g080_backup_revert_warning">Replace this budget with the saved state from before the first restore? This uses up the recovery point.</string>
 </resources>

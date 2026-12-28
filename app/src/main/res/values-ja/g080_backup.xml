@@ -5,6 +5,6 @@
     <string name="g080_backup_local_note">読み込むと、予算は変更されずに ZIP が一覧に追加されます。アプリの外に保存するには、保存済みのコピーの横にある「エクスポート」を選んでください。</string>
     <string name="g080_backup_list_error">バックアップ一覧を読み込めませんでした。</string>
     <string name="g080_backup_export_warning">ZIP にはパスワードで保護されていない財務データが含まれます。第三者がアクセスできない場所に保存してください。エクスポートしても予算は変わりません。</string>
-    <string name="g080_backup_restore_warning">開いている予算を選んだコピーで置き換えます。取引は統合されず、サーバー同期は解除されます。それ以降の変更を残すには、先に最新のコピーをエクスポートしてください。</string>
+    <string name="g080_backup_restore_warning">開いている予算を選んだコピーで置き換えます。取引は統合されません。現在のクラウドとの関連付けは維持されますが、同期状態はリセットされ、再設定が必要になる場合があります。それ以降の変更を残すには、先に最新のコピーをエクスポートしてください。</string>
     <string name="g080_backup_revert_warning">最初の復元前に保存された状態で予算を置き換えますか？ この復旧ポイントは使用後になくなります。</string>
 </resources>
