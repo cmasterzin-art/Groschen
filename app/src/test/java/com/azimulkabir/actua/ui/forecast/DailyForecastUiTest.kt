@@ -324,8 +324,20 @@ class DailyForecastUiTest {
             ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20), links = mapOf(rentKey to "tx:a")), false, actions, {})
         }
         compose.onNodeWithTag("forecastCalendar").performScrollToNode(hasTestTag("commitment_$rentKey"))
-        text("Pix Ana").assertExists()
-        assertEquals(0, compose.onAllNodesWithText("R$", substring = true).fetchSemanticsNodes().size)
+        // 0.9 masks statement/commitment names too: imported free text can contain amounts.
+        // The generic linked-posting row is present, so absence is not a LazyColumn viewport accident.
+        val statement = compose.onNodeWithText("Lançamento do extrato", substring = true, useUnmergedTree = true)
+        fun assertMasked() {
+            statement.assertExists()
+            assertEquals(0, compose.onAllNodesWithText("Pix Ana", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertEquals(0, compose.onAllNodesWithText("R$", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+        }
+        assertMasked()
+        compose.runOnIdle { BalanceVisibility.hidden = false }
+        compose.onNodeWithText("Pix Ana", substring = true, useUnmergedTree = true).assertExists()
+        compose.runOnIdle { BalanceVisibility.hidden = true }
+        assertMasked()
+        assertEquals(emptyList<String>(), events)
     }
 
     @Test fun hidingDecimalsNeverRoundsAnAllowanceUp() {
