@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_panel_investment_overlap">Itaú ya incluye la inversión automática en el saldo disponible. La conexión no indica si ese dinero también está incluido en las inversiones enumeradas. Los importes se muestran por separado, sin un total confirmado.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_panel_investment_overlap">Itaú inclut déjà le placement automatique dans le solde disponible. La connexion ne précise pas si cet argent figure également parmi les placements répertoriés. Les montants sont affichés séparément, sans total confirmé.</string>
+</resources>

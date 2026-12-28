@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_panel_investment_overlap">Itaú rechnet die automatische Geldanlage bereits in den verfügbaren Saldo ein. Die Verbindung gibt nicht an, ob dieses Geld auch in den aufgeführten Anlagen enthalten ist. Die Beträge werden getrennt angezeigt; eine bestätigte Gesamtsumme liegt nicht vor.</string>
+</resources>
