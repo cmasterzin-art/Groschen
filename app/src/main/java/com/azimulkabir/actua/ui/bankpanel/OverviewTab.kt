@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.HeroSlab
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Surface
 import androidx.compose.material3.LocalContentColor
@@ -60,37 +62,42 @@ import java.time.LocalDate
  * Every figure appears once; the parts of each are one tap away.
  */
 internal fun LazyListScope.overview(
-    panel: BankPanel, hideDecimals: Boolean, today: LocalDate, actions: BankPanelActions, onOpenRow: (String) -> Unit, onTab: (PanelTab) -> Unit,
+    panel: BankPanel, hideDecimals: Boolean, today: LocalDate, actions: BankPanelActions, onOpenRow: (String) -> Unit, onStatement: () -> Unit, onSection: (PanelSection, String?) -> Unit,
 ) {
     panel.main?.let { main -> item("balance") { BalanceSlab(panel, main, hideDecimals, actions) } }
+    val showSyncFirst = panel.main == null || panel.state in setOf(DataState.CONSENT_EXPIRED, DataState.ERROR, DataState.STALE)
+    if (showSyncFirst) item("sync") { SyncCard(panel) }
     panel.divergences.forEach { (accountId, divergence) ->
         val account = panel.accounts.first { it.id == accountId }
         item("divergence-$accountId") { DivergenceCard(account, divergence, hideDecimals, actions) }
     }
     if (panel.worth.reservedCents != 0L || panel.worth.unknownPots > 0 || panel.worth.investmentCents != 0L) item("worth") { WorthCard(panel, hideDecimals, actions) }
-    item("places") { PlacesSheet(panel, hideDecimals, today, onTab) }
-    item("month") {
+    item("places") { PlacesSheet(panel, hideDecimals, today, onSection) }
+    if (panel.rows.isNotEmpty() || panel.yields.month.totalCents != 0L) item("month") {
         PanelCard {
             PanelTitle(stringResource(R.string.panel_this_month))
-            MoneyLine(stringResource(R.string.panel_in), panel.month.inCents, hideDecimals, color = MaterialTheme.colorScheme.success)
-            MoneyLine(stringResource(R.string.panel_out), panel.month.outCents, hideDecimals)
+            if (panel.rows.isNotEmpty()) {
+                PanelNote(stringResource(R.string.g080_bankpanel_ledger))
+                MoneyLine(stringResource(R.string.panel_in), panel.month.inCents, hideDecimals, color = MaterialTheme.colorScheme.success)
+                MoneyLine(stringResource(R.string.panel_out), panel.month.outCents, hideDecimals)
+            }
             if (panel.yields.month.totalCents != 0L) MoneyLine(stringResource(R.string.panel_yield_month), panel.yields.month.totalCents, hideDecimals, color = MaterialTheme.colorScheme.success)
         }
     }
     item("latest") {
         PanelCard {
             PanelTitle(stringResource(R.string.panel_latest))
-            if (panel.rows.isEmpty()) PanelNote(stringResource(R.string.panel_state_empty))
+            if (panel.rows.isEmpty()) PanelNote(stringResource(R.string.g080_bankpanel_no_rows))
             panel.rows.take(4).forEach { row -> StatementLine(row, hideDecimals) { onOpenRow(row.id) } }
-            if (panel.rows.size > 4) SheetAction(onClick = { onTab(PanelTab.STATEMENT) }) { Text(stringResource(R.string.panel_see_statement)) }
+            if (panel.rows.isNotEmpty()) SheetAction(onClick = onStatement) { Text(stringResource(R.string.panel_see_statement)) }
         }
     }
-    item("sync") { SyncCard(panel) }
+    if (!showSyncFirst) item("sync") { SyncCard(panel) }
 }
 
 /** What the bank holds and owes besides the balance, one line each. A line opens its tab. */
 @Composable
-private fun PlacesSheet(panel: BankPanel, hideDecimals: Boolean, today: LocalDate, onTab: (PanelTab) -> Unit) {
+private fun PlacesSheet(panel: BankPanel, hideDecimals: Boolean, today: LocalDate, onSection: (PanelSection, String?) -> Unit) {
     val listed = listedFundGroups(panel.pots)
     val local = panel.pots.any { it.source == PotSource.LOCAL }
     val loans = LoansSummary.of(panel.loans, today)
@@ -98,21 +105,24 @@ private fun PlacesSheet(panel: BankPanel, hideDecimals: Boolean, today: LocalDat
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column {
             var first = true
-            @Composable fun place(icon: ImageVector, title: String, note: String?, cents: Long?, tab: PanelTab) {
+            @Composable fun place(icon: ImageVector, title: String, note: String?, cents: Long?, section: PanelSection, card: String? = null) {
                 if (!first) ActuaCardDivider(inset = 56.dp)
                 first = false
-                PlaceRow(icon, title, note, cents, hideDecimals) { onTab(tab) }
+                PlaceRow(icon, title, note, cents, hideDecimals) { onSection(section, card) }
             }
             listed.forEach { group ->
                 place(Icons.Outlined.Savings, stringResource(group.label),
-                    group.positions.take(3).joinToString(", ") { it.name }.ifBlank { null }, group.total, PanelTab.POTS)
+                    group.positions.take(3).joinToString(", ") { it.name }.ifBlank { null }, group.total, PanelSection.POSITIONS)
             }
-            if (local) place(Icons.Outlined.Savings, stringResource(R.string.panel_pots_statement_total), null, panel.statementPotsCents, PanelTab.POTS)
+            if (local) place(Icons.Outlined.Savings, stringResource(R.string.panel_pots_statement_total), null, panel.statementPotsCents, PanelSection.POSITIONS)
             if (loans.all.isNotEmpty()) place(Icons.Outlined.RequestQuote, stringResource(R.string.loan_outstanding),
                 loans.next?.second?.let { stringResource(R.string.loan_next) + " · " + formatDate(it.date) + if (it.projected) " (" + stringResource(R.string.loan_projected) + ")" else "" },
-                loans.outstandingCents.takeIf { loans.withoutOutstanding == 0 && loans.unknown.isEmpty() }, PanelTab.CREDIT)
+                loans.outstandingCents.takeIf { loans.withoutOutstanding == 0 && loans.unknown.isEmpty() }, PanelSection.LOANS)
             panel.cards.forEach { card ->
-                place(Icons.Outlined.CreditCard, card.account.name, stringResource(R.string.panel_card_open_bill), card.openBillCents, PanelTab.CREDIT)
+                val billLabel = if (card.openBillCents != null && panel.institution.pendingBillEstimate)
+                    stringResource(R.string.panel_card_open_bill) + " · " + stringResource(R.string.panel_origin_estimated)
+                else stringResource(R.string.panel_card_open_bill)
+                place(Icons.Outlined.CreditCard, card.account.name, billLabel, card.openBillCents, PanelSection.CARDS, card.account.id)
             }
         }
     }
@@ -123,12 +133,15 @@ private fun PlaceRow(icon: ImageVector, title: String, note: String?, cents: Lon
     Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = Spacing.lg, vertical = Spacing.md),
     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md),
 ) {
+    val stack = LocalDensity.current.fontScale >= 1.25f
+    val amount = if (cents == null) stringResource(R.string.panel_state_not_reported) else formatMoneyCents(cents, hideDecimals)
     Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     Column(Modifier.weight(1f)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        if (stack) Text(amount, style = AmountTypography.rowAmount)
     }
-    Text(if (cents == null) stringResource(R.string.panel_state_not_reported) else formatMoneyCents(cents, hideDecimals), style = AmountTypography.rowAmount)
+    if (!stack) Text(amount, style = AmountTypography.rowAmount)
     Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -141,10 +154,12 @@ private fun BalanceSlab(panel: BankPanel, main: PanelAccount, hideDecimals: Bool
         val ink = LocalContentColor.current
         val shown = balance?.totalCents ?: main.bankCents
         HeroFigure(main.name, if (shown == null) stringResource(R.string.panel_state_not_reported) else formatMoneyCents(shown, hideDecimals))
-        Text(
-            listOfNotNull(stringResource(balance?.confidence?.label() ?: R.string.panel_origin_bank), stringResource(panel.state.label()).takeIf { panel.state != DataState.AVAILABLE }).joinToString(" · "),
-            style = MaterialTheme.typography.bodyMedium,
+        val provenance = listOfNotNull(
+            if (shown != null) stringResource(balance?.confidence?.label() ?: R.string.panel_origin_bank) else null,
+            if (panel.state != DataState.AVAILABLE) stringResource(panel.state.label()) else null,
         )
+        if (provenance.isNotEmpty()) Text(provenance.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        main.snapshot?.bankUpdatedAt?.let { Text(stringResource(R.string.panel_bank_updated, formatMoment(it)), style = MaterialTheme.typography.bodySmall) }
         // A part is worth a line only when it differs from the figure above.
         balance?.availableCents?.takeIf { it != shown }?.let { MoneyLine(stringResource(R.string.panel_available), it, hideDecimals) }
         balance?.investedCents?.takeIf { it != 0L }?.let { invested ->
@@ -210,16 +225,17 @@ internal fun DivergenceCard(account: PanelAccount, divergence: BalanceDivergence
         if (expanded) {
             divergence.causes.forEach { Text("• " + stringResource(it.label()), style = MaterialTheme.typography.bodyMedium) }
             SheetAction(onClick = { actions.onOpenRegister(account.id) }) { Text(stringResource(R.string.panel_divergence_review)) }
-            SheetAction(onClick = { confirming = true }) { Text(stringResource(R.string.panel_divergence_adjust)) }
+            if (BalanceVisibility.hidden) PanelNote(stringResource(R.string.g080_bankpanel_unhide))
+            else SheetAction(onClick = { confirming = true }) { Text(stringResource(R.string.panel_divergence_adjust)) }
         }
     }
-    if (confirming) AlertDialog(
+    if (confirming && !BalanceVisibility.hidden) AlertDialog(
         onDismissRequest = { confirming = false },
         title = { Text(stringResource(R.string.panel_divergence_adjust)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(stringResource(R.string.bank_balance_match_confirm,
-                    formatMoneyCents(divergence.differenceCents, false, showPositiveSign = true, respectBalanceVisibility = false)))
+                    formatMoneyCents(divergence.differenceCents, false, showPositiveSign = true)))
                 if (card) Text(stringResource(R.string.panel_card_adjust_warning), color = MaterialTheme.colorScheme.error)
             }
         },
@@ -236,10 +252,11 @@ private fun SyncCard(panel: BankPanel) {
     val snapshot = (panel.main ?: panel.accounts.firstOrNull())?.snapshot
     PanelCard {
         PanelTitle(stringResource(R.string.panel_sync_title))
+        if (panel.state != DataState.AVAILABLE) Tag(stringResource(panel.state.label()), warn = true)
         PanelNote(snapshot?.bankUpdatedAt?.let { stringResource(R.string.panel_bank_updated, formatMoment(it)) } ?: stringResource(R.string.panel_bank_updated_unknown))
         SheetAction(onClick = { expanded = !expanded }) { Text(stringResource(if (expanded) R.string.loan_details_hide else R.string.loan_details)) }
         if (expanded) {
-            TextLine(stringResource(R.string.panel_sync_state), stringResource(panel.state.label()))
+            if (panel.state == DataState.AVAILABLE) TextLine(stringResource(R.string.panel_sync_state), stringResource(panel.state.label()))
             snapshot?.balanceReadAt?.let { PanelNote(stringResource(R.string.panel_balance_read, formatMoment(it))) }
             snapshot?.fetchedAt?.let { PanelNote(stringResource(R.string.panel_read_at, formatMoment(it))) }
             if (snapshot != null) PanelNote(snapshot.consentExpiresAt?.let { stringResource(R.string.panel_consent_until, formatMoment(it)) } ?: stringResource(R.string.panel_consent_unknown))

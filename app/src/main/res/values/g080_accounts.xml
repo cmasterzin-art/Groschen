@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g080_ac_reorder">Reorder accounts</string>
+    <string name="g080_ac_options">Account display options</string>
+    <string name="g080_ac_monthly">Monthly summary</string>
+    <string name="g080_ac_ungrouped">Ungrouped accounts</string>
+    <string name="g080_ac_unnamed_group">Unnamed group</string>
+    <string name="g080_ac_ledger_total">Ledger balance across all accounts</string>
+    <string name="g080_ac_actions">Account actions</string>
+    <string name="g080_ac_bank_used_limit">Bank (used limit, not the bill): %1$s</string>
+    <string name="g080_ac_partial_total">Partial balance reported by banks</string>
+    <string name="g080_ac_bank_total">Balance reported by banks</string>
+    <string name="g080_ac_goals_known">Goals with known balances: %1$s of %2$s</string>
+    <string name="g080_ac_statement_period">Statement period</string>
+    <string name="g080_ac_no_month_activity">No activity recorded this month.</string>
+    <string name="g080_ac_manage_groups">Manage account groups</string>
+    <string name="g080_ac_expand_all">Expand all</string>
+    <string name="g080_ac_collapse_all">Collapse all</string>
+    <string name="g080_ac_open_account">Open account</string>
+</resources>

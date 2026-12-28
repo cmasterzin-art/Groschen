@@ -171,7 +171,7 @@ data class BankPanel(
     val cardAbsence: CardAbsence? get() = when {
         cards.isNotEmpty() -> null
         state == DataState.CONSENT_EXPIRED || main?.snapshot == null -> CardAbsence.UNKNOWN
-        "creditCards" in main.snapshot.staleProducts -> CardAbsence.TEMPORARY
+        main.snapshot.unspecifiedPartialRefresh || "creditCards" in main.snapshot.staleProducts -> CardAbsence.TEMPORARY
         main.snapshot.cardsAuthorized == false -> CardAbsence.NOT_AUTHORIZED
         else -> CardAbsence.NOT_PROVIDED
     }
@@ -211,14 +211,14 @@ object BankPanels {
 
     private val MOVES = setOf(OperationKind.OWN_TRANSFER, OperationKind.CARD_PAYMENT, OperationKind.APPLICATION, OperationKind.REDEMPTION)
 
-    fun isStale(snapshot: BankAccountSnapshot, now: Instant): Boolean = snapshot.itemStatus == "OUTDATED" || snapshot.staleProducts.isNotEmpty() ||
+    fun isStale(snapshot: BankAccountSnapshot, now: Instant): Boolean = snapshot.itemStatus == "OUTDATED" || snapshot.unspecifiedPartialRefresh || snapshot.staleProducts.isNotEmpty() ||
         isOld(snapshot, now)
 
     private fun isOld(snapshot: BankAccountSnapshot, now: Instant): Boolean =
         snapshot.bankUpdatedAt?.let { ChronoUnit.HOURS.between(Instant.ofEpochMilli(maxOf(it, snapshot.balanceReadAt ?: 0)), now) >= STALE_HOURS } == true
 
     /** Like [isStale], but only for what moves a balance: an investment or loan product left behind does not count. */
-    fun isBalanceStale(snapshot: BankAccountSnapshot, now: Instant): Boolean = snapshot.itemStatus == "OUTDATED" || isOld(snapshot, now) ||
+    fun isBalanceStale(snapshot: BankAccountSnapshot, now: Instant): Boolean = snapshot.itemStatus == "OUTDATED" || snapshot.unspecifiedPartialRefresh || isOld(snapshot, now) ||
         (snapshot.bankUpdatedAt == null && ChronoUnit.HOURS.between(Instant.ofEpochMilli(snapshot.balanceReadAt ?: snapshot.fetchedAt), now) >= STALE_HOURS) ||
         (snapshot.kind == SnapshotKind.CARD && snapshot.billsState == DataState.ERROR) ||
         snapshot.staleProducts.any { it in BALANCE_PRODUCTS || (snapshot.kind == SnapshotKind.CARD && it == "creditCards") } ||
@@ -304,7 +304,7 @@ object BankPanels {
             }.associate { it.key to it.value },
             loans = loans,
             loansState = input.accounts.mapNotNull { it.snapshot?.loansState }.let { states ->
-                listOf(DataState.AVAILABLE, DataState.ERROR, DataState.EMPTY).firstOrNull { it in states } ?: DataState.NOT_REPORTED
+                listOf(DataState.ERROR, DataState.AVAILABLE, DataState.EMPTY).firstOrNull { it in states } ?: DataState.NOT_REPORTED
             },
             loanPayments = LoanPayments.match(loans, rows.filter { !it.card }.map {
                 LoanPayments.Row(it.id, it.date, it.amountCents, it.reading.kind == OperationKind.LOAN || it.reading.ecosystem == Ecosystem.MERCADO_CREDITO)
@@ -436,7 +436,7 @@ object BankPanels {
     private fun card(account: PanelAccount, rows: List<PanelRow>, pendingBillEstimate: Boolean): CardPanel {
         val pending = rows.filter { it.reading.pending && it.reading.kind != OperationKind.CARD_PAYMENT }
         return CardPanel(
-            account = account, figures = account.snapshot?.card, bills = CardBills.views(account.snapshot?.bills.orEmpty()),
+            account = account, figures = account.snapshot?.card, bills = account.snapshot?.billViews().orEmpty(),
             billsState = account.snapshot?.billsState ?: DataState.NOT_REPORTED,
             openBillCents = pending.takeIf { pendingBillEstimate && it.isNotEmpty() }?.let { list -> -list.sumOf { it.amountCents } },
             plans = InstallmentPlans.build(rows.filter { it.amountCents < 0 }.mapNotNull { row ->

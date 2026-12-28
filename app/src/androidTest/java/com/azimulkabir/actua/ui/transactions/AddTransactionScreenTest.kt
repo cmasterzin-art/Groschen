@@ -323,6 +323,11 @@ class AddTransactionScreenTest {
         compose.onAllNodesWithText(strings.getString(R.string.transaction_opposite_direction)).assertCountEquals(2)
         compose.onAllNodesWithText(strings.getString(R.string.transaction_add_amount)).assertCountEquals(1)
         compose.onNodeWithText(strings.getString(R.string.transaction_remove_split)).performClick()
+        compose.onNodeWithText(strings.getString(R.string.g080_tx_remove_split)).assertExists()
+        compose.onNodeWithText(strings.getString(R.string.action_cancel)).performClick()
+        compose.onNodeWithText(strings.getString(R.string.transaction_split_number, 2)).performScrollTo().assertExists()
+        compose.onNodeWithText(strings.getString(R.string.transaction_remove_split)).performScrollTo().performClick()
+        compose.onNodeWithText(strings.getString(R.string.action_continue)).performClick()
         compose.onNodeWithText(strings.getString(R.string.transaction_split_multiple_categories)).performScrollTo().assertExists()
     }
 }

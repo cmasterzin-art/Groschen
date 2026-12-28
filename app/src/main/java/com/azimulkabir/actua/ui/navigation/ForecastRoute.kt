@@ -93,7 +93,7 @@ internal fun ForecastRoute(
 
 /** Where the user settles a doubt. */
 private fun resolve(doubt: ForecastDoubt, openCalendar: () -> Unit, openBank: (String?) -> Unit, openCards: () -> Unit, openLoans: () -> Unit) = when (doubt.kind) {
-    ForecastDoubtKind.AMBIGUOUS_MATCH -> openCalendar()
+    ForecastDoubtKind.AMBIGUOUS_MATCH, ForecastDoubtKind.SCHEDULE_AMOUNT_UNKNOWN -> openCalendar()
     ForecastDoubtKind.CARD_UNRELIABLE -> openCards()
     // A contract of the bank has no account: its installment is corrected or removed in the calendar.
     ForecastDoubtKind.LOAN_UNRELIABLE -> if (doubt.accountId != null) openLoans() else openCalendar()

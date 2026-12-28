@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">Impossible de rechercher les opérations.</string>
+    <string name="g080_reports_search_empty">Aucun résultat. Essayez un autre nom ou une recherche plus courte.</string>
+    <string name="g080_reports_search_all">Rechercher dans tous les types</string>
+    <string name="g080_reports_unavailable">Impossible de charger cette sélection. Aucun chiffre affiché.</string>
+    <string name="g080_reports_private">Les graphiques et les montants sont masqués. Affichez les soldes pour les voir.</string>
+    <string name="g080_reports_selected_accounts">Comptes : %1$d</string>
+    <string name="g080_reports_selected_groups">Groupes : %1$d</string>
+    <string name="g080_reports_reset">Effacer les filtres</string>
+    <string name="g080_reports_zero_activity">Aucune variation nette sur la période sélectionnée.</string>
+    <string name="g080_reports_show_year">Afficher %1$d</string>
+    <string name="g080_reports_this_year">Revenir à l’année en cours</string>
+    <string name="g080_reports_this_month">Revenir au mois en cours</string>
+    <string name="g080_reports_last_n_months">Les %1$d derniers mois</string>
+    <string name="g080_reports_ytd">Depuis janvier</string>
+    <string name="g080_reports_last_year">Année dernière</string>
+    <string name="g080_reports_all_time">Toute la période</string>
+    <string name="g080_reports_prior_ytd">Année précédente à la même date</string>
+    <string name="g080_reports_switch_dashboard">Changer de tableau de bord</string>
+</resources>

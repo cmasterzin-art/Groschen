@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">En cours</string>
+    <string name="g080_forecast_filter_empty">Aucun engagement ne correspond à ce filtre. Choisissez Tout pour afficher les autres.</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s : le montant de l’opération planifiée est inconnu. Vérifiez cette opération avant d’utiliser la prévision.</string>
+    <string name="g080_forecast_card_incomplete">%1$s : le montant ou l’échéance du relevé reste à confirmer. Ouvrez la carte et vérifiez le relevé.</string>
+    <string name="g080_forecast_add_account">Dans Comptes, ajoutez un compte courant à ce budget. Un compte manuel fonctionne sans connexion à la banque.</string>
+    <string name="g080_forecast_match_hint">Le montant correspond, mais cela ne prouve pas le paiement. Il reste réservé jusqu’à votre confirmation.</string>
+    <string name="g080_forecast_remove_date">Supprimer la date saisie</string>
+    <string name="g080_forecast_known_costs">Engagements dont le montant est connu</string>
+    <string name="g080_forecast_wait">Les soldes journaliers apparaîtront une fois les points en suspens réglés.</string>
+    <string name="g080_forecast_on_hold">En attente de vérification</string>
+</resources>

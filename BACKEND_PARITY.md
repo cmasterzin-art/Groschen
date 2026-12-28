@@ -185,7 +185,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
   includes its automatically invested portion; a potentially overlapping position is not an
   additional asset until it can be distinguished. A generic Brazilian deposit product name is
   not evidence of a named Nubank Caixinha. These are interpretation rules, not certification
-  against live accounts.
+  against live accounts. In 0.8.0, a device Pluggy import ignores a row with a mismatched
+  account identifier. A missing or unusable amount/currency is not assumed to be zero BRL.
+  Use one local profile per Pluggy application, not per financial institution: Nubank and Itaú
+  can share a profile when their Item IDs belong to the same application. Retained historical
+  product data must belong to the same verified source, and a stale bill does not establish payment.
   Groschen 0.4.1: `bankData.reservedBalances` becomes one cofrinho each. Their balance history
   (`groschen-cofrinho-history-<key>@<YYYYMM>`), identity (`groschen-cofrinho-seen-<key>`), the user's
   answers and the list order are more `groschen-` rows of `preferences`. Credit contracts are read only
@@ -247,7 +251,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   Queued rows each pick an account, pre-filled from their hint, the account remembered for that
   card or source, or a device-local default account, with "Account for all" for the rest; the
   queue is reachable from the Accounts header, a badge on the Accounts tab and a "Review captured"
-  launcher shortcut (see [docs/TRANSACTION_IMPORTS.md](docs/TRANSACTION_IMPORTS.md))
+  launcher shortcut (see [docs/TRANSACTION_IMPORTS.md](docs/TRANSACTION_IMPORTS.md)). In
+  Groschen 0.8.0, a captured row without a known budget identity (including legacy captures)
+  requires explicit review, not automatic import. The local-only table
+  `groschen_local_capture_receipts` stores opaque queue identifiers, not financial data or
+  provider FITIDs. Receipt reservation and ledger writes commit in the same transaction.
+  Receipts survive database backups/exports and are not Actual wire messages.
 - Local capture can apply ordered global or app-specific regex patterns to expanded notifications,
   pasted text, and authenticated automation text before falling back to the built-in parser.
   Settings supports previewing and exchanging pattern-only JSON. An automation can use its
@@ -283,7 +292,14 @@ lists what was ported, what was only checked by reading, and what is not ported.
   arithmetic amount input
 - Local backup snapshots, CRDT stripping, retention, validated document-picker import,
   restore, and one-shot revert; snapshots list only Actual's migration ids so Actual accepts
-  them, and use `VACUUM INTO` based on the device's SQLite version (3.27+), not its API level
+  them, and use `VACUUM INTO` based on the device's SQLite version (3.27+), not its API level.
+  Groschen 0.8.0 rejects an explicit local-budget or cloud-file identity mismatch before
+  replacing live files or creating a recovery point. In-place restore preserves the live
+  cloud-file identity and encryption-key reference, clears the sync group and last-upload
+  state, and replaces rather than merges the ledger. A legacy archive without a cloud-file
+  identifier does not replace the active cloud identity. Importing a compatible archive
+  adds it to the managed backup list without changing the live ledger; it also requests
+  folder mirroring and configured Google Drive/WebDAV backups.
 - Rule JSON parsing, schema translation, ranking, condition/action evaluation,
   named-payee resolution, template and formula actions (including transaction-relative
   `BALANCE_OF` context), atomic rule-generated splits, live form previews, and rule application for incoming transactions,
@@ -588,9 +604,13 @@ lists what was ported, what was only checked by reading, and what is not ported.
   The paired category's monthly target is read from the automations dry run (no new writer);
   a per-month snooze (`targetSnoozedMonth`) makes the budget template preview skip that
   category for the month, as in Actuali
-- Statement-due tracking ported from Actuali: the Bills calendar, reminders, Credit Cards
-  row pill and account billing cycle card use the pending statement's remaining due (or
-  Paid) and due date, falling back to the live balance only without statement data
+- Statement-due tracking is ported from Actuali. In the **Bills calendar**, a cycle can
+  supply a date without supplying a payable amount. Only a statement for that due date
+  supplies the amount/status; no matching statement means unknown, not zero or paid.
+  Neither the live card balance nor a different month's statement is a fallback. A
+  confirmed zero due is distinct from payment of a positive statement. The calendar
+  does not initiate bank payments. Other card views may still present the running balance
+  as a separately labeled account figure.
 - Opt-in Android credit-card payment reminders at 7, 5, 3, and 1 days before
   due for an unpaid statement, with permission handling, stale-work cancellation,
   delivery-time statement validation, and unpaid-first stable due-date sorting
@@ -680,7 +700,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
   matches can suspend the allowance. A confirmed link or Actual's schedule link can settle
   one commitment; unlinking keeps the statement row. For imported bills, the forecast uses
   bill-specific settlement evidence (or a confirmed allocation), not unrelated card credits
-  or the overall card balance to mark a statement paid.
+  or the overall card balance to mark a statement paid. In 0.8.0, an unknown due date is
+  not assigned a visible calendar day. An unknown scheduled amount prevents an allowance
+  estimate. The agenda filters do not alter reservations.
+  The UI withholds the daily allowance and projected balances when unresolved inputs
+  could change them; this is not an implicit zero or an edit to the ledger.
 
 - **AI statement import** ([#2084](https://github.com/azimul-kabir/actua/issues/2084))
   reads PNG and JPEG images and PDFs the on-device importer cannot read. After consent,

@@ -72,6 +72,20 @@ class SettingsBackupCodecTest {
         assertTrue(byteArrayOf(1, 2, 3).contentEquals(decoded.budgetKeys.single().key))
     }
 
+    @Test fun oversizedSettingsArchiveIsRejectedBeforeRestore() {
+        org.junit.Assert.assertThrows(InvalidSettingsBackupException::class.java) {
+            SettingsBackupCodec.decode(ByteArray(SettingsBackupCodec.MAX_FILE_BYTES + 1), password)
+        }
+    }
+
+    @Test fun cannotCreateASettingsFileWithAMissingPassword() {
+        listOf(charArrayOf(), "   ".toCharArray()).forEach { missing ->
+            org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+                SettingsBackupCodec.encode(snapshot(), missing)
+            }
+        }
+    }
+
     @Test fun wrongPasswordFailsWithoutReturningData() {
         val bytes = SettingsBackupCodec.encode(snapshot(), password)
         try {

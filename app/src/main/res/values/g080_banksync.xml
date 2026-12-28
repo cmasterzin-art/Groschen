@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g080_banksync_unlink_title">Unlink %1$s?</string>
+    <string name="g080_banksync_unlink_body">New bank imports will stop for this account. The account and its existing transactions will stay in your budget.</string>
+    <string name="g080_banksync_last_ok">Last successful sync: %1$s, %2$s</string>
+    <string name="g080_banksync_no_history">No sync date recorded</string>
+    <string name="g080_banksync_retry">Search this profile again</string>
+    <string name="g080_banksync_discover_hint">Search for accounts to link. To refresh accounts already linked, pull down on the Accounts list.</string>
+    <string name="g080_banksync_recovery">If the bank asks you to renew consent, do that in Meu Pluggy, then search this profile again. You do not need to remove either profile.</string>
+    <string name="g080_banksync_replace_items">Enter the credentials again and include every Item ID you want to keep. Saving replaces the list for this profile.</string>
+    <string name="g080_banksync_example">Nubank and Itaú in the same Pluggy app? Enter both Item IDs in one profile. The second profile is for another Pluggy app.</string>
+    <string name="g080_banksync_items">Distinct connections entered: %1$d</string>
+</resources>

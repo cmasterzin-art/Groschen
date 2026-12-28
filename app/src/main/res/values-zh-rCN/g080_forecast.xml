@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">未完成</string>
+    <string name="g080_forecast_filter_empty">没有符合此筛选条件的事项。选择“全部”可查看其他事项。</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s：计划交易的金额尚未确定。请在使用预测前核对这笔交易。</string>
+    <string name="g080_forecast_card_incomplete">%1$s：账单金额或到期日尚未确认。请打开此卡核对账单。</string>
+    <string name="g080_forecast_add_account">请在“账户”中为此预算添加活期账户。手动账户无需连接银行。</string>
+    <string name="g080_forecast_match_hint">金额相符不代表已付款。在你确认前，该金额仍会保留。</string>
+    <string name="g080_forecast_remove_date">移除我输入的日期</string>
+    <string name="g080_forecast_known_costs">金额已知的待支付事项</string>
+    <string name="g080_forecast_wait">待核对的问题处理完后，将显示每日余额。</string>
+    <string name="g080_forecast_on_hold">等待核对</string>
+</resources>

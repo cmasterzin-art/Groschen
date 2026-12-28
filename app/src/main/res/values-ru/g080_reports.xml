@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">Не удалось выполнить поиск операций.</string>
+    <string name="g080_reports_search_empty">Совпадений нет. Попробуйте другое название или более короткий запрос.</string>
+    <string name="g080_reports_search_all">Искать во всех разделах</string>
+    <string name="g080_reports_unavailable">Не удалось загрузить выбранные данные. Значения не показаны.</string>
+    <string name="g080_reports_private">Графики и суммы скрыты. Включите отображение остатков, чтобы увидеть их.</string>
+    <string name="g080_reports_selected_accounts">Счета: %1$d</string>
+    <string name="g080_reports_selected_groups">Группы: %1$d</string>
+    <string name="g080_reports_reset">Сбросить фильтры</string>
+    <string name="g080_reports_zero_activity">За выбранный период итоговое изменение равно нулю.</string>
+    <string name="g080_reports_show_year">Показать %1$d</string>
+    <string name="g080_reports_this_year">К текущему году</string>
+    <string name="g080_reports_this_month">К текущему месяцу</string>
+    <string name="g080_reports_last_n_months">Последние %1$d мес.</string>
+    <string name="g080_reports_ytd">С начала года</string>
+    <string name="g080_reports_last_year">Прошлый год</string>
+    <string name="g080_reports_all_time">За всё время</string>
+    <string name="g080_reports_prior_ytd">За тот же период прошлого года</string>
+    <string name="g080_reports_switch_dashboard">Сменить панель</string>
+</resources>

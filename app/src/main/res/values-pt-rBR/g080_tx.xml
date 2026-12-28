@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">Fechar busca e limpar texto</string>
+    <string name="g080_tx_clear_filters">Limpar filtros</string>
+    <string name="g080_tx_search_failed">Não foi possível carregar os resultados.</string>
+    <string name="g080_tx_retry">Tentar de novo</string>
+    <string name="g080_tx_remove_line">Remover esta divisão?</string>
+    <string name="g080_tx_remove_split">Desfazer a divisão?</string>
+    <string name="g080_tx_split_warning">Os detalhes selecionados serão removidos do rascunho. O lançamento só muda quando você salvar.</string>
+    <string name="g080_tx_transfer_warning">Ao trocar para transferência, todas as divisões saem do rascunho. O lançamento só muda quando você salvar.</string>
+    <string name="g080_tx_net">Total líquido</string>
+    <string name="g080_tx_category_net">Parte da categoria</string>
+</resources>

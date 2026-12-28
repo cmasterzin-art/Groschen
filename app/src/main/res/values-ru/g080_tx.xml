@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">Закрыть поиск и очистить запрос</string>
+    <string name="g080_tx_clear_filters">Сбросить фильтры</string>
+    <string name="g080_tx_search_failed">Не удалось загрузить результаты.</string>
+    <string name="g080_tx_retry">Повторить</string>
+    <string name="g080_tx_remove_line">Удалить эту часть операции?</string>
+    <string name="g080_tx_remove_split">Отменить разбивку?</string>
+    <string name="g080_tx_split_warning">Выбранные детали будут удалены из черновика. Операция изменится только после сохранения.</string>
+    <string name="g080_tx_transfer_warning">При переходе к переводу все части операции удаляются из черновика. Операция изменится только после сохранения.</string>
+    <string name="g080_tx_net">Итого</string>
+    <string name="g080_tx_category_net">Доля категории</string>
+</resources>

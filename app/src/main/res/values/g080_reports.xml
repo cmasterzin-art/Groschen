@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g080_reports_search_error">Could not search transactions.</string>
+    <string name="g080_reports_search_empty">No matches. Try another name or a shorter search.</string>
+    <string name="g080_reports_search_all">Search all types</string>
+    <string name="g080_reports_unavailable">Could not load this selection. No figures are shown.</string>
+    <string name="g080_reports_private">Charts and figures are hidden. Turn off Hide balances to see them.</string>
+    <string name="g080_reports_selected_accounts">Accounts: %1$d</string>
+    <string name="g080_reports_selected_groups">Groups: %1$d</string>
+    <string name="g080_reports_reset">Clear filters</string>
+    <string name="g080_reports_zero_activity">No net change in the selected period.</string>
+    <string name="g080_reports_show_year">Show %1$d</string>
+    <string name="g080_reports_this_year">Back to current year</string>
+    <string name="g080_reports_this_month">Back to current month</string>
+    <string name="g080_reports_last_n_months">Last %1$d months</string>
+    <string name="g080_reports_ytd">Year to date</string>
+    <string name="g080_reports_last_year">Last year</string>
+    <string name="g080_reports_all_time">All time</string>
+    <string name="g080_reports_prior_ytd">Prior YTD</string>
+    <string name="g080_reports_switch_dashboard">Switch dashboard</string>
+</resources>

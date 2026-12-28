@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">この日付の明細はありません</string>
+    <string name="g080_bill_no_amount_due">支払額はありません</string>
+    <string name="g080_bill_partial_totals">合計には金額不明の項目は含まれません。確認用のフィルターで表示できます。</string>
+    <string name="g080_bill_all_month">今月の全項目を表示</string>
+    <string name="g080_bill_annual_rate" formatted="false">年利（%、無利息の場合は0）</string>
+    <string name="g080_bill_projected_payoff">完済見込み：%1$s</string>
+    <string name="g080_bill_payoff_unknown">この条件では50年以内の完済を見込めません。</string>
+    <string name="g080_bill_post_confirm">%1$s を帳簿に記録します。銀行への支払いは行いません。</string>
+    <string name="g080_bill_skip_confirm">%1$s の今回分を、取引を記録せずにスキップしますか？</string>
+</resources>

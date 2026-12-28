@@ -145,11 +145,97 @@ class CapturedImportTest {
         }
     }
 
+    @Test fun stoppedAfterLedgerCommitRetriesWithoutDuplicatingForcedNewOrOverwritingBankId() = withBudget { rows ->
+        val budget = requireNotNull(ActiveBudgetStore(context).budgetId)
+        val tapped = store.enqueue(coffee)
+        val id = requireNotNull(tapped.queueId)
+        val groups = listOf(com.azimulkabir.actua.data.importing.ImportGroup("card", listOf(tapped), setOf(0)))
+        val repo = com.azimulkabir.actua.data.ActuaRepository(context)
+        try {
+            assertEquals(1, repo.importTransactions("card", listOf(coffee.copy(financialId = "bank-fitid"))))
+            assertTrue(runCatching {
+                store.withReviewedCaptures(setOf(id), budget) {
+                    assertEquals(1, repo.importTransactions(groups))
+                    error("Simulated process stop between SQLite commit and queue acknowledgement")
+                }
+            }.isFailure)
+        } finally { repo.close() }
+        assertEquals(2, rows().size)
+        assertEquals(budget, store.queued().single().captureBudgetId)
+        fun ledgerState(): Triple<Int, Int, Boolean> =
+            SQLiteDatabase.openDatabase(BudgetFileManager(context).databaseFile(budget).path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                fun count(sql: String) = db.rawQuery(sql, null).use { cursor -> cursor.moveToFirst(); cursor.getInt(0) }
+                Triple(count("SELECT COUNT(*) FROM messages_crdt"),
+                    count("SELECT COUNT(*) FROM transactions WHERE financial_id = 'bank-fitid'"),
+                    "groschen_local_capture_receipts" in com.azimulkabir.actua.data.budget.StoredMessageReplay.schema(db))
+            }
+        val before = ledgerState()
+        assertEquals(1, before.second)
+        assertTrue(!before.third)
+        val restarted = com.azimulkabir.actua.data.ActuaRepository(context)
+        try {
+            assertTrue(store.withReviewedCaptures(setOf(id), budget) {
+                restarted.importTransactions(groups) == 1
+            })
+        } finally { restarted.close() }
+        assertEquals(before, ledgerState())
+        assertEquals(2, rows().size)
+        assertTrue(store.queued().isEmpty())
+    }
+
+    @Test fun rejectedLedgerTransactionDoesNotLeaveReceiptOrLoseCapture() = withBudget { rows ->
+        val budget = requireNotNull(ActiveBudgetStore(context).budgetId)
+        val captured = store.enqueue(coffee)
+        val id = requireNotNull(captured.queueId)
+        val repo = com.azimulkabir.actua.data.ActuaRepository(context)
+        try {
+            assertTrue(runCatching {
+                store.withReviewedCaptures(setOf(id), budget) { repo.importTransactions("unavailable", listOf(captured)) == 1 }
+            }.isFailure)
+        } finally { repo.close() }
+        assertTrue(rows().isEmpty())
+        assertEquals(id, store.queued().single().queueId)
+        assertTrue(importCapturedTransaction(context, id, "card", "other-budget") is CapturedImportOutcome.Failed)
+        assertTrue(importCapturedTransaction(context, id, "card", null) is CapturedImportOutcome.Failed)
+        assertTrue(rows().isEmpty())
+        assertTrue(importCapturedTransaction(context, id, "card", budget) is CapturedImportOutcome.Imported)
+        assertEquals(listOf("card" to coffee.amountCents), rows())
+    }
+
+    @Test fun localArchiveKeepsOpaqueReceiptAndValidLedgerWithoutSyncingIt() = withBudget {
+        val active = ActiveBudgetStore(context)
+        val original = requireNotNull(active.budgetId)
+        val files = BudgetFileManager(context)
+        val captured = store.enqueue(coffee)
+        val id = requireNotNull(captured.queueId)
+        val repo = com.azimulkabir.actua.data.ActuaRepository(context)
+        try {
+            assertTrue(store.withReviewedCaptures(setOf(id), original) {
+                repo.importTransactions("card", listOf(captured)) == 1
+            })
+        } finally { repo.close() }
+        val bytes = java.io.ByteArrayOutputStream().also { files.writeArchive(original, it) }.toByteArray()
+        val restored = files.importLocalBudget(bytes.inputStream(), "Capture archive " + UUID.randomUUID())
+        try {
+            com.azimulkabir.actua.data.budget.BudgetOpenProbe.validate(files.databaseFile(restored.id))
+            SQLiteDatabase.openDatabase(files.databaseFile(restored.id).path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                assertTrue("groschen_local_capture_receipts" !in com.azimulkabir.actua.data.budget.StoredMessageReplay.schema(db))
+                db.rawQuery("SELECT queue_id FROM groschen_local_capture_receipts", null).use {
+                    assertTrue(it.moveToFirst()); assertEquals(id, it.getString(0)); assertTrue(!it.moveToNext())
+                }
+                db.rawQuery("SELECT amount FROM transactions WHERE tombstone = 0", null).use {
+                    assertTrue(it.moveToFirst()); assertEquals(coffee.amountCents, it.getLong(0)); assertTrue(!it.moveToNext())
+                }
+            }
+        } finally { files.deleteBudget(restored.id) }
+    }
+
     private suspend fun runImportWorker(queueId: String, accountId: String) {
         TestListenableWorkerBuilder<CapturedImportWorker>(context)
             .setInputData(workDataOf(
                 CapturedTransactionNotifications.EXTRA_QUEUE_ID to queueId,
                 CapturedTransactionNotifications.EXTRA_ACCOUNT_ID to accountId,
+                CapturedTransactionNotifications.EXTRA_BUDGET_ID to ActiveBudgetStore(context).budgetId,
             ))
             .build().doWork()
     }

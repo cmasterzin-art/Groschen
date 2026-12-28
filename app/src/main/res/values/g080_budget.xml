@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g080_budget_with_limits">Only categories with a limit</string>
+    <string name="g080_budget_limit_near">Near the limit: %1$s left of %2$s</string>
+    <string name="g080_budget_limit_reached">Limit reached: %1$s</string>
+    <string name="g080_budget_no_review">Nothing to categorize in this view.</string>
+    <string name="g080_budget_last_batch">Last selection: %1$d</string>
+    <string name="g080_budget_empty_hint">Limits are optional. Use the pencil beside a category to set one for this month.</string>
+</resources>

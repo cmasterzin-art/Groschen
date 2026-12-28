@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">Aucun relevé pour cette date</string>
+    <string name="g080_bill_no_amount_due">Rien à payer</string>
+    <string name="g080_bill_partial_totals">Les totaux excluent les éléments sans montant. Retrouvez-les avec le filtre de vérification.</string>
+    <string name="g080_bill_all_month">Voir tout le mois</string>
+    <string name="g080_bill_annual_rate" formatted="false">Taux annuel (% ; saisir 0 si sans intérêts)</string>
+    <string name="g080_bill_projected_payoff">Remboursement estimé : %1$s</string>
+    <string name="g080_bill_payoff_unknown">Avec ces conditions, aucun remboursement complet n’est prévu sous 50 ans.</string>
+    <string name="g080_bill_post_confirm">Cette action enregistre %1$s dans votre journal. Aucun paiement n’est envoyé à la banque.</string>
+    <string name="g080_bill_skip_confirm">Ignorer cette échéance de %1$s sans enregistrer d’opération ?</string>
+</resources>

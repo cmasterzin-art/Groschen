@@ -379,7 +379,8 @@ fun AddTransactionScreen(
             if (saveWarning != null) confirmReconciledSave = true else onSave(draft())
         }
     }
-    val onPayeeChange: (String) -> Unit = { value ->
+    var pendingSplitChange by remember(editing, prefill) { mutableStateOf<SplitChange?>(null) }
+    val applyPayeeChange: (String) -> Unit = { value ->
         val target = transferTargetOf(value)
         payee = value
         if (target != null) {
@@ -406,6 +407,38 @@ fun AddTransactionScreen(
         }
     }
 
+    fun applySplitChange(change: SplitChange) {
+        when (change) {
+            SplitChange.All -> {
+                category = if (isOffBudget) "" else splitLines.firstOrNull()?.category.orEmpty()
+                splitLines = emptyList()
+            }
+            is SplitChange.Line -> if (splitLines.getOrNull(change.index) == change.line && splitLines.size > 2) {
+                splitLines = splitLines.toMutableList().also { it.removeAt(change.index) }
+            }
+            is SplitChange.Transfer -> applyPayeeChange(change.payee)
+        }
+    }
+    fun requestSplitChange(change: SplitChange) {
+        val removed = if (change is SplitChange.Line) listOf(change.line) else splitLines
+        if (removed.any(::hasEnteredSplitDetails)) pendingSplitChange = change else applySplitChange(change)
+    }
+    val onPayeeChange: (String) -> Unit = { value ->
+        if (transferTargetOf(value) != null && splitLines.isNotEmpty()) requestSplitChange(SplitChange.Transfer(value))
+        else applyPayeeChange(value)
+    }
+    pendingSplitChange?.let { change ->
+        AlertDialog(
+            onDismissRequest = { pendingSplitChange = null },
+            title = { Text(stringResource(if (change is SplitChange.Line) R.string.g080_tx_remove_line else R.string.g080_tx_remove_split)) },
+            text = { Text(stringResource(if (change is SplitChange.Transfer) R.string.g080_tx_transfer_warning else R.string.g080_tx_split_warning)) },
+            dismissButton = { TextButton(onClick = { pendingSplitChange = null }) { Text(stringResource(R.string.action_cancel)) } },
+            confirmButton = { TextButton(onClick = {
+                pendingSplitChange = null
+                applySplitChange(change)
+            }) { Text(stringResource(R.string.action_continue)) } },
+        )
+    }
     val aiCredentials = remember(context) { CredentialStore(context) }
     var showTextDraft by remember(editing, prefill) { mutableStateOf(false) }
     var transactionDescription by remember(editing, prefill) { mutableStateOf("") }
@@ -670,7 +703,7 @@ fun AddTransactionScreen(
                     allowCustom = true,
                     autoOpen = walkStep == AddStep.Payee,
                     onAutoOpenHandled = { autoStep = null },
-                    onPicked = { if (editing == null) autoStep = AddStep.Category },
+                    onPicked = { if (editing == null && pendingSplitChange == null) autoStep = AddStep.Category },
                     onFindNearby = onFindNearbyPayees,
                     onSavePayeeLocation = onSavePayeeLocation,
                     onForgetPayeeLocation = onForgetPayeeLocation,
@@ -747,10 +780,7 @@ fun AddTransactionScreen(
                     SplitHeader(
                         title = if (isOffBudget) stringResource(R.string.transaction_split)
                         else stringResource(R.string.transaction_split_categories),
-                        onRemove = {
-                            category = if (isOffBudget) "" else splitLines.firstOrNull()?.category.orEmpty()
-                            splitLines = emptyList()
-                        },
+                        onRemove = { requestSplitChange(SplitChange.All) },
                     )
                     // Divide the total across the lines (#1376): only the form changes until Save. Every
                     // line takes the parent's direction so the shares add up to the total.
@@ -782,7 +812,7 @@ fun AddTransactionScreen(
                                 )
                                 if (splitLines.size > 2) {
                                     TextButton(onClick = {
-                                        splitLines = splitLines.toMutableList().also { it.removeAt(index) }
+                                        requestSplitChange(SplitChange.Line(index, line))
                                     }) { Text(stringResource(R.string.transaction_remove_this_split), color = MaterialTheme.colorScheme.error) }
                                 }
                             }

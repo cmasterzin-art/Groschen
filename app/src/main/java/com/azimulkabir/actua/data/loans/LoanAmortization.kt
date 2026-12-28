@@ -58,7 +58,10 @@ object LoanAmortization {
         paymentDay: Int? = null,
         secondPaymentDay: Int? = null,
     ): DayDate = when (frequency) {
-        LoanPaymentFrequency.MONTHLY -> current.addingMonths(1)
+        LoanPaymentFrequency.MONTHLY -> current.addingMonths(1).let { next ->
+            // A due day of 31 is clamped in February, not permanently changed to the 28th.
+            DayDate(next.year, next.month, minOf(paymentDay ?: current.day, DayDate.lastDay(next.year, next.month)))
+        }
         LoanPaymentFrequency.BIWEEKLY -> current.addingDays(14)
         LoanPaymentFrequency.WEEKLY -> current.addingDays(7)
         LoanPaymentFrequency.SEMI_MONTHLY -> {
@@ -129,7 +132,7 @@ object LoanAmortization {
             val extra = if (frequency == LoanPaymentFrequency.MONTHLY) {
                 extrasByMonth[date.year * 100 + date.month] ?: 0L
             } else {
-                extraPayments[date] ?: if (entries.isEmpty()) (extrasByMonth[date.year * 100 + date.month] ?: 0L) else 0L
+                extraPayments[date] ?: 0L
             }
             // [extraByPeriod] is keyed by zero-based payment number, so it needs no calendar matching.
             val due = paymentCents + extra + (extraByPeriod[entries.size] ?: 0L)

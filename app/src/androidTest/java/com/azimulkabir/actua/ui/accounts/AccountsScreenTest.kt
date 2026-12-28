@@ -66,6 +66,42 @@ class AccountsScreenTest {
         compose.onNodeWithText(context.getString(R.string.account_starting_balance)).assertExists()
     }
 
+    @Test fun equalDisplayNamesAreSeparateGroupsAndCollapseIndependently() {
+        val accounts = listOf(
+            Account("Wallet A", 10, "Cash", groupId = "one", groupName = "Daily"),
+            Account("Wallet B", 20, "Cash", groupId = "two", groupName = "Daily"),
+        )
+        compose.setContent { MaterialTheme { AccountsScreen(accounts = accounts, showMonthlySummary = false) } }
+        compose.onAllNodesWithText("Daily").assertCountEquals(2)
+        compose.onAllNodesWithText("Daily")[0].performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Wallet A").assertDoesNotExist()
+        compose.onNodeWithText("Wallet B").assertExists()
+    }
+
+    @Test fun identicalAccountNamesPassTheSelectedStableId() {
+        var selectedId: String? = null
+        val accounts = listOf(
+            Account("Same name", 10, "checking", id = "a"),
+            Account("Same name", 20, "checking", id = "b"),
+        )
+        compose.setContent { MaterialTheme {
+            AccountsScreen(accounts = accounts, showMonthlySummary = false, onAccountSelected = { selectedId = it.id })
+        } }
+        compose.onAllNodesWithText("Same name")[1].performClick()
+        compose.runOnIdle { assertEquals("b", selectedId) }
+    }
+
+    @Test fun linkedAccountOffersSavingsPotsWithoutOpeningTheMenu() {
+        var opens = 0
+        val account = Account("Linked", 25, "checking", bankSyncSource = "pluggyai")
+        compose.setContent { MaterialTheme {
+            AccountsScreen(accounts = listOf(account), showMonthlySummary = false, onCofrinhosClick = { opens++ })
+        } }
+        compose.onNodeWithText(context.getString(R.string.cofrinhos_title)).performClick()
+        compose.runOnIdle { assertEquals(1, opens) }
+    }
+
     @Test fun accountBalanceUsesSemanticColorUnlessAccentIsEnabled() {
         val positive = Account("Checking", 12_345, "checking", id = "checking")
         val negative = Account("Credit card", -6_789, "credit", id = "credit")

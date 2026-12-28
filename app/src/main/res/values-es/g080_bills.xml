@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">Sin extracto para esta fecha</string>
+    <string name="g080_bill_no_amount_due">Nada que pagar</string>
+    <string name="g080_bill_partial_totals">Los totales excluyen los elementos sin importe. Se pueden ver en el filtro de revisión.</string>
+    <string name="g080_bill_all_month">Ver todo el mes</string>
+    <string name="g080_bill_annual_rate" formatted="false">Interés anual (%; 0 si no hay intereses)</string>
+    <string name="g080_bill_projected_payoff">Liquidación estimada: %1$s</string>
+    <string name="g080_bill_payoff_unknown">Con estas condiciones no hay una previsión de liquidación en 50 años.</string>
+    <string name="g080_bill_post_confirm">Se registra %1$s en la aplicación. No se envía ningún pago al banco.</string>
+    <string name="g080_bill_skip_confirm">¿Omitir esta ocurrencia de %1$s sin registrar un movimiento?</string>
+</resources>

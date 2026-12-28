@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_budget_with_limits">上限のあるカテゴリのみ</string>
+    <string name="g080_budget_limit_near">上限に近づいています：残り %1$s（上限 %2$s）</string>
+    <string name="g080_budget_limit_reached">上限 %1$s に到達</string>
+    <string name="g080_budget_no_review">ここで分類する取引はありません。</string>
+    <string name="g080_budget_last_batch">前回の選択：%1$d 件</string>
+    <string name="g080_budget_empty_hint">上限の設定は任意です。カテゴリの横にある鉛筆をタップすると、今月の上限を設定できます。</string>
+</resources>

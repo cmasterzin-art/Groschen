@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_ac_reorder">Réorganiser les comptes</string>
+    <string name="g080_ac_options">Options d’affichage des comptes</string>
+    <string name="g080_ac_monthly">Résumé mensuel</string>
+    <string name="g080_ac_ungrouped">Comptes sans groupe</string>
+    <string name="g080_ac_unnamed_group">Groupe sans nom</string>
+    <string name="g080_ac_ledger_total">Solde comptable de tous les comptes</string>
+    <string name="g080_ac_actions">Actions du compte</string>
+    <string name="g080_ac_bank_used_limit">Banque (crédit utilisé, pas le montant facturé) : %1$s</string>
+    <string name="g080_ac_partial_total">Solde partiel déclaré par les banques</string>
+    <string name="g080_ac_bank_total">Solde déclaré par les banques</string>
+    <string name="g080_ac_goals_known">Objectifs au solde connu : %1$s sur %2$s</string>
+    <string name="g080_ac_statement_period">Période du relevé</string>
+    <string name="g080_ac_no_month_activity">Aucun mouvement enregistré ce mois-ci.</string>
+    <string name="g080_ac_manage_groups">Gérer les groupes de comptes</string>
+    <string name="g080_ac_expand_all">Tout développer</string>
+    <string name="g080_ac_collapse_all">Tout réduire</string>
+    <string name="g080_ac_open_account">Ouvrir le compte</string>
+</resources>

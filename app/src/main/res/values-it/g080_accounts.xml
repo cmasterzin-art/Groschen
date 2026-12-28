@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_ac_reorder">Riordina conti</string>
+    <string name="g080_ac_options">Opzioni di visualizzazione dei conti</string>
+    <string name="g080_ac_monthly">Riepilogo mensile</string>
+    <string name="g080_ac_ungrouped">Conti senza gruppo</string>
+    <string name="g080_ac_unnamed_group">Gruppo senza nome</string>
+    <string name="g080_ac_ledger_total">Saldo contabile di tutti i conti</string>
+    <string name="g080_ac_actions">Azioni sul conto</string>
+    <string name="g080_ac_bank_used_limit">Banca (credito utilizzato, non importo fatturato): %1$s</string>
+    <string name="g080_ac_partial_total">Saldo parziale comunicato dalle banche</string>
+    <string name="g080_ac_bank_total">Saldo comunicato dalle banche</string>
+    <string name="g080_ac_goals_known">Obiettivi con saldo noto: %1$s su %2$s</string>
+    <string name="g080_ac_statement_period">Periodo dell’estratto conto</string>
+    <string name="g080_ac_no_month_activity">Nessun movimento registrato questo mese.</string>
+    <string name="g080_ac_manage_groups">Gestisci gruppi di conti</string>
+    <string name="g080_ac_expand_all">Espandi tutto</string>
+    <string name="g080_ac_collapse_all">Comprimi tutto</string>
+    <string name="g080_ac_open_account">Apri conto</string>
+</resources>

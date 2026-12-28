@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_banksync_unlink_title">Desvincular %1$s?</string>
+    <string name="g080_banksync_unlink_body">Esta conta deixará de importar dados do banco. A conta e os lançamentos que já estão no orçamento serão mantidos.</string>
+    <string name="g080_banksync_last_ok">Última sincronização com sucesso: %1$s, %2$s</string>
+    <string name="g080_banksync_no_history">Sem data de sincronização registrada</string>
+    <string name="g080_banksync_retry">Buscar novamente neste perfil</string>
+    <string name="g080_banksync_discover_hint">Busque contas para vincular. Para atualizar as já vinculadas, puxe a lista de Contas para baixo.</string>
+    <string name="g080_banksync_recovery">Se o banco pedir uma nova autorização, renove no Meu Pluggy e busque novamente neste perfil. Não é preciso remover nenhum perfil.</string>
+    <string name="g080_banksync_replace_items">Informe as credenciais novamente e inclua todos os Item IDs que deseja manter. Salvar substitui a lista deste perfil.</string>
+    <string name="g080_banksync_example">Nubank e Itaú no mesmo aplicativo Pluggy? Informe os dois Item IDs em um só perfil. O segundo perfil serve para outro aplicativo Pluggy.</string>
+    <string name="g080_banksync_items">Conexões distintas informadas: %1$d</string>
+</resources>

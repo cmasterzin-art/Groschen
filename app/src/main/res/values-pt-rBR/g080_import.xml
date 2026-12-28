@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">Configurar capturas e automações</string>
+    <string name="g080_import_matching">Conferindo lançamentos correspondentes…</string>
+    <string name="g080_import_match_failed">Não foi possível conferir as correspondências. Nada foi salvo.</string>
+    <string name="g080_queue_changed">A fila de capturas mudou. Confira as linhas restantes antes de salvar.</string>
+    <string name="g080_import_processed">Linhas processadas: %1$d. Essa contagem inclui correspondências, não só lançamentos novos.</string>
+    <string name="g080_import_review">Revisar antes de salvar</string>
+    <string name="g080_import_selection">Seleção: %1$d de %2$d</string>
+    <string name="g080_import_history">%1$s · Processadas: %2$d · Fora deste lote: %3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">Isso apaga as capturas pendentes, as preferências de notificação e o acesso das automações neste aparelho. Os lançamentos já salvos nas contas não mudam.</string>
+    <string name="g080_rule_erase_detail">A regra deixa de ser aplicada a novos lançamentos. Excluí-la não desfaz alterações anteriores.</string>
+    <string name="g080_import_not_saved">Nenhuma linha foi salva nesta tentativa. Confira a seleção e tente de novo.</string>
+    <string name="g080_capture_budget_changed">Abra o orçamento usado nesta captura e confira a linha por lá.</string>
+</resources>

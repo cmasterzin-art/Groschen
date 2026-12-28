@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_ac_reorder">口座を並べ替え</string>
+    <string name="g080_ac_options">口座の表示設定</string>
+    <string name="g080_ac_monthly">月間サマリー</string>
+    <string name="g080_ac_ungrouped">グループのない口座</string>
+    <string name="g080_ac_unnamed_group">名前のないグループ</string>
+    <string name="g080_ac_ledger_total">全口座の帳簿残高</string>
+    <string name="g080_ac_actions">口座の操作</string>
+    <string name="g080_ac_bank_used_limit">銀行の利用枠使用額（請求額ではありません）：%1$s</string>
+    <string name="g080_ac_partial_total">銀行が報告した残高の一部</string>
+    <string name="g080_ac_bank_total">銀行が報告した残高</string>
+    <string name="g080_ac_goals_known">残高が判明している目標：%1$s／%2$s</string>
+    <string name="g080_ac_statement_period">明細の対象期間</string>
+    <string name="g080_ac_no_month_activity">今月の取引は記録されていません。</string>
+    <string name="g080_ac_manage_groups">口座グループを管理</string>
+    <string name="g080_ac_expand_all">すべて展開</string>
+    <string name="g080_ac_collapse_all">すべて折りたたむ</string>
+    <string name="g080_ac_open_account">口座を開く</string>
+</resources>

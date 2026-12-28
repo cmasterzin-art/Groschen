@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_budget_with_limits">仅显示设有上限的类别</string>
+    <string name="g080_budget_limit_near">接近上限：剩余 %1$s，上限 %2$s</string>
+    <string name="g080_budget_limit_reached">已达到上限：%1$s</string>
+    <string name="g080_budget_no_review">此列表中没有需要分类的交易。</string>
+    <string name="g080_budget_last_batch">上次选中：%1$d 笔</string>
+    <string name="g080_budget_empty_hint">上限可选。点按类别旁的铅笔，即可设置本月上限。</string>
+</resources>

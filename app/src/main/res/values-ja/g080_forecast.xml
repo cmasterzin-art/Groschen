@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">未完了</string>
+    <string name="g080_forecast_filter_empty">この条件に一致する予定はありません。「すべて」を選ぶと他の予定を表示できます。</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s：予定取引の金額が未確定です。予測を使う前にこの取引を確認してください。</string>
+    <string name="g080_forecast_card_incomplete">%1$s：請求額または支払期日が未確認です。カードを開いて明細を確認してください。</string>
+    <string name="g080_forecast_add_account">「口座」から、この予算に普通預金口座を追加してください。手動の口座は銀行と接続しなくても使えます。</string>
+    <string name="g080_forecast_match_hint">金額が一致しても支払い済みとは限りません。確認するまで、この金額は確保されます。</string>
+    <string name="g080_forecast_remove_date">入力した日付を削除</string>
+    <string name="g080_forecast_known_costs">金額が判明している支払予定</string>
+    <string name="g080_forecast_wait">未確認事項が解決すると、各日の残高が表示されます。</string>
+    <string name="g080_forecast_on_hold">確認待ち</string>
+</resources>

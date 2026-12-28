@@ -100,15 +100,18 @@ object PotTracker {
      * Whether the listing can say that a cofrinho is gone: the bank answered, nothing was stale, and it
      * either listed cofrinhos or said it holds none. "It has some" without a list says nothing.
      */
-    fun isComplete(snapshot: BankAccountSnapshot): Boolean = "accounts" !in snapshot.staleProducts && snapshot.itemStatus != "OUTDATED" &&
+    fun isComplete(snapshot: BankAccountSnapshot): Boolean = !accountsStale(snapshot) &&
         (if (snapshot.pots.isEmpty()) snapshot.hasReserved == false else true)
+
+    private fun accountsStale(snapshot: BankAccountSnapshot): Boolean =
+        snapshot.itemStatus == "OUTDATED" || snapshot.unspecifiedPartialRefresh || "accounts" in snapshot.staleProducts
 
     /** Preference id → value to write after a successful download of [accountId]. */
     fun changes(
         accountId: String, snapshot: BankAccountSnapshot, records: Map<String, PotRecord>, history: Map<String, List<PotObservation>>,
     ): Map<String, String> = buildMap {
         // A stale copy is an old balance with a new reading date: it would draw a false flat line.
-        if ("accounts" in snapshot.staleProducts || snapshot.itemStatus == "OUTDATED") return@buildMap
+        if (accountsStale(snapshot)) return@buildMap
         val today = Instant.ofEpochMilli(snapshot.fetchedAt).atOffset(ZoneOffset.UTC).toLocalDate()
         val bankAt = snapshot.balanceReadAt ?: snapshot.bankUpdatedAt
         val listed = snapshot.pots.associateBy { key(accountId, it) }

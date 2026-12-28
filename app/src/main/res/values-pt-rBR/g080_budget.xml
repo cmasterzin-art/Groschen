@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_budget_with_limits">Só categorias com limite</string>
+    <string name="g080_budget_limit_near">Perto do limite: restam %1$s de %2$s</string>
+    <string name="g080_budget_limit_reached">Limite atingido: %1$s</string>
+    <string name="g080_budget_no_review">Não há lançamentos para categorizar nesta lista.</string>
+    <string name="g080_budget_last_batch">Última seleção: %1$d</string>
+    <string name="g080_budget_empty_hint">Os limites são opcionais. Toque no lápis ao lado de uma categoria para definir o limite deste mês.</string>
+</resources>

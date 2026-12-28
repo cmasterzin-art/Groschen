@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">Umsätze konnten nicht durchsucht werden.</string>
+    <string name="g080_reports_search_empty">Keine Treffer. Anderen Namen oder kürzeren Suchbegriff versuchen.</string>
+    <string name="g080_reports_search_all">Alle Typen durchsuchen</string>
+    <string name="g080_reports_unavailable">Diese Auswahl konnte nicht geladen werden. Es werden keine Zahlen angezeigt.</string>
+    <string name="g080_reports_private">Diagramme und Werte sind ausgeblendet. Zum Anzeigen die Salden wieder einblenden.</string>
+    <string name="g080_reports_selected_accounts">Konten: %1$d</string>
+    <string name="g080_reports_selected_groups">Gruppen: %1$d</string>
+    <string name="g080_reports_reset">Filter zurücksetzen</string>
+    <string name="g080_reports_zero_activity">Keine Nettoänderung im gewählten Zeitraum.</string>
+    <string name="g080_reports_show_year">%1$d anzeigen</string>
+    <string name="g080_reports_this_year">Zum aktuellen Jahr</string>
+    <string name="g080_reports_this_month">Zum aktuellen Monat</string>
+    <string name="g080_reports_last_n_months">Letzte %1$d Monate</string>
+    <string name="g080_reports_ytd">Seit Jahresbeginn</string>
+    <string name="g080_reports_last_year">Letztes Jahr</string>
+    <string name="g080_reports_all_time">Gesamter Zeitraum</string>
+    <string name="g080_reports_prior_ytd">Vorjahr bis zum Stichtag</string>
+    <string name="g080_reports_switch_dashboard">Dashboard wechseln</string>
+</resources>

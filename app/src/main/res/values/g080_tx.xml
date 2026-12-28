@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g080_tx_close_search">Close search and clear query</string>
+    <string name="g080_tx_clear_filters">Clear filters</string>
+    <string name="g080_tx_search_failed">Could not load the results.</string>
+    <string name="g080_tx_retry">Try again</string>
+    <string name="g080_tx_remove_line">Remove this split line?</string>
+    <string name="g080_tx_remove_split">Remove the split?</string>
+    <string name="g080_tx_split_warning">This removes the selected split details from the draft. Your saved transaction is unchanged until you save.</string>
+    <string name="g080_tx_transfer_warning">Switching to a transfer removes all split lines from this draft. The transaction is not changed until you save.</string>
+    <string name="g080_tx_net">Net amount</string>
+    <string name="g080_tx_category_net">Category share</string>
+</resources>

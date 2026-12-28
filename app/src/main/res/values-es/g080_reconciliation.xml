@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reconcile_privacy_hint">Tus saldos están ocultos. Puedes mostrar los importes solo para esta revisión sin cambiar tu configuración de privacidad.</string>
+    <string name="g080_reconcile_reveal">Mostrar importes para esta revisión</string>
+</resources>

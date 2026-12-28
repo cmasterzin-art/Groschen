@@ -111,6 +111,7 @@ import com.azimulkabir.actua.ui.accounts.resolveAccountIcon
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.ActuaHeroAmount
 import com.azimulkabir.actua.ui.components.ActuaHeroSize
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -174,6 +175,7 @@ fun HomeScreen(
     onCustomizeClick: () -> Unit = {},
     returnToRootRequest: Int = 0,
     hasFab: Boolean = true,
+    onAccountIdClick: ((String) -> Unit)? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val monthLabel = remember(projection.budgetMonth, locale) {
@@ -181,7 +183,7 @@ fun HomeScreen(
             DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale),
         )
     }
-    val groschen = projection.groschen ?: EMPTY_GROSCHEN_FIGURES
+    val groschen = projection.groschen
     val listState = rememberLazyListState()
     RootRequestEffect(returnToRootRequest) { listState.animateScrollToItem(0) }
     LazyColumn(
@@ -212,7 +214,16 @@ fun HomeScreen(
             }
         }
         if (firstAccount != null) item(key = "first-account") { firstAccount() }
+        // null is the initial projection, not an empty ledger: never display invented zeros while loading.
+        if (groschen == null && sections.any { it in ledgerSections }) {
+            item(key = "home-ledger-loading") {
+                Text(stringResource(R.string.navigation_loading_budget),
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm).testTag("homeLedgerLoading"),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         sections.forEach { section ->
+            if (groschen == null && section in ledgerSections) return@forEach
             item(key = section.name) {
                 CompositionLocalProvider(
                     LocalSectionCollapse provides SectionCollapse(section, section in collapsedSections, onToggleCollapsed),
@@ -225,7 +236,7 @@ fun HomeScreen(
                         projection.favoriteCategories, hideDecimalPlaces, budgetDisplay, scheduleFunding,
                         onBudgetClick, onCategoryClick)
                     HomeSection.FAVORITE_ACCOUNTS -> FavoriteAccountsSection(
-                        projection.favoriteAccounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, creditCardAccountIds, onAccountsClick, onAccountClick)
+                        projection.favoriteAccounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, creditCardAccountIds, onAccountsClick, onAccountClick, onAccountIdClick)
                     HomeSection.UPCOMING -> UpcomingSection(
                         projection.upcomingSchedules, hideDecimalPlaces, onSchedulesClick)
                     HomeSection.THIS_MONTH -> ThisMonthSection(
@@ -243,18 +254,22 @@ fun HomeScreen(
                         projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
                     HomeSection.DAILY_FORECAST -> forecast?.let { DailyForecastSection(it, hideDecimalPlaces, onForecastCalculationClick, onForecastCalendarClick) }
                     // One slab a screen: with the forecast on it, the balance is beside "Accounts".
-                    HomeSection.OVERALL_BALANCE -> if (forecast == null || HomeSection.DAILY_FORECAST !in sections || HomeSection.ACCOUNTS !in sections) OverallBalanceSection(
-                        groschen.overallBalanceCents, hideDecimalPlaces, onAccountsClick)
-                    HomeSection.MONTH_INCOME_EXPENSES -> MonthIncomeExpensesSection(
+                    HomeSection.OVERALL_BALANCE -> if (groschen != null &&
+                        (forecast == null || HomeSection.DAILY_FORECAST !in sections || HomeSection.ACCOUNTS !in sections) &&
+                        (groschen.accounts.isNotEmpty() || HomeSection.ACCOUNTS !in sections)) {
+                        if (groschen.accounts.isEmpty()) DashboardEmptyCard(stringResource(R.string.home_no_accounts), onAccountsClick)
+                        else OverallBalanceSection(groschen.overallBalanceCents, hideDecimalPlaces, onAccountsClick)
+                    }
+                    HomeSection.MONTH_INCOME_EXPENSES -> if (groschen != null) MonthIncomeExpensesSection(
                         groschen.money, hideDecimalPlaces, onTransactionsClick, onUncategorizedClick)
-                    HomeSection.ACCOUNTS -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    HomeSection.ACCOUNTS -> if (groschen != null) Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         AccountsSection(
-                            groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
+                            groschen.accounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick, onAccountIdClick)
                         // Its own section lists them one by one.
                         groschen.cofrinhos?.takeIf { bank == null || HomeSection.MY_COFRINHOS !in sections }?.let { CofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
                     }
-                    HomeSection.CARDS -> if (groschen.cards.isNotEmpty()) CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick)
-                    HomeSection.SPENDING_LIMITS -> SpendingLimitsSection(
+                    HomeSection.CARDS -> if (groschen != null && groschen.cards.isNotEmpty()) CardsSection(groschen.cards, hideDecimalPlaces, onAccountsClick, onAccountClick, onAccountIdClick)
+                    HomeSection.SPENDING_LIMITS -> if (groschen != null) SpendingLimitsSection(
                         groschen.limits, hideDecimalPlaces, onBudgetClick, onCategoryClick)
                     HomeSection.NET_WORTH -> bank?.let { NetWorthSection(it, hideDecimalPlaces, onReservedRelation, onBankClick) }
                     HomeSection.MY_COFRINHOS -> bank?.takeIf { it.pots.isNotEmpty() }?.let { MyCofrinhosSection(it, hideDecimalPlaces, onCofrinhosClick) }
@@ -280,8 +295,16 @@ private fun ReadyToBudgetHero(overview: BudgetOverview, hideDecimals: Boolean, o
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ) {
+            val amount = overview.toBudgetCents
+            if (amount == null) {
+                Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text(stringResource(R.string.home_no_budget_month), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.home_open_budget), style = MaterialTheme.typography.labelLarge)
+                }
+                return@Surface
+            }
             ActuaHeroAmount(
-                amount = formatMoneyCents(overview.toBudgetCents ?: 0L, hideDecimals),
+                amount = formatMoneyCents(amount, hideDecimals),
                 modifier = Modifier.padding(vertical = Spacing.xs),
                 caption = stringResource(R.string.home_available_to_assign),
                 amountColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -289,8 +312,7 @@ private fun ReadyToBudgetHero(overview: BudgetOverview, hideDecimals: Boolean, o
                 size = ActuaHeroSize.Medium,
                 action = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (overview.toBudgetCents == null) stringResource(R.string.home_no_budget_month)
-                        else stringResource(R.string.home_open_budget),
+                        Text(stringResource(R.string.home_open_budget),
                             style = MaterialTheme.typography.labelLarge)
                         Spacer(Modifier.width(Spacing.xs))
                         Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(18.dp))
@@ -367,7 +389,7 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
                 targetType = category.target?.type,
             )
         }
-        if (display.showProgressBars && category.showsProgressBar) {
+        if (!BalanceVisibility.hidden && display.showProgressBars && category.showsProgressBar) {
             CategoryProgressBar(category, scheduleFunding,
                 Modifier.fillMaxWidth().padding(start = detailIndent, top = 8.dp).height(4.dp).testTag("favoriteCategoryProgress"))
         }
@@ -389,7 +411,8 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
 private fun FavoriteAccountsSection(accounts: List<Account>, hideDecimals: Boolean, showTypeIcon: Boolean, showTypeLabel: Boolean,
     creditCardAccountIds: Set<String>,
     onViewAccountsClick: () -> Unit,
-    onAccountClick: (String) -> Unit) {
+    onAccountClick: (String) -> Unit,
+    onAccountIdClick: ((String) -> Unit)?) {
     DashboardSectionHeader(stringResource(HomeSection.FAVORITE_ACCOUNTS.titleRes))
     CollapsibleBody {
         if (accounts.isEmpty()) {
@@ -399,7 +422,9 @@ private fun FavoriteAccountsSection(accounts: List<Account>, hideDecimals: Boole
         DashboardSurface {
             FiveRowScroller(accounts.size, "favoriteAccountsList") { index, rowHeight ->
                 val account = accounts[index]
-                AccountRow(account, hideDecimals, showTypeIcon, showTypeLabel, account.id in creditCardAccountIds, rowHeight) { onAccountClick(account.name) }
+                AccountRow(account, hideDecimals, showTypeIcon, showTypeLabel, account.id in creditCardAccountIds, rowHeight) {
+                    onAccountIdClick?.invoke(account.id) ?: onAccountClick(account.name)
+                }
                 if (index != accounts.lastIndex) DashboardDivider()
             }
         }
@@ -522,13 +547,15 @@ private fun ThisMonthSection(transactions: List<Transaction>, hideDecimals: Bool
                     MonthMetric(stringResource(R.string.home_income), income, hideDecimals, MaterialTheme.colorScheme.success, Modifier.weight(1f))
                     MonthMetric(stringResource(R.string.home_spent), spending, hideDecimals, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
                     MonthMetric(stringResource(R.string.home_net), net, hideDecimals,
-                        if (net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
+                        if (!BalanceVisibility.hidden && net < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
                         Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(Spacing.lg))
-                MonthBar(stringResource(R.string.home_income), income / scale, MaterialTheme.colorScheme.success)
-                Spacer(Modifier.height(Spacing.sm))
-                MonthBar(stringResource(R.string.home_spending), spending / scale, MaterialTheme.colorScheme.primary)
+                if (!BalanceVisibility.hidden) {
+                    Spacer(Modifier.height(Spacing.lg))
+                    MonthBar(stringResource(R.string.home_income), income / scale, MaterialTheme.colorScheme.success)
+                    Spacer(Modifier.height(Spacing.sm))
+                    MonthBar(stringResource(R.string.home_spending), spending / scale, MaterialTheme.colorScheme.primary)
+                }
                 Spacer(Modifier.height(Spacing.lg))
                 Surface(shape = actuaPillShape(), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                     Row(Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
@@ -610,6 +637,7 @@ private fun TopSpendingRow(category: BudgetCategory, spentCents: Long, largestCe
             Text(formatMoneyCents(spentCents, hideDecimals), style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
+        if (BalanceVisibility.hidden) return@Column
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             LinearProgressIndicator(progress = { (spentCents.toFloat() / largestCents.coerceAtLeast(1L)).coerceIn(0f, 1f) },
@@ -649,6 +677,7 @@ private fun SpendingPaceSection(pace: SpendingPace?, hideDecimals: Boolean, onCl
                     MonthMetric(stringResource(R.string.home_pace_last_month), pace.previousByNowCents, hideDecimals,
                         MaterialTheme.colorScheme.onSurfaceVariant, Modifier.weight(1f))
                 }
+                if (BalanceVisibility.hidden) return@Column
                 Text(
                     when {
                         difference > 0 -> stringResource(R.string.home_pace_more, formatMoneyCents(difference, hideDecimals))
@@ -881,4 +910,5 @@ private fun scheduleLabel(item: ScheduleListItem): String {
     return listOfNotNull(due, item.accountName?.takeIf { it.isNotBlank() }).joinToString(" · ")
 }
 
-private val EMPTY_GROSCHEN_FIGURES = GroschenHomeFigures(0L, emptyList(), com.azimulkabir.actua.data.finance.MoneySummary(), emptyList(), emptyList())
+private val ledgerSections = setOf(HomeSection.OVERALL_BALANCE, HomeSection.MONTH_INCOME_EXPENSES,
+    HomeSection.ACCOUNTS, HomeSection.CARDS, HomeSection.SPENDING_LIMITS)

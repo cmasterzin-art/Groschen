@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">Позиции</string>
+    <string name="g080_bankpanel_no_rows">Для этого подключения нет сохранённых операций.</string>
+    <string name="g080_bankpanel_ledger">По сохранённым операциям. Это не банковский остаток.</string>
+    <string name="g080_bankpanel_no_yield">Доход не зафиксирован. Это не значит, что он равен нулю.</string>
+    <string name="g080_bankpanel_unhide">Покажите суммы перед проверкой корректировки.</string>
+</resources>

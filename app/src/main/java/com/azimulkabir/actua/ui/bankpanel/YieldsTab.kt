@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
@@ -51,6 +52,7 @@ internal data class MonthBar(val month: YearMonth, val solidCents: Long, val lig
  */
 @Composable
 internal fun MonthBars(bars: List<MonthBar>, hideDecimals: Boolean) {
+    if (bars.isEmpty() || BalanceVisibility.hidden) return
     val top = bars.maxOf { it.solidCents + it.lightCents }.coerceAtLeast(1)
     val solid = MaterialTheme.colorScheme.primary
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -84,6 +86,10 @@ internal fun LazyListScope.yields(panel: BankPanel, hideDecimals: Boolean, actio
     item("yield-periods") {
         PanelCard {
             PanelTitle(stringResource(R.string.panel_yield_title))
+            if (yields.byAccount.isEmpty()) {
+                PanelNote(stringResource(R.string.g080_bankpanel_no_yield))
+                return@PanelCard
+            }
             YieldPeriod(stringResource(R.string.panel_yield_today), yields.today, hideDecimals)
             YieldPeriod(stringResource(R.string.panel_yield_week), yields.lastSevenDays, hideDecimals)
             YieldPeriod(stringResource(R.string.panel_yield_month), yields.month, hideDecimals)
@@ -114,7 +120,7 @@ internal fun LazyListScope.yields(panel: BankPanel, hideDecimals: Boolean, actio
             }
         }
     }
-    panel.confirmedEarningCents?.let { cents -> item("projection") { ProjectionCard(cents, hideDecimals, actions) } }
+    panel.confirmedEarningCents?.takeIf { it > 0L }?.let { cents -> item("projection") { ProjectionCard(cents, hideDecimals, actions) } }
 }
 
 @Composable

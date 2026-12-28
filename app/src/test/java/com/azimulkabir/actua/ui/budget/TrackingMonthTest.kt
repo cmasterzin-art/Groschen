@@ -32,6 +32,42 @@ class TrackingMonthTest {
         assertEquals(listOf("saude"), month.quiet.map { it.category.id })
     }
 
+    @Test fun filteredLimitsPrioritizeUrgencyWithoutRemovingAnythingFromMonthlyTotals() {
+        val light = category("low", 500, 150)
+        val near = category("close", 95, 80)
+        val reached = category("exact", 99, 99)
+        val over = category("over", 10, 11)
+        val unlimited = category("unlimited", 0, 2_000)
+        val data = TrackingMonth.of(listOf(BudgetGroup("G", listOf(light, near, reached, over, unlimited))),
+            emptyList(), YearMonth.of(2026, 12), LocalDate.of(2026, 12, 1))
+        assertEquals(listOf("over", "exact", "close", "low"), data.limitsByPriority().map { it.category.id })
+        assertEquals(5, data.categories.size)
+        assertEquals(340L, data.spentInLimitsCents)
+    }
+
+    @Test fun nearReachedAndOverAreDecidedFromExactCents() {
+        assertEquals(SpendingLimitStatus.NONE, spendingLimitStatus(9_999L, null))
+        assertEquals(SpendingLimitStatus.NONE, spendingLimitStatus(1, 0))
+        assertEquals(SpendingLimitStatus.WITHIN, spendingLimitStatus(-10, 101))
+        assertEquals(SpendingLimitStatus.WITHIN, spendingLimitStatus(80, 101))
+        assertEquals(SpendingLimitStatus.NEAR, spendingLimitStatus(81, 101))
+        assertEquals(SpendingLimitStatus.NEAR, spendingLimitStatus(100, 101))
+        assertEquals(SpendingLimitStatus.REACHED, spendingLimitStatus(101, 101))
+        assertEquals(SpendingLimitStatus.OVER, spendingLimitStatus(102, 101))
+        assertEquals(SpendingLimitStatus.WITHIN, spendingLimitStatus(0, 1))
+        assertEquals(SpendingLimitStatus.NEAR, spendingLimitStatus(Long.MAX_VALUE - 1, Long.MAX_VALUE))
+    }
+
+    @Test fun limitPercentDoesNotWrapAtLargeCentValuesOrReportARefundAsUsed() {
+        val group = BudgetGroup("G", emptyList())
+        fun pct(spent: Long, limit: Long?): Int? = TrackedCategory(group, category("C", limit ?: 0, spent), limit, 0).percent
+        assertEquals(99, pct(Long.MAX_VALUE - 1, Long.MAX_VALUE))
+        assertEquals(100, pct(Long.MAX_VALUE, Long.MAX_VALUE))
+        assertEquals(9_999, pct(Long.MAX_VALUE, 1))
+        assertEquals(0, pct(-12, 100))
+        assertNull(pct(100, 0))
+    }
+
     @Test fun aMonthUnderWayIsComparedThroughTheSameDay() {
         val rows = listOf(
             tx("a", "20261110", -4_000, "mercado"), tx("b", "2026-11-28", -9_000, "mercado"), tx("s", "20261101", 100_000, "salario", income = true),
@@ -52,6 +88,8 @@ class TrackingMonthTest {
         assertNull(change(100, 0))
         assertEquals(-50, change(50, 100))
         assertEquals(999, change(1_000_000, 1))
+        assertEquals(999, change(Long.MAX_VALUE, 1))
+        assertEquals(-200, change(Long.MIN_VALUE, Long.MAX_VALUE))
     }
 
     @Test fun previousCategoryTotalsExcludeStartingBalanceAndOffBudget() {

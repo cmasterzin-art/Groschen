@@ -61,7 +61,7 @@ fun ForecastCalculationScreen(
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.forecast_calculation_title), onBack = onBack)
         if (forecast == null) {
-            Text(stringResource(R.string.forecast_no_account), Modifier.padding(Spacing.screenHorizontal))
+            ForecastNoAccount()
             return@Column
         }
         LazyColumn(
@@ -88,8 +88,12 @@ fun ForecastCalculationScreen(
             item(key = "table") {
                 Column {
                     Label(R.string.forecast_table)
-                    Note(stringResource(if (forecast.calculation.dailyAllowanceCents > 0) R.string.forecast_table_note else R.string.forecast_table_note_still))
-                    DailyTable(forecast, hideDecimals)
+                    if (forecast.suspended) {
+                        Note(stringResource(R.string.g080_forecast_wait))
+                    } else {
+                        Note(stringResource(if (forecast.calculation.dailyAllowanceCents > 0) R.string.forecast_table_note else R.string.forecast_table_note_still))
+                        DailyTable(forecast, hideDecimals)
+                    }
                 }
             }
         }
@@ -138,13 +142,30 @@ private fun Steps(forecast: DailyForecast, hideDecimals: Boolean, onEditMargin: 
     val calculation = forecast.calculation
     fun money(cents: Long) = formatMoneyCents(cents, hideDecimals)
     ActuaSectionCard {
-        Text(forecastPeriod(forecast), Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg), style = MaterialTheme.typography.titleSmall)
+        val allowance = forecast.dailyAllowanceCents
+        if (allowance != null) {
+            Surface(modifier = Modifier.fillMaxWidth().padding(Spacing.md), shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+                Column(Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text(stringResource(R.string.forecast_section), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.forecast_per_day, formatAllowance(allowance, hideDecimals)),
+                        style = AmountTypography.mediumHeroAmount)
+                    Text(forecastPeriod(forecast) + " · " + stringResource(R.string.forecast_step_days, calculation.daysRemaining),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        } else {
+            Text(forecastPeriod(forecast), Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg), style = MaterialTheme.typography.titleSmall)
+        }
         if (forecast.reservedCents != 0L) {
             Step(stringResource(R.string.forecast_step_accounts), money(forecast.accountsCents))
             Step(stringResource(R.string.forecast_step_reserved), money(-forecast.reservedCents))
         }
         Step(stringResource(R.string.forecast_step_available), money(forecast.availableCents))
-        Step(stringResource(R.string.forecast_step_commitments), money(-calculation.openOutflowCents))
+        val outflows = forecast.openOutflows
+        val partial = outflows.any { !it.amountKnown }
+        Step(stringResource(if (partial) R.string.g080_forecast_known_costs else R.string.forecast_step_commitments),
+            if (partial && outflows.none { it.amountKnown }) stringResource(R.string.forecast_no_amount) else money(-calculation.openOutflowCents))
         Row(Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.forecast_margin_edit), onClick = onEditMargin)
             .padding(horizontal = Spacing.lg, vertical = Spacing.md).testTag("forecastMargin"), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -155,11 +176,10 @@ private fun Steps(forecast: DailyForecast, hideDecimals: Boolean, onEditMargin: 
             Text(money(-calculation.marginCents), style = AmountTypography.rowAmount)
         }
         ActuaCardDivider(inset = Spacing.lg)
-        Step(stringResource(R.string.forecast_step_free), "= " + money(maxOf(0L, calculation.freeCents)),
-            if (calculation.freeCents < 0 && !BalanceVisibility.hidden) MaterialTheme.colorScheme.error else Color.Unspecified)
-        Step(stringResource(R.string.forecast_step_days, calculation.daysRemaining), forecast.dailyAllowanceCents
-            ?.let { "= " + stringResource(R.string.forecast_per_day, formatAllowance(it, hideDecimals)) } ?: stringResource(R.string.forecast_suspended))
-        calculation.firstRiskDate?.takeIf { !forecast.suspended }?.let { risk ->
+        Step(stringResource(R.string.forecast_step_free),
+            if (forecast.suspended) stringResource(R.string.g080_forecast_on_hold) else "= " + money(maxOf(0L, calculation.freeCents)),
+            if (!forecast.suspended && calculation.freeCents < 0 && !BalanceVisibility.hidden) MaterialTheme.colorScheme.error else Color.Unspecified)
+        calculation.firstRiskDate?.takeIf { !forecast.suspended && !BalanceVisibility.hidden }?.let { risk ->
             Text(stringResource(R.string.forecast_risk, formatDate(risk)) + "\n" + stringResource(R.string.forecast_shortfall, money(calculation.shortfallCents)),
                 Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }

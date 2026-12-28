@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reconcile_privacy_hint">Балансы скрыты. Можно показать суммы только для этой сверки, не меняя настройки конфиденциальности.</string>
+    <string name="g080_reconcile_reveal">Показать суммы для этой сверки</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_banksync_unlink_title">Dissocier %1$s ?</string>
+    <string name="g080_banksync_unlink_body">Ce compte ne recevra plus de données bancaires. Le compte et ses opérations déjà importées resteront dans le budget.</string>
+    <string name="g080_banksync_last_ok">Dernière synchronisation réussie : %1$s, %2$s</string>
+    <string name="g080_banksync_no_history">Aucune date de synchronisation enregistrée</string>
+    <string name="g080_banksync_retry">Relancer la recherche dans ce profil</string>
+    <string name="g080_banksync_discover_hint">Recherchez des comptes à associer. Pour actualiser les comptes déjà associés, faites glisser la liste des comptes vers le bas.</string>
+    <string name="g080_banksync_recovery">Si la banque demande un nouveau consentement, accordez-le dans Meu Pluggy puis relancez la recherche dans ce profil. Il est inutile de supprimer un profil.</string>
+    <string name="g080_banksync_replace_items">Ressaisissez vos identifiants et tous les Item IDs à conserver. L’enregistrement remplace la liste de ce profil.</string>
+    <string name="g080_banksync_example">Nubank et Itaú dans la même application Pluggy ? Entrez les deux Item IDs dans un seul profil. Le deuxième profil est réservé à une autre application Pluggy.</string>
+    <string name="g080_banksync_items">Connexions distinctes saisies : %1$d</string>
+</resources>

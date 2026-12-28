@@ -25,6 +25,7 @@ internal data class Occurrence(
     val amountKnown: Boolean = true,
     val dateKnown: Boolean = true,
     val moved: Boolean = false,
+    val originalDateKnown: Boolean = dateKnown,
 )
 
 /**
@@ -46,13 +47,13 @@ internal object ForecastReconciler {
             val row = ForecastPreferences.transactionId(links[one.key])?.let(byId::get) ?: return@forEach
             if (one.accepts(row) && claimed.add(row.id)) matched[one.key] = row
         }
-        val options = occurrences.filter { it.key !in matched && links[it.key] != ForecastPreferences.NONE && !it.paid && it.reliable() }
+        val options = occurrences.filter { it.key !in matched && links[it.key] != ForecastPreferences.NONE && !it.paid && (it.reliable() || it.linkedRows.isNotEmpty()) }
             .associate { one ->
                 val linked = one.linkedRows.mapNotNull(byId::get).filter { it.id !in reserved && one.accepts(it) }
                 one.key to when {
                     linked.isNotEmpty() -> linked
                     // An actual future ledger entry is distinct from any earlier row of the same size.
-                    one.source == CommitmentSource.TRANSACTION -> emptyList()
+                    one.source == CommitmentSource.TRANSACTION || !one.reliable() -> emptyList()
                     else -> rows.filter { it.id !in reserved && fits(one, it) }
                 }
             }
@@ -61,16 +62,20 @@ internal object ForecastReconciler {
             val candidates = options[one.key].orEmpty()
             val unique = candidates.singleOrNull()?.takeIf { wanted[it.id] == 1 }
             val row = matched[one.key] ?: unique?.takeIf { it.id in one.linkedRows }
+            // A real posting or a user-confirmed debit supplies evidence for this occurrence only.
+            // Never turn a neighbouring recurrence with an undefined amount into a known one.
+            val settledAmount = row?.cents?.takeIf { one.source == CommitmentSource.SCHEDULE && !one.amountKnown }
             ForecastCommitment(
-                key = one.key, source = one.source, name = one.name, accountId = one.accountId, cents = one.cents, originalDate = one.originalDate, dueDate = one.dueDate,
+                key = one.key, source = one.source, name = one.name, accountId = one.accountId, cents = settledAmount ?: one.cents, originalDate = one.originalDate, dueDate = one.dueDate,
                 status = when {
                     row != null || (one.paid && links[one.key] != ForecastPreferences.NONE) -> CommitmentStatus.PAID
                     candidates.isNotEmpty() -> CommitmentStatus.NEEDS_REVIEW
                     else -> CommitmentStatus.PLANNED
                 },
-                matched = row, candidates = if (row == null) candidates else emptyList(), amountKnown = one.amountKnown, dateKnown = one.dateKnown,
+                matched = row, candidates = if (row == null) candidates else emptyList(), amountKnown = settledAmount != null || one.amountKnown, dateKnown = one.dateKnown,
                 unlinked = links[one.key] == ForecastPreferences.NONE, moved = one.moved,
                 singleExactSuggestion = row == null && unique != null && unique.cents == one.cents,
+                originalDateKnown = one.originalDateKnown,
             )
         }
     }
@@ -78,7 +83,8 @@ internal object ForecastReconciler {
     private fun Occurrence.reliable() = amountKnown && dateKnown
 
     private fun Occurrence.accepts(row: StatementRow) = !row.startingBalance && row.cents != 0L && !(row.pending && row.cents > 0) &&
-        (row.cents < 0) == (cents < 0 || !amountKnown) &&
+        (if (source == CommitmentSource.SCHEDULE && !amountKnown) !row.pending && (row.cents < 0 || row.id in linkedRows)
+         else (row.cents < 0) == (cents < 0 || !amountKnown)) &&
         (source != CommitmentSource.SCHEDULE || accountId == null || accountId == row.accountId)
 
     private fun fits(one: Occurrence, row: StatementRow): Boolean = one.accepts(row) && row.cents in one.amounts && (!row.onlyMoved || one.transferAccountId != null) &&

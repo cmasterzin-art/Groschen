@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_budget_with_limits">Только категории с лимитом</string>
+    <string name="g080_budget_limit_near">Почти у лимита: осталось %1$s из %2$s</string>
+    <string name="g080_budget_limit_reached">Лимит достигнут: %1$s</string>
+    <string name="g080_budget_no_review">В этом списке нет операций для распределения по категориям.</string>
+    <string name="g080_budget_last_batch">Последний выбор: %1$d</string>
+    <string name="g080_budget_empty_hint">Лимиты необязательны. Нажмите карандаш рядом с категорией, чтобы задать лимит на этот месяц.</string>
+</resources>

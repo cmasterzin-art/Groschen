@@ -33,6 +33,22 @@ internal object PluggySnapshots {
         compe = account.optJSONObject("bankData")?.nonBlank("transferNumber")?.substringBefore('/')?.trim()?.takeIf { it.length == 3 },
     ))
 
+    // An unavailable row breaks the completeness of the whole product. In particular two
+    // surviving invoices are not necessarily consecutive: never infer payment across a gap.
+    private fun <T> product(rows: Result<List<JSONObject>>?, parse: (JSONObject) -> T?, id: (T) -> String): Pair<List<T>, DataState> {
+        if (rows == null) return emptyList<T>() to DataState.NOT_REPORTED
+        val original = rows.getOrNull() ?: return emptyList<T>() to DataState.ERROR
+        if (original.isEmpty()) return emptyList<T>() to DataState.EMPTY
+        val parsed = ArrayList<T>(original.size)
+        val seen = HashSet<String>()
+        for (row in original) {
+            val value = parse(row) ?: return emptyList<T>() to DataState.ERROR
+            if (!seen.add(id(value))) return emptyList<T>() to DataState.ERROR
+            parsed += value
+        }
+        return parsed to DataState.AVAILABLE
+    }
+
     /** [bills] is null when they were not asked for, a failure when Pluggy refused them. */
     fun account(
         account: JSONObject, item: PluggyItem?, institution: Institution?, balance: BankBalance?, bills: Result<List<JSONObject>>?, now: Long,
@@ -40,7 +56,8 @@ internal object PluggySnapshots {
     ): BankAccountSnapshot {
         val bank = account.optJSONObject("bankData")
         val closing = centsOf(bank?.opt("closingBalance"))
-        val parsedBills = bills?.getOrNull()?.mapNotNull(::bill)
+        val (parsedBills, billState) = product(bills, ::bill, CardBill::id)
+        val (parsedLoans, loanState) = product(loans, ::loan, LoanContract::id)
         return BankAccountSnapshot(
             kind = if (account.optString("type") == "CREDIT") SnapshotKind.CARD else SnapshotKind.BANK,
             fetchedAt = now,
@@ -56,20 +73,10 @@ internal object PluggySnapshots {
             hasReserved = if (bank != null && bank.has("hasReservedBalance") && !bank.isNull("hasReservedBalance")) bank.optBoolean("hasReservedBalance") else null,
             pots = bank?.optJSONArray("reservedBalances").objects().let(::reserved),
             card = account.optJSONObject("creditData")?.let { card(account, it) },
-            bills = parsedBills.orEmpty(),
-            billsState = when {
-                bills == null -> DataState.NOT_REPORTED
-                parsedBills == null -> DataState.ERROR
-                parsedBills.isEmpty() -> DataState.EMPTY
-                else -> DataState.AVAILABLE
-            },
-            loans = loans?.getOrNull()?.mapNotNull(::loan).orEmpty(),
-            loansState = when {
-                loans == null -> DataState.NOT_REPORTED
-                loans.isFailure -> DataState.ERROR
-                loans.getOrThrow().isEmpty() -> DataState.EMPTY
-                else -> DataState.AVAILABLE
-            },
+            bills = parsedBills,
+            billsState = billState,
+            loans = parsedLoans,
+            loansState = loanState,
             cardsAuthorized = consents?.let(::cardsAuthorized),
         )
     }
@@ -86,7 +93,7 @@ internal object PluggySnapshots {
         val payments = json.optJSONObject("payments")
         fun JSONObject?.count(key: String) = this?.number(key)?.takeIf { it >= 0 && it == Math.floor(it) }?.toInt()
         return LoanContract(
-            id = json.nonBlank("id") ?: return null,
+            id = (json.opt("id") as? String)?.takeIf(String::isNotBlank) ?: return null,
             product = json.nonBlank("productName"), type = json.nonBlank("type"),
             contractDay = json.day("contractDate"), firstDueDay = json.day("firstInstallmentDueDate"), dueDay = json.day("dueDate"), settlementDay = json.day("settlementDate"),
             contractCents = centsOf(json.opt("contractAmount")), outstandingCents = centsOf(payments?.opt("contractOutstandingBalance")),
@@ -147,18 +154,23 @@ internal object PluggySnapshots {
             val base = given ?: ("name-" + StatementReader.words(json.nonBlank("name").orEmpty()).replace(' ', '-'))
             // A repeated identifier would hide money, so the repetition gets its own provisional one.
             val order = used.merge(base, 1, Int::plus)!!
-            val bands = json.optJSONArray("availableAmounts").objects()
+            val suppliedBands = json.optJSONArray("availableAmounts")
+            val bands = suppliedBands.objects()
             val amounts = bands.map { centsOf(it.opt("amount")) }
-            val currencies = bands.mapNotNull { it.nonBlank("currencyCode") }.distinct()
+            val currencies = bands.map { it.nonBlank("currencyCode")?.uppercase(java.util.Locale.ROOT) }.distinct()
+            // Missing currency on any band is not evidence of BRL, even beside a known BRL band.
+            val total = if (amounts.isNotEmpty() && null !in amounts && bands.size == suppliedBands?.length()) {
+                try { amounts.filterNotNull().fold(0L, Math::addExact) } catch (_: ArithmeticException) { null }
+            } else null
             val state = when {
-                currencies.any { it != "BRL" } -> PotAmount.OTHER_CURRENCY
-                amounts.isEmpty() || null in amounts -> PotAmount.MISSING
+                currencies.any { it != null && it != "BRL" } -> PotAmount.OTHER_CURRENCY
+                total == null || null in currencies -> PotAmount.MISSING
                 else -> PotAmount.KNOWN
             }
             val rate = bands.firstNotNullOfOrNull { it.optJSONObject("remuneration") }?.let {
                 PotRate(it.nonBlank("indexer"), it.number("postFixedIndexerPercentage")?.times(100), it.number("preFixedRate")?.times(100))
             }?.takeIf { it.indexer != null || it.fixedPercent != null }
-            ReservedPot(if (order == 1) base else "$base#$order", json.nonBlank("name"), if (state == PotAmount.KNOWN) amounts.sumOf { it ?: 0 } else 0, rate,
+            ReservedPot(if (order == 1) base else "$base#$order", json.nonBlank("name"), if (state == PotAmount.KNOWN) checkNotNull(total) else 0, rate,
                 currencies.singleOrNull(), state, provisional = given == null || order > 1)
         }
     }
@@ -175,15 +187,29 @@ internal object PluggySnapshots {
         flexibleLimit = if (credit.has("isLimitFlexible") && !credit.isNull("isLimitFlexible")) credit.optBoolean("isLimitFlexible") else null,
     )
 
-    fun bill(json: JSONObject): CardBill? = CardBill(
-        id = json.nonBlank("id") ?: return null,
-        dueDay = json.day("dueDate") ?: return null,
-        closeDay = json.day("billClosingDate"),
-        totalCents = centsOf(json.opt("totalAmount")) ?: return null,
-        minimumCents = centsOf(json.opt("minimumPaymentAmount")),
-        paymentsCents = json.optJSONArray("payments").objects().sumOf { centsOf(it.opt("amount")) ?: 0 },
-        chargesCents = json.optJSONArray("financeCharges").objects().filter { it.optString("type") != "OTHER" }.sumOf { centsOf(it.opt("amount")) ?: 0 },
-    )
+    fun bill(json: JSONObject): CardBill? {
+        fun amounts(key: String, excludeOther: Boolean = false): Long? {
+            if (json.isNull(key)) return 0L
+            val rows = json.optJSONArray(key) ?: return null
+            var sum = 0L
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: return null
+                if (excludeOther && row.optString("type") == "OTHER") continue
+                val amount = centsOf(row.opt("amount")) ?: return null
+                sum = try { Math.addExact(sum, amount) } catch (_: ArithmeticException) { return null }
+            }
+            return sum
+        }
+        return CardBill(
+            id = (json.opt("id") as? String)?.takeIf(String::isNotBlank) ?: return null,
+            dueDay = json.day("dueDate") ?: return null,
+            closeDay = json.day("billClosingDate"),
+            totalCents = centsOf(json.opt("totalAmount")) ?: return null,
+            minimumCents = centsOf(json.opt("minimumPaymentAmount")),
+            paymentsCents = amounts("payments") ?: return null,
+            chargesCents = amounts("financeCharges", excludeOther = true) ?: return null,
+        )
+    }
 
     private fun JSONObject.day(key: String): Int? =
         optInstant(key)?.let(PluggyFeed::utcDay)?.format(DateTimeFormatter.BASIC_ISO_DATE)?.toInt()

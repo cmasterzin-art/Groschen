@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reconcile_privacy_hint">残高は非表示です。プライバシー設定を変えずに、今回の確認に限り金額を表示できます。</string>
+    <string name="g080_reconcile_reveal">今回の確認に限り金額を表示</string>
+</resources>

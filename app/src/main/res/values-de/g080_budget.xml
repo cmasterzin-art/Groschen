@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_budget_with_limits">Nur Kategorien mit Limit</string>
+    <string name="g080_budget_limit_near">Limit fast erreicht: %1$s von %2$s übrig</string>
+    <string name="g080_budget_limit_reached">Limit erreicht: %1$s</string>
+    <string name="g080_budget_no_review">In dieser Ansicht gibt es nichts zu kategorisieren.</string>
+    <string name="g080_budget_last_batch">Letzte Auswahl: %1$d</string>
+    <string name="g080_budget_empty_hint">Limits sind optional. Mit dem Stift neben einer Kategorie legst du ein Limit für diesen Monat fest.</string>
+</resources>

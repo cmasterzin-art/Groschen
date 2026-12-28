@@ -565,6 +565,7 @@ fun BudgetScreen(
                             onReview = onReviewCategories,
                             onAddCategory = if (groups.isNotEmpty()) ({ addingCategory = true }) else null,
                             onUseBrazilianCategories = onUseBrazilianCategories,
+                            onAddFirstGroup = if (groups.isEmpty() && onCreateGroup != null) ({ addingGroup = true }) else null,
                         ),
                     )
                 }
@@ -1370,7 +1371,7 @@ private fun BudgetToolbar(
 ) {
     var pendingBudgetType by remember { mutableStateOf<String?>(null) }
     var categoryColorsOpen by remember { mutableStateOf(false) }
-    var monthPickerOpen by remember { mutableStateOf(false) }
+    var monthPickerOpen by rememberSaveable { mutableStateOf(false) }
     var optionsSheetOpen by remember { mutableStateOf(false) }
     var hiddenCategoriesOpen by remember { mutableStateOf(false) }
     var monthNoteOpen by remember(month) { mutableStateOf(false) }
@@ -1474,6 +1475,7 @@ private fun BudgetToolbar(
                     .heightIn(min = 48.dp)
                     .clip(MaterialTheme.shapes.medium)
                     .clickable(role = Role.Button, onClickLabel = chooseMonthLabel) { monthPickerOpen = true }
+                    .testTag("budgetMonthPicker")
                     .padding(horizontal = Spacing.xs),
                 contentAlignment = Alignment.Center,
             ) {
@@ -1608,12 +1610,14 @@ private fun BudgetMonthPicker(
     onSelect: (String) -> Unit,
 ) {
     val selected = remember(selectedMonth) { java.time.YearMonth.parse(selectedMonth) }
-    var displayedYear by remember(selectedMonth) { mutableStateOf(selected.year) }
-    val monthNames = remember {
+    var displayedYear by rememberSaveable(selectedMonth) { mutableStateOf(selected.year) }
+    val currentMonth = java.time.YearMonth.now()
+    val locale = LocalConfiguration.current.locales[0]
+    val monthNames = remember(locale) {
         (1..12).map { monthNumber ->
             java.time.Month.of(monthNumber).getDisplayName(
                 java.time.format.TextStyle.SHORT,
-                java.util.Locale.getDefault(),
+                locale,
             )
         }
     }
@@ -1637,7 +1641,7 @@ private fun BudgetMonthPicker(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 monthNames.chunked(3).forEachIndexed { rowIndex, rowMonths ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         rowMonths.forEachIndexed { columnIndex, label ->
@@ -1662,9 +1666,9 @@ private fun BudgetMonthPicker(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                onSelect(java.time.YearMonth.now().toString())
-            }) { Text(stringResource(R.string.budget_current_month)) }
+            TextButton(onClick = { onSelect(currentMonth.toString()) }, enabled = range == null || currentMonth in range) {
+                Text(stringResource(R.string.budget_current_month))
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )

@@ -364,7 +364,7 @@ fun ConnectionScreen(
     var syncing by remember { mutableStateOf(false) }
     var backups by remember { mutableStateOf<List<BackupItem>>(emptyList()) }
     var backupBusy by remember { mutableStateOf(false) }
-    var showBackups by remember { mutableStateOf(false) }
+    var showBackups by rememberSaveable { mutableStateOf(false) }
     var budgetsExpanded by remember { mutableStateOf(true) }
     var showCreateBudget by remember { mutableStateOf(false) }
     var newBudgetName by remember { mutableStateOf("") }

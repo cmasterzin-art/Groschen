@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">Configurar capturas y automatizaciones</string>
+    <string name="g080_import_matching">Buscando transacciones coincidentes…</string>
+    <string name="g080_import_match_failed">No se pudieron comprobar las coincidencias. No se guardó nada.</string>
+    <string name="g080_queue_changed">Cambió la cola de capturas. Revisa las filas restantes antes de guardar.</string>
+    <string name="g080_import_processed">Filas procesadas: %1$d. Incluye coincidencias, no solo transacciones nuevas.</string>
+    <string name="g080_import_review">Revisar antes de guardar</string>
+    <string name="g080_import_selection">Seleccionadas: %1$d de %2$d</string>
+    <string name="g080_import_history">%1$s · Procesadas: %2$d · Fuera de este lote: %3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">Se eliminarán las capturas pendientes, las preferencias de notificación y el acceso de las automatizaciones en este dispositivo. Las transacciones guardadas no cambiarán.</string>
+    <string name="g080_rule_erase_detail">Esta regla ya no se aplicará a transacciones nuevas. Eliminarla no deshace los cambios anteriores.</string>
+    <string name="g080_import_not_saved">No se guardó nada en este intento. Revisa la selección y vuelve a intentarlo.</string>
+    <string name="g080_capture_budget_changed">Abre el presupuesto usado para esta captura y revísala allí.</string>
+</resources>

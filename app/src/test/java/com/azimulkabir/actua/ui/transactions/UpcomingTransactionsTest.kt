@@ -39,6 +39,7 @@ class UpcomingTransactionsTest {
             rows.map { it.scheduleId },
         )
         assertTrue(rows.all { it.isUpcoming && !it.cleared })
+        assertEquals(setOf("account"), rows.map { it.accountId }.toSet())
     }
 
     @Test fun missedRowsAreMarkedAndLabelledSeparatelyFromUpcomingOnes() {

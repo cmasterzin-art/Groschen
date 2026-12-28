@@ -356,6 +356,8 @@ internal enum class DetailDestination { Main, Reports, Transactions, EditTransac
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
     val transactionAccount: String? = null,
+    val transactionAccountId: String? = null,
+    val bankPanelAccountId: String? = null,
     val transactionCategory: String? = null,
     val transactionMonth: String? = null,
     val transactionSearch: String = "",
@@ -464,7 +466,7 @@ private fun BudgetSwitchDialog() {
 }
 
 /** Where "Go to other side" came from, so Back can return to that register and row. */
-private data class TransferOrigin(val account: String?, val category: String?, val month: String?, val transactionId: String)
+private data class TransferOrigin(val account: String?, val accountId: String?, val panelId: String?, val category: String?, val month: String?, val transactionId: String)
 
 /** As the category to reopen after the editor: none, so leaving it returns to the Budget list itself. */
 private const val RETURN_TO_BUDGET_LIST = ""
@@ -728,11 +730,33 @@ fun AppNavigation(
     val sessionExpired = remember(syncStatusGeneration, detail) { CredentialStore(context).sessionExpired }
     val transactionNavigationState = rememberTransactionNavigationState()
     var transactionAccount by transactionNavigationState.transactionAccount
+    var transactionAccountId by rememberSaveable { mutableStateOf<String?>(null) }
     // Groschen only: the account whose bank panel is open, or whose register was opened from it.
     var bankPanelAccountId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Explicit IDs never fall back to namesakes. Old widgets/saved routes resolve only unique names.
+    val registerAccount = remember(accounts, transactionAccountId, transactionAccount) {
+        resolveRegisterAccount(accounts, transactionAccountId, transactionAccount)
+    }
+    fun selectRegister(name: String?, id: String? = null, panelId: String? = null) {
+        transactionAccount = name
+        transactionAccountId = id
+        bankPanelAccountId = panelId
+    }
+    LaunchedEffect(detail, rootLists.budgetId, accounts, transactionAccountId, transactionAccount) {
+        if (detail == DetailDestination.Transactions && rootLists.budgetId != null &&
+            rootLists.budgetId == activeBudgetId && (transactionAccount != null || transactionAccountId != null)) {
+            if (registerAccount == null) {
+                selectRegister(null)
+                destination = MainDestination.Accounts
+                detail = DetailDestination.Main
+            } else if (transactionAccountId == null || transactionAccount != registerAccount.name) {
+                selectRegister(registerAccount.name, registerAccount.id, bankPanelAccountId)
+            }
+        }
+    }
     // Editing one of the register's transactions doesn't leave the account.
     val openAccountId = if (detail == DetailDestination.Transactions || detail == DetailDestination.EditTransaction) {
-        accounts.firstOrNull { it.name == transactionAccount }?.id
+        registerAccount?.id ?: transactionAccountId
     } else null
     // Leaving an account's register marks its new transactions seen, as Actual's `markAccountRead`.
     var lastOpenAccountId by transactionNavigationState.lastOpenAccountId
@@ -1111,7 +1135,7 @@ fun AppNavigation(
         action = action,
     )
 
-    val transactionLoanAccount = accounts.firstOrNull { it.name == transactionAccount }
+    val transactionLoanAccount = registerAccount
     val transactionLoanActions = remember(repository, transactionLoanAccount) {
         LoanScreenActions(repository, transactionLoanAccount) { res, action -> mutate(res, action = action) }
     }
@@ -1160,9 +1184,7 @@ fun AppNavigation(
         transactionsRefreshing = true
         coroutineScope.launch {
             try {
-                val linkedAccount = accounts.firstOrNull {
-                    it.name == transactionAccount && it.bankSyncSource != null
-                }
+                val linkedAccount = registerAccount?.takeIf { it.bankSyncSource != null }
                 if (linkedAccount != null) {
                     val bankResult = repository.withBackgroundOperation { repository.syncBanks(linkedAccount.id) }
                     snackbarHostState.showSnackbar(bankResult.summary)
@@ -1230,7 +1252,7 @@ fun AppNavigation(
                             duration = if (viewAccount != null) SnackbarDuration.Long else SnackbarDuration.Short,
                         )
                         if (action == SnackbarResult.ActionPerformed && viewAccount != null) {
-                            transactionAccount = viewAccount.name; transactionCategory = null; transactionMonth = null
+                            selectRegister(viewAccount.name, viewAccount.id); transactionCategory = null; transactionMonth = null
                             transactionSearch = ""
                             destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                         }
@@ -1299,21 +1321,34 @@ fun AppNavigation(
         scheduleNavigationState.returnFromEditor(destination, { destination = it }, { detail = it })
     }
 
-    /** Opens an account: its bank's panel when Groschen has one, otherwise its register. */
-    fun openAccount(name: String) {
-        transactionAccount = name; transactionCategory = null; transactionMonth = null
-        transactionSearch = ""
-        val panel = accounts.firstOrNull { it.name == name }?.takeIf { hasBankPanel(it) }
-        bankPanelAccountId = panel?.id
+    /** Opens only the selected account, including when two Pluggy profiles use the same label. */
+    fun openAccount(account: Account) {
+        val panel = account.takeIf(::hasBankPanel)
+        selectRegister(account.name, account.id, panel?.id)
+        transactionCategory = null; transactionMonth = null; transactionSearch = ""
         detail = if (panel != null) DetailDestination.BankPanel else DetailDestination.Transactions
     }
 
-    /** Back from a register that was opened from the bank's panel. */
+    fun openRegisterAccount(account: Account) {
+        selectRegister(account.name, account.id)
+        transactionCategory = null; transactionMonth = null; transactionSearch = ""
+        detail = DetailDestination.Transactions
+    }
+
+    // Older entry points still carry a display name. An ambiguous one opens the picker.
+    fun openNamedAccount(name: String, registerOnly: Boolean = false) {
+        val account = resolveRegisterAccount(accounts, null, name)
+        if (account == null) {
+            selectRegister(null)
+            destination = MainDestination.Accounts
+            detail = DetailDestination.Main
+        } else if (registerOnly) openRegisterAccount(account) else openAccount(account)
+    }
+
+    /** A panel can open a sibling account within its verified scope: keep the explicit origin. */
     fun returnToBankPanel(): Boolean {
-        if (bankPanelAccountId == null) return false
-        // Another account opened meanwhile (a notification, a link) has nothing to do with the panel.
-        val institution = accounts.firstOrNull { it.id == bankPanelAccountId }?.institutionId
-        if (institution == null || accounts.firstOrNull { it.name == transactionAccount }?.institutionId != institution) {
+        val panelId = bankPanelAccountId ?: return false
+        if (accounts.none { it.id == panelId && hasBankPanel(it) }) {
             bankPanelAccountId = null
             return false
         }
@@ -1458,7 +1493,7 @@ fun AppNavigation(
                         duration = if (viewAccount != null) SnackbarDuration.Long else SnackbarDuration.Short,
                     )
                     if (action == SnackbarResult.ActionPerformed && viewAccount != null) {
-                        transactionAccount = viewAccount.name; transactionCategory = null; transactionMonth = null
+                        selectRegister(viewAccount.name, viewAccount.id); transactionCategory = null; transactionMonth = null
                         transactionSearch = ""
                         destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                     }
@@ -1554,7 +1589,7 @@ fun AppNavigation(
             }
             CapturedTransactionNotifications.ACTION_VIEW_TRANSACTIONS -> {
                 destination = MainDestination.Accounts
-                transactionAccount = null
+                selectRegister(null)
                 transactionCategory = null
                 transactionMonth = null
                 transactionSearch = ""
@@ -1566,7 +1601,7 @@ fun AppNavigation(
             DeepLink.ACTION -> when (val link = DeepLink.parse(request.target)) {
                 DeepLink.Target.Uncategorized -> {
                     destination = MainDestination.Accounts
-                    transactionAccount = null
+                    selectRegister(null)
                     transactionCategory = null
                     transactionMonth = null
                     transactionSearch = ""
@@ -1600,21 +1635,17 @@ fun AppNavigation(
             }
             WidgetActions.ACCOUNTS -> {
                 destination = MainDestination.Accounts
-                transactionAccount = request.target
-                transactionCategory = null
-                transactionMonth = null
-                transactionSearch = ""
+                selectRegister(request.target)
+                transactionCategory = null; transactionMonth = null; transactionSearch = ""
                 detail = if (request.target == null) DetailDestination.Main else DetailDestination.Transactions
             }
             CreditCardDueLaunch.ACTION -> {
                 // A card deleted since the reminder was posted opens the Accounts list instead.
-                val accountName = CreditCardDueLaunch.accountName(accounts, request.target)
                 destination = MainDestination.Accounts
-                transactionAccount = accountName
-                transactionCategory = null
-                transactionMonth = null
-                transactionSearch = ""
-                detail = if (accountName == null) DetailDestination.Main else DetailDestination.Transactions
+                // Root lists may still be loading on a cold start. Keep the ID.
+                selectRegister(null, request.target)
+                transactionCategory = null; transactionMonth = null; transactionSearch = ""
+                detail = if (request.target == null) DetailDestination.Main else DetailDestination.Transactions
             }
             ScheduleReminderLaunch.ACTION -> {
                 // A schedule deleted (or in another budget) since the reminder opens the schedule list.
@@ -1702,7 +1733,7 @@ fun AppNavigation(
         val origin = transferOrigin
         if (origin == null) false else {
             transferOrigin = null
-            transactionAccount = origin.account
+            selectRegister(origin.account, origin.accountId, origin.panelId)
             transactionCategory = origin.category
             transactionMonth = origin.month
             transferFocusId = origin.transactionId
@@ -1786,6 +1817,7 @@ fun AppNavigation(
             }
             detail == DetailDestination.Transactions && returnFromTransferPartner() -> Unit
             detail == DetailDestination.Transactions && returnToBankPanel() -> Unit
+            detail == DetailDestination.BankPanel -> { bankPanelAccountId = null; detail = DetailDestination.Main }
             detail == DetailDestination.BankDiagnostics -> {
                 detail = if (bankPanelAccountId != null) DetailDestination.BankPanel else DetailDestination.BankSync
             }
@@ -1810,7 +1842,7 @@ fun AppNavigation(
         MainDestination.Transactions,
         MainDestination.Reports,
     )
-    val inAccount = detail == DetailDestination.Transactions && transactionAccount != null
+    val inAccount = detail == DetailDestination.Transactions && registerAccount?.closed == false
     // When the configured tab bar includes the "+ Add" pseudo-tab, it replaces the floating
     // Transaction button entirely (see Slice 3, #481): no FAB on any screen, and the bottom
     // scroll padding each screen otherwise reserves to clear the FAB collapses to zero.
@@ -1827,7 +1859,7 @@ fun AppNavigation(
         if (selectBudget) {
             ActiveBudgetStore(context).budgetId = budget.id
             // Account, category and month filters hold ids from the previous budget.
-            transactionAccount = null
+            selectRegister(null)
             transactionCategory = null
             transactionMonth = null
             transactionSearch = ""
@@ -1955,7 +1987,7 @@ fun AppNavigation(
                                     searchReturnsToReports = false
                                     detail = DetailDestination.Main
                                     editingTransaction = null
-                                    transactionAccount = null
+                                    selectRegister(null)
                                     transactionCategory = null
                                     transactionMonth = null
                                     transactionSearch = ""
@@ -1970,6 +2002,8 @@ fun AppNavigation(
                                         it == DetailDestination.Search || it == DetailDestination.EditTransaction
                                     } ?: DetailDestination.Main,
                                     transactionAccount = transactionAccount,
+                                    transactionAccountId = transactionAccountId,
+                                    bankPanelAccountId = bankPanelAccountId,
                                     transactionCategory = transactionCategory,
                                     transactionMonth = transactionMonth,
                                     transactionSearch = transactionSearch,
@@ -1985,7 +2019,7 @@ fun AppNavigation(
                                     withFrameNanos { }
                                     destination = item
                                     detail = restored.detail
-                                    transactionAccount = restored.transactionAccount
+                                    selectRegister(restored.transactionAccount, restored.transactionAccountId, restored.bankPanelAccountId)
                                     transactionCategory = restored.transactionCategory
                                     transactionMonth = restored.transactionMonth
                                     transactionSearch = restored.transactionSearch
@@ -2077,7 +2111,7 @@ fun AppNavigation(
             detail = DetailDestination.EditSchedule
         }
         val onOpenReportInTransactions: (DrillDownQuery?, ReportCategory) -> Unit = { query, segment ->
-            transactionAccount = null
+            selectRegister(null)
             transactionCategory = query?.categoryName ?: segment.name.takeUnless { it in setOf("Income", "Expenses", "Remaining", "This month", "Comparison", "Total") || it.matches(Regex("\\d{4}-\\d{2}|\\d{4}-\\d{2}-\\d{2}")) }
             transactionMonth = query?.month ?: segment.name.takeIf { it.matches(Regex("\\d{4}-\\d{2}")) }
             transactionSearch = ""
@@ -2207,7 +2241,7 @@ fun AppNavigation(
                 budgetReplacementCompleted = false
                 ActiveBudgetStore(context).budgetId = budgetId
                 // Account, category and month filters hold ids from the previous budget.
-                transactionAccount = null
+                selectRegister(null)
                 transactionCategory = null
                 transactionMonth = null
                 transactionSearch = ""
@@ -2281,11 +2315,11 @@ fun AppNavigation(
                     }
                 },
             )
-            DetailDestination.Transactions -> key(registerLaunchNonce) { TransactionsScreen(
+            DetailDestination.Transactions -> key(registerLaunchNonce, transactionAccountId) { TransactionsScreen(
                 focusTransactionId = transferFocusId,
                 onGoToTransferPartner = { from, partner ->
-                    transferOrigin = TransferOrigin(transactionAccount, transactionCategory, transactionMonth, from.id)
-                    transactionAccount = partner.account
+                    transferOrigin = TransferOrigin(transactionAccount, transactionAccountId, bankPanelAccountId, transactionCategory, transactionMonth, from.id)
+                    selectRegister(partner.account, partner.accountId)
                     transactionCategory = null
                     transactionMonth = null
                     transactionSearch = ""
@@ -2293,7 +2327,9 @@ fun AppNavigation(
                     transferFocusId = partner.id
                     registerLaunchNonce += 1
                 },
-                accountName = transactionAccount,
+                accountName = registerAccount?.name ?: transactionAccount,
+                registerAccountId = registerAccount?.id ?: transactionAccountId,
+                allowNameOnlyRows = registerAccount != null && accounts.count { it.name == registerAccount.name } == 1,
                 newTransactionIds = openAccountId?.let { newBankTransactions[it] }.orEmpty(),
                 categoryName = transactionCategory,
                 month = transactionMonth,
@@ -2335,15 +2371,15 @@ fun AppNavigation(
                     displayPreferences.groupTransactionsByDate = it
                     groupTransactionsByDate = it
                 },
-                hideReconciledTransactions = if (transactionAccount == null && transactionCategory == null && transactionMonth == null) {
+                hideReconciledTransactions = if (transactionAccountId == null && transactionAccount == null && transactionCategory == null && transactionMonth == null) {
                     // The All Accounts list uses Actual 26.11's synced `hide-reconciled-all` preference.
                     com.azimulkabir.actua.data.budget.ActualBudgetDatabase.ALL_ACCOUNTS_VIEW_ID in hideReconciledAccountIds
-                } else accounts.firstOrNull { it.name == transactionAccount }
+                } else registerAccount
                     ?.let { it.id in hideReconciledAccountIds } == true,
                 onHideReconciledTransactionsChange = { hide ->
-                    val viewId = if (transactionAccount == null && transactionCategory == null && transactionMonth == null) {
+                    val viewId = if (transactionAccountId == null && transactionAccount == null && transactionCategory == null && transactionMonth == null) {
                         com.azimulkabir.actua.data.budget.ActualBudgetDatabase.ALL_ACCOUNTS_VIEW_ID
-                    } else accounts.firstOrNull { it.name == transactionAccount }?.id
+                    } else registerAccount?.id
                     viewId?.let { id ->
                         mutate(R.string.navigation_updating_account_view) { repository.setHideReconciled(id, hide) }
                     }
@@ -2466,9 +2502,9 @@ fun AppNavigation(
                     }
                 },
                 linkableSchedules = linkableSchedules,
-                account = accounts.firstOrNull { it.name == transactionAccount },
+                account = registerAccount,
                 creditCard = creditCards.firstOrNull { card ->
-                    card.accountId == accounts.firstOrNull { it.name == transactionAccount }?.id
+                    card.accountId == registerAccount?.id
                 },
                 loan = loans.firstOrNull { loan -> loan.accountId == transactionLoanAccount?.id },
                 loanTarget = rememberLoanTarget(repository, loans, transactionLoanAccount, dataVersion),
@@ -2476,12 +2512,12 @@ fun AppNavigation(
                 loanFundingAccounts = accounts,
                 onRecordLoanPayment = transactionLoanActions::record,
                 onSaveAccountNote = { note ->
-                    accounts.firstOrNull { it.name == transactionAccount }?.let { account ->
+                    registerAccount?.let { account ->
                         mutate(R.string.navigation_saving_account_note) { repository.setAccountNote(account.id, note) }
                     }
                 },
                 onPayStatement = { remainingDueCents ->
-                    accounts.firstOrNull { it.name == transactionAccount }?.let { account ->
+                    registerAccount?.let { account ->
                         com.azimulkabir.actua.ui.transactions.payStatementPrefill(
                             accountChoices.labelOf(account.id, account.name), remainingDueCents,
                         )?.let { prefill ->
@@ -2495,7 +2531,7 @@ fun AppNavigation(
                     }
                 },
                 onViewStatements = {
-                    accounts.firstOrNull { it.name == transactionAccount }?.let { account ->
+                    registerAccount?.let { account ->
                         statementsAccountId = account.id
                         statementsReturnToTransactions = true
                         detail = DetailDestination.CreditCardStatements
@@ -2653,7 +2689,7 @@ fun AppNavigation(
                                 detail = DetailDestination.Main
                             } else {
                                 destination = MainDestination.Transactions
-                                transactionAccount = null
+                                selectRegister(null)
                                 transactionCategory = null
                                 transactionMonth = null
                                 transactionSearch = ""
@@ -2702,11 +2738,11 @@ fun AppNavigation(
                     payeeOptions = payeeOptions,
                     suggestedPayees = suggestedPayees,
                     defaultAccount = if (editingTransaction == null && editorReturnsToTransactions) {
-                        transactionAccount ?: defaultAccount
+                        registerAccount?.let { accountChoices.labelOf(it.id, it.name) } ?: defaultAccount
                     } else {
                         defaultAccount
                     },
-                    accountFromContext = editingTransaction == null && editorReturnsToTransactions && transactionAccount != null,
+                    accountFromContext = editingTransaction == null && editorReturnsToTransactions && registerAccount != null,
                     defaultCategory = if (editingTransaction == null && editorReturnsToCategory) {
                         transactionCategory
                     } else {
@@ -2876,15 +2912,19 @@ fun AppNavigation(
                     mutate(R.string.navigation_unlocking_transaction) { repository.unlockTransaction(transaction.id) }
                 },
                 onAccountClick = {
-                    transactionAccount = it; transactionCategory = null; transactionMonth = null; transactionSearch = ""
-                    destination = MainDestination.Accounts; detail = DetailDestination.Transactions
+                    destination = MainDestination.Accounts
+                    openNamedAccount(it, registerOnly = true)
+                },
+                onAccountSelected = {
+                    destination = MainDestination.Accounts
+                    openRegisterAccount(it)
                 },
                 onCategoryClick = {
-                    transactionAccount = null; transactionCategory = it; transactionMonth = null; transactionSearch = ""
+                    selectRegister(null); transactionCategory = it; transactionMonth = null; transactionSearch = ""
                     destination = MainDestination.Budget; detail = DetailDestination.Transactions
                 },
                 onPayeeClick = {
-                    transactionAccount = null; transactionCategory = null; transactionMonth = null; transactionSearch = it
+                    selectRegister(null); transactionCategory = null; transactionMonth = null; transactionSearch = it
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 modifier = contentModifier,
@@ -3094,7 +3134,7 @@ fun AppNavigation(
                 hideDecimals = hideDecimalPlaces,
                 onOpenAccount = { account ->
                     destination = MainDestination.Accounts
-                    openAccount(account.name)
+                    openAccount(account)
                 },
                 onBack = { detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
@@ -3122,14 +3162,14 @@ fun AppNavigation(
                 onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
                 onOpenRegister = { id ->
                     accounts.firstOrNull { it.id == id }?.let { account ->
-                        transactionAccount = account.name; transactionCategory = null; transactionMonth = null
+                        selectRegister(account.name, account.id, bankPanelAccountId); transactionCategory = null; transactionMonth = null
                         transactionSearch = ""
                         detail = DetailDestination.Transactions
                     }
                 },
                 onEditTransaction = { id ->
                     transactions.firstOrNull { it.id == id }?.let { row ->
-                        transactionAccount = row.account; transactionCategory = null; transactionMonth = null
+                        selectRegister(row.account, row.accountId, bankPanelAccountId); transactionCategory = null; transactionMonth = null
                         editingTransaction = row
                         editorReturnsToTransactions = true
                         detail = DetailDestination.EditTransaction
@@ -3349,12 +3389,25 @@ fun AppNavigation(
                     onForecastCalculationClick = { detail = DetailDestination.ForecastCalculation },
                     onForecastCalendarClick = { detail = DetailDestination.ForecastCalendar },
                     onBankClick = {
-                        accounts.firstOrNull(::hasBankPanel)?.let { bankPanelAccountId = it.id; detail = DetailDestination.BankPanel }
-                            ?: run { detail = DetailDestination.Cofrinhos }
+                        val panels = accounts.filter(::hasBankPanel)
+                        when (panels.size) {
+                            0 -> detail = DetailDestination.Cofrinhos
+                            1 -> openAccount(panels.single())
+                            // The home shortcut refers to no particular account or profile.
+                            else -> { selectRegister(null); destination = MainDestination.Accounts; detail = DetailDestination.Main }
+                        }
                     },
                     onAccountClick = { account ->
                         destination = MainDestination.Accounts
-                        openAccount(account)
+                        openNamedAccount(account)
+                    },
+                    onAccountIdClick = { id ->
+                        destination = MainDestination.Accounts
+                        val account = resolveRegisterAccount(accounts, id, null)
+                        if (account != null) openAccount(account) else {
+                            selectRegister(null)
+                            detail = DetailDestination.Main
+                        }
                     },
                     onSchedulesClick = {
                         destination = MainDestination.Manage
@@ -3467,7 +3520,7 @@ fun AppNavigation(
                     onShowCategoryTransactions = { category, thisMonth, returnToDetails ->
                         activeBudgetCategory = null
                         transactionsReturnCategory = category.categoryKey.takeIf { returnToDetails }
-                        transactionAccount = null
+                        selectRegister(null)
                         transactionCategory = category.name
                         transactionMonth = if (thisMonth) shownBudgetMonth else null
                         transactionSearch = ""
@@ -3558,7 +3611,7 @@ fun AppNavigation(
                     transactions = filteredTransactions,
                     allTransactions = transactions,
                     onShowUncategorizedTransactions = {
-                        transactionAccount = null
+                        selectRegister(null)
                         transactionCategory = null
                         transactionMonth = shownBudgetMonth
                         transactionSearch = ""
@@ -3577,7 +3630,7 @@ fun AppNavigation(
                         activeBudgetCategory = null
                         editingTransaction = transaction
                         editorReturnsToTransactions = true
-                        transactionAccount = null
+                        selectRegister(null)
                         transactionCategory = transaction.category
                         transactionMonth = null
                         transactionSearch = ""
@@ -3621,9 +3674,9 @@ fun AppNavigation(
                         showAccountTypeIcons = it
                     },
                     creditCards = creditCards,
-                    onAccountClick = { openAccount(it) },
+                    onAccountSelected = ::openAccount,
                     onAllAccountsClick = {
-                        transactionAccount = null
+                        selectRegister(null)
                         transactionCategory = null; transactionMonth = null
                         transactionSearch = ""
                         detail = DetailDestination.Transactions

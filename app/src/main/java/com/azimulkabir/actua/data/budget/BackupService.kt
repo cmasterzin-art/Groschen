@@ -34,7 +34,7 @@ class BackupService(
         try {
             snapshot(files.databaseFile(budgetId), snapshot)
             cleanSnapshot(snapshot)
-            val archive = File(directory, archiveName(now))
+            val archive = uniqueArchiveFile(directory, now, collisionLabel = "copy")
             files.writeArchive(snapshot, files.metadataFile(budgetId), archive)
             files.latestDatabaseFile(budgetId).delete()
             files.latestMetadataFile(budgetId).delete()
@@ -91,7 +91,8 @@ class BackupService(
 
             val (validatedDatabase, metadata) = files.extractBackup(temporary)
             validatedDatabase.delete()
-            if (metadata.id != budgetId) throw BudgetFileException.IncompatibleBudget
+            // Reject a different known server file before adding this archive or pruning a good one.
+            requireRestoreIdentity(budgetId, files.metadata(budgetId), metadata)
 
             val destination = uniqueArchiveFile(directory, now)
             check(temporary.renameTo(destination)) { "Unable to add the imported backup" }
@@ -126,13 +127,19 @@ class BackupService(
         val latestMetadata = files.latestMetadataFile(budgetId)
         if (backupId == LATEST_ID) {
             require(latestDb.isFile && latestMetadata.isFile) { "Backup $backupId no longer exists" }
+            val previous = BudgetMetadata.fromJson(JSONObject(latestMetadata.readText()))
+            val live = files.metadata(budgetId)
+            requireRestoreIdentity(budgetId, live, previous)
+            // Undo is an internal snapshot, not a way to undo a deliberate detach/rekey.
+            // If the route has since changed, leave the undo point and live data untouched.
+            if (live != null && (previous.cloudFileId != live.cloudFileId || previous.encryptKeyId != live.encryptKeyId)) {
+                throw BudgetFileException.IncompatibleBudget
+            }
             // The revert point is used up: its files become the live budget.
             files.replaceLiveFiles(budgetId, latestDb, latestMetadata)
             return
         }
-        val archive = File(files.backupsDirectory(budgetId), backupId)
-        require(archive.isFile) { "Backup $backupId no longer exists" }
-        if (!latestDb.isFile) saveRevertPoint(liveDb, liveMetadata, latestDb, latestMetadata)
+        val archive = archiveFile(budgetId, backupId)
 
         val directory = files.budgetDirectory(budgetId)
         val stagedDb = File(directory, ".restore-${UUID.randomUUID()}.sqlite")
@@ -140,16 +147,18 @@ class BackupService(
         val (restoredDb, restoredMetadata) = files.extractBackup(archive)
         try {
             val live = BudgetMetadata.fromJson(JSONObject(liveMetadata.readText()))
+            requireRestoreIdentity(budgetId, live, restoredMetadata)
+            if (!latestDb.isFile || !latestMetadata.isFile) saveRevertPoint(liveDb, liveMetadata, latestDb, latestMetadata)
             // Staged next to the live files so the swap is a rename on the same filesystem.
             restoredDb.copyTo(stagedDb)
             val json = JSONObject()
                 .put("id", restoredMetadata.id)
                 .putNullable("budgetName", restoredMetadata.budgetName)
-                .putNullable("cloudFileId", live.cloudFileId ?: restoredMetadata.cloudFileId)
+                .putNullable("cloudFileId", live.cloudFileId)
                 .put("groupId", JSONObject.NULL)
                 .putNullable("resetClock", restoredMetadata.resetClock)
                 .put("lastUploaded", JSONObject.NULL)
-                .putNullable("encryptKeyId", live.encryptKeyId ?: restoredMetadata.encryptKeyId)
+                .putNullable("encryptKeyId", live.encryptKeyId)
             stagedMetadata.writeText(json.toString())
             files.replaceLiveFiles(budgetId, stagedDb, stagedMetadata)
         } finally {
@@ -157,6 +166,14 @@ class BackupService(
             stagedDb.delete()
             stagedMetadata.delete()
         }
+    }
+
+    private fun requireRestoreIdentity(budgetId: String, live: BudgetMetadata?, archived: BudgetMetadata) {
+        val activeCloud = live?.cloudFileId?.takeIf(String::isNotBlank)
+        val archivedCloud = archived.cloudFileId?.takeIf(String::isNotBlank)
+        if (archived.id != budgetId || (live != null && live.id != budgetId) ||
+            (activeCloud != null && archivedCloud != null && activeCloud != archivedCloud)
+        ) throw BudgetFileException.IncompatibleBudget
     }
 
     /** Written to temporary files and renamed, so an interrupted write can't leave a partial revert point. */
@@ -228,8 +245,9 @@ class BackupService(
             .use { it.moveToFirst() }
 
     private data class Archive(val id: String, val modifiedAt: Instant)
-    private fun archives(budgetId: String): List<Archive> = files.backupsDirectory(budgetId)
-        .listFiles().orEmpty().filter { it.isFile && it.extension == "zip" }
+    private fun archives(budgetId: String): List<Archive> = checkNotNull(files.backupsDirectory(budgetId).listFiles()) {
+        "Unable to read backup directory"
+    }.filter { it.isFile && it.extension == "zip" }
         .map { Archive(it.name, Instant.ofEpochMilli(it.lastModified())) }
         .sortedByDescending(Archive::modifiedAt)
 
@@ -242,12 +260,12 @@ class BackupService(
             }
     }
 
-    private fun uniqueArchiveFile(directory: File, instant: Instant): File {
+    private fun uniqueArchiveFile(directory: File, instant: Instant, collisionLabel: String = "import"): File {
         val name = archiveName(instant)
         var candidate = File(directory, name)
         var suffix = 1
         while (candidate.exists()) {
-            candidate = File(directory, "${name.removeSuffix(".zip")}-import-${suffix++}.zip")
+            candidate = File(directory, "${name.removeSuffix(".zip")}-${collisionLabel}-${suffix++}.zip")
         }
         return candidate
     }

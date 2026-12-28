@@ -160,6 +160,17 @@ class PluggyApiClientTest {
         assertThrows(JSONException::class.java) { client.investments("i") }
     }
 
+    @Test fun anAdvertisedFinalPageCannotBeEmptyButSingleEmptyCollectionsRemainValid() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"page":1,"totalPages":2,"results":[{"id":"first"}]}"""))
+        server.enqueue(json("""{"page":2,"results":[]}"""))
+        assertThrows(JSONException::class.java) { client.bills("card") }
+        server.enqueue(json("""{"page":1,"totalPages":1,"results":[]}"""))
+        server.enqueue(json("""{"page":1,"totalPages":0,"results":[]}"""))
+        assertEquals(emptyList<JSONObject>(), client.bills("card"))
+        assertEquals(emptyList<JSONObject>(), client.bills("card"))
+    }
+
     @Test fun invalidPayloadTextIsNotInTheError() {
         server.enqueue(auth())
         server.enqueue(json("synthetic-private-payload"))
@@ -215,4 +226,40 @@ class PluggyApiClientTest {
         assertEquals(404, assertThrows(PluggyHttpException::class.java) { patient.bills("card") }.status)
         assertEquals(2, server.requestCount)
     }
+    @Test fun bankDiscoveryFollowsAllAdvertisedPagesAndKeepsTheItemFilter() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[{"id":"a"}],"page":1,"totalPages":3}"""))
+        server.enqueue(json("""{"results":[{"id":"b"}],"page":2}"""))
+        server.enqueue(json("""{"results":[{"id":"c"}],"page":3}"""))
+        assertEquals(listOf("a", "b", "c"), client.accounts("item-1").map { it.getString("id") })
+        server.takeRequest()
+        assertEquals("/accounts?itemId=item-1", server.takeRequest().path)
+        assertEquals("/accounts?itemId=item-1&page=2", server.takeRequest().path)
+        assertEquals("/accounts?itemId=item-1&page=3", server.takeRequest().path)
+    }
+
+    @Test fun changingPageBoundaryDoesNotTurnPartialDiscoveryIntoSuccess() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[{"id":"a"}],"totalPages":3}"""))
+        server.enqueue(json("""{"results":[{"id":"b"}],"totalPages":1}"""))
+        assertThrows(JSONException::class.java) { client.accounts("item-1") }
+    }
+
+    @Test fun lateTransactionFromAnotherAccountInvalidatesTheEntireCursorWindow() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[{"id":"t1","accountId":"a1"}],"next":"?after=c2"}"""))
+        server.enqueue(json("""{"results":[{"id":"t2","accountId":"different"}],"next":null}"""))
+        val error = assertThrows(JSONException::class.java) { client.transactions("a1", "2026-11-01") }
+        assertEquals("Invalid response from Pluggy", error.message)
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test fun scopedMovementCannotComeFromAnUnrelatedInvestment() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[{"id":"m1","investmentId":"other"}]}"""))
+        assertThrows(JSONException::class.java) { client.investmentTransactions("my-fund") }
+        server.enqueue(json("""{"results":[{"id":"m1","investmentId":"my-fund"},{"id":"m2"}]}"""))
+        assertEquals(listOf("m1","m2"), client.investmentTransactions("my-fund").map { it.getString("id") })
+    }
+
 }

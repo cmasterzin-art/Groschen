@@ -133,4 +133,32 @@ class PluggyFeedTest {
         val parsed = BankSyncFeedParsing.pluggyAccounts(PluggyFeed.accountsResponse(listOf(account(type = "CREDIT"))))
         assertEquals(listOf("acc"), (parsed as ProviderAccountsResult.Available).accounts.map { it.id })
     }
+    @Test fun malformedBankAmountsAreNotZeroAndADownloadWithOneBadRowCannotLookComplete() {
+        for (bad in listOf(null, "abc", "NaN", "1e30")) {
+            val wrong = tx("bad", 1.0).apply { if (bad == null) remove("amount") else put("amount", bad) }
+            org.junit.Assert.assertThrows(org.json.JSONException::class.java) { download(account(), tx("good", 2.0), wrong) }
+        }
+        assertEquals(0L, download(account(), tx("zero", 0.0)).transactions.single().amountCents)
+        val noBase = tx("converted", 1.0).put("amountInAccountCurrency", 0).apply { remove("amount") }
+        assertEquals(0L, download(account(), noBase).transactions.single().amountCents)
+    }
+
+    @Test fun foreignPurchaseRequiresTheConvertedAmountAndRetainsItsOriginalCurrency() {
+        val foreign = tx("foreign", 10.00).put("currencyCode", "USD")
+        org.junit.Assert.assertThrows(org.json.JSONException::class.java) { download(account("CREDIT"), foreign) }
+        foreign.put("amountInAccountCurrency", "unavailable")
+        org.junit.Assert.assertThrows(org.json.JSONException::class.java) { download(account("CREDIT"), foreign) }
+        foreign.put("amountInAccountCurrency", "53.02")
+        val row = download(account("CREDIT"), foreign).transactions.single()
+        assertEquals(-5302L, row.amountCents)
+        val raw = JSONObject(row.rawJson!!)
+        assertEquals("USD", raw.getString("currencyCode"))
+        assertEquals("BRL", raw.getJSONObject("transactionAmount").getString("currency"))
+    }
+
+    @Test fun automaticInvestmentUsesItsReportedDecimalCents() {
+        assertEquals(101L, PluggyFeed.investedCents(withInvested(account(), "1.005")))
+        assertNull(PluggyFeed.investedCents(withInvested(account(), "1e30")))
+    }
+
 }

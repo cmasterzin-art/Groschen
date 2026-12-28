@@ -6,6 +6,13 @@ Groschen é um fork modificado do [Actua](https://github.com/azimul-kabir/actua)
 
 O objetivo é ter no celular as funções de um app de controle financeiro completo (o Organizze serve só de referência para *quais* funções existem; nada dele é copiado) sem perder a compatibilidade com o Actual Budget.
 
+## No dia a dia com a 0.8.0
+
+- **Quanto posso gastar hoje?** No **Início**, abra **Ver cálculo** para ver o que já está reservado. Sem vencimento, o compromisso fica em um grupo próprio; não aparece como se vencesse no último dia do mês. Se faltar informação que possa mudar o resultado, inclusive o valor de um agendamento, a projeção fica em **Aguardando conferência**.
+- **O que está pesando no mês?** No **Orçamento** de acompanhamento, filtre **Só categorias com limite** para ver primeiro as que precisam de atenção. Em **Lançamentos**, o filtro de categoria soma só a parte correspondente de uma compra dividida. Uma compra de R$ 100, com R$ 70 de mercado e R$ 30 de farmácia, soma R$ 30 no filtro de farmácia.
+- **Que valor é esse no cartão?** Abra o cartão no painel do banco. No calendário de contas, **Sem fatura para esta data** não quer dizer “pago”: sem a fatura correspondente, o saldo atual do cartão não vira uma cobrança do mês. Um cofrinho com saldo parcial ou estimado pelo extrato também não equivale a um saldo confirmado pelo banco.
+- **Preciso trazer um extrato ou uma cópia?** Na importação de lançamentos, revise as linhas e a conta de destino. Capturas de notificações feitas antes da 0.8.0 sem identificação do orçamento exigem revisão: não entram automaticamente no orçamento aberto. Em **Backups**, **Importar** adiciona um ZIP compatível à lista sem restaurar o orçamento. A cópia importada também pode ser espelhada em uma pasta ou enviada ao Google Drive/WebDAV, conforme os destinos de backup configurados; confira-os antes de importar dados privados. **Restaurar** substitui o orçamento aberto, sem mesclar lançamentos. A restauração preserva a identidade da conexão atual, rejeita um vínculo de nuvem explicitamente diferente e reinicia o estado de sincronização. **Exportar** gera um ZIP com dados financeiros sem senha: guarde-o em local privado.
+
 ## O que muda em relação ao Actua
 
 - Identidade própria: `io.github.cmasterzinart.groschen`, nome "Groschen", esquema `groschen://`. Instala ao lado do Actua sem conflito.
@@ -37,7 +44,7 @@ Para buscar dados bancários em um orçamento local, você precisa de uma aplica
 
 ### O que aparece no Nubank e no Itaú
 
-Abra a conta vinculada para ver o painel do banco. O conector, o tipo de conta e o consentimento determinam quais saldos, lançamentos, faturas e investimentos podem aparecer. Uma informação ausente é **desconhecida**, não zero. Se faltar um dado, confira o que foi autorizado no Meu Pluggy antes de criar um ajuste manual.
+Abra a conta vinculada para ver o painel do banco. O conector, o tipo de conta e o consentimento determinam quais saldos, lançamentos, faturas e investimentos podem aparecer. Uma informação ausente é **desconhecida**, não zero. Um dado antigo, preservado da mesma conexão, não comprova que uma fatura já foi paga. Se faltar um dado, confira o que foi autorizado no Meu Pluggy antes de criar um ajuste manual.
 
 - **Nubank:** o limite usado do cartão não é a fatura a pagar. Se o banco não enviar uma fatura com valor e vencimento, não use o limite usado como substituto. Um investimento identificado apenas como RDB ou CDB também não comprova que exista uma Caixinha específica com aquele saldo.
 - **Itaú:** o saldo informado da conta já inclui o valor em aplicação automática. Por exemplo, R$ 1.000 de saldo com R$ 300 aplicados automaticamente continuam sendo R$ 1.000, não R$ 1.300. Se um investimento separado puder representar o mesmo valor, o painel sinaliza a dúvida em vez de somar duas vezes.
@@ -48,9 +55,9 @@ O Início divide o dinheiro já disponível pelos dias restantes, depois de desc
 
 **Mesmo valor e data próxima não comprovam pagamento.** Se um débito coincidir com um compromisso, abra o calendário e confira antes de associar. Uma coincidência exata e isolada continua **A conferir** e o compromisso continua reservado; se houver vários candidatos, a sugestão diária pode ficar suspensa. Desfazer a associação devolve a reserva sem apagar o lançamento do extrato. Para uma fatura informada pelo banco, um estorno, um crédito em outra fatura ou uma queda no saldo geral do cartão não quitam a fatura: é preciso pagamento atribuído àquela fatura ou uma associação que você confirmou.
 
-### Atualizar da 0.6.0 sem perder o orçamento
+### Atualizar a instalação da 0.7.0
 
-Faça um backup em **Configurações → Backups** e guarde uma cópia privada fora do aplicativo. Instale o APK da 0.7.0 **sobre** a instalação existente. Se o Android informar conflito de assinatura, não desinstale a versão atual e não apague os dados: confira se baixou o APK correto da mesma linha de releases. O backup não inclui as chaves do Pluggy.
+Faça um backup em **Configurações → Backups**, exporte-o e guarde a cópia fora do aplicativo em local privado. Para atualizar sem apagar os dados, o APK da 0.8.0 (código 10) precisa ter o mesmo identificador e certificado da sua 0.7.0 (código 9). Instale **sobre** a versão existente. Se o Android recusar a assinatura ou tentar instalar um segundo aplicativo, pare: não desinstale nem limpe os dados da versão atual. O backup do orçamento não inclui as credenciais do Pluggy. Veja o [roteiro de conferência da 0.8.0](RELEASE_SMOKE_TEST.md#groschen-080-daily-use). A compatibilidade com bancos reais depende do conector e do consentimento; não há homologação em aparelho físico nem em contas bancárias reais desta versão.
 
 ### Orçamento que mostra o mês (0.4.2)
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">Positionen</string>
+    <string name="g080_bankpanel_no_rows">Für diese Verbindung sind keine Buchungen gespeichert.</string>
+    <string name="g080_bankpanel_ledger">Basiert auf gespeicherten Buchungen, nicht auf dem Banksaldo.</string>
+    <string name="g080_bankpanel_no_yield">Kein Ertrag erfasst. Das bedeutet nicht, dass der Ertrag null ist.</string>
+    <string name="g080_bankpanel_unhide">Beträge einblenden, bevor du eine Anpassung prüfst.</string>
+</resources>

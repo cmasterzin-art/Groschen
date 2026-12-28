@@ -77,6 +77,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import com.azimulkabir.actua.ui.components.Text
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import androidx.compose.material3.TextButton
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.rules.RuleEditorData
@@ -171,6 +172,45 @@ enum class DrillDownSortOrder {
     AMOUNT_ASC,
 }
 
+/** A new period/filter must never show figures from a previous successful request. */
+private sealed interface ReportRead<out T> {
+    data object Loading : ReportRead<Nothing>
+    data object Unavailable : ReportRead<Nothing>
+    data class Ready<T>(val value: T) : ReportRead<T>
+}
+
+@Composable
+private fun <T : Any> reportRead(vararg keys: Any?, enabled: Boolean, read: suspend () -> T?): ReportRead<T> {
+    if (!enabled) return ReportRead.Unavailable
+    val latest by androidx.compose.runtime.rememberUpdatedState(read)
+    return androidx.compose.runtime.key(keys.toList()) {
+        val state by produceState<ReportRead<T>>(ReportRead.Loading) {
+            value = try {
+                latest()?.let { ReportRead.Ready(it) } ?: ReportRead.Unavailable
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                ReportRead.Unavailable
+            }
+        }
+        state
+    }
+}
+
+@Composable
+private fun ReportUnavailable(onRetry: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(stringResource(R.string.g080_reports_unavailable), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.navigation_unopened_budget_try_again)) }
+    }
+}
+
+@Composable
+private fun ReportPrivacyNotice() {
+    Text(stringResource(R.string.g080_reports_private), style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+}
+
 @Composable
 fun ReportsScreen(
     snapshot: ReportSnapshot,
@@ -238,18 +278,6 @@ fun ReportsScreen(
     val aiContext = androidx.compose.ui.platform.LocalContext.current
     val reportAiEnabled = remember(aiContext) { com.azimulkabir.actua.data.security.CredentialStore(aiContext) }.receiptAiEnabled
     val view = ReportViewFilter(datePreset, accountIds.toSet(), groupIds.toSet(), includeOffBudget)
-    var filterFailed by remember { mutableStateOf(false) }
-    val filteredSaved by produceState<List<ReportWidget>?>(null, view, snapshot.dashboards.size) {
-        filterFailed = false
-        value = if (view.isDefault) null else try {
-            loadSavedReports(view)
-        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            filterFailed = true
-            null
-        }
-    }
     var internalDrill by remember { mutableStateOf<Pair<ReportCategory, String>?>(null) }
     val currentDrill = activeDrillDown ?: internalDrill
     fun updateDrill(target: Pair<ReportCategory, String>?) {
@@ -272,21 +300,12 @@ fun ReportsScreen(
     // Saved reports have their own date filter.
     val showDashboardPeriod = selected != null && selected.id != SAVED_PAGE_ID && loadDashboardPeriod != null
     val periodEnd = period.periodEnd(today).takeIf { showDashboardPeriod }
-    var periodFailed by remember { mutableStateOf(false) }
-    val periodWidgets by produceState<List<ReportWidget>?>(null, selected?.id, periodEnd, snapshot.dashboards) {
-        periodFailed = false
-        value = null
-        val pageId = selected?.id
-        if (periodEnd != null && pageId != null) {
-            value = try {
-                loadDashboardPeriod?.invoke(pageId, periodEnd)
-            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
-            }
-            periodFailed = value == null
-        }
+    var attempt by remember { mutableStateOf(0) }
+    val filteredSaved = reportRead(view, snapshot.dashboards, attempt, loadSavedReports,
+        enabled = selected?.id == SAVED_PAGE_ID && !view.isDefault) { loadSavedReports(view) }
+    val periodWidgets = reportRead(selected?.id, periodEnd, snapshot.dashboards, attempt, loadDashboardPeriod,
+        enabled = periodEnd != null && selected != null) {
+        if (selected != null && periodEnd != null) loadDashboardPeriod?.invoke(selected.id, periodEnd) else null
     }
     LaunchedEffect(snapshot.dashboards.map { it.id }) {
         // Dashboards load asynchronously and start empty, including right after process/config
@@ -430,13 +449,9 @@ fun ReportsScreen(
             if (showDashboardPeriod && !period.isCurrent(today)) item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     TextButton(onClick = { periodMonth = null }, modifier = Modifier.testTag("dashboardPeriodCurrent")) {
-                        Text(if (period.yearly) "Back to current year" else "Back to current month")
+                        Text(stringResource(if (period.yearly) R.string.g080_reports_this_year else R.string.g080_reports_this_month))
                     }
                 }
-            }
-            if (showDashboardPeriod && periodFailed) item {
-                Text(stringResource(R.string.ui_couldn_t_load_that_period_showing_the),
-                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             val unsupported = selected.widgets.filter { it.kind == ReportWidgetKind.UNSUPPORTED }
             if (unsupported.isNotEmpty()) item {
@@ -454,16 +469,16 @@ fun ReportsScreen(
                     ViewFilterBar(view, snapshot.accountOptions, snapshot.groupOptions,
                         onPreset = { datePreset = it }, onAccounts = { accountIds = it.toList() },
                         onGroups = { groupIds = it.toList() }, onOffBudget = { includeOffBudget = it })
-                    if (filterFailed) Text(stringResource(R.string.ui_couldn_t_apply_the_filter_showing_the),
-                        color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            val shownWidgets = when {
-                selected.id == SAVED_PAGE_ID && !view.isDefault -> filteredSaved ?: selected.widgets
-                periodEnd != null -> periodWidgets ?: if (periodFailed) selected.widgets else null
-                else -> selected.widgets
+            val read = when {
+                selected.id == SAVED_PAGE_ID && !view.isDefault -> filteredSaved
+                periodEnd != null -> periodWidgets
+                else -> ReportRead.Ready(selected.widgets)
             }
-            if (shownWidgets == null) item {
+            val shownWidgets = (read as? ReportRead.Ready<List<ReportWidget>>)?.value
+            if (read == ReportRead.Unavailable) item { ReportUnavailable { attempt++ } }
+            if (read == ReportRead.Loading) item {
                 Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(Modifier.testTag("reportsPeriodLoadingIndicator"))
                 }
@@ -496,31 +511,24 @@ fun ReportsScreen(
         if (base != null) {
             val range = expandedRange?.let { name -> ReportRange.entries.firstOrNull { it.name == name } }
             val onSavedPage = selected?.id == SAVED_PAGE_ID
-            var loading by remember { mutableStateOf(false) }
-            val ranged by produceState<ReportWidget?>(null, id, range) {
-                value = null
-                if (range != null) {
-                    loading = true
-                    value = try {
-                        if (onSavedPage) loadSavedReports(ReportViewFilter(datePreset = range.preset)).firstOrNull { it.id == id }
-                        else loadWidgetForRange?.invoke(id, range)
-                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        null
-                    }
-                    loading = false
-                }
+            var rangeAttempt by remember { mutableStateOf(0) }
+            val ranged = reportRead(id, range, view, base, rangeAttempt, loadSavedReports, loadWidgetForRange,
+                enabled = range != null) {
+                if (range == null) null
+                else if (onSavedPage) loadSavedReports(view.copy(datePreset = range.preset)).firstOrNull { it.id == id }
+                else loadWidgetForRange?.invoke(id, range)
             }
             FullScreenWidget(
-                widget = ranged ?: base,
+                widget = (ranged as? ReportRead.Ready<ReportWidget>)?.value ?: base,
                 hideDecimals = hideDecimalPlaces,
                 showSummary = showReportSummary,
                 onShowSummaryChange = onShowReportSummaryChange,
                 range = range,
                 onRangeChange = { expandedRange = it?.name },
-                rangeAvailable = isRangeable(base.kind) && (onSavedPage || loadWidgetForRange != null),
-                loading = loading,
+                rangeAvailable = isRangeable(base.kind) && (onSavedPage || (periodEnd == null && loadWidgetForRange != null)),
+                loading = range != null && ranged == ReportRead.Loading,
+                unavailable = range != null && ranged == ReportRead.Unavailable,
+                onRetry = { rangeAttempt++ },
                 tab = expandedTab,
                 onTabChange = { expandedTab = it },
                 onDrillDown = { updateDrill(it to base.name) },
@@ -580,7 +588,7 @@ fun ReportsScreen(
             updateDrill(null)
         }
     }
-    currentDrill?.let { (segment, reportName) ->
+    currentDrill?.takeUnless { BalanceVisibility.hidden }?.let { (segment, reportName) ->
         DrillDownSheet(
             segment = segment,
             reportName = reportName,
@@ -1020,8 +1028,10 @@ private fun IncomeExpense(widget: ReportWidget, hideDecimals: Boolean, onDrillDo
     widget.subtitle?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    Text("Net ${formatMoneyCents(widget.valueCents ?: 0, hideDecimals)}",
-        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    widget.valueCents?.let { value ->
+        Text(stringResource(R.string.home_net) + " " + formatMoneyCents(value, hideDecimals),
+            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    }
     if (points.isEmpty() || (points.all { it.primaryCents == 0L && it.secondaryCents == 0L } && (widget.categories.isEmpty() || widget.categories.all { it.spentCents == 0L }))) {
         Text(stringResource(R.string.ui_no_income_or_expenses_in_this_period), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
@@ -1030,8 +1040,8 @@ private fun IncomeExpense(widget: ReportWidget, hideDecimals: Boolean, onDrillDo
         points = widget.points,
         hideDecimals = hideDecimals,
         onDrillDown = onDrillDown,
-        primaryLabel = "Income",
-        secondaryLabel = "Expense",
+        primaryLabel = stringResource(R.string.transaction_type_income),
+        secondaryLabel = stringResource(R.string.transaction_type_expense),
         chartContentDescription = "Income and expenses by month, ${points.size} months. Tap a month for details.",
     )
     widget.categories.forEach { category ->
@@ -1061,7 +1071,6 @@ private fun PeriodNavigator(
     onOpenPicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val unit = if (period.yearly) "year" else "month"
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Row(
         modifier.testTag("dashboardPeriodNavigator"),
@@ -1069,7 +1078,7 @@ private fun PeriodNavigator(
         horizontalArrangement = Arrangement.Center,
     ) {
         IconButton(onClick = onPrevious, modifier = Modifier.testTag("dashboardPeriodPrevious")) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous $unit")
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(if (period.yearly) R.string.budget_previous_year else R.string.budget_previous_month))
         }
         TextButton(
             onClick = onOpenPicker,
@@ -1086,7 +1095,7 @@ private fun PeriodNavigator(
             )
         }
         IconButton(onClick = onNext, enabled = !isCurrent, modifier = Modifier.testTag("dashboardPeriodNext")) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next $unit")
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(if (period.yearly) R.string.budget_next_year else R.string.budget_next_month))
         }
     }
 }
@@ -1113,11 +1122,11 @@ private fun PeriodPickerDialog(
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     IconButton(onClick = { year -= 1 }) {
-                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous year")
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(R.string.budget_previous_year))
                     }
                     Text(year.toString(), style = MaterialTheme.typography.titleMedium)
                     IconButton(onClick = { year += 1 }, enabled = year < latest.year) {
-                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next year")
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_year))
                     }
                 }
                 if (!yearly) {
@@ -1138,11 +1147,30 @@ private fun PeriodPickerDialog(
         },
         confirmButton = {
             if (yearly) TextButton(onClick = { onPick(DashboardPeriod(YearMonth.of(year, 12).let { if (it.isAfter(latest)) latest else it }, true)) }) {
-                Text("Show $year")
+                Text(stringResource(R.string.g080_reports_show_year, year))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
     )
+}
+
+/** Display labels only: the canonical English presets remain the Actual query keys. */
+@Composable
+private fun reportPeriodLabel(preset: String?): String = when (preset) {
+    null -> stringResource(R.string.ui_as_saved)
+    "This month" -> stringResource(R.string.ui_this_month)
+    "Last month" -> stringResource(R.string.ui_last_month)
+    "3 months" -> stringResource(R.string.pot_range_quarter)
+    "6 months" -> stringResource(R.string.pot_range_half)
+    "12 months" -> stringResource(R.string.pot_range_year)
+    "Last 3 months" -> stringResource(R.string.g080_reports_last_n_months, 3)
+    "Last 6 months" -> stringResource(R.string.g080_reports_last_n_months, 6)
+    "Last 12 months" -> stringResource(R.string.g080_reports_last_n_months, 12)
+    "Year to date" -> stringResource(R.string.g080_reports_ytd)
+    "Prior YTD" -> stringResource(R.string.g080_reports_prior_ytd)
+    "Last year" -> stringResource(R.string.g080_reports_last_year)
+    "All time" -> stringResource(R.string.g080_reports_all_time)
+    else -> preset
 }
 
 @Composable
@@ -1163,19 +1191,19 @@ private fun ViewFilterBar(
         Box {
             androidx.compose.material3.FilterChip(
                 selected = view.datePreset != null, onClick = { dateOpen = true },
-                label = { Text(view.datePreset ?: "As saved") },
+                label = { Text(reportPeriodLabel(view.datePreset)) },
             )
             DropdownMenu(dateOpen, { dateOpen = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.ui_as_saved)) }, onClick = { onPreset(null); dateOpen = false })
                 ReportViewFilter.datePresets.forEach { preset ->
-                    DropdownMenuItem(text = { Text(preset) }, onClick = { onPreset(preset); dateOpen = false })
+                    DropdownMenuItem(text = { Text(reportPeriodLabel(preset)) }, onClick = { onPreset(preset); dateOpen = false })
                 }
             }
         }
         Box {
             androidx.compose.material3.FilterChip(
                 selected = view.accountIds.isNotEmpty(), onClick = { accountOpen = true },
-                label = { Text(if (view.accountIds.isEmpty()) "All accounts" else "${view.accountIds.size} accounts") },
+                label = { Text(if (view.accountIds.isEmpty()) stringResource(R.string.ui_all_accounts) else stringResource(R.string.g080_reports_selected_accounts, view.accountIds.size)) },
             )
             DropdownMenu(accountOpen, { accountOpen = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.ui_all_accounts)) }, onClick = { onAccounts(emptySet()); accountOpen = false })
@@ -1194,7 +1222,7 @@ private fun ViewFilterBar(
         Box {
             androidx.compose.material3.FilterChip(
                 selected = view.categoryGroupIds.isNotEmpty(), onClick = { groupOpen = true },
-                label = { Text(if (view.categoryGroupIds.isEmpty()) "All groups" else "${view.categoryGroupIds.size} groups") },
+                label = { Text(if (view.categoryGroupIds.isEmpty()) stringResource(R.string.ui_all_groups) else stringResource(R.string.g080_reports_selected_groups, view.categoryGroupIds.size)) },
             )
             DropdownMenu(groupOpen, { groupOpen = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.ui_all_groups)) }, onClick = { onGroups(emptySet()); groupOpen = false })
@@ -1215,6 +1243,9 @@ private fun ViewFilterBar(
             label = { Text(stringResource(R.string.ui_off_budget)) },
             modifier = Modifier.semantics { contentDescription = "Include off-budget accounts" },
         )
+        if (!view.isDefault) TextButton(onClick = {
+            onPreset(null); onAccounts(emptySet()); onGroups(emptySet()); onOffBudget(false)
+        }) { Text(stringResource(R.string.g080_reports_reset)) }
     }
 }
 
@@ -1239,14 +1270,14 @@ private fun DashboardPicker(
         ActuaFormCard(Modifier.onSizeChanged { anchorWidth = it.width }) {
             ActuaFormRow(
                 icon = Icons.Outlined.SpaceDashboard,
-                label = "Dashboard",
+                label = stringResource(R.string.report_dashboard),
                 value = selected.name,
                 trailing = {
                     IconButton(onClick = { onFavoriteChange(!favorite) }) {
                         Icon(if (favorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
                             contentDescription = if (favorite) "Remove ${selected.name} from favorites" else "Add ${selected.name} to favorites")
                     }
-                    if (pages.size > 1 || onCreatePage != null) Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Switch dashboard",
+                    if (pages.size > 1 || onCreatePage != null) Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = stringResource(R.string.g080_reports_switch_dashboard),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 },
                 onClick = if (pages.size > 1 || onCreatePage != null) ({ onOpenChange(true) }) else null,
@@ -1315,9 +1346,10 @@ internal data class WidgetHeaderData(
 )
 
 internal fun calculateWidgetHeader(widget: ReportWidget, hideDecimals: Boolean): WidgetHeaderData {
+    if (BalanceVisibility.hidden) return WidgetHeaderData()
     return when (widget.kind) {
         ReportWidgetKind.NET_WORTH -> WidgetHeaderData(
-            headlineValue = formatMoneyCents(widget.valueCents ?: 0, hideDecimals),
+            headlineValue = widget.valueCents?.let { formatMoneyCents(it, hideDecimals) },
         )
         ReportWidgetKind.AGE_OF_MONEY -> {
             val headlineValue = widget.valueCents?.let { "$it days" } ?: "No age available"
@@ -1345,7 +1377,7 @@ internal fun calculateWidgetHeader(widget: ReportWidget, hideDecimals: Boolean):
         }
         // Compared lines each carry their own ending and low balance, shown under the chart.
         ReportWidgetKind.BALANCE_FORECAST -> if (widget.lines.isNotEmpty()) WidgetHeaderData() else {
-            val headlineValue = formatMoneyCents(widget.valueCents ?: 0, hideDecimals)
+            val headlineValue = widget.valueCents?.let { formatMoneyCents(it, hideDecimals) }
             val caption = if (widget.comparisonCents != null && widget.comparisonCents != widget.valueCents) {
                 "Low: ${formatMoneyCents(widget.comparisonCents, hideDecimals)}"
             } else null
@@ -1355,7 +1387,7 @@ internal fun calculateWidgetHeader(widget: ReportWidget, hideDecimals: Boolean):
             )
         }
         ReportWidgetKind.MONTE_CARLO -> {
-            val headlineValue = "${"%.1f".format(widget.percentage ?: 0.0)}%"
+            val headlineValue = widget.percentage?.let { "${"%.1f".format(it)}%" }
             WidgetHeaderData(
                 headlineValue = headlineValue,
                 caption = widget.subtitle,
@@ -1396,11 +1428,15 @@ internal fun WidgetBody(
     onDrillDown: (ReportCategory) -> Unit,
     onOpenSchedule: ((String) -> Unit)? = null,
 ) {
+    if (BalanceVisibility.hidden) {
+        ReportPrivacyNotice()
+        return
+    }
     run {
         when (widget.kind) {
             ReportWidgetKind.SUMMARY -> ActuaHeroAmount(
                 amount = widget.percentage?.let { "${"%.2f".format(it)}%" }
-                    ?: formatMoneyCents(widget.valueCents ?: 0, hideDecimals),
+                    ?: widget.valueCents?.let { formatMoneyCents(it, hideDecimals) } ?: stringResource(R.string.ui_no_data),
                 size = ActuaHeroSize.Medium,
             )
             ReportWidgetKind.NET_WORTH -> {
@@ -1621,37 +1657,38 @@ private fun CashFlow(points: List<ReportPoint>, hideDecimals: Boolean, onDrillDo
         points = points,
         hideDecimals = hideDecimals,
         onDrillDown = onDrillDown,
-        primaryLabel = "Income",
-        secondaryLabel = "Expense",
+        primaryLabel = stringResource(R.string.transaction_type_income),
+        secondaryLabel = stringResource(R.string.transaction_type_expense),
         chartContentDescription = "Cash flow chart with ${points.size} periods. Tap a period to read income and expense.",
     )
 }
 
 @Composable
 private fun Spending(widget: ReportWidget, hideDecimals: Boolean, onDrillDown: (ReportCategory) -> Unit) {
-    val current = widget.valueCents ?: 0
-    val comparison = widget.comparisonCents ?: 0
-    val maximum = max(current.coerceAtLeast(0), comparison.coerceAtLeast(0)).coerceAtLeast(1)
-    val delta = current - comparison
+    val current = widget.valueCents
+    val comparison = widget.comparisonCents
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(
-            Modifier.weight(1f).clickable(enabled = widget.valueDrillDownQuery != null || widget.valueTransactionIds.isNotEmpty(), onClickLabel = "View transactions") {
-                onDrillDown(ReportCategory("This month", current, widget.valueTransactionIds, drillDownQuery = widget.valueDrillDownQuery))
+            Modifier.weight(1f).clickable(enabled = current != null && (widget.valueDrillDownQuery != null || widget.valueTransactionIds.isNotEmpty()), onClickLabel = "View transactions") {
+                current?.let { onDrillDown(ReportCategory("This month", it, widget.valueTransactionIds, drillDownQuery = widget.valueDrillDownQuery)) }
             },
         ) {
             Text(stringResource(R.string.ui_this_month), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(formatMoneyCents(current, hideDecimals), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(current?.let { formatMoneyCents(it, hideDecimals) } ?: stringResource(R.string.ui_no_data), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
         Column(
             horizontalAlignment = Alignment.End,
-            modifier = Modifier.clickable(enabled = widget.comparisonDrillDownQuery != null || widget.comparisonTransactionIds.isNotEmpty(), onClickLabel = "View transactions") {
-                onDrillDown(ReportCategory("Comparison", comparison, widget.comparisonTransactionIds, drillDownQuery = widget.comparisonDrillDownQuery))
+            modifier = Modifier.clickable(enabled = comparison != null && (widget.comparisonDrillDownQuery != null || widget.comparisonTransactionIds.isNotEmpty()), onClickLabel = "View transactions") {
+                comparison?.let { onDrillDown(ReportCategory("Comparison", it, widget.comparisonTransactionIds, drillDownQuery = widget.comparisonDrillDownQuery)) }
             },
         ) {
             Text(stringResource(R.string.ui_vs_comparison), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(formatMoneyCents(comparison, hideDecimals), style = MaterialTheme.typography.titleMedium)
+            Text(comparison?.let { formatMoneyCents(it, hideDecimals) } ?: stringResource(R.string.ui_no_data), style = MaterialTheme.typography.titleMedium)
         }
     }
+    if (current == null || comparison == null) return
+    val maximum = max(current.coerceAtLeast(0), comparison.coerceAtLeast(0)).coerceAtLeast(1)
+    val delta = current - comparison
     if (delta != 0L) Text(
         (if (delta > 0) "↑ " else "↓ ") + "${formatMoneyCents(delta.absoluteValue, hideDecimals)} " +
             if (delta > 0) "more spent" else "less spent",
@@ -1916,8 +1953,12 @@ private fun CustomReport(
     }
     summary()
     val segments = widget.categories.filter { it.spentCents != 0L }
-    if (segments.isEmpty() && widget.points.all { it.primaryCents == 0L }) {
-        Text(stringResource(R.string.ui_no_transactions_match_this_report_s_fi), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (segments.isEmpty() && widget.points.all { it.primaryCents == 0L && it.segments.all { segment -> segment.spentCents == 0L } }) {
+        // Zero flow is not proof that nothing matched; refunds and purchases can cancel out.
+        val hasEntries = widget.categories.any { it.transactionIds.isNotEmpty() } ||
+            widget.points.any { it.transactionIds.isNotEmpty() || it.segments.any { segment -> segment.transactionIds.isNotEmpty() } }
+        val message = if (hasEntries) R.string.g080_reports_zero_activity else R.string.ui_no_data
+        Text(stringResource(message), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     when {
@@ -1982,7 +2023,10 @@ private fun CalendarReport(widget: ReportWidget, hideDecimals: Boolean, onDrillD
         selectedDay = null
         breakdownDay = null
     }
-    val monthName = remember(month) { month.month.name.lowercase().replaceFirstChar(Char::uppercase) }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val monthName = remember(month, locale) {
+        month.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)
+    }
     fun dayCategory(day: Int, point: ReportPoint) = ReportCategory(
         "$monthName $day", point.primaryCents - point.secondaryCents, point.transactionIds,
         incomeCents = point.primaryCents, expenseCents = point.secondaryCents, drillDownQuery = point.drillDownQuery,
@@ -1990,12 +2034,12 @@ private fun CalendarReport(widget: ReportWidget, hideDecimals: Boolean, onDrillD
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { stepMonth(-1) }, enabled = monthIndex > 0) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous month")
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(R.string.budget_previous_month))
         }
         Text(monthName + " ${month.year}",
             fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         IconButton(onClick = { stepMonth(1) }, enabled = monthIndex < months.lastIndex) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next month")
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_month))
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -2030,9 +2074,9 @@ private fun CalendarReport(widget: ReportWidget, hideDecimals: Boolean, onDrillD
         )
     }
     Row(Modifier.fillMaxWidth()) {
-        val weekDays = listOf("S", "M", "T", "W", "T", "F", "S")
-        (0 until 7).map { weekDays[(it + widget.weekStart) % 7] }.forEach { day ->
-            Text(day, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        (0 until 7).forEach { offset ->
+            val day = java.time.DayOfWeek.SUNDAY.plus((offset + widget.weekStart).toLong())
+            Text(day.getDisplayName(java.time.format.TextStyle.NARROW_STANDALONE, locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
@@ -2212,8 +2256,8 @@ private fun Sankey(
             subtitle = widget.subtitle,
             hideDecimals = hideDecimals,
             onDrillDown = onDrillDown,
-            incomeAndSpending = if (widget.sourceType == IncomeBreakdown.SOURCE_TYPE) {
-                (widget.valueCents ?: 0L) to (widget.comparisonCents ?: 0L)
+            incomeAndSpending = if (widget.sourceType == IncomeBreakdown.SOURCE_TYPE && widget.valueCents != null && widget.comparisonCents != null) {
+                widget.valueCents to widget.comparisonCents
             } else null,
         )
     }
@@ -2260,6 +2304,8 @@ private fun FullScreenWidget(
     onRangeChange: (ReportRange?) -> Unit,
     rangeAvailable: Boolean,
     loading: Boolean,
+    unavailable: Boolean,
+    onRetry: () -> Unit,
     tab: Int,
     onTabChange: (Int) -> Unit,
     onDrillDown: (ReportCategory) -> Unit,
@@ -2270,7 +2316,7 @@ private fun FullScreenWidget(
     androidx.activity.compose.BackHandler(enabled = backEnabled, onBack = onBack)
     val isIncomeBreakdown = widget.sourceType == IncomeBreakdown.SOURCE_TYPE
     val rangeOptions = if (isIncomeBreakdown) ReportRange.incomeBreakdownOptions else ReportRange.dashboardOptions
-    val table = remember(widget, hideDecimals) { reportDataTable(widget, { formatMoneyCents(it, hideDecimals) }) }
+
     // The file always carries exact amounts, whatever the display (privacy, hidden decimals) shows.
     val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv"),
@@ -2299,11 +2345,11 @@ private fun FullScreenWidget(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     androidx.compose.material3.FilterChip(
-                        selected = range == null, onClick = { onRangeChange(null) }, label = { Text(if (isIncomeBreakdown) "This month" else "As saved") },
+                        selected = range == null, onClick = { onRangeChange(null) }, label = { Text(reportPeriodLabel(if (isIncomeBreakdown) "This month" else null)) },
                     )
                     rangeOptions.forEach { option ->
                         androidx.compose.material3.FilterChip(
-                            selected = range == option, onClick = { onRangeChange(option) }, label = { Text(option.label) },
+                            selected = range == option, onClick = { onRangeChange(option) }, label = { Text(reportPeriodLabel(option.label)) },
                         )
                     }
                 }
@@ -2312,7 +2358,15 @@ private fun FullScreenWidget(
                 androidx.compose.material3.Tab(selected = tab == 0, onClick = { onTabChange(0) }, text = { Text(stringResource(R.string.ui_chart)) })
                 androidx.compose.material3.Tab(selected = tab == 1, onClick = { onTabChange(1) }, text = { Text(stringResource(R.string.ui_data_table)) })
             }
-            if (tab == 0) {
+            if (BalanceVisibility.hidden || unavailable || loading) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal)) {
+                    when {
+                        BalanceVisibility.hidden -> ReportPrivacyNotice()
+                        unavailable -> ReportUnavailable(onRetry)
+                        else -> Unit // The loading indicator is beside the report title.
+                    }
+                }
+            } else if (tab == 0) {
                 val header = calculateWidgetHeader(widget, hideDecimals)
                 Column(
                     // The chart scrolls under the floating tab bar and ends above it.
@@ -2331,6 +2385,7 @@ private fun FullScreenWidget(
                     }
                 }
             } else {
+                val table = remember(widget, hideDecimals) { reportDataTable(widget, { formatMoneyCents(it, hideDecimals) }) }
                 DataTableTab(
                     table, widget.name, onDrillDown,
                     onExport = if (onExportCsv != null) ({ exportLauncher.launch(exportFileName) }) else null,

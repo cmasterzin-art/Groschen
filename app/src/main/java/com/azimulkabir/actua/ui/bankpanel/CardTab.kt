@@ -14,18 +14,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.BillStatus
 import com.azimulkabir.actua.data.bank.institution.BillView
+import com.azimulkabir.actua.data.bank.institution.DataState
 import com.azimulkabir.actua.data.bank.institution.CardAbsence
 import com.azimulkabir.actua.data.bank.institution.CardPanel
 import com.azimulkabir.actua.data.bank.institution.InstallmentPlan
 import com.azimulkabir.actua.ui.components.formatDate
 import java.time.LocalDate
 
-internal fun LazyListScope.cards(panel: BankPanel, hideDecimals: Boolean, today: LocalDate, actions: BankPanelActions, onOpenRow: (String) -> Unit) {
+internal fun LazyListScope.cards(panel: BankPanel, hideDecimals: Boolean, today: LocalDate, actions: BankPanelActions, onOpenRow: (String) -> Unit, selectedId: String?) {
     panel.cardAbsence?.let { why ->
         item("no-card") {
             PanelCard {
@@ -39,7 +41,7 @@ internal fun LazyListScope.cards(panel: BankPanel, hideDecimals: Boolean, today:
             }
         }
     }
-    panel.cards.forEach { card ->
+    panel.cards.filter { it.account.id == selectedId }.forEach { card ->
         val id = card.account.id
         item("limit-$id") { LimitCard(card, hideDecimals, actions) }
         item("open-$id") {
@@ -55,6 +57,7 @@ internal fun LazyListScope.cards(panel: BankPanel, hideDecimals: Boolean, today:
             PanelCard {
                 PanelTitle(stringResource(R.string.panel_card_bills))
                 if (card.bills.isEmpty()) PanelNote(stringResource(card.billsState.label()))
+                else if (card.billsState == DataState.ERROR) PanelNote(stringResource(DataState.STALE.label()))
                 card.bills.forEach { BillLine(it, hideDecimals, today) }
                 if (card.bills.isNotEmpty()) PanelNote(stringResource(R.string.panel_card_bills_note))
             }
@@ -91,7 +94,7 @@ private fun LimitCard(card: CardPanel, hideDecimals: Boolean, actions: BankPanel
         MoneyLine(stringResource(R.string.panel_card_available), figures?.availableCents, hideDecimals, bold = true)
         val limit = figures?.limitCents
         val used = figures?.usedCents
-        if (limit != null && limit > 0 && used != null) {
+        if (!BalanceVisibility.hidden && limit != null && limit > 0 && used != null) {
             val percent = (used * 100 / limit).coerceIn(0, 100)
             val text = stringResource(R.string.panel_card_used_percent, percent.toInt())
             LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = text })

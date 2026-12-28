@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">検索を閉じて入力を消去</string>
+    <string name="g080_tx_clear_filters">フィルターを解除</string>
+    <string name="g080_tx_search_failed">結果を読み込めませんでした。</string>
+    <string name="g080_tx_retry">再試行</string>
+    <string name="g080_tx_remove_line">この分割明細を削除しますか？</string>
+    <string name="g080_tx_remove_split">分割を解除しますか？</string>
+    <string name="g080_tx_split_warning">選んだ分割内容が下書きから削除されます。保存するまで取引は変更されません。</string>
+    <string name="g080_tx_transfer_warning">振替に変更すると、すべての分割明細が下書きから削除されます。保存するまで取引は変更されません。</string>
+    <string name="g080_tx_net">差引合計</string>
+    <string name="g080_tx_category_net">カテゴリー分</string>
+</resources>

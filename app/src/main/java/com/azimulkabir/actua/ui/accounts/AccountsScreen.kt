@@ -93,6 +93,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.ui.components.formatDate
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -229,6 +231,8 @@ fun AccountsScreen(
     reorderRevision: Long = 0,
     savingOrder: Boolean = false,
     onSortAccounts: ((orderedIds: List<String>, previousIds: List<String>, message: String) -> Boolean)? = null,
+    /** Prefer identity when opening a linked account: two different bank profiles can use the same display name. */
+    onAccountSelected: (Account) -> Unit = { onAccountClick(it.name) },
 ) {
     val listState = rememberLazyListState()
     RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
@@ -319,13 +323,13 @@ fun AccountsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         ActuaScreenHeader(
-            title = if (isEditMode) "Reorder accounts" else stringResource(R.string.navigation_accounts),
+            title = if (isEditMode) stringResource(R.string.g080_ac_reorder) else stringResource(R.string.navigation_accounts),
             onBack = if (isEditMode) { { isEditMode = false } } else null,
         ) {
             if (isEditMode) {
                 if (onCreateGroup != null || onMoveGroup != null) {
                     IconButton(onClick = { showManageGroupsSheet = true }) {
-                        Icon(Icons.Outlined.Folder, contentDescription = "Manage account groups")
+                        Icon(Icons.Outlined.Folder, contentDescription = stringResource(R.string.g080_ac_manage_groups))
                     }
                 }
                 TextButton(onClick = { isEditMode = false }) {
@@ -342,14 +346,14 @@ fun AccountsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (pendingCaptureCount > 0) PendingCapturesButton(pendingCaptureCount, onReviewCaptures)
                         IconButton(onClick = onSearch) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Search Groschen")
+                            Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.ui_search_groschen))
                         }
                         IconButton(onClick = { showAddSheet = true }) {
                             Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.account_add))
                         }
                         Box {
                             IconButton(onClick = { accountMenuExpanded = true }) {
-                                Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")
+                                Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.g080_ac_options))
                             }
                             // Styled and folded like the Budget menu: display switches, then the list's own tools.
                             var listToolsExpanded by remember(accountMenuExpanded) { mutableStateOf(false) }
@@ -363,7 +367,7 @@ fun AccountsScreen(
                                 }
                                 HorizontalDivider()
                                 ActuaSwitchMenuItem(
-                                    label = "Monthly summary",
+                                    label = stringResource(R.string.g080_ac_monthly),
                                     checked = showMonthlySummary,
                                     onCheckedChange = onShowMonthlySummaryChange,
                                     icon = Icons.Outlined.CalendarMonth,
@@ -388,16 +392,17 @@ fun AccountsScreen(
                                     onToggle = { listToolsExpanded = !listToolsExpanded },
                                 )
                                 if (listToolsExpanded) {
-                                    ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = true) {
+                                    ActuaMenuItem(stringResource(R.string.g080_ac_reorder), Icons.Outlined.SwapVert, indented = true) {
                                         accountMenuExpanded = false
                                         isEditMode = true
                                         onReorderAccounts()
                                     }
-                                    ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = true) {
+                                    ActuaMenuItem(stringResource(R.string.g080_ac_expand_all), Icons.Outlined.UnfoldMore, indented = true) {
                                         saveCollapsedSections(emptySet())
+                                        saveCollapsedGroups(emptySet())
                                         accountMenuExpanded = false
                                     }
-                                    ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = true) {
+                                    ActuaMenuItem(stringResource(R.string.g080_ac_collapse_all), Icons.Outlined.UnfoldLess, indented = true) {
                                         saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
                                         accountMenuExpanded = false
                                     }
@@ -445,6 +450,14 @@ fun AccountsScreen(
                         item { FirstAccountCard(onManual = { showNewAccountDialog = true }, onPluggy = onSetUpBankSync) }
                     } else {
                         item { AccountsSummary(accounts, transactions, onAllAccountsClick, hideDecimalPlaces, showMonthlySummary, monthStart) }
+                        if (accounts.any { !it.closed && (it.isCofrinho || it.bankSyncSource == "pluggyai") }) item("cofrinhos-shortcut") {
+                            TextButton(onClick = onCofrinhosClick,
+                                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)) {
+                                Icon(Icons.Outlined.Savings, contentDescription = null)
+                                Spacer(Modifier.width(Spacing.sm))
+                                Text(stringResource(R.string.cofrinhos_title))
+                            }
+                        }
                     }
                     accountSections.forEach { section ->
                         val collapsed = section.title in collapsedSections
@@ -470,17 +483,21 @@ fun AccountsScreen(
                         }
                         val groupChunks = sectionGroupChunks[section.title].orEmpty()
                         groupChunks.forEachIndexed { chunkIndex, chunk ->
-                            val groupKey = "${section.title}-${chunk.groupId ?: chunk.groupName.orEmpty()}"
+                            val hasGroupHeader = chunk.groupId != null || groupChunks.size > 1
+                            // Persist by identity, not a mutable or non-unique display name.
+                            val groupKey = "${section.title}-${chunk.groupId.orEmpty()}"
                             val isGroupCollapsed = groupKey in collapsedGroups
-                            if (chunk.groupName != null) {
-                                item(key = "account-group-${section.title}-${chunk.groupName}") {
+                            if (hasGroupHeader) {
+                                item(key = "account-group-$groupKey") {
                                     androidx.compose.animation.AnimatedVisibility(
                                         visible = !collapsed,
                                         enter = fadeIn(tween(180)),
                                         exit = fadeOut(tween(120)),
                                     ) {
                                         AccountGroupHeader(
-                                            groupName = chunk.groupName,
+                                            groupName = chunk.groupName?.takeIf { it.isNotBlank() } ?: stringResource(
+                                                if (chunk.groupId == null) R.string.g080_ac_ungrouped else R.string.g080_ac_unnamed_group,
+                                            ),
                                             totalCents = chunk.totalCents,
                                             collapsed = isGroupCollapsed,
                                             hideDecimalPlaces = hideDecimalPlaces,
@@ -494,20 +511,10 @@ fun AccountsScreen(
                                         )
                                     }
                                 }
-                            } else if (chunkIndex > 0) {
-                                item(key = "account-ungrouped-spacer-${section.title}") {
-                                    androidx.compose.animation.AnimatedVisibility(
-                                        visible = !collapsed,
-                                        enter = fadeIn(tween(180)),
-                                        exit = fadeOut(tween(120)),
-                                    ) {
-                                        Spacer(Modifier.height(Spacing.md))
-                                    }
-                                }
                             }
                             itemsIndexed(chunk.accounts, key = { _, account -> "${section.title}-${account.id}" }) { index, account ->
                                 androidx.compose.animation.AnimatedVisibility(
-                                    visible = !collapsed && (chunk.groupName == null || !isGroupCollapsed),
+                                    visible = !collapsed && (!hasGroupHeader || !isGroupCollapsed),
                                     enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
                                     exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
                                 ) {
@@ -515,7 +522,7 @@ fun AccountsScreen(
                                         account = account,
                                         creditCard = creditCardByAccountId[account.id],
                                         position = GroupPosition.of(index, chunk.accounts.size),
-                                        onClick = { onAccountClick(account.name) },
+                                        onClick = { onAccountSelected(account) },
                                         onLongClick = { selectedAccount = account },
                                         hideDecimalPlaces = hideDecimalPlaces,
                                         newTransactions = newTransactionCounts[account.id] ?: 0,
@@ -537,7 +544,7 @@ fun AccountsScreen(
         AccountActionsSheet(
             account = account,
             onDismiss = { selectedAccount = null },
-            onViewTransactions = { selectedAccount = null; onAccountClick(account.name) },
+            onViewTransactions = { selectedAccount = null; onAccountSelected(account) },
             onRename = { selectedAccount = null; renamingAccount = account },
             onChangeType = { selectedAccount = null; changingTypeAccount = account },
             onChangeIcon = if (accountIconEditor != null && !account.closed) {
@@ -640,10 +647,10 @@ private fun AccountsSummary(
             AccountMonthlySummaryCalculator.calculate(monthTransactions) to period
         }
     } else null
-    val totalText = formatMoneyCents(total, hideDecimalPlaces)
+    val totalText = if (accounts.isEmpty()) stringResource(R.string.panel_state_not_reported) else formatMoneyCents(total, hideDecimalPlaces)
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm)) {
         HeroSlab(Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm), onClick) {
-            HeroFigure(stringResource(R.string.transactions_all_accounts), totalText)
+            HeroFigure(stringResource(R.string.g080_ac_ledger_total), totalText)
             Text(stringResource(R.string.budget_all_transactions) + " ›", style = MaterialTheme.typography.bodyMedium)
         }
         if (summary != null) {
@@ -731,14 +738,14 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
                     role = Role.Button,
                     onClick = onClick,
                     onLongClickLabel = if (canSort) stringResource(R.string.account_order_section_options, sectionLabel) else null,
-                    onLongClick = { if (canSort) sortMenuExpanded = true },
+                    onLongClick = if (canSort) ({ sortMenuExpanded = true }) else null,
                 )
                 // End inset matches an account row (4dp + its 24dp chevron) so the totals line up with
                 // the balances below them.
                 .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(sectionLabel, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(sectionLabel, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
             MonetaryText(total, hideDecimalPlaces, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.Outlined.KeyboardArrowDown,
                 contentDescription = stringResource(if (collapsed) R.string.home_expand_section else R.string.home_collapse_section, sectionLabel),
@@ -797,7 +804,7 @@ private fun AccountGroupHeader(
         )
         Icon(
             Icons.Outlined.KeyboardArrowDown,
-            contentDescription = if (collapsed) "Expand $groupName" else "Collapse $groupName",
+            contentDescription = stringResource(if (collapsed) R.string.home_expand_section else R.string.home_collapse_section, com.azimulkabir.actua.util.PrivacyText.mask(groupName)),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.rotate(rotation),
         )
@@ -845,7 +852,8 @@ private fun AccountRow(
         Row(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = Sizes.compactRowMinHeight)
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .combinedClickable(role = Role.Button, onClickLabel = stringResource(R.string.g080_ac_open_account),
+                    onClick = onClick, onLongClickLabel = stringResource(R.string.g080_ac_actions), onLongClick = onLongClick)
                 .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -863,9 +871,13 @@ private fun AccountRow(
                 val subtitle = creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
                     ?: if (showTypeLabel) com.azimulkabir.actua.ui.components.accountTypeLabel(account.type) else null
                 if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
-                if (com.azimulkabir.actua.ui.transactions.bankBalanceDifference(account) != null) {
+                val bankAmount = account.lastSyncedBalanceCents
+                if (bankAmount != null && com.azimulkabir.actua.ui.transactions.bankBalanceDifference(account) != null) {
                     Text(
-                        stringResource(R.string.bank_balance_bank_line, formatMoneyCents(account.lastSyncedBalanceCents ?: 0L, hideDecimalPlaces)),
+                        stringResource(
+                            if (account.bankReportsUsedLimit) R.string.g080_ac_bank_used_limit else R.string.bank_balance_bank_line,
+                            formatMoneyCents(bankAmount, hideDecimalPlaces),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.tertiary,
                     )
@@ -902,11 +914,11 @@ private fun AccountActionsSheet(
             ActuaSheetCard {
                 AccountSheetAction(
                     if (favorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    if (favorite) "Remove from favorites" else "Add to favorites",
+                    stringResource(if (favorite) R.string.fs_remove_from_favorites else R.string.fs_add_to_favorites),
                     onClick = { onFavoriteChange(!favorite) },
                 )
                 ActuaCardDivider()
-                AccountSheetAction(Icons.AutoMirrored.Outlined.ReceiptLong, "View transactions", onViewTransactions)
+                AccountSheetAction(Icons.AutoMirrored.Outlined.ReceiptLong, stringResource(R.string.ui_view_transactions), onViewTransactions)
                 ActuaCardDivider()
                 AccountSheetAction(Icons.Outlined.Edit, "Rename account", onRename)
                 if (onChangeIcon != null) {

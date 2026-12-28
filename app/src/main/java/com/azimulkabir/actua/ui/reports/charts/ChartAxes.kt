@@ -112,6 +112,7 @@ fun formatCompactMoney(
     numberFormat: String = NumberDisplay.format,
     decimalPlaces: Int = CurrencyDisplay.decimalPlaces,
 ): String {
+    if (com.azimulkabir.actua.ui.components.BalanceVisibility.hidden) return "••••"
     val magnitude = cents.absoluteValue
     val scale = minorUnitsPerWhole()
     val showsFraction = !hideDecimals && decimalPlaces > 0

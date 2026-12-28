@@ -56,4 +56,8 @@ class RegisterItemIndexTest {
     @Test fun `a row that is not listed has no position`() {
         assertNull(registerItemIndex(true, true, rows, byDate, "missing"))
     }
+    @Test fun bankDifferenceNoticeOffsetsThePartnerInBothLayouts() {
+        assertEquals(4, registerItemIndex(true, true, rows, byDate, "a", hasBankBalanceNotice = true))
+        assertEquals(3, registerItemIndex(true, false, rows, byDate, "a", hasBankBalanceNotice = true))
+    }
 }

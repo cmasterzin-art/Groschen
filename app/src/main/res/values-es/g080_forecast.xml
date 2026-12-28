@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">Pendientes</string>
+    <string name="g080_forecast_filter_empty">Ningún compromiso coincide con este filtro. Selecciona Todos para ver los demás.</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s: se desconoce el importe programado. Revisa el movimiento antes de usar la previsión.</string>
+    <string name="g080_forecast_card_incomplete">%1$s: no se ha confirmado el importe o el vencimiento de la factura. Abre la tarjeta y revisa la factura.</string>
+    <string name="g080_forecast_add_account">En Cuentas, añade una cuenta corriente a este presupuesto. Una cuenta manual no necesita conexión con el banco.</string>
+    <string name="g080_forecast_match_hint">El importe coincide, pero eso no demuestra que se haya pagado. Sigue reservado hasta que lo confirmes.</string>
+    <string name="g080_forecast_remove_date">Quitar la fecha que introduje</string>
+    <string name="g080_forecast_known_costs">Compromisos con importe conocido</string>
+    <string name="g080_forecast_wait">Los saldos diarios aparecerán cuando se resuelvan las dudas pendientes.</string>
+    <string name="g080_forecast_on_hold">Pendiente de revisión</string>
+</resources>

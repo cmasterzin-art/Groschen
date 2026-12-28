@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">Sem fatura para esta data</string>
+    <string name="g080_bill_no_amount_due">Nada a pagar</string>
+    <string name="g080_bill_partial_totals">Os totais não incluem itens sem valor informado. Veja quais em “A conferir”.</string>
+    <string name="g080_bill_all_month">Ver todo o mês</string>
+    <string name="g080_bill_annual_rate" formatted="false">Taxa de juros anual (%; use 0 se não houver juros)</string>
+    <string name="g080_bill_projected_payoff">Previsão de quitação: %1$s</string>
+    <string name="g080_bill_payoff_unknown">Com estas condições, não há previsão de quitação em até 50 anos.</string>
+    <string name="g080_bill_post_confirm">Isso registra %1$s no extrato do app. Nenhum pagamento é enviado ao banco.</string>
+    <string name="g080_bill_skip_confirm">Pular esta ocorrência de %1$s sem registrar um lançamento?</string>
+</resources>

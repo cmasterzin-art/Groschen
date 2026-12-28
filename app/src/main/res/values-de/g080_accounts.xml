@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_ac_reorder">Konten neu ordnen</string>
+    <string name="g080_ac_options">Anzeigeoptionen für Konten</string>
+    <string name="g080_ac_monthly">Monatsübersicht</string>
+    <string name="g080_ac_ungrouped">Konten ohne Gruppe</string>
+    <string name="g080_ac_unnamed_group">Unbenannte Gruppe</string>
+    <string name="g080_ac_ledger_total">Buchsaldo aller Konten</string>
+    <string name="g080_ac_actions">Kontoaktionen</string>
+    <string name="g080_ac_bank_used_limit">Bank (genutzter Kreditrahmen, nicht die Abrechnung): %1$s</string>
+    <string name="g080_ac_partial_total">Von Banken gemeldeter Teilsaldo</string>
+    <string name="g080_ac_bank_total">Von Banken gemeldeter Saldo</string>
+    <string name="g080_ac_goals_known">Ziele mit bekanntem Saldo: %1$s von %2$s</string>
+    <string name="g080_ac_statement_period">Auszugszeitraum</string>
+    <string name="g080_ac_no_month_activity">Für diesen Monat sind keine Bewegungen erfasst.</string>
+    <string name="g080_ac_manage_groups">Kontogruppen verwalten</string>
+    <string name="g080_ac_expand_all">Alle ausklappen</string>
+    <string name="g080_ac_collapse_all">Alle einklappen</string>
+    <string name="g080_ac_open_account">Konto öffnen</string>
+</resources>

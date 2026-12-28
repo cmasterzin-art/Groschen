@@ -144,6 +144,7 @@ fun AccountsSection(
     showTypeLabel: Boolean,
     onAccountsClick: () -> Unit,
     onAccountClick: (String) -> Unit,
+    onAccountIdClick: ((String) -> Unit)? = null,
 ) {
     Column(Modifier.testTag(HomeSection.ACCOUNTS.blockTag)) {
         // The total beside the name, so the balance needs no block of its own.
@@ -157,7 +158,7 @@ fun AccountsSection(
                 FiveRowScroller(accounts.size, "groschenAccountsList") { index, rowHeight ->
                     val account = accounts[index]
                     AccountRow(account, hideDecimals, showTypeIcon, showTypeLabel, isCreditCard = false, rowHeight) {
-                        onAccountClick(account.name)
+                        onAccountIdClick?.invoke(account.id) ?: onAccountClick(account.name)
                     }
                     if (index != accounts.lastIndex) DashboardDivider()
                 }
@@ -168,7 +169,10 @@ fun AccountsSection(
 
 /** Each open credit card with what its open statement asks for and when it is due. A tap opens the card's account. */
 @Composable
-fun CardsSection(cards: List<CardSummary>, hideDecimals: Boolean, onAccountsClick: () -> Unit, onCardClick: (String) -> Unit) {
+fun CardsSection(
+    cards: List<CardSummary>, hideDecimals: Boolean, onAccountsClick: () -> Unit, onCardClick: (String) -> Unit,
+    onAccountIdClick: ((String) -> Unit)? = null,
+) {
     Column(Modifier.testTag(HomeSection.CARDS.blockTag)) {
         DashboardSectionHeader(stringResource(HomeSection.CARDS.titleRes))
         CollapsibleBody {
@@ -178,7 +182,7 @@ fun CardsSection(cards: List<CardSummary>, hideDecimals: Boolean, onAccountsClic
             }
             DashboardSurface {
                 cards.forEachIndexed { index, card ->
-                    DashboardRow({ onCardClick(card.name) }) {
+                    DashboardRow({ onAccountIdClick?.invoke(card.accountId) ?: onCardClick(card.name) }) {
                         Column(Modifier.weight(1f)) {
                             Text(card.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -193,7 +197,7 @@ fun CardsSection(cards: List<CardSummary>, hideDecimals: Boolean, onAccountsClic
                         Text(
                             formatMoneyCents(card.openStatementCents, hideDecimals),
                             style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                            color = if (card.openStatementCents > 0) MaterialTheme.colorScheme.error
+                            color = if (!BalanceVisibility.hidden && card.openStatementCents > 0) MaterialTheme.colorScheme.error
                                 else MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -244,6 +248,7 @@ private fun LimitRow(limit: LimitUsage, hideDecimals: Boolean, modifier: Modifie
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (BalanceVisibility.hidden) return@Column
             Spacer(Modifier.height(Spacing.xs))
             LinearProgressIndicator(
                 progress = { limit.fraction.coerceIn(0f, 1f) },

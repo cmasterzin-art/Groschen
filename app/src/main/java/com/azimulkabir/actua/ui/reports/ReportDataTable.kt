@@ -82,8 +82,8 @@ fun reportDataTable(widget: ReportWidget, money: (Long) -> String, csv: Boolean 
         ReportWidgetKind.MONTE_CARLO -> ReportDataTable(
             listOf("Period", "10th", "25th", "Median", "75th", "90th"),
             periodRows { p ->
-                val bands = p.percentileCents.takeIf { it.size == 5 } ?: List(5) { 0L }
-                ReportTableRow(listOf(p.period.take(7)) + bands.map(money))
+                val bands = if (p.percentileCents.size == 5) p.percentileCents.map(money) else List(5) { if (csv) "" else "—" }
+                ReportTableRow(listOf(p.period.take(7)) + bands)
             },
         )
         ReportWidgetKind.CALENDAR -> ReportDataTable(
@@ -108,11 +108,15 @@ fun reportDataTable(widget: ReportWidget, money: (Long) -> String, csv: Boolean 
         )
         ReportWidgetKind.SPENDING -> ReportDataTable(
             listOf("Period", "Amount"),
-            listOf(
-                ReportTableRow(listOf("This month", money(widget.valueCents ?: 0)),
-                    ReportCategory("This month", widget.valueCents ?: 0, widget.valueTransactionIds, drillDownQuery = widget.valueDrillDownQuery)),
-                ReportTableRow(listOf("Comparison", money(widget.comparisonCents ?: 0)),
-                    ReportCategory("Comparison", widget.comparisonCents ?: 0, widget.comparisonTransactionIds, drillDownQuery = widget.comparisonDrillDownQuery)),
+            listOfNotNull(
+                widget.valueCents?.let {
+                    ReportTableRow(listOf("This month", money(it)),
+                        ReportCategory("This month", it, widget.valueTransactionIds, drillDownQuery = widget.valueDrillDownQuery))
+                },
+                widget.comparisonCents?.let {
+                    ReportTableRow(listOf("Comparison", money(it)),
+                        ReportCategory("Comparison", it, widget.comparisonTransactionIds, drillDownQuery = widget.comparisonDrillDownQuery))
+                },
             ),
         )
         ReportWidgetKind.CUSTOM_REPORT -> {
@@ -131,7 +135,9 @@ fun reportDataTable(widget: ReportWidget, money: (Long) -> String, csv: Boolean 
         }
         ReportWidgetKind.SUMMARY, ReportWidgetKind.FORMULA -> ReportDataTable(
             listOf("Value"),
-            listOf(ReportTableRow(listOf(widget.percentage?.let { "${number("%.2f", it)}%" } ?: money(widget.valueCents ?: 0)))),
+            listOfNotNull((widget.percentage?.let { "${number("%.2f", it)}%" } ?: widget.valueCents?.let(money))?.let {
+                ReportTableRow(listOf(it))
+            }),
         )
         ReportWidgetKind.MARKDOWN, ReportWidgetKind.MISSING_REPORT, ReportWidgetKind.UNSUPPORTED -> null
     }

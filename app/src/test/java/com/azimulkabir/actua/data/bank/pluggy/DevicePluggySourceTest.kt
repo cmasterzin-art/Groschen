@@ -367,4 +367,55 @@ class DevicePluggySourceTest {
         assertEquals("ok", refused.status)
         assertEquals(com.azimulkabir.actua.data.bank.institution.DataState.ERROR, refused.snapshot!!.loansState)
     }
+    @Test fun mixedOptionalProductsDoNotPolluteOrBlockTheCheckedAccountsLedger() {
+        item("item-1", "UPDATED", "Nubank")
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1")
+        routes[movements] = 200 to """{"results":[{"id":"mine","accountId":"acc-1","date":"2026-12-05","amount":5}],"next":null}"""
+        routes["/loans?itemId=item-1&page=1"] = 200 to """{"results":[{"id":"l1","itemId":"other","productName":"Synthetic"}]}"""
+        routes["/consents?itemId=item-1&page=1"] = 200 to """{"results":[{"itemId":"other","openFinancePermissionsGranted":["CREDIT_CARDS_READ"]}]}"""
+        val result = source("item-1").download("acc-1", "2026-12-01")
+        assertEquals("ok", result.status)
+        assertEquals("mine", result.transactions.single().financialId)
+        val snapshot = requireNotNull(result.snapshot)
+        assertTrue(snapshot.loans.isEmpty())
+        assertEquals(com.azimulkabir.actua.data.bank.institution.DataState.ERROR, snapshot.loansState)
+        org.junit.Assert.assertNull(snapshot.cardsAuthorized)
+    }
+
+    @Test fun foreignBillIsUnavailableNotAPaidOrEmptyInvoice() {
+        item("item-1", "UPDATED", "Itaú")
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1").replace("BANK", "CREDIT")
+        routes[movements] = noRows
+        routes["/bills?accountId=acc-1&page=1"] = 200 to """{"results":[{"id":"b1","accountId":"other","dueDate":"2026-12-22","totalAmount":100}]}"""
+        val result = source("item-1").download("acc-1", "2026-12-01")
+        assertEquals("ok", result.status)
+        val snapshot = requireNotNull(result.snapshot)
+        assertTrue(snapshot.bills.isEmpty())
+        assertEquals(com.azimulkabir.actua.data.bank.institution.DataState.ERROR, snapshot.billsState)
+    }
+
+    @Test fun unqualifiedPartialSuccessDoesNotReportDisappearedTransactionsOrCofrinhosAsConfirmed() {
+        routes["/items/item-1"] = 200 to """{"id":"item-1","status":"UPDATED","executionStatus":"PARTIAL_SUCCESS","connector":{"name":"Nubank"}}"""
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1")
+        routes[movements] = noRows
+        val download = source("item-1").download("acc-1", "2026-12-01")
+        assertEquals("ok", download.status) // cached rows are still usable
+        assertEquals("O Pluggy só conseguiu atualizar parte dos dados de Nubank", download.problem)
+        val snapshot = download.snapshot!!.copy(hasReserved = false)
+        val now = java.time.Instant.ofEpochMilli(snapshot.fetchedAt)
+        val panels = com.azimulkabir.actua.data.bank.institution.BankPanels
+        val tracker = com.azimulkabir.actua.data.bank.institution.PotTracker
+        assertTrue(panels.isStale(snapshot, now))
+        assertTrue(panels.isBalanceStale(snapshot, now))
+        org.junit.Assert.assertFalse(tracker.isComplete(snapshot))
+        val earlier = com.azimulkabir.actua.data.bank.institution.PotRecord("Viagem", java.time.LocalDate.parse("2026-12-01"))
+        val record = mapOf("reserved:acc-1:r1" to earlier)
+        assertTrue(tracker.changes("acc-1", snapshot, record, emptyMap()).isEmpty())
+        val next = snapshot.copy(executionStatus = "SUCCESS")
+        assertTrue(tracker.isComplete(next))
+        assertTrue(tracker.changes("acc-1", next, record, emptyMap()).isNotEmpty())
+        // An explicitly unrelated stale product need not invalidate the checking account's pot listing.
+        assertTrue(tracker.isComplete(snapshot.copy(staleProducts = listOf("loans"))))
+    }
+
 }

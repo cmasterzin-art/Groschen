@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -19,10 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.AmountTypography
+import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 
 /**
@@ -61,6 +64,7 @@ fun ActuaScreenHeader(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier
                 .weight(1f)
+                .semantics(mergeDescendants = true) { heading() }
                 .padding(start = if (onBack != null) Spacing.xs else Spacing.none),
         )
         actions()
@@ -69,7 +73,7 @@ fun ActuaScreenHeader(
 
 /**
  * Shared section-heading style for grouped content (settings pages, manage screens, etc.): a
- * primary-colored label above the section's card, matching [ActuaGroupLabel] with screen margins.
+ * neutral ledger label, so the action color remains reserved for things you can do.
  */
 @Composable
 fun ActuaSectionHeader(
@@ -79,17 +83,7 @@ fun ActuaSectionHeader(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (showDividerAbove) HorizontalDivider()
-        Text(
-            title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(
-                start = Spacing.screenHorizontal + Spacing.xs,
-                end = Spacing.screenHorizontal,
-                top = 20.dp,
-                bottom = 6.dp,
-            ),
-        )
+        ActuaGroupLabel(title, Modifier.padding(horizontal = Spacing.screenHorizontal))
     }
 }
 
@@ -118,6 +112,7 @@ fun ActuaListRow(
             .let {
                 if (clickable) {
                     it.combinedClickable(enabled = enabled, onClick = onClick ?: {}, onLongClick = onLongClick)
+                        .heightIn(min = Sizes.minimumTouchTarget)
                 } else it
             }
             .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.rowVertical),
@@ -144,7 +139,7 @@ fun ActuaSheetTitle(title: String, modifier: Modifier = Modifier) {
     Text(
         title,
         style = MaterialTheme.typography.titleLarge,
-        modifier = modifier.padding(horizontal = Spacing.xl, vertical = Spacing.md),
+        modifier = modifier.semantics { heading() }.padding(horizontal = Spacing.xl, vertical = Spacing.md),
     )
 }
 
@@ -161,7 +156,8 @@ fun MonetaryText(
     style: TextStyle = AmountTypography.rowAmount,
     color: Color? = null,
 ) {
-    val resolvedColor = color ?: when {
+    // Masking the digits but leaving them green/red would still reveal the direction.
+    val resolvedColor = if (BalanceVisibility.hidden) MaterialTheme.colorScheme.onSurfaceVariant else color ?: when {
         amountCents > 0 -> MaterialTheme.colorScheme.primary
         amountCents < 0 -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant

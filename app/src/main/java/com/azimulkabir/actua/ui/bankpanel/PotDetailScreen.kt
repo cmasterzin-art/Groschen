@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.data.bank.institution.PotAmount
@@ -188,6 +189,12 @@ internal fun GoalLines(pot: PotView, hideDecimals: Boolean, remaining: Boolean =
     if (!pot.counts || goal <= 0) {
         MoneyLine(stringResource(R.string.panel_pot_goal), goal.takeIf { it > 0 }, hideDecimals)
         if (remaining) MoneyLine(stringResource(R.string.panel_goal_remaining), null, hideDecimals)
+        return
+    }
+    if (BalanceVisibility.hidden) {
+        // A percentage, including TalkBack's progress range, can give away a balance even with masked amounts.
+        MoneyLine(stringResource(R.string.panel_pot_goal), goal, hideDecimals)
+        if (remaining) MoneyLine(stringResource(R.string.panel_goal_remaining), pot.remainingCents, hideDecimals)
         return
     }
     val percent = pot.goalPercent ?: return

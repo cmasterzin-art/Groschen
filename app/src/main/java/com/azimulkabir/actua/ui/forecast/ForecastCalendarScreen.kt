@@ -3,6 +3,8 @@ package com.azimulkabir.actua.ui.forecast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,12 +18,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +48,7 @@ import com.azimulkabir.actua.data.forecast.ForecastCommitment
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.Text
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
@@ -68,29 +73,28 @@ fun ForecastCalendarScreen(
     onFocused: () -> Unit = {},
 ) {
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
+    var filter by rememberSaveable { mutableStateOf(AgendaFilter.ALL) }
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.forecast_calendar_title), onBack = onBack)
         if (forecast == null) {
-            Text(stringResource(R.string.forecast_no_account), Modifier.padding(Spacing.screenHorizontal))
+            ForecastNoAccount()
             return@Column
         }
         // A day picked last month means nothing after the month turns.
         val selected = selectedText?.let(LocalDate::parse)?.takeIf { YearMonth.from(it) == YearMonth.from(forecast.today) }
-        val byDate = forecast.commitments.groupBy { it.dueDate }
-        val shown = if (selected == null) byDate else byDate.filterKeys { it == selected }
+        val agenda = remember(forecast.commitments, filter) { ForecastAgenda(forecast.commitments, filter) }
+        val entries = remember(agenda, selected) { agenda.entries(selected) }
         val listState = rememberLazyListState()
-        LaunchedEffect(focusKey, selected) {
+        LaunchedEffect(focusKey, selected, filter, entries) {
             val key = focusKey ?: return@LaunchedEffect
-            if (selected != null) {
+            if (selected != null || filter != AgendaFilter.ALL) {
                 selectedText = null
+                filter = AgendaFilter.ALL
                 return@LaunchedEffect
             }
-            // The warning and the month precede one header per date.
-            val position = forecast.commitments.indexOfFirst { it.key == key }
-            if (position >= 0) {
-                val headers = byDate.keys.indexOf(forecast.commitments[position].dueDate) + 1
-                listState.scrollToItem(position + headers + if (forecast.suspended) 2 else 1)
-            }
+            val position = entries.indexOfFirst { it is AgendaEntry.Item && it.commitment.key == key }
+            // The month/filter card and optional warning precede the actual grouped list.
+            if (position >= 0) listState.scrollToItem(position + if (forecast.suspended) 2 else 1)
             onFocused()
         }
         LazyColumn(
@@ -99,23 +103,37 @@ fun ForecastCalendarScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             if (forecast.suspended) item(key = "doubts") { DoubtsCard(forecast, actions) }
-            item(key = "month") { MonthGrid(forecast.today, selected, byDate) { selectedText = if (it == selected) null else it.toString() } }
+            item(key = "month") {
+                Column {
+                    MonthGrid(forecast.today, selected, agenda.byDate) { selectedText = if (it == selected) null else it.toString() }
+                    AgendaFilters(filter) { filter = it }
+                }
+            }
             if (selected != null) item(key = "all") {
                 TextButton(onClick = { selectedText = null }, modifier = Modifier.padding(horizontal = Spacing.sm)) { Text(stringResource(R.string.forecast_calendar_all)) }
             }
-            if (shown.isEmpty()) item(key = "empty") {
-                Text(stringResource(if (selected == null) R.string.forecast_calendar_empty else R.string.forecast_calendar_empty_day),
-                    Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (entries.isEmpty()) item(key = "empty") {
+                Column {
+                    if (selected != null) DayHeader(selected, forecast, hideDecimals)
+                    Text(stringResource(when {
+                        filter != AgendaFilter.ALL -> R.string.g080_forecast_filter_empty
+                        selected != null -> R.string.forecast_calendar_empty_day
+                        else -> R.string.forecast_calendar_empty
+                    }), Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            shown.forEach { (date, list) ->
-                item(key = "day-$date") { DayHeader(date, forecast, hideDecimals) }
-                items(list, key = { it.key }) { CommitmentCard(it, forecast, hideDecimals, actions) }
+            items(entries, key = { it.key }) { entry ->
+                when (entry) {
+                    is AgendaEntry.Day -> entry.date?.let { DayHeader(it, forecast, hideDecimals) }
+                        ?: ActuaGroupLabel(stringResource(R.string.forecast_no_date), Modifier.padding(horizontal = Spacing.screenHorizontal))
+                    is AgendaEntry.Item -> CommitmentCard(entry.commitment, forecast, hideDecimals, actions)
+                }
             }
-            if (selected == null && forecast.postponed.isNotEmpty()) {
+            if (selected == null && filter == AgendaFilter.ALL && forecast.postponed.isNotEmpty()) {
                 item(key = "postponed") { ActuaGroupLabel(stringResource(R.string.forecast_postponed), Modifier.padding(horizontal = Spacing.screenHorizontal)) }
                 items(forecast.postponed, key = { it.key }) { CommitmentCard(it, forecast, hideDecimals, actions) }
             }
-            if (selected == null && forecast.dismissed.isNotEmpty()) {
+            if (selected == null && filter == AgendaFilter.ALL && forecast.dismissed.isNotEmpty()) {
                 item(key = "dismissed") { ActuaGroupLabel(stringResource(R.string.forecast_dismissed), Modifier.padding(horizontal = Spacing.screenHorizontal)) }
                 items(forecast.dismissed, key = { it.key }) { CommitmentCard(it, forecast, hideDecimals, actions) }
             }
@@ -123,13 +141,30 @@ fun ForecastCalendarScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AgendaFilters(filter: AgendaFilter, onSelect: (AgendaFilter) -> Unit) {
+    FlowRow(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        AgendaFilter.entries.forEach { option ->
+            val label = when (option) {
+                AgendaFilter.ALL -> R.string.fs_filter_all
+                AgendaFilter.OPEN -> R.string.g080_forecast_open
+                AgendaFilter.REVIEW -> R.string.fs_status_needs_attention
+            }
+            FilterChip(selected = filter == option, onClick = { onSelect(option) },
+                label = { Text(stringResource(label)) }, modifier = Modifier.testTag("forecastFilter_${option.name}"))
+        }
+    }
+}
+
 @Composable
 private fun DayHeader(date: LocalDate, forecast: DailyForecast, hideDecimals: Boolean) = Column(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
     ActuaGroupLabel(formatDate(date))
-    forecast.calculation.days.firstOrNull { it.date == date }?.let { day ->
+    if (!forecast.suspended) forecast.calculation.days.firstOrNull { it.date == date }?.let { day ->
         Text(stringResource(R.string.forecast_day_balance, formatMoneyCents(day.conservativeCents, hideDecimals)),
             Modifier.padding(start = Spacing.xs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (day.projectedCents != day.conservativeCents) Text(stringResource(R.string.forecast_day_balance_income, formatMoneyCents(day.projectedCents, hideDecimals)),
+        if (!BalanceVisibility.hidden && day.projectedCents != day.conservativeCents) Text(stringResource(R.string.forecast_day_balance_income, formatMoneyCents(day.projectedCents, hideDecimals)),
             Modifier.padding(start = Spacing.xs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -158,7 +193,8 @@ private fun MonthGrid(today: LocalDate, selected: LocalDate?, byDate: Map<LocalD
 
 @Composable
 private fun DayCell(date: LocalDate, today: Boolean, selected: Boolean, commitments: List<ForecastCommitment>, onClick: () -> Unit) {
-    val description = if (commitments.isEmpty()) formatDate(date) else stringResource(R.string.forecast_day_with, formatDate(date), commitments.size)
+    val dateText = if (today) stringResource(R.string.widget_due_today) + ", " + formatDate(date) else formatDate(date)
+    val description = if (commitments.isEmpty()) dateText else stringResource(R.string.forecast_day_with, dateText, commitments.size)
     Column(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MaterialTheme.shapes.small)
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)

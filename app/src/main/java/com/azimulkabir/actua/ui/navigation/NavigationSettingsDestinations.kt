@@ -88,7 +88,7 @@ internal fun NavigationAccountsScreen(
     showAccountTypeIcons: Boolean,
     onShowAccountTypeIconsChange: (Boolean) -> Unit,
     creditCards: List<CreditCardStatus>,
-    onAccountClick: (String) -> Unit,
+    onAccountSelected: (Account) -> Unit,
     onAllAccountsClick: () -> Unit,
     onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     reorders: NavigationReorders,
@@ -127,7 +127,7 @@ internal fun NavigationAccountsScreen(
         showAccountTypeIcons = showAccountTypeIcons,
         onShowAccountTypeIconsChange = onShowAccountTypeIconsChange,
         creditCards = creditCards,
-        onAccountClick = onAccountClick,
+        onAccountSelected = onAccountSelected,
         onAllAccountsClick = onAllAccountsClick,
         loadCloseOptions = { account ->
             repository.withBackgroundOperation {

@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.Surface
 import com.azimulkabir.actua.R
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.AttentionRow
 import com.azimulkabir.actua.ui.components.SheetAction
 import com.azimulkabir.actua.model.Account
@@ -48,7 +49,7 @@ fun BankBalanceNotice(
     onMatchBank: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var confirming by rememberSaveable(account.id) { mutableStateOf(false) }
+    var confirming by rememberSaveable(account.id, difference, BalanceVisibility.hidden) { mutableStateOf(false) }
     val (bank, groschen) = bankNoticeAmounts(account, difference)
     // An attention line on a white sheet: it waits for the user, it is not an alarm.
     Surface(modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -61,16 +62,20 @@ fun BankBalanceNotice(
         }
     }
     if (confirming) {
+        var revealed by rememberReconciliationReveal(account.id)
+        val canReview = !BalanceVisibility.hidden || revealed
         AlertDialog(
             onDismissRequest = { confirming = false },
             text = {
-                Text(stringResource(
+                if (!canReview) Text(stringResource(R.string.g080_reconcile_privacy_hint))
+                else Text(stringResource(
                     R.string.bank_balance_match_confirm,
-                    formatMoneyCents(difference, hideDecimalPlaces, showPositiveSign = true, respectBalanceVisibility = false),
+                    formatMoneyCents(difference, hideDecimalPlaces = false, showPositiveSign = true, respectBalanceVisibility = false),
                 ))
             },
             confirmButton = {
-                TextButton(onClick = { confirming = false; onMatchBank() }) { Text(stringResource(R.string.bank_balance_match)) }
+                if (!canReview) TextButton(onClick = { revealed = true }) { Text(stringResource(R.string.g080_reconcile_reveal)) }
+                else TextButton(onClick = { confirming = false; onMatchBank() }) { Text(stringResource(R.string.bank_balance_match)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirming = false }) { Text(stringResource(android.R.string.cancel)) }

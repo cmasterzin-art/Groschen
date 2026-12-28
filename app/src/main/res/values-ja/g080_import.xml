@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">取り込みと自動化の設定</string>
+    <string name="g080_import_matching">一致する取引を確認中…</string>
+    <string name="g080_import_match_failed">一致する取引を確認できませんでした。何も保存されていません。</string>
+    <string name="g080_queue_changed">取り込み待ちの内容が変わりました。保存前に残りの行を確認してください。</string>
+    <string name="g080_import_processed">処理した行：%1$d。一致した既存の取引も含みます。</string>
+    <string name="g080_import_review">保存前に確認</string>
+    <string name="g080_import_selection">選択した行：%1$d / %2$d</string>
+    <string name="g080_import_history">%1$s · 処理：%2$d · 今回の対象外：%3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">この端末の取り込み待ちのデータ、通知設定、自動化のアクセス権を削除します。口座に保存済みの取引は変わりません。</string>
+    <string name="g080_rule_erase_detail">今後の取引にはこのルールが適用されません。削除しても過去の変更は元に戻りません。</string>
+    <string name="g080_import_not_saved">今回は保存されていません。選択内容を確認して再試行してください。</string>
+    <string name="g080_capture_budget_changed">この取り込みに使用した予算を開き、その予算で確認してください。</string>
+</resources>

@@ -105,8 +105,9 @@ internal fun ForecastDoubt.text(): String = stringResource(when (kind) {
     ForecastDoubtKind.UNKNOWN_POT -> R.string.forecast_doubt_unknown_pot
     ForecastDoubtKind.CONTRADICTION -> R.string.forecast_doubt_contradiction
     ForecastDoubtKind.STALE -> R.string.forecast_doubt_stale
+    ForecastDoubtKind.SCHEDULE_AMOUNT_UNKNOWN -> R.string.g080_forecast_schedule_amount_unknown
     ForecastDoubtKind.AMBIGUOUS_MATCH -> R.string.forecast_doubt_ambiguous
-    ForecastDoubtKind.CARD_UNRELIABLE -> R.string.forecast_doubt_card
+    ForecastDoubtKind.CARD_UNRELIABLE -> R.string.g080_forecast_card_incomplete
     ForecastDoubtKind.LOAN_UNRELIABLE -> R.string.forecast_doubt_loan
     ForecastDoubtKind.LOANS_ERROR -> R.string.forecast_doubt_loans_error
 }, name.ifBlank { stringResource(R.string.forecast_loan) })
@@ -117,6 +118,16 @@ private fun CommitmentSource.label(): Int = when (this) {
     CommitmentSource.CARD_BILL -> R.string.forecast_source_card
     CommitmentSource.LOAN -> R.string.forecast_source_loan
     CommitmentSource.TRANSACTION -> R.string.forecast_source_transaction
+}
+
+/** Both entry points have the same recovery guidance. No bank credentials are needed for manual mode. */
+@Composable
+internal fun ForecastNoAccount() = ActuaSectionCard {
+    Column(Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text(stringResource(R.string.forecast_no_account), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.g080_forecast_add_account), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable
@@ -151,13 +162,15 @@ internal fun CommitmentCard(item: ForecastCommitment, forecast: DailyForecast, h
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 if (!item.dismissed) StatusBadge(item.status)
                 Badge(stringResource(item.source.label()), MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!item.dismissed && item.isOpen && item.dueDate < forecast.today) Badge(stringResource(R.string.forecast_overdue), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
+                if (!item.dismissed && item.isOpen && item.dateKnown && item.dueDate < forecast.today) Badge(stringResource(R.string.forecast_overdue), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
             }
             when {
                 item.dismissed -> TextButton(onClick = { actions.onOverride(item.key, ForecastOverride(item.dueDate.takeIf { item.moved })) }) { Text(stringResource(R.string.forecast_restore)) }
                 item.status == CommitmentStatus.PAID -> Paid(item, hideDecimals, actions)
                 else -> {
                     if (item.status == CommitmentStatus.NEEDS_REVIEW) {
+                        if (item.singleExactSuggestion && item.isOutflow) Text(stringResource(R.string.g080_forecast_match_hint),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(R.string.forecast_link_question), style = MaterialTheme.typography.bodyMedium)
                         item.candidates.forEach { row -> RowButton(row, hideDecimals) { actions.onLink(item.key, row.id) } }
                         TextButton(onClick = { actions.onLink(item.key, null) }) { Text(stringResource(R.string.forecast_link_none)) }
@@ -170,7 +183,8 @@ internal fun CommitmentCard(item: ForecastCommitment, forecast: DailyForecast, h
                         }
                         TextButton(onClick = { actions.onOverride(item.key, ForecastOverride(item.dueDate.takeIf { item.moved }, dismissed = true)) }) { Text(stringResource(R.string.forecast_dismiss)) }
                         if (item.moved) TextButton(onClick = { actions.onOverride(item.key, ForecastOverride()) }) {
-                            Text(stringResource(R.string.forecast_original_date, shortDate(item.originalDate)))
+                            Text(if (item.originalDateKnown) stringResource(R.string.forecast_original_date, shortDate(item.originalDate))
+                                else stringResource(R.string.g080_forecast_remove_date))
                         }
                         if (item.unlinked) TextButton(onClick = { actions.onForgetLink(item.key) }) { Text(stringResource(R.string.forecast_link_again)) }
                     }
@@ -178,7 +192,7 @@ internal fun CommitmentCard(item: ForecastCommitment, forecast: DailyForecast, h
             }
         }
     }
-    if (pickingDate) DueDateDialog(item.dueDate, onDismiss = { pickingDate = false }) { pickingDate = false; actions.onOverride(item.key, ForecastOverride(it)) }
+    if (pickingDate) DueDateDialog(if (item.dateKnown) item.dueDate else forecast.today, onDismiss = { pickingDate = false }) { pickingDate = false; actions.onOverride(item.key, ForecastOverride(it)) }
     if (pickingRow) AlertDialog(
         onDismissRequest = { pickingRow = false },
         title = { Text(stringResource(R.string.forecast_link_title)) },

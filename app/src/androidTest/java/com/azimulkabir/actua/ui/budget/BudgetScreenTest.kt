@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -162,6 +163,17 @@ class BudgetScreenTest {
         compose.onNodeWithText(label(R.string.budget_hidden_categories)).performScrollTo().performClick()
         compose.onNodeWithContentDescription(label(R.string.budget_unhide_named, "Rent")).performClick()
         compose.runOnIdle { assertEquals(listOf("Monthly bills" to "Rent"), unhidden) }
+    }
+
+    @Test fun currentMonthShortcutHonorsTheSameBoundsAsTheArrows() {
+        val previous = java.time.YearMonth.now().minusMonths(12)
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(month = previous.toString(), monthRange = previous..previous)
+            }
+        }
+        compose.onNodeWithTag("budgetMonthPicker").performClick()
+        compose.onNodeWithText(label(R.string.budget_current_month)).assertIsNotEnabled()
     }
 
     @Test fun monthArrowsMoveOneMonthWithinTheRange() {

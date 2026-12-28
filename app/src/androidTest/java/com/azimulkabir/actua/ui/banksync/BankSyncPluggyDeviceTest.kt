@@ -2,6 +2,10 @@ package com.azimulkabir.actua.ui.banksync
 
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import com.azimulkabir.actua.model.Account
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsDisplayed
@@ -39,6 +43,8 @@ class BankSyncPluggyDeviceTest {
         actions: DevicePluggyUiActions = DevicePluggyUiActions(),
         onServerSave: () -> Unit = {},
         routeReady: Boolean = true,
+        linked: List<Account> = emptyList(),
+        onUnlinkAccount: (Account) -> Unit = {},
     ) {
         compose.setContent {
             MaterialTheme {
@@ -48,7 +54,7 @@ class BankSyncPluggyDeviceTest {
                     goCardlessConfigured = false,
                     pluggyAiConfigured = configured.isNotEmpty(),
                     localBudget = local,
-                    linkedAccounts = emptyList(),
+                    linkedAccounts = linked,
                     linkableAccounts = emptyList(),
                     onSaveSimpleFinToken = {},
                     simpleFinDiscovery = DiscoveryState.Idle,
@@ -67,7 +73,7 @@ class BankSyncPluggyDeviceTest {
                     onSavePluggyAiCredentials = { _, _, _, _ -> onServerSave() },
                     onLinkExisting = { _, _, _ -> },
                     onCreateAndLink = { _, _, _, _ -> },
-                    onUnlink = {},
+                    onUnlink = onUnlinkAccount,
                 )
             }
         }
@@ -152,4 +158,49 @@ class BankSyncPluggyDeviceTest {
         compose.onNodeWithText(label(R.string.fs_loading)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(label(R.string.fs_pluggyai_client_id)).assertDoesNotExist()
     }
+    @Test fun sameAppCanHoldTwoBanksWithoutExposingDraftIdentifiers() {
+        show()
+        compose.onNodeWithText(label(R.string.g080_banksync_example)).performScrollTo().assertIsDisplayed()
+        for (field in listOf(R.string.fs_pluggyai_client_id, R.string.fs_pluggyai_client_secret, R.string.fs_pluggyai_item_ids)) {
+            compose.onNodeWithText(label(field)).performScrollTo().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        }
+        compose.onNodeWithText(label(R.string.fs_pluggyai_item_ids))
+            .performTextInput("item-fixture-a, item-fixture-b, item-fixture-a")
+        compose.onNodeWithText(label(R.string.g080_banksync_items, 2), useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun partialDiscoveryOffersAnotherSearchWithoutUnlinkingTheOtherBank() {
+        val searches = mutableListOf<PluggyProfileSlot>()
+        val actions = DevicePluggyUiActions(discover = { searches += it }, remove = { error("Unexpected removal") })
+        show(configured = setOf(secondary), discovery = mapOf(secondary to DiscoveryState.Available(
+            accounts = listOf(DiscoveredBankAccount("fixture-b", "Itaú fixture")),
+            problems = listOf("Nubank fixture: renew consent"),
+        )), actions = actions)
+        compose.onNodeWithText("Itaú fixture").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(label(R.string.g080_banksync_recovery)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(label(R.string.g080_banksync_retry)).performScrollTo().performClick()
+        compose.runOnIdle { check(searches == listOf(secondary)) }
+    }
+
+    @Test fun lastCompletedSyncIsSeparateFromTodayErrorAndUnlinkRequiresConfirmation() {
+        val stamp = 1_760_000_000_000L
+        val linked = Account("Nubank fixture", 0, "checking", id = "synthetic-ledger",
+            bankSyncSource = "pluggyai", bankSyncLastSync = stamp.toString(), bankSyncStatus = "reauth-required")
+        val unlinked = mutableListOf<String>()
+        show(configured = setOf(primary), linked = listOf(linked), onUnlinkAccount = { unlinked += it.id })
+        val date = java.util.Date(stamp)
+        val expected = label(R.string.g080_banksync_last_ok,
+            android.text.format.DateFormat.getDateFormat(compose.activity).format(date),
+            android.text.format.DateFormat.getTimeFormat(compose.activity).format(date))
+        compose.onNodeWithText(expected).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(label(R.string.fs_status_needs_reauth)).assertExists()
+        compose.onNodeWithText(label(R.string.fs_unlink)).performScrollTo().performClick()
+        compose.onNodeWithText(label(R.string.g080_banksync_unlink_title, "Nubank fixture")).assertIsDisplayed()
+        compose.onNodeWithText(label(R.string.fs_cancel)).performClick()
+        compose.runOnIdle { check(unlinked.isEmpty()) }
+        compose.onNodeWithText(label(R.string.fs_unlink)).performScrollTo().performClick()
+        compose.onNode(hasAnyAncestor(isDialog()) and hasClickAction() and hasText(label(R.string.fs_unlink))).performClick()
+        compose.runOnIdle { check(unlinked == listOf("synthetic-ledger")) }
+    }
+
 }

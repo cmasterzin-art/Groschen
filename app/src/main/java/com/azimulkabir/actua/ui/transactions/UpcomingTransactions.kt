@@ -63,6 +63,7 @@ fun upcomingTransactionsFrom(
                 payee = item.title,
                 category = if (missed) "Missed" else "Upcoming",
                 account = item.accountName.orEmpty(),
+                accountId = item.schedule.accountId,
                 amount = (amountCents / 100).toInt(),
                 cleared = false,
                 amountCents = amountCents,

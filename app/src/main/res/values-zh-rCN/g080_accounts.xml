@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_ac_reorder">重新排列账户</string>
+    <string name="g080_ac_options">账户显示选项</string>
+    <string name="g080_ac_monthly">月度摘要</string>
+    <string name="g080_ac_ungrouped">未分组账户</string>
+    <string name="g080_ac_unnamed_group">未命名分组</string>
+    <string name="g080_ac_ledger_total">所有账户的账面余额</string>
+    <string name="g080_ac_actions">账户操作</string>
+    <string name="g080_ac_bank_used_limit">银行数据（已用额度，非账单金额）：%1$s</string>
+    <string name="g080_ac_partial_total">银行报告的部分余额</string>
+    <string name="g080_ac_bank_total">银行报告的余额</string>
+    <string name="g080_ac_goals_known">余额已知的目标：%1$s／%2$s</string>
+    <string name="g080_ac_statement_period">账单周期</string>
+    <string name="g080_ac_no_month_activity">本月未记录资金变动。</string>
+    <string name="g080_ac_manage_groups">管理账户分组</string>
+    <string name="g080_ac_expand_all">全部展开</string>
+    <string name="g080_ac_collapse_all">全部收起</string>
+    <string name="g080_ac_open_account">打开账户</string>
+</resources>

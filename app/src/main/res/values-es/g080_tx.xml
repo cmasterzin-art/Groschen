@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">Cerrar la búsqueda y borrar el texto</string>
+    <string name="g080_tx_clear_filters">Quitar filtros</string>
+    <string name="g080_tx_search_failed">No se pudieron cargar los resultados.</string>
+    <string name="g080_tx_retry">Reintentar</string>
+    <string name="g080_tx_remove_line">¿Quitar esta línea?</string>
+    <string name="g080_tx_remove_split">¿Quitar el desglose?</string>
+    <string name="g080_tx_split_warning">Los detalles seleccionados se quitarán del borrador. El movimiento no cambiará hasta que guardes.</string>
+    <string name="g080_tx_transfer_warning">Al cambiar a una transferencia, se quitan todas las líneas del borrador. El movimiento no cambiará hasta que guardes.</string>
+    <string name="g080_tx_net">Total neto</string>
+    <string name="g080_tx_category_net">Parte de la categoría</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">保有商品</string>
+    <string name="g080_bankpanel_no_rows">この接続には保存済みの明細がありません。</string>
+    <string name="g080_bankpanel_ledger">保存済みの明細に基づく金額です。銀行残高ではありません。</string>
+    <string name="g080_bankpanel_no_yield">運用益の記録がありません。運用益がゼロという意味ではありません。</string>
+    <string name="g080_bankpanel_unhide">調整額を確認する前に金額を表示してください。</string>
+</resources>

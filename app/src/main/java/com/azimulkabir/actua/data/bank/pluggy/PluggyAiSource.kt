@@ -50,13 +50,22 @@ class DevicePluggySource(
     private val loans = mutableMapOf<String, Result<List<org.json.JSONObject>>>()
     private val consents = mutableMapOf<String, List<org.json.JSONObject>?>()
 
+    /** A malformed optional product is unavailable, not empty. Never swallow cancellation or transport failures. */
+    private inline fun <T> optionalProduct(read: () -> T): Result<T> = try {
+        Result.success(read())
+    } catch (error: PluggyHttpException) {
+        Result.failure(error)
+    } catch (error: org.json.JSONException) {
+        Result.failure(error)
+    }
+
     /** Contracts and consents are extra, like bills: a refusal is kept and the account still syncs. */
     private fun loansOf(itemId: String) = loans.getOrPut(itemId) {
-        try { Result.success(client.loans(itemId)) } catch (error: PluggyHttpException) { Result.failure(error) }
+        optionalProduct { client.loans(itemId) }
     }
 
     private fun consentsOf(itemId: String) = consents.getOrPut(itemId) {
-        try { client.consents(itemId) } catch (_: PluggyHttpException) { null }
+        optionalProduct { client.consents(itemId) }.getOrNull()
     }
 
     override fun accounts(): ProviderAccountsResult {
@@ -145,7 +154,7 @@ class DevicePluggySource(
         item == null -> null
         // OUTDATED: the last refresh failed but can be retried; Pluggy still has the earlier rows.
         item.status == "OUTDATED" -> outdatedMessage(item.connectorName ?: unknownBank)
-        item.staleProducts.isNotEmpty() -> partialMessage(item.connectorName ?: unknownBank)
+        item.executionStatus == "PARTIAL_SUCCESS" || item.staleProducts.isNotEmpty() -> partialMessage(item.connectorName ?: unknownBank)
         else -> null
     }
 
@@ -189,11 +198,7 @@ class DevicePluggySource(
             val readAt = if (liveBalances && !card) readLiveBalance(accountId, account) else null
             val balance = if (card) null else PluggyFeed.bankBalance(account, institution, relation)
             // Bills are extra: without them the card still syncs, and the panel says why they are missing.
-            val bills = if (!card) null else try {
-                Result.success(client.bills(accountId))
-            } catch (error: PluggyHttpException) {
-                Result.failure(error)
-            }
+            val bills = if (card) optionalProduct { client.bills(accountId) } else null
             val feed = PluggyFeed.transactionsResponse(
                 account, client.transactions(accountId, startDate), startDate, PluggyFeed.accountTotalCents(account, institution, relation),
             )
@@ -203,7 +208,7 @@ class DevicePluggySource(
                 investedCents = PluggyFeed.investedCents(account),
                 snapshot = PluggySnapshots.account(account, item, institution, balance, bills, now().toEpochMilli(),
                     if (card) null else loansOf(item.id), if (card) null else consentsOf(item.id))
-                    .let { if (readAt != null) it.copy(balanceReadAt = readAt.toEpochMilli()) else it },
+                    .copy(balanceReadAt = readAt?.toEpochMilli(), productScope = client.productScope(owner, accountId)),
             )
         }) { client.account(accountId) }
     }

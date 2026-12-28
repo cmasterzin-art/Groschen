@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,6 +39,7 @@ import com.azimulkabir.actua.data.bank.institution.Ecosystem
 import com.azimulkabir.actua.data.bank.institution.OperationKind
 import com.azimulkabir.actua.data.bank.institution.PanelRow
 import com.azimulkabir.actua.data.bank.institution.PotSource
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.AmountTypography
@@ -157,15 +160,25 @@ internal fun PanelNote(text: String, color: Color = MaterialTheme.colorScheme.on
 internal fun MoneyLine(label: String, cents: Long?, hideDecimals: Boolean, bold: Boolean = false, color: Color = Color.Unspecified, signed: Boolean = false) =
     TextLine(
         label, if (cents == null) stringResource(R.string.panel_state_not_reported) else formatMoneyCents(cents, hideDecimals, showPositiveSign = signed && cents != 0L),
-        bold && cents != null, if (cents == null) MaterialTheme.colorScheme.onSurfaceVariant else if (cents == 0L) Color.Unspecified else color,
+        bold && cents != null, if (cents == null || BalanceVisibility.hidden) MaterialTheme.colorScheme.onSurfaceVariant else if (cents == 0L) Color.Unspecified else color,
     )
 
 @Composable
 internal fun TextLine(label: String, value: String, bold: Boolean = false, color: Color = Color.Unspecified) {
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = if (bold) FontWeight.SemiBold else null, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(Spacing.md))
-        Text(value, style = AmountTypography.rowAmount.copy(fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium), color = color)
+    val labelStyle = MaterialTheme.typography.bodyMedium
+    val valueStyle = AmountTypography.rowAmount.copy(fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium)
+    if (LocalDensity.current.fontScale >= 1.25f) {
+        // With enlarged text the label must not be squeezed away by a long amount on a narrow phone.
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+            Text(label, style = labelStyle, fontWeight = if (bold) FontWeight.SemiBold else null)
+            Text(value, style = valueStyle, color = color)
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = labelStyle, fontWeight = if (bold) FontWeight.SemiBold else null, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(Spacing.md))
+            Text(value, style = valueStyle, color = color)
+        }
     }
 }
 
@@ -193,7 +206,14 @@ internal fun StatementLine(row: PanelRow, hideDecimals: Boolean, onClick: () -> 
         Spacer(Modifier.width(Spacing.sm))
         Text(
             formatMoneyCents(row.amountCents, hideDecimals, showPositiveSign = true), style = AmountTypography.rowAmount,
-            color = if (row.amountCents > 0) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.onSurface,
+            color = statementAmountColor(MaterialTheme.colorScheme, row.amountCents, BalanceVisibility.hidden, MaterialTheme.colorScheme.success),
         )
     }
+}
+
+/** A hidden amount must not retain the sign through its color. */
+internal fun statementAmountColor(scheme: ColorScheme, cents: Long, hidden: Boolean, positiveColor: Color): Color = when {
+    hidden -> scheme.onSurfaceVariant
+    cents > 0L -> positiveColor
+    else -> scheme.onSurface
 }

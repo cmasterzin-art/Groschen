@@ -109,6 +109,7 @@ fun SchedulesScreen(
     var showCompleted by remember { mutableStateOf(false) }
     var optionsOpen by remember { mutableStateOf(false) }
     var actionItem by remember { mutableStateOf<ScheduleListItem?>(null) }
+    var pendingAction by remember { mutableStateOf<ScheduleActionRequest?>(null) }
     var deleteItem by remember { mutableStateOf<ScheduleListItem?>(null) }
     val completedCount = schedules.count { it.schedule.completed }
     val visible = remember(schedules, search, showCompleted) {
@@ -210,11 +211,11 @@ fun SchedulesScreen(
             onDismiss = { actionItem = null },
             onPost = { today ->
                 actionItem = null
-                onPost(item.schedule.id, today)
+                pendingAction = ScheduleActionRequest(item.schedule.id, item.title, item.dueDate, today)
             },
             onSkip = {
                 actionItem = null
-                onSkip(item.schedule.id)
+                pendingAction = ScheduleActionRequest(item.schedule.id, item.title, item.dueDate, null)
             },
             onSetCompleted = {
                 actionItem = null
@@ -225,6 +226,16 @@ fun SchedulesScreen(
                 deleteItem = item
             },
         )
+    }
+    pendingAction?.let { request ->
+        val stillCurrent = schedules.any {
+            it.schedule.id == request.id && it.dueDate == request.dueDate &&
+                !it.schedule.completed && it.status != ScheduleStatus.PAID
+        }
+        ConfirmScheduleAction(request, stillCurrent, { pendingAction = null }) {
+            pendingAction = null
+            if (stillCurrent) request.postToday?.let { onPost(request.id, it) } ?: onSkip(request.id)
+        }
     }
     if (remindersOpen) {
         ScheduleRemindersSheet(
@@ -253,6 +264,27 @@ fun SchedulesScreen(
             },
         )
     }
+}
+
+/** postToday = null skips this occurrence, false posts on its due date, true posts today. */
+internal data class ScheduleActionRequest(val id: String, val title: String, val dueDate: DayDate?, val postToday: Boolean?)
+
+@Composable
+internal fun ConfirmScheduleAction(request: ScheduleActionRequest, enabled: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    val label = stringResource(when (request.postToday) {
+        true -> R.string.fs_post_transaction_today
+        false -> R.string.fs_post_transaction
+        null -> R.string.fs_skip_next_date
+    })
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(label) },
+        text = { Text(stringResource(
+            if (request.postToday == null) R.string.g080_bill_skip_confirm else R.string.g080_bill_post_confirm, request.title,
+        )) },
+        confirmButton = { TextButton(onClick = onConfirm, enabled = enabled) { Text(label) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fs_cancel)) } },
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -389,7 +421,7 @@ private fun ScheduleActionsSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
             ActuaSheetTitle(item.title)
-            if (!item.schedule.completed) {
+            if (!item.schedule.completed && item.status != ScheduleStatus.PAID) {
                 ActuaSheetCard {
                     ActuaSheetAction(stringResource(R.string.fs_post_transaction), icon = Icons.Outlined.AddCircleOutline, onClick = { onPost(false) })
                     ActuaCardDivider()
@@ -446,9 +478,11 @@ internal fun scheduleStatusLabel(status: ScheduleStatus): String = stringResourc
     },
 )
 
+@Composable
 private fun formatScheduleAmount(item: ScheduleListItem, hideDecimals: Boolean): String {
     val schedule = item.schedule
     return when (val amount = schedule.amount) {
+        null -> stringResource(R.string.panel_state_not_reported)
         is ScheduledAmount.Range -> {
             val low = minOf(amount.first, amount.second)
             val high = maxOf(amount.first, amount.second)

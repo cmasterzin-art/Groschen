@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">Открытые</string>
+    <string name="g080_forecast_filter_empty">Нет обязательств, соответствующих фильтру. Выберите «Все», чтобы увидеть остальные.</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s: сумма запланированной операции неизвестна. Проверьте операцию, прежде чем пользоваться прогнозом.</string>
+    <string name="g080_forecast_card_incomplete">%1$s: сумма или срок оплаты выписки не подтверждены. Откройте карту и проверьте выписку.</string>
+    <string name="g080_forecast_add_account">В разделе «Счета» добавьте в этот бюджет текущий счёт. Для ручного счёта подключение к банку не нужно.</string>
+    <string name="g080_forecast_match_hint">Сумма совпадает, но это не подтверждает оплату. Она остаётся в резерве до вашего подтверждения.</string>
+    <string name="g080_forecast_remove_date">Убрать введённую дату</string>
+    <string name="g080_forecast_known_costs">Обязательства с известной суммой</string>
+    <string name="g080_forecast_wait">Остатки по дням появятся, когда будут уточнены спорные данные.</string>
+    <string name="g080_forecast_on_hold">Ожидает проверки</string>
+</resources>
