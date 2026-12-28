@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="g080_backup_device">This budget on this device</string>
     <string name="g080_backup_latest">Latest local copy: %1$s</string>
     <string name="g080_backup_local_note">Import adds a ZIP to the list without changing the budget. Configured backup destinations may also mirror or upload the imported copy. To keep a copy outside the app, choose Export next to a saved copy.</string>

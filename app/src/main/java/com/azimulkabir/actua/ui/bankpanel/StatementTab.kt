@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -103,7 +104,7 @@ internal fun rememberStatement(panel: BankPanel): StatementView {
     val filter = available.firstOrNull { it.name == filterName } ?: StatementFilter.ALL
     val terms = remember(query) { statementTerms(query) }
     val searchNeeded = terms.isNotEmpty()
-    val searchKeys = remember(panel.rows, searchNeeded, DateDisplay.format, java.util.Locale.getDefault()) {
+    val searchKeys = remember(panel.rows, searchNeeded, DateDisplay.format, LocalConfiguration.current.locales[0]) {
         if (searchNeeded) panel.rows.associate { it.id to it.statementSearchKey() } else emptyMap()
     }
     val rows = remember(panel.rows, filter, terms, searchKeys) {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="g080_budget_with_limits">Only categories with a limit</string>
     <string name="g080_budget_limit_near">Near the limit: %1$s left of %2$s</string>
     <string name="g080_budget_limit_reached">Limit reached: %1$s</string>

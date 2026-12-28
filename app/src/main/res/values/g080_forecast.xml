@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="g080_forecast_open">Open</string>
     <string name="g080_forecast_filter_empty">No commitments match this filter. Choose All to see the others.</string>
     <string name="g080_forecast_schedule_amount_unknown">%1$s: the scheduled amount is unknown. Check this entry before using the forecast.</string>

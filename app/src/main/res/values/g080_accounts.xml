@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="g080_ac_reorder">Reorder accounts</string>
     <string name="g080_ac_options">Account display options</string>
     <string name="g080_ac_monthly">Monthly summary</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="g080_capture_settings">Capture and automation settings</string>
     <string name="g080_import_matching">Checking for matching transactions…</string>
     <string name="g080_import_match_failed">Matches could not be checked. Nothing was saved.</string>
