@@ -1783,7 +1783,7 @@ fun AppNavigation(
         // Only an actual Budget month is a valid destination: never silently open an adjacent month.
         val period = java.time.YearMonth.parse(month)
         if (budgetData.monthRange == null || period !in budgetData.monthRange) {
-            errorMessage = context.getString(R.string.home_open_budget) + ": " + context.getString(R.string.panel_state_unavailable)
+            errorMessage = resources.getString(R.string.home_open_budget) + ": " + resources.getString(R.string.panel_state_unavailable)
             return
         }
         reviewNav.previousMonth = budgetMonth
