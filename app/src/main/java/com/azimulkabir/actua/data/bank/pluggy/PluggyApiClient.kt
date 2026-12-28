@@ -73,8 +73,15 @@ class PluggyApiClient(
         .followRedirects(false).followSslRedirects(false).cache(null).build()
     private var apiKey: String? = null
 
+    /** Local snapshot cache identity; never serialize/log an application ID, Item ID, secret or API key. */
+    internal fun productScope(itemId: String, accountId: String): String {
+        val parts = listOf(PluggyProfileIds.applicationTag(clientId), itemId.lowercase(java.util.Locale.ROOT), accountId)
+        val key = parts.joinToString("") { "${it.length}:$it" }.toByteArray(Charsets.UTF_8)
+        return java.security.MessageDigest.getInstance("SHA-256").digest(key).joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+    }
+
     fun accounts(itemId: String): List<JSONObject> =
-        get(listOf("accounts"), mapOf("itemId" to itemId)).results()
+        pages(listOf("accounts"), mapOf("itemId" to itemId), omitFirstPage = true)
 
     fun account(accountId: String): JSONObject = get(listOf("accounts", accountId))
 
@@ -89,7 +96,7 @@ class PluggyApiClient(
                 after?.let { put("after", it) }
             }
             val page = get(listOf("v2", "transactions"), query)
-            addAll(page.results())
+            addAll(page.results().checkedScope("accountId", accountId))
             after = if (page.isNull("next")) null else {
                 // Follow only the cursor, preserving our original account, date and endpoint.
                 val next = (page.opt("next") as? String)?.let(baseUrl::resolve) ?: invalidResponse()
@@ -108,16 +115,16 @@ class PluggyApiClient(
 
     /** Every movement of [investmentId] (BUY, SELL, TAX, TRANSFER), every page. */
     fun investmentTransactions(investmentId: String): List<JSONObject> =
-        pages(listOf("investments", investmentId, "transactions"))
+        pages(listOf("investments", investmentId, "transactions")).checkedScope("investmentId", investmentId)
 
     /** The bills of a credit card, every page. Open bills are not listed until the bank closes them. */
-    fun bills(accountId: String): List<JSONObject> = pages(listOf("bills"), mapOf("accountId" to accountId))
+    fun bills(accountId: String): List<JSONObject> = pages(listOf("bills"), mapOf("accountId" to accountId)).checkedScope("accountId", accountId)
 
     /** The item's loans (Mercado Crédito among them, when the bank shares them), every page. */
-    fun loans(itemId: String): List<JSONObject> = pages(listOf("loans"), mapOf("itemId" to itemId))
+    fun loans(itemId: String): List<JSONObject> = pages(listOf("loans"), mapOf("itemId" to itemId)).checkedScope("itemId", itemId)
 
     /** The consents behind the item, every page. */
-    fun consents(itemId: String): List<JSONObject> = pages(listOf("consents"), mapOf("itemId" to itemId))
+    fun consents(itemId: String): List<JSONObject> = pages(listOf("consents"), mapOf("itemId" to itemId)).checkedScope("itemId", itemId)
 
     /**
      * The balance read from the bank right now (Open Finance connectors only). It counts toward the
@@ -125,16 +132,36 @@ class PluggyApiClient(
      */
     fun liveBalance(accountId: String): JSONObject = get(listOf("accounts", accountId, "balance"))
 
-    /** Pluggy's page-numbered lists: `page` from 1 up to `totalPages`. */
-    private fun pages(segments: List<String>, query: Map<String, String> = emptyMap()): List<JSONObject> = buildList {
+    /** A filtered collection can omit its parent ID, but must never override that filter. */
+    private fun List<JSONObject>.checkedScope(field: String, expected: String): List<JSONObject> = also { rows ->
+        if (rows.any { row -> !row.isNull(field) && (row.opt(field) as? String)?.equals(expected, ignoreCase = field == "itemId") != true }) {
+            invalidResponse()
+        }
+    }
+
+    /** Keep the initially announced boundary; a truncated or changing listing is not a complete snapshot. */
+    private fun pages(
+        segments: List<String>, query: Map<String, String> = emptyMap(), omitFirstPage: Boolean = false,
+    ): List<JSONObject> = buildList {
         var page = 1
+        var lastPage = 1
         do {
-            val answer = get(segments, query + ("page" to page.toString()))
-            val total = if (answer.has("totalPages")) answer.optInt("totalPages", -1) else 1
-            if (total !in 0..MAX_PAGES || (answer.has("page") && answer.optInt("page", -1) != page)) invalidResponse()
-            addAll(answer.results())
+            val parameters = if (omitFirstPage && page == 1) query else query + ("page" to page.toString())
+            val answer = get(segments, parameters)
+            if (answer.has("page") && answer.optInt("page", -1) != page) invalidResponse()
+            // Some connectors only include totalPages on their first page.
+            if (answer.has("totalPages")) {
+                val total = answer.optInt("totalPages", -1)
+                if (total !in 0..MAX_PAGES || (page > 1 && total != lastPage)) invalidResponse()
+                lastPage = total
+            }
+            val rows = answer.results()
+            // A single empty collection is valid (some connectors report one page).
+            // If multiple pages were advertised, an empty page, including the last, is not a complete list.
+            if ((lastPage == 0 && rows.isNotEmpty()) || (lastPage > 1 && rows.isEmpty())) invalidResponse()
+            addAll(rows)
             page++
-        } while (page <= total)
+        } while (page <= lastPage)
     }
 
     fun item(itemId: String): PluggyItem {

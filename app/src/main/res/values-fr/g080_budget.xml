@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_budget_with_limits">Catégories avec plafond uniquement</string>
+    <string name="g080_budget_limit_near">Plafond bientôt atteint : il reste %1$s sur %2$s</string>
+    <string name="g080_budget_limit_reached">Plafond atteint : %1$s</string>
+    <string name="g080_budget_no_review">Aucune opération à catégoriser dans cette vue.</string>
+    <string name="g080_budget_last_batch">Dernière sélection : %1$d</string>
+    <string name="g080_budget_empty_hint">Les plafonds sont facultatifs. Touchez le crayon à côté d’une catégorie pour fixer son plafond du mois.</string>
+</resources>

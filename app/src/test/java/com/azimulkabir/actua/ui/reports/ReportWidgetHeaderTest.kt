@@ -172,4 +172,12 @@ class ReportWidgetHeaderTest {
             assertNull("Trend should be null for $kind", header.trend)
         }
     }
+    @Test fun anAbsentCalculationIsNotPresentedAsZero() {
+        val widget = ReportWidget("w", ReportWidgetKind.NET_WORTH, "Worth")
+        for (kind in listOf(ReportWidgetKind.NET_WORTH, ReportWidgetKind.BALANCE_FORECAST, ReportWidgetKind.MONTE_CARLO)) {
+            assertNull(calculateWidgetHeader(widget.copy(kind = kind), false).headlineValue)
+        }
+        assertEquals(formatMoneyCents(0L, false), calculateWidgetHeader(widget.copy(valueCents = 0), false).headlineValue)
+    }
+
 }

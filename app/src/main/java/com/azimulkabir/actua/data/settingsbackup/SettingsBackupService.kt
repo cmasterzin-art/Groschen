@@ -79,14 +79,16 @@ class SettingsBackupService(context: Context) {
             editor.apply()
         }
         val login = snapshot.login.takeIf { restoreLogin }
+        val applyLogin = login != null && snapshot.serverUrl.isNotBlank()
+        val applyAddressOnly = snapshot.serverUrl.isNotBlank() && !applyLogin && credentials.token() == null
         if (login != null && snapshot.serverUrl.isNotBlank()) {
             credentials.saveConnection(snapshot.serverUrl, login.token, snapshot.fallbackServerUrl)
             credentials.customHeaders = login.customHeaders
             login.budgetKeys.forEach { keyStore.store(it.fileId, LoadedEncryptionKey(it.keyId, it.key)) }
-        } else if (snapshot.serverUrl.isNotBlank() && credentials.token() == null) {
+        } else if (applyAddressOnly) {
             // Only fills in the address for a fresh sign-in. A connected phone keeps its own server.
             credentials.updateServerUrls(snapshot.serverUrl, snapshot.fallbackServerUrl)
         }
-        return preview(snapshot, restoreLogin)
+        return preview(snapshot, restoreLogin).copy(serverUrlRestored = applyLogin || applyAddressOnly, loginRestored = applyLogin)
     }
 }

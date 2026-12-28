@@ -37,16 +37,25 @@ class SettingsSnapshot(
 object SettingsBackupCodec {
     const val VERSION = 1
     const val EXTENSION = "actuaset"
+    const val MAX_FILE_BYTES = 2 * 1024 * 1024
 
     fun encode(snapshot: SettingsSnapshot, passphrase: CharArray): ByteArray {
+        require(passphrase.isNotEmpty() && passphrase.any { !it.isWhitespace() }) { "A file password is required" }
         val plain = toJson(snapshot).toString().toByteArray(Charsets.UTF_8)
         val out = ByteArrayOutputStream()
-        EncryptedBackupArchive.encrypt(ByteArrayInputStream(plain), out, passphrase)
-        return out.toByteArray()
+        try {
+            require(plain.size <= MAX_FILE_BYTES) { "Settings backup is too large" }
+            EncryptedBackupArchive.encrypt(ByteArrayInputStream(plain), out, passphrase)
+            require(out.size() <= MAX_FILE_BYTES) { "Settings backup is too large" }
+            return out.toByteArray()
+        } finally {
+            plain.fill(0)
+        }
     }
 
     /** Throws [com.azimulkabir.actua.data.budget.gdrive.BackupEncryptionException] for a wrong password. */
     fun decode(bytes: ByteArray, passphrase: CharArray): SettingsSnapshot {
+        if (bytes.size > MAX_FILE_BYTES) throw InvalidSettingsBackupException()
         val plain = ByteArrayOutputStream()
         EncryptedBackupArchive.decrypt(ByteArrayInputStream(bytes), plain, passphrase)
         return fromJson(plain.toByteArray().toString(Charsets.UTF_8))

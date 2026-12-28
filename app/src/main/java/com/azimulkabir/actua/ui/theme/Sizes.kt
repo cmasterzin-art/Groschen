@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.dp
  * buttons have the same height and dividers line up with the text on every screen.
  */
 object Sizes {
+    /** Actual layout space of a tappable control, not an overlapping invisible hit extension. */
+    val minimumTouchTarget: Dp = 48.dp
+
     /** Minimum height of an icon row in a form card. */
     val formRowMinHeight: Dp = 64.dp
 

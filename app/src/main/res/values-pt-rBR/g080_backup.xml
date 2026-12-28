@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_backup_device">Este orçamento no aparelho</string>
+    <string name="g080_backup_latest">Cópia local mais recente: %1$s</string>
+    <string name="g080_backup_local_note">Importar adiciona um ZIP à lista, sem alterar o orçamento. Para guardar uma cópia fora do app, toque em Exportar ao lado de uma cópia salva.</string>
+    <string name="g080_backup_list_error">Não foi possível ler a lista de cópias.</string>
+    <string name="g080_backup_export_warning">O ZIP contém seus dados financeiros sem senha. Salve-o em um local privado. Exportar não altera seu orçamento.</string>
+    <string name="g080_backup_restore_warning">A cópia escolhida substituirá o orçamento aberto. Os lançamentos não serão mesclados, e a sincronização com o servidor será desconectada. Se quiser guardar alterações posteriores, exporte uma cópia recente antes.</string>
+    <string name="g080_backup_revert_warning">Voltar ao estado salvo antes da primeira restauração? Isso substitui o orçamento atual e consome o ponto de recuperação.</string>
+</resources>

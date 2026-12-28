@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">此日期没有账单</string>
+    <string name="g080_bill_no_amount_due">无需付款</string>
+    <string name="g080_bill_partial_totals">合计不包含金额未知的项目。可通过待核对筛选项查看。</string>
+    <string name="g080_bill_all_month">查看整月</string>
+    <string name="g080_bill_annual_rate" formatted="false">年利率（%，免息请填 0）</string>
+    <string name="g080_bill_projected_payoff">预计还清：%1$s</string>
+    <string name="g080_bill_payoff_unknown">按这些条件，无法预计在 50 年内还清。</string>
+    <string name="g080_bill_post_confirm">这会在账本中记录“%1$s”，不会向银行发起付款。</string>
+    <string name="g080_bill_skip_confirm">跳过“%1$s”的本次安排且不记录交易吗？</string>
+</resources>

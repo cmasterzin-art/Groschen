@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reconcile_privacy_hint">Vos soldes sont masqués. Vous pouvez afficher les montants pour cette vérification uniquement, sans modifier vos réglages de confidentialité.</string>
+    <string name="g080_reconcile_reveal">Afficher les montants pour cette vérification</string>
+</resources>

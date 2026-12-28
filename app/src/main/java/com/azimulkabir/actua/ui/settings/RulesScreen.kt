@@ -122,7 +122,10 @@ fun RulesScreen(
             onDismissRequest = { ruleToApply = null },
             title = { Text(stringResource(R.string.fs_apply_rule_question)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rule.actions.forEach { action ->
+                        Text(actionSummary(action, editorData.names), style = MaterialTheme.typography.bodyMedium)
+                    }
                     if (matches.isEmpty()) {
                         Text(stringResource(R.string.fs_apply_rule_empty))
                     } else {
@@ -252,6 +255,7 @@ fun RulesScreen(
             rule = rule,
             data = editorData,
             scheduleOwned = rule.id in scheduleOwnedRuleIds,
+            saved = rules.any { it.id == rule.id },
             onDismiss = ::closeEditor,
             onSave = { onSave(it, ::closeEditor) },
             onDelete = { onDelete(rule.id, ::closeEditor) },
@@ -267,6 +271,7 @@ private fun RuleEditor(
     rule: Rule,
     data: RuleEditorData,
     scheduleOwned: Boolean,
+    saved: Boolean,
     onDismiss: () -> Unit,
     onSave: (Rule) -> Unit,
     onDelete: () -> Unit,
@@ -275,6 +280,16 @@ private fun RuleEditor(
 ) {
     var draft by remember(rule.id) { mutableStateOf(rule) }
     var showPreviewList by remember { mutableStateOf(false) }
+    var confirmDelete by remember(rule.id) { mutableStateOf(false) }
+    if (confirmDelete && saved && !scheduleOwned) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text(stringResource(R.string.fs_delete_rule)) },
+        text = { Text(stringResource(R.string.g080_rule_erase_detail)) },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) {
+            Text(stringResource(R.string.fs_delete_rule), color = MaterialTheme.colorScheme.error)
+        } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.fs_cancel)) } },
+    )
     val canSave = draft.conditions.isNotEmpty() && draft.actions.isNotEmpty() && draft.actions.all { action ->
         if (action.op != "set-split-amount" || action.options[SPLIT_METHOD]?.text != "formula") true
         else action.options[SPLIT_FORMULA]?.text?.let { it.startsWith("=") && it.drop(1).isNotBlank() } == true
@@ -413,7 +428,7 @@ private fun RuleEditor(
                         Text(stringResource(R.string.fs_apply_rule_now), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = Spacing.sm))
                     }
                 }
-                if (!scheduleOwned && rule.conditions.isNotEmpty()) TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
+                if (!scheduleOwned && saved) TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error)
                     Text(stringResource(R.string.fs_delete_rule), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = Spacing.sm))
                 }

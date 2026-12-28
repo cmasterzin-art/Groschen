@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">Fermer la recherche et effacer le texte</string>
+    <string name="g080_tx_clear_filters">Effacer les filtres</string>
+    <string name="g080_tx_search_failed">Impossible de charger les résultats.</string>
+    <string name="g080_tx_retry">Réessayer</string>
+    <string name="g080_tx_remove_line">Supprimer cette ligne de ventilation ?</string>
+    <string name="g080_tx_remove_split">Supprimer la ventilation ?</string>
+    <string name="g080_tx_split_warning">Les détails sélectionnés seront retirés du brouillon. L’opération ne sera modifiée qu’à l’enregistrement.</string>
+    <string name="g080_tx_transfer_warning">Passer à un virement retire toutes les lignes de ventilation du brouillon. L’opération ne sera modifiée qu’à l’enregistrement.</string>
+    <string name="g080_tx_net">Total net</string>
+    <string name="g080_tx_category_net">Part de la catégorie</string>
+</resources>

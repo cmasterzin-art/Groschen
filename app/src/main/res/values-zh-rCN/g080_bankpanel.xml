@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">持有产品</string>
+    <string name="g080_bankpanel_no_rows">此连接没有已保存的交易记录。</string>
+    <string name="g080_bankpanel_ledger">按已保存的交易计算，并非银行余额。</string>
+    <string name="g080_bankpanel_no_yield">暂无收益记录，这不代表收益为零。</string>
+    <string name="g080_bankpanel_unhide">请先显示金额，再核对调整。</string>
+</resources>

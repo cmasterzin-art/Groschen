@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">Positions</string>
+    <string name="g080_bankpanel_no_rows">Aucune opération enregistrée pour cette connexion.</string>
+    <string name="g080_bankpanel_ledger">Calculé à partir des opérations enregistrées, et non du solde bancaire.</string>
+    <string name="g080_bankpanel_no_yield">Aucun rendement enregistré. Cela ne signifie pas que le rendement est nul.</string>
+    <string name="g080_bankpanel_unhide">Affichez les montants avant de vérifier un ajustement.</string>
+</resources>

@@ -16,7 +16,7 @@ internal fun transferPartner(transaction: Transaction, all: List<Transaction>): 
 
 /**
  * The position of transaction [id] in the register's lazy list, which opens with the account details (for an
- * account) and the total row, then lists the rows: under one sticky header per date when [grouped], or
+ * account), an optional bank difference notice and the total row, then lists the rows: under one sticky header per date when [grouped], or
  * straight through. Null when [id] isn't a listed row.
  */
 internal fun registerItemIndex(
@@ -25,8 +25,9 @@ internal fun registerItemIndex(
     visible: List<Transaction>,
     groupedByDate: Map<String, List<Transaction>>,
     id: String,
+    hasBankBalanceNotice: Boolean = false,
 ): Int? {
-    var position = (if (hasAccountDetails) 1 else 0) + 1
+    var position = 1 + (if (hasAccountDetails) 1 else 0) + (if (hasBankBalanceNotice) 1 else 0)
     if (!grouped) {
         val index = visible.indexOfFirst { it.id == id }
         return if (index < 0) null else position + index

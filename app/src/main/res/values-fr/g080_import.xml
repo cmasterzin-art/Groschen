@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">Paramétrer les captures et les automatisations</string>
+    <string name="g080_import_matching">Recherche des opérations correspondantes…</string>
+    <string name="g080_import_match_failed">La vérification des correspondances a échoué. Aucune opération enregistrée.</string>
+    <string name="g080_queue_changed">La file de captures a changé. Vérifiez les lignes restantes avant de les enregistrer.</string>
+    <string name="g080_import_processed">Lignes traitées : %1$d. Ce total inclut les correspondances, pas seulement les nouvelles opérations.</string>
+    <string name="g080_import_review">Vérifier avant d’enregistrer</string>
+    <string name="g080_import_selection">Sélection : %1$d sur %2$d</string>
+    <string name="g080_import_history">%1$s · Traitées : %2$d · Hors de ce lot : %3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">Les captures en attente, les préférences de notification et l’accès des automatisations seront effacés sur cet appareil. Les opérations enregistrées ne changeront pas.</string>
+    <string name="g080_rule_erase_detail">Cette règle ne s’appliquera plus aux nouvelles opérations. Sa suppression n’annule pas les modifications antérieures.</string>
+    <string name="g080_import_not_saved">Aucune ligne enregistrée lors de cette tentative. Vérifiez la sélection et réessayez.</string>
+    <string name="g080_capture_budget_changed">Ouvrez le budget utilisé pour cette capture et vérifiez-la dans ce budget.</string>
+</resources>

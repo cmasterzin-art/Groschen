@@ -262,8 +262,41 @@ class NotificationImportPreferences(context: Context) {
         return stored
     }
 
-    /** Removes the queued row [queueId] and returns it, or null when it is no longer queued. */
+    private companion object {
+        // Notification WorkManager and foreground review may race in this process. Never hold
+        // the preference lock across a ledger write, and never persist an in-flight claim.
+        val reviewing = mutableSetOf<String>()
+    }
+
+    /** Commit only when every reviewed capture is still present. Failure leaves all rows queued. */
+    internal fun withReviewedCaptures(ids: Set<String>, budgetId: String?, write: () -> Boolean): Boolean {
+        if (ids.isEmpty()) return write()
+        synchronized(NotificationImportPreferences::class.java) {
+            if (budgetId == null) return false
+            val current = queued()
+            val present = current.associateBy(ImportCandidate::queueId)
+            if (ids.any { id ->
+                id in reviewing || present[id] == null || present[id]?.captureBudgetId?.let { it != budgetId } == true
+            }) return false
+            // If the process stops after the SQLite commit but before queue acknowledgement, the
+            // same capture can retry only in the original budget (including after account switches).
+            if (ids.any { present[it]?.captureBudgetId == null } && !writeQueue(current.map { row ->
+                if (row.queueId in ids) row.copy(captureBudgetId = budgetId) else row
+            }, durable = true)) return false
+            reviewing.addAll(ids)
+        }
+        try {
+            val committed = write()
+            if (committed) finishReview(ids, emptyMap())
+            return committed
+        } finally {
+            synchronized(NotificationImportPreferences::class.java) { reviewing.removeAll(ids) }
+        }
+    }
+
+    /** Removes a queued row, unless already claimed by a review or handled elsewhere. */
     fun removeQueued(queueId: String): ImportCandidate? = synchronized(NotificationImportPreferences::class.java) {
+        if (queueId in reviewing) return@synchronized null
         val rows = queued()
         rows.firstOrNull { it.queueId == queueId }?.also { removed -> writeQueue(rows - removed) }
     }
@@ -278,23 +311,56 @@ class NotificationImportPreferences(context: Context) {
         synchronized(NotificationImportPreferences::class.java) { writeQueue(candidates) }
     }
 
-    private fun writeQueue(candidates: List<ImportCandidate>) {
-        val json = JSONArray(candidates.take(100).map { JSONObject().put("id", it.queueId ?: UUID.randomUUID().toString())
+    /**
+     * After a successful write, remove ONLY the imported identities from the live queue. Captures
+     * can arrive or be handled by a notification while this screen is open. Do not replace the queue
+     * with a snapshot: that drops arrivals, unchecked rows, and can resurrect already handled rows.
+     */
+    internal fun finishReview(importedIds: Set<String>, edits: Map<String, ImportCandidate>): List<ImportCandidate> =
+        synchronized(NotificationImportPreferences::class.java) {
+            val current = queued()
+            val remaining = current.filterNot { it.queueId in importedIds }.map { row ->
+                row.queueId?.let(edits::get)?.copy(queueId = row.queueId, captureBudgetId = row.captureBudgetId) ?: row
+            }
+            if (remaining != current) writeQueue(remaining)
+            remaining
+        }
+
+    private fun writeQueue(candidates: List<ImportCandidate>, durable: Boolean = false): Boolean {
+        // Do not evict rows with an unacknowledged ledger commit when fresh notifications arrive.
+        var free = (100 - candidates.count { it.captureBudgetId != null }).coerceAtLeast(0)
+        val bounded = candidates.filter { it.captureBudgetId != null || free-- > 0 }
+        val json = JSONArray(bounded.map { JSONObject().put("id", it.queueId ?: UUID.randomUUID().toString())
             .put("date", it.date).put("payee", it.payee)
             .put("notes", it.notes).put("amount", it.amountCents).put("reference", it.reference)
-            .put("confidence", it.confidence.name).put("source", it.sourceLabel).put("accountHint", it.accountHint) })
-        preferences.edit().putString("queue", json.toString()).apply()
+            .put("confidence", it.confidence.name).put("source", it.sourceLabel).put("accountHint", it.accountHint)
+            .put("financialId", it.financialId).put("categoryId", it.categoryId).put("captureBudgetId", it.captureBudgetId) })
+        val change = preferences.edit().putString("queue", json.toString())
+        return if (durable) change.commit() else { change.apply(); true }
     }
 
-    fun queued(): List<ImportCandidate> = runCatching {
+    fun queued(): List<ImportCandidate> = synchronized(NotificationImportPreferences::class.java) { runCatching {
         val array = JSONArray(preferences.getString("queue", "[]"))
-        (0 until array.length()).map { index -> array.getJSONObject(index).let { row -> ImportCandidate(
+        var assignedId = false
+        val candidates = (0 until array.length()).map { index -> array.getJSONObject(index).let { row ->
+            // Rows captured by an older version had no stable identity. Assign one once, keeping
+            // any additional fields in the original JSON; all queue writers share this lock.
+            if (row.isNull("id") || row.optString("id").isBlank()) {
+                row.put("id", UUID.randomUUID().toString())
+                assignedId = true
+            }
+            ImportCandidate(
             index + 1, row.getInt("date"), row.getString("payee"), row.optString("notes"), row.getLong("amount"),
             row.optString("reference").takeIf { it.isNotBlank() && it != "null" },
             ImportConfidence.valueOf(row.getString("confidence")), row.getString("source"),
             row.optString("accountHint").takeIf { it.isNotBlank() && it != "null" },
-            row.optString("id").takeIf(String::isNotBlank), keepPayeeCase = true) } }
-    }.getOrDefault(emptyList())
+            row.getString("id"), keepPayeeCase = true,
+            financialId = row.optString("financialId").takeIf { !row.isNull("financialId") && it.isNotBlank() },
+            categoryId = row.optString("categoryId").takeIf { !row.isNull("categoryId") && it.isNotBlank() },
+            captureBudgetId = row.optString("captureBudgetId").takeIf { !row.isNull("captureBudgetId") && it.isNotBlank() }) } }
+        if (assignedId) preferences.edit().putString("queue", array.toString()).apply()
+        candidates
+    }.getOrDefault(emptyList()) }
 
     fun clearQueue() = preferences.edit().remove("queue").apply()
 

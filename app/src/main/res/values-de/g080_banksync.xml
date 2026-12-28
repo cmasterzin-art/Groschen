@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_banksync_unlink_title">Verknüpfung mit %1$s aufheben?</string>
+    <string name="g080_banksync_unlink_body">Neue Bankimporte für dieses Konto werden beendet. Das Konto und seine bisherigen Buchungen bleiben im Budget.</string>
+    <string name="g080_banksync_last_ok">Letzte erfolgreiche Synchronisierung: %1$s, %2$s</string>
+    <string name="g080_banksync_no_history">Kein Synchronisierungsdatum gespeichert</string>
+    <string name="g080_banksync_retry">In diesem Profil erneut suchen</string>
+    <string name="g080_banksync_discover_hint">Suche nach Konten zum Verknüpfen. Zum Aktualisieren verknüpfter Konten die Kontenliste nach unten ziehen.</string>
+    <string name="g080_banksync_recovery">Wenn die Bank eine neue Einwilligung verlangt, erteile sie in Meu Pluggy und suche erneut in diesem Profil. Kein Profil muss entfernt werden.</string>
+    <string name="g080_banksync_replace_items">Gib die Zugangsdaten erneut ein und nenne alle Item IDs, die du behalten möchtest. Beim Speichern wird die Liste dieses Profils ersetzt.</string>
+    <string name="g080_banksync_example">Nubank und Itaú in derselben Pluggy-App? Trage beide Item IDs in ein Profil ein. Das zweite Profil ist für eine andere Pluggy-App.</string>
+    <string name="g080_banksync_items">Eingegebene unterschiedliche Verbindungen: %1$d</string>
+</resources>

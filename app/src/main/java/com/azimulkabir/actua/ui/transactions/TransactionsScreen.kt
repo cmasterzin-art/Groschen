@@ -42,9 +42,16 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -175,6 +182,7 @@ import com.azimulkabir.actua.ui.settings.paidOffPercentText
 import com.azimulkabir.actua.data.loans.schedule
 import androidx.compose.material3.LinearProgressIndicator
 import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatStoredDate
@@ -324,6 +332,9 @@ fun TransactionsScreen(
     focusTransactionId: String? = null,
     /** Opens the other side of a transfer: the transaction the sheet is for, then its partner row. Null hides the action. */
     onGoToTransferPartner: ((Transaction, Transaction) -> Unit)? = null,
+    // Persist the ID independently of the loaded account (e.g. during activity restoration).
+    registerAccountId: String? = account?.id,
+    allowNameOnlyRows: Boolean = true,
 ) {
     val listState = rememberLazyListState()
     // Reveals a reconciled row the account hides, for this visit only, without changing the synced setting.
@@ -331,7 +342,16 @@ fun TransactionsScreen(
     var highlightedId by remember { mutableStateOf<String?>(null) }
     var handledFocusId by remember { mutableStateOf<String?>(null) }
     var search by remember(initialSearch) { mutableStateOf(initialSearch) }
-    var showSearch by remember { mutableStateOf(false) }
+    var showSearch by remember(initialSearch) { mutableStateOf(initialSearch.isNotBlank()) }
+    // Focus only on a deliberate tap; loading a saved search must not cover the results with the IME.
+    var requestSearchFocus by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    fun closeSearch() {
+        search = ""
+        showSearch = false
+        requestSearchFocus = false
+        focusManager.clearFocus()
+    }
     var dateRange by remember { mutableStateOf(TransactionDateRange()) }
     var pickingDateRange by remember { mutableStateOf(false) }
     var refFilter by remember { mutableStateOf(TransactionRefFilter()) }
@@ -514,7 +534,7 @@ fun TransactionsScreen(
     RootRequestEffect(returnToRootRequest) {
         when {
             viewed != null -> viewed = null
-            showSearch -> showSearch = false
+            showSearch -> closeSearch()
             else -> listState.animateScrollToItem(0)
         }
     }
@@ -546,14 +566,16 @@ fun TransactionsScreen(
     var searchResults by remember { mutableStateOf<List<Transaction>>(emptyList()) }
     var completedQuery by remember { mutableStateOf<String?>(null) }
     var searchError by remember { mutableStateOf(false) }
-    LaunchedEffect(search, transactions, searchTransactions) {
+    var searchAttempt by remember { mutableStateOf(0) }
+    val query = search.trim()
+    LaunchedEffect(query, transactions, searchTransactions, searchAttempt) {
         completedQuery = null
         searchError = false
-        if (search.isNotBlank() && searchTransactions != null) {
+        if (query.isNotEmpty() && searchTransactions != null) {
             delay(200)
             try {
-                searchResults = searchTransactions(search)
-                completedQuery = search
+                searchResults = searchTransactions(query)
+                completedQuery = query
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -561,9 +583,10 @@ fun TransactionsScreen(
             }
         }
     }
-    val searchingDatabase = search.isNotBlank() && searchTransactions != null
+    val searchingDatabase = query.isNotEmpty() && searchTransactions != null
+    val searchUnresolved = searchingDatabase && completedQuery != query
     val candidates = if (searchingDatabase) {
-        if (completedQuery == search) searchResults else emptyList()
+        if (!searchUnresolved) searchResults else emptyList()
     } else transactions
     // Upcoming rows are a display-only projection: they're merged in here (and re-sorted, since
     // `transactions` is already newest-first) rather than upstream, so search results, the
@@ -576,19 +599,19 @@ fun TransactionsScreen(
     // `candidatesWithUpcoming`/filters change far less often than this composable recomposes
     // (e.g. every row tap in selection mode), so this needs its own remember rather than
     // recomputing the filter over the whole transaction list on every recomposition.
-    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange, refFilter, amountFilter) {
+    val visible = remember(candidatesWithUpcoming, accountName, registerAccountId, allowNameOnlyRows, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, query, dateRange, refFilter, amountFilter) {
         candidatesWithUpcoming.filter {
-            (accountName == null || it.account == accountName) &&
+            matchesRegisterAccount(it, accountName, registerAccountId, allowNameOnlyRows) &&
                 (categoryName == null || inCategory(it, categoryName)) &&
                 (month == null || it.date.filter(Char::isDigit).startsWith(month.replace("-", ""))) &&
                 dateRange.containsStored(it.date) &&
                 refFilter.matches(it) &&
                 amountFilter.matches(it) &&
                 !hiddenAsReconciled(it, transactionStatusFilter, hideReconciledTransactions && !revealHiddenReconciled) &&
-                (searchingDatabase || search.isBlank() ||
+                (searchingDatabase || query.isEmpty() ||
                     (listOf(it.payee, it.category, it.account, it.notes, it.transferAccount.orEmpty()) +
                         it.splits.flatMap { split -> listOf(split.payee, split.notes, split.category) })
-                        .any { text -> text.contains(search, ignoreCase = true) })
+                        .any { text -> text.contains(query, ignoreCase = true) })
         }
     }
     // Upcoming rows are a display projection of schedules, not transactions, so they never export.
@@ -598,8 +621,20 @@ fun TransactionsScreen(
     }
     // A single account's whole register already has "Export to CSV"; this entry is for what a
     // filter or search narrowed down, and for views that span accounts or a category.
-    val filtersActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL ||
-        hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive || refFilter.isActive || amountFilter.isActive
+    val currentFilterActive = query.isNotEmpty() || transactionStatusFilter != TransactionStatusFilter.ALL ||
+        dateRange.isActive || refFilter.isActive || amountFilter.isActive
+    val filtersActive = currentFilterActive || hideReconciledTransactions || categoryName != null || month != null
+    fun clearFilters() {
+        closeSearch()
+        dateRange = TransactionDateRange()
+        refFilter = TransactionRefFilter()
+        amountFilter = TransactionAmountFilter()
+        if (transactionStatusFilter != TransactionStatusFilter.ALL) onTransactionStatusFilterChange(TransactionStatusFilter.ALL)
+        // The caller's account/category/month, stored filters and display preferences remain unchanged.
+    }
+    val postedSummary = remember(visible, categoryName, refFilter.categoryId) {
+        registerSummary(visible, categoryName, refFilter.categoryId)
+    }
     // Otherwise re-grouped inside the LazyColumn content block on every recomposition of this
     // screen (e.g. every selection-mode tap), not just when `visible` actually changes.
     val groupedByDate = remember(visible) { visible.groupBy { it.date } }
@@ -608,7 +643,8 @@ fun TransactionsScreen(
     LaunchedEffect(focusTransactionId, visible) {
         val id = focusTransactionId ?: return@LaunchedEffect
         if (handledFocusId == id) return@LaunchedEffect
-        val index = registerItemIndex(account != null, groupTransactionsByDate, visible, groupedByDate, id)
+        val index = registerItemIndex(account != null, groupTransactionsByDate, visible, groupedByDate, id,
+            hasBankBalanceNotice = account?.let(::bankBalanceDifference) != null)
         if (index == null) {
             if (transactionStatusFilter != TransactionStatusFilter.ALL) onTransactionStatusFilterChange(TransactionStatusFilter.ALL)
             else if (hideReconciledTransactions && !revealHiddenReconciled) revealHiddenReconciled = true
@@ -633,11 +669,11 @@ fun TransactionsScreen(
     }
     // An account's register shows the account balance after each row. A category list has no balance of its
     // own, so it shows the running total of exactly the rows listed (Actua only; see categoryRunningBalances).
-    val runningBalances = remember(allTransactions, visible, accountName, categoryName, showRunningBalance) {
+    val runningBalances = remember(allTransactions, visible, accountName, registerAccountId, allowNameOnlyRows, categoryName, showRunningBalance) {
         when {
             !showRunningBalance -> emptyMap()
             categoryName != null -> categoryRunningBalances(visible, categoryName)
-            accountName != null -> accountRunningBalances(allTransactions, accountName)
+            accountName != null -> accountRunningBalances(allTransactions, accountName, registerAccountId, allowNameOnlyRows)
             else -> emptyMap()
         }
     }
@@ -663,7 +699,9 @@ fun TransactionsScreen(
             account = account,
             // Otherwise re-filtered on every recomposition of this AnimatedContent branch, not
             // just when `transactions`/`account` actually change.
-            transactions = remember(transactions, account.name) { transactions.filter { it.account == account.name } },
+            transactions = remember(transactions, account.id, account.name, allowNameOnlyRows) {
+                transactions.filter { matchesRegisterAccount(it, account.name, account.id, allowNameOnlyRows) }
+            },
             // Reconciliation always shows exact cents, even when normal lists hide decimals.
             hideDecimalPlaces = false,
             conventionalAmountEntry = conventionalAmountEntry,
@@ -688,8 +726,12 @@ fun TransactionsScreen(
                 tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { showSearch = !showSearch }) {
-                        Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.transactions_search))
+                    IconButton(onClick = {
+                        if (showSearch) closeSearch()
+                        else { requestSearchFocus = true; showSearch = true }
+                    }) {
+                        Icon(if (showSearch) Icons.Outlined.Close else Icons.Outlined.Search,
+                            contentDescription = stringResource(if (showSearch) R.string.g080_tx_close_search else R.string.transactions_search))
                     }
                     androidx.compose.foundation.layout.Box {
                         IconButton(onClick = { menuOpen = true }) {
@@ -772,10 +814,24 @@ fun TransactionsScreen(
             enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
             exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
         ) {
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(requestSearchFocus) {
+                if (requestSearchFocus) {
+                    focus.requestFocus()
+                    requestSearchFocus = false
+                }
+            }
             OutlinedTextField(
                 value = search, onValueChange = { search = it },
-                placeholder = { Text(stringResource(R.string.transactions_search)) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                label = { Text(stringResource(R.string.transactions_search)) }, singleLine = true,
+                trailingIcon = if (search.isNotEmpty()) ({
+                    IconButton(onClick = { search = "" }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.widget_clear_search))
+                    }
+                }) else null,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).focusRequester(focus),
             )
         }
         AnimatedVisibility(
@@ -794,8 +850,8 @@ fun TransactionsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (selectedIds.isEmpty()) stringResource(R.string.transactions_tap_to_select)
-                        else pluralStringResource(R.plurals.transactions_selected, selectedIds.size, selectedIds.size),
+                        if (selectedTransactions.isEmpty()) stringResource(R.string.transactions_tap_to_select)
+                        else pluralStringResource(R.plurals.transactions_selected, selectedTransactions.size, selectedTransactions.size),
                         modifier = Modifier.weight(1f),
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -938,12 +994,14 @@ fun TransactionsScreen(
                 }
             }
         }
-        if (searchingDatabase && completedQuery != search) {
-            Text(if (searchError) stringResource(R.string.search_failed) else stringResource(R.string.search_searching),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        if (searchUnresolved) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(if (searchError) R.string.g080_tx_search_failed else R.string.search_searching),
+                    modifier = Modifier.weight(1f).padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                if (searchError) TextButton(onClick = { searchAttempt++ }) { Text(stringResource(R.string.g080_tx_retry)) }
+            }
         }
         if (onSaveFilter != null) {
-            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL || dateRange.isActive || refFilter.isActive || amountFilter.isActive
             val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter && it.dateRange == dateRange && it.refs == refFilter && it.amount == amountFilter }
             if (savedFilters.isNotEmpty() || currentFilterActive) {
                 Row(
@@ -973,6 +1031,7 @@ fun TransactionsScreen(
                                     if (missing.any) managingFilter = saved
                                     else {
                                         search = saved.search
+                                        showSearch = saved.search.isNotBlank()
                                         onTransactionStatusFilterChange(saved.status)
                                         dateRange = saved.dateRange
                                         refFilter = saved.refs
@@ -1015,6 +1074,10 @@ fun TransactionsScreen(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (currentFilterActive) {
+                AssistChip(onClick = ::clearFilters, label = { Text(stringResource(R.string.g080_tx_clear_filters)) },
+                    leadingIcon = { Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(18.dp)) })
+            }
             if (refFiltersShown) {
                 val aiContext = LocalContext.current
                 if (remember(aiContext) { CredentialStore(aiContext) }.receiptAiEnabled) {
@@ -1135,19 +1198,25 @@ fun TransactionsScreen(
                         }
                     }
                 }
-                item("transaction-total") {
-                    val posted = visible.filterNot { it.isUpcoming }
-                    val total = posted.sumOf { it.amountCents }
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = 10.dp)) {
+                if (!searchUnresolved) item("transaction-total") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
-                            pluralStringResource(R.plurals.transactions_count, posted.size, posted.size),
+                            pluralStringResource(R.plurals.transactions_count, postedSummary.count, postedSummary.count),
+                            modifier = Modifier.weight(1f).padding(end = Spacing.sm),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.weight(1f))
-                        Amount(total, FontWeight.Bold, hideDecimalPlaces)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(stringResource(if (categoryName != null || refFilter.categoryId != null)
+                                R.string.g080_tx_category_net else R.string.g080_tx_net),
+                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Amount(postedSummary.netCents, FontWeight.Bold, hideDecimalPlaces)
+                        }
                     }
                 }
-                if (visible.isEmpty()) item("empty-transactions") {
+                if (visible.isEmpty() && !searchUnresolved) item("empty-transactions") {
                     Text(
                         when {
                             search.isNotBlank() -> stringResource(R.string.search_no_matching_transactions)
@@ -1155,6 +1224,7 @@ fun TransactionsScreen(
                             transactionStatusFilter == TransactionStatusFilter.UNCLEARED -> stringResource(R.string.transactions_empty_uncleared)
                             transactionStatusFilter == TransactionStatusFilter.CLEARED -> stringResource(R.string.transactions_empty_cleared)
                             transactionStatusFilter == TransactionStatusFilter.RECONCILED -> stringResource(R.string.transactions_empty_reconciled)
+                            currentFilterActive -> stringResource(R.string.search_no_matching_transactions)
                             hideReconciledTransactions -> stringResource(R.string.transactions_empty_unreconciled)
                             else -> stringResource(R.string.transactions_empty)
                         },
@@ -1169,14 +1239,14 @@ fun TransactionsScreen(
                             // Card, a full-width date band in Flat with the label over the row text.
                             Text(formatTransactionDate(date), style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = if (flatLayout) {
+                                modifier = (if (flatLayout) {
                                     Modifier.fillMaxWidth().background(actuaFlatBandColor())
                                         .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)
                                 } else {
                                     Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
                                         .padding(start = Spacing.screenHorizontal + Spacing.xs, end = Spacing.screenHorizontal,
                                             top = Spacing.md, bottom = Spacing.xs)
-                                })
+                                }).semantics { heading() })
                         }
                         itemsIndexed(transactions, key = { _, transaction -> transaction.id }) { index, transaction ->
                             // Every visible row reads the same `selectedIds` set, so a plain
@@ -1296,7 +1366,7 @@ fun TransactionsScreen(
         }
     }
     if (confirmBulkDelete) {
-        val count = selectedIds.size
+        val count = selectedTransactions.size
         AlertDialog(
             onDismissRequest = { confirmBulkDelete = false },
             title = {
@@ -1305,14 +1375,14 @@ fun TransactionsScreen(
             text = {
                 Text(
                     stringResource(
-                        reconciledWarningRes(visible.filter { it.id in selectedIds }, ReconciledAction.DELETE)
+                        reconciledWarningRes(selectedTransactions, ReconciledAction.DELETE)
                             ?: R.string.transactions_delete_multiple_message,
                     ),
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    onDeleteMultiple(visible.filter { it.id in selectedIds })
+                TextButton(enabled = selectedTransactions.isNotEmpty(), onClick = {
+                    onDeleteMultiple(selectedTransactions)
                     confirmBulkDelete = false
                     selectionModeOn = false
                 }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
@@ -1478,11 +1548,25 @@ private fun ReconcileAccountScreen(
     onReconcile: () -> Unit,
     onCreateAdjustment: (Long, onCreated: () -> Unit) -> Unit,
 ) {
+    BackHandler(onBack = onBack)
+    var revealed by rememberReconciliationReveal(account.id)
     var bankBalance by remember(account.id) { mutableStateOf<Long?>(null) }
     var calculatorKey by remember(account.id) { mutableStateOf(0) }
     val calculator = remember(account.id, calculatorKey) {
         CalculatorAmountState(bankBalance ?: 0L, allowsNegative = true,
             conventionalAmountEntry = conventionalAmountEntry)
+    }
+    if (BalanceVisibility.hidden && !revealed) {
+        // Don't compose the calculator, monetary labels, or mutation actions until the user consents.
+        Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            ActuaScreenHeader(stringResource(R.string.transactions_reconcile), onBack = onBack)
+            Column(Modifier.fillMaxWidth().padding(Spacing.screenHorizontal),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Text(stringResource(R.string.g080_reconcile_privacy_hint))
+                Button(onClick = { revealed = true }) { Text(stringResource(R.string.g080_reconcile_reveal)) }
+            }
+        }
+        return
     }
     var reviewExpanded by remember(account.id) { mutableStateOf(false) }
     var adjustmentConfirmation by remember { mutableStateOf<Long?>(null) }
@@ -1490,7 +1574,6 @@ private fun ReconcileAccountScreen(
     // into the bank-balance calculator and every reviewExpanded toggle.
     val uncleared = remember(transactions) { transactions.filter { !it.cleared && !it.reconciled } }
     val difference = bankBalance?.minus(account.clearedCents)
-    BackHandler(onBack = onBack)
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
@@ -1934,16 +2017,20 @@ private fun LoanOverviewCard(
     RegisterSection {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.account_loan), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            val progress = if (loan.isPaidOff) stringResource(R.string.loans_paid_off)
-                else stringResource(R.string.loans_paid_off_percent, paidOffPercentText(loan.paidOffPermille))
-            Row(Modifier.fillMaxWidth()) {
-                Text(progress, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.account_loan_of_original, formatMoneyCents(loan.paidOffCents, hideDecimals),
-                    formatMoneyCents(config.originalBalanceCents, hideDecimals)),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (BalanceVisibility.hidden) {
+                Text(stringResource(R.string.g080_theme_amount_hidden), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                val progress = if (loan.isPaidOff) stringResource(R.string.loans_paid_off)
+                    else stringResource(R.string.loans_paid_off_percent, paidOffPercentText(loan.paidOffPermille))
+                Row(Modifier.fillMaxWidth()) {
+                    Text(progress, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.account_loan_of_original, formatMoneyCents(loan.paidOffCents, hideDecimals),
+                        formatMoneyCents(config.originalBalanceCents, hideDecimals)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                LinearProgressIndicator(progress = { loan.paidOffPermille / 1000f }, modifier = Modifier.fillMaxWidth())
             }
-            LinearProgressIndicator(progress = { loan.paidOffPermille / 1000f }, modifier = Modifier.fillMaxWidth())
             if (!loan.isPaidOff) DetailAmount(stringResource(R.string.account_loan_owed), loan.owedCents, hideDecimals)
             if (loan.totalPaidCents > 0) DetailAmount(stringResource(R.string.account_loan_total_paid), loan.totalPaidCents, hideDecimals)
             val paymentLabel = when (config.paymentFrequency) {
@@ -2206,18 +2293,6 @@ internal fun transactionRowPresentation(
     )
 }
 
-// transactions must be newest-first (as loaded from Actual); reversing gives the chronological fold order.
-internal fun accountRunningBalances(transactions: List<Transaction>, accountName: String): Map<String, Long> {
-    var balance = 0L
-    val balances = LinkedHashMap<String, Long>()
-    for (transaction in transactions.asReversed()) {
-        if (transaction.account != accountName) continue
-        balance += transaction.amountCents
-        balances[transaction.id] = balance
-    }
-    return balances
-}
-
 /** Whether [transaction] belongs in a list filtered to [category]: its own category, or any of its split lines'. */
 internal fun inCategory(transaction: Transaction, category: String): Boolean =
     transaction.category == category || transaction.splits.any { it.category == category }
@@ -2228,16 +2303,8 @@ internal fun inCategory(transaction: Transaction, category: String): Boolean =
  * (a line's amount is a size, signed here by the parent's direction and the line's opposite flag, as Actual
  * stores it). Transfers without a category, other categories and upcoming schedule projections add nothing.
  */
-internal fun categoryContributionCents(transaction: Transaction, category: String): Long? {
-    if (transaction.isUpcoming) return null
-    if (transaction.splits.isNotEmpty()) {
-        val lines = transaction.splits.filter { it.category == category }
-        if (lines.isEmpty()) return null
-        val direction = if (transaction.amountCents < 0) -1L else 1L
-        return lines.sumOf { direction * if (it.isOpposite) -it.amountCents else it.amountCents }
-    }
-    return transaction.amountCents.takeIf { transaction.category == category }
-}
+internal fun categoryContributionCents(transaction: Transaction, category: String): Long? =
+    postedContributionCents(transaction, categoryName = category, categoryId = null)
 
 /**
  * Running total of a category's transactions after each row, oldest to newest, for a category-filtered list.
@@ -2614,12 +2681,14 @@ internal fun formatTransactionDate(value: String): String {
 
 @Composable
 private fun Amount(value: Long, weight: FontWeight, hideDecimalPlaces: Boolean, modifier: Modifier = Modifier, muted: Boolean = false) {
-    val baseColor = if (value > 0) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.onSurface
+    val hidden = BalanceVisibility.hidden
+    val baseColor = if (hidden) MaterialTheme.colorScheme.onSurfaceVariant else if (value > 0) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.onSurface
+    val hiddenLabel = if (hidden) stringResource(R.string.g080_theme_amount_hidden) else null
     Text(formatMoneyCents(value, hideDecimalPlaces, showPositiveSign = true),
         style = AmountTypography.rowAmount.copy(fontWeight = weight, fontStyle = if (muted) FontStyle.Italic else FontStyle.Normal),
         textAlign = TextAlign.End,
         color = if (muted) baseColor.copy(alpha = 0.7f) else baseColor,
-        modifier = modifier)
+        modifier = if (hiddenLabel == null) modifier else modifier.clearAndSetSemantics { contentDescription = hiddenLabel })
 }
 
 /** A text-only choice row in a picker sheet's card. */

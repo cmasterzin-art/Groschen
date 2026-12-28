@@ -57,6 +57,8 @@ data class ForecastCommitment(
     /** Sole exact ledger candidate, exclusive to this occurrence, but not proof of settlement.
      * The full outflow remains reserved and a conservative allowance is still available. */
     val singleExactSuggestion: Boolean = false,
+    /** False when clearing a manual date returns this commitment to the undated group. */
+    val originalDateKnown: Boolean = dateKnown,
 ) {
     val isOutflow: Boolean get() = cents < 0 || !amountKnown
     val isOpen: Boolean get() = status != CommitmentStatus.PAID
@@ -69,7 +71,7 @@ enum class ForecastDoubtKind {
 
     /** The bank's figures are old, or its consent ended. */
     STALE,
-    AMBIGUOUS_MATCH, CARD_UNRELIABLE, LOAN_UNRELIABLE, LOANS_ERROR,
+    SCHEDULE_AMOUNT_UNKNOWN, AMBIGUOUS_MATCH, CARD_UNRELIABLE, LOAN_UNRELIABLE, LOANS_ERROR,
 }
 
 data class ForecastDoubt(val kind: ForecastDoubtKind, val name: String, val accountId: String? = null, val commitmentKey: String? = null)
@@ -103,7 +105,8 @@ data class DailyForecast(
 
     /** Rows the user could link to [commitment] by hand, the closest amounts first. */
     fun linkable(commitment: ForecastCommitment): List<StatementRow> = statement.filter { row ->
-        (row.cents < 0) == commitment.isOutflow && (commitment.source != CommitmentSource.SCHEDULE || commitment.accountId == null || commitment.accountId == row.accountId)
+        row.cents != 0L && !(commitment.source == CommitmentSource.SCHEDULE && !commitment.amountKnown && row.pending) &&
+            (row.cents < 0) == commitment.isOutflow && (commitment.source != CommitmentSource.SCHEDULE || commitment.accountId == null || commitment.accountId == row.accountId)
     }.sortedWith(compareBy<StatementRow> { kotlin.math.abs(it.cents - commitment.cents) }.thenByDescending { it.date }).take(MAX_LINKABLE)
 
     private companion object { const val MAX_LINKABLE = 30 }

@@ -326,8 +326,9 @@ enum class AccentPalette(private val light: AccentColors?, private val dark: Acc
 // single hardcoded value that only reads correctly in light mode.
 private val SuccessGreenLight = Color(0xFF15803D)
 private val SuccessGreenDark = Color(0xFF7BD9A5)
-private val WarningAmberLight = Color(0xFFF97316)
-private val WarningAmberDark = Color(0xFFFFA726)
+// Orange stays distinct from debt red, but due-date text also needs to read on a light sheet.
+internal val WarningAmberLight = Color(0xFF85470A)
+internal val WarningAmberDark = Color(0xFFFFA726)
 // The Material dark error tone is a pale salmon meant for error text, which doesn't read as red
 // in a fill or status color, so overspending uses this saturated red in both themes instead.
 private val DangerRedLight = Color(0xFFBA2D22)

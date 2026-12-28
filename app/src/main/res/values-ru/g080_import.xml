@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">Настроить сбор данных и автоматизацию</string>
+    <string name="g080_import_matching">Поиск совпадающих операций…</string>
+    <string name="g080_import_match_failed">Не удалось проверить совпадения. Ничего не сохранено.</string>
+    <string name="g080_queue_changed">Очередь изменилась. Проверьте оставшиеся строки перед сохранением.</string>
+    <string name="g080_import_processed">Строк обработано: %1$d. Сюда входят совпадения, а не только новые операции.</string>
+    <string name="g080_import_review">Проверить перед сохранением</string>
+    <string name="g080_import_selection">Выбрано: %1$d из %2$d</string>
+    <string name="g080_import_history">%1$s · Обработано: %2$d · Вне этой группы: %3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">Будут удалены записи в очереди, настройки уведомлений и доступ средств автоматизации на этом устройстве. Сохранённые операции не изменятся.</string>
+    <string name="g080_rule_erase_detail">Это правило больше не будет применяться к новым операциям. Удаление не отменяет предыдущих изменений.</string>
+    <string name="g080_import_not_saved">В этот раз ничего не сохранено. Проверьте выбранные строки и повторите попытку.</string>
+    <string name="g080_capture_budget_changed">Откройте бюджет, выбранный для этой записи, и проверьте её там.</string>
+</resources>

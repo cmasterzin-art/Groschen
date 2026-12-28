@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -44,11 +43,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
+import com.azimulkabir.actua.util.PrivacyText
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -318,14 +321,14 @@ fun <T> ActuaMenuRow(
     }
 }
 
-/** Primary-colored label above a group of cards or rows, e.g. a picker or settings section. */
+/** Quiet, navigable section heading shared by settings, forms and ledger groups. */
 @Composable
 fun ActuaGroupLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(top = 20.dp, bottom = 6.dp, start = Spacing.xs),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.semantics { heading() }.padding(top = Spacing.sectionGap, bottom = Spacing.sm, start = Spacing.xs),
     )
 }
 
@@ -418,6 +421,11 @@ fun ActuaHeroAmount(
         ActuaHeroSize.Large -> AmountTypography.heroAmount
         ActuaHeroSize.Medium -> AmountTypography.mediumHeroAmount
     }.let { base -> heroAmountFontSize(amount.length, size)?.let { base.copy(fontSize = it) } ?: base }
+    // A caller may supply a verbose description; a masked display must never announce its
+    // original amount. Editors that intentionally show an entered amount remain usable.
+    val spokenAmount = if (amount == HIDDEN_AMOUNT) {
+        stringResource(R.string.g080_theme_amount_hidden)
+    } else PrivacyText.mask(contentDescription)
     val amountScroll = rememberScrollState()
     // Keep the newest characters (and the editing cursor beside them) in view when the text is
     // still wider than the row at the smallest size.
@@ -432,11 +440,12 @@ fun ActuaHeroAmount(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.large)
                 .then(
-                    if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
+                    if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+                        .heightIn(min = Sizes.minimumTouchTarget)
                     else Modifier,
                 )
                 .padding(horizontal = Spacing.lg, vertical = Spacing.xs)
-                .semantics(mergeDescendants = true) { this.contentDescription = contentDescription },
+                .semantics(mergeDescendants = true) { this.contentDescription = spokenAmount },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -451,8 +460,6 @@ fun ActuaHeroAmount(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
         action?.invoke()
@@ -497,7 +504,7 @@ fun ActuaPrimaryActionBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md)
-            .height(Sizes.primaryButtonHeight),
+            .heightIn(min = Sizes.primaryButtonHeight),
         shape = MaterialTheme.shapes.large,
     ) {
         icon?.let { Icon(it, contentDescription = null) }
@@ -517,7 +524,7 @@ fun ActuaSecondaryButton(
     FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = Sizes.secondaryButtonHeight),
         shape = MaterialTheme.shapes.large,
     ) {
         icon?.let { Icon(it, contentDescription = null) }

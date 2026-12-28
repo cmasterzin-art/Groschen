@@ -98,6 +98,81 @@ class ForecastBuilderTest {
         assertEquals(listOf(CommitmentStatus.PLANNED, CommitmentStatus.PLANNED), forecast.commitments.map { it.status })
     }
 
+    private fun ForecastSchedule.withAmount(amount: ScheduledAmount?) = copy(item = item.copy(
+        schedule = item.schedule.copy(amount = amount, amountOp = if (amount is ScheduledAmount.Range) ScheduleAmountOp.BETWEEN else ScheduleAmountOp.EXACT),
+    ))
+
+    @Test fun unknownRecurringRentIsVisibleAndHoldsTheForecastInsteadOfReportingZero() {
+        val recurring = schedule("aluguel", 20260420, -1, monthly = true)
+        for (amount in listOf(null, ScheduledAmount.Range(-5_000, 5_000), ScheduledAmount.Range(0, -1))) {
+            val data = source(accounts = listOf(account("mp", 10_000)), schedules = listOf(recurring.withAmount(amount)), margin = 0)
+            val forecast = build(data)
+            val rent = forecast.openOutflows.single()
+            assertEquals(rentKey, rent.key)
+            assertTrue(!rent.amountKnown && rent.dateKnown)
+            assertEquals(listOf(ForecastDoubt(ForecastDoubtKind.SCHEDULE_AMOUNT_UNKNOWN, "aluguel", "mp", rentKey)), forecast.doubts)
+            assertTrue(forecast.suspended)
+            assertNull(forecast.dailyAllowanceCents)
+            assertEquals(0L, forecast.calculation.dailyAllowanceCents)
+            assertTrue(rent.candidates.isEmpty())
+            val dismissed = build(data.copy(overrides = mapOf(rentKey to ForecastOverride(dismissed = true))))
+            assertEquals(listOf(rentKey), dismissed.dismissed.map { it.key })
+            assertNotNull(dismissed.dailyAllowanceCents)
+        }
+        for (zero in listOf(ScheduledAmount.Fixed(0), ScheduledAmount.Range(0, 0))) {
+            val forecast = build(source(accounts = listOf(account("mp", 10_000)), schedules = listOf(recurring.withAmount(zero)), margin = 0))
+            assertTrue(forecast.commitments.isEmpty() && forecast.doubts.isEmpty())
+            assertEquals(666L, forecast.dailyAllowanceCents)
+        }
+    }
+
+    @Test fun zeroPendingAndUnrelatedRowsNeverSettleAnUndefinedSchedule() {
+        val unknown = rent.withAmount(null)
+        val zero = row("placeholder", 20260420, 0, schedule = "aluguel")
+        val unposted = row("authorization", 20260420, -5_000, schedule = "aluguel").copy(pending = true)
+        val unrelated = row("shopping", 20260420, -5_000)
+        val data = source(schedules = listOf(unknown), rows = listOf(zero, unposted, unrelated), on = day(20260420).localDate)
+        for (link in listOf(emptyMap(), mapOf(rentKey to "tx:placeholder"), mapOf(rentKey to "tx:authorization"))) {
+            val forecast = build(data.copy(links = link))
+            val scheduled = forecast.commitments.single()
+            assertNull(scheduled.matched)
+            assertTrue(scheduled.candidates.isEmpty())
+            assertTrue(forecast.linkable(scheduled).none { it.id == zero.id || it.id == unposted.id })
+            assertNull(forecast.dailyAllowanceCents)
+        }
+        val confirmed = build(data.copy(links = mapOf(rentKey to ForecastPreferences.transaction(unrelated.id))))
+        assertEquals(CommitmentStatus.PAID, confirmed.commitments.single().status)
+        assertEquals(-5_000L, confirmed.commitments.single().cents)
+        assertNotNull(confirmed.dailyAllowanceCents)
+    }
+
+    @Test fun actualPostingIdentifiesOnlyItsOwnOccurrenceAndCannotBeClaimedTwice() {
+        val recurring = schedule("variavel", 20260429, -1, daily = true).withAmount(null)
+        for (signed in listOf(-1_250L, 1_250L)) {
+            val payment = row("posted", 20260429, signed, schedule = "variavel")
+            val data = source(schedules = listOf(recurring), rows = listOf(payment), on = day(20260429).localDate)
+            val forecast = build(data)
+            val (first, second) = forecast.commitments
+            assertEquals(CommitmentStatus.PAID, first.status)
+            assertEquals(signed, first.cents)
+            assertTrue(first.amountKnown)
+            assertEquals(CommitmentStatus.PLANNED, second.status)
+            assertTrue(!second.amountKnown)
+            assertEquals(listOf(second.key), forecast.doubts.map { it.commitmentKey })
+            assertNull(forecast.dailyAllowanceCents)
+            val undone = build(data.copy(links = mapOf(first.key to ForecastPreferences.NONE)))
+            assertEquals(2, undone.openOutflows.count { !it.amountKnown })
+        }
+    }
+
+    @Test fun noAllowanceFromUnknownRentDueThisMonthAndFutureLedgerRowOutsideTheProjection() {
+        val recurring = schedule("aluguel", 20260430, -1, monthly = true).withAmount(null)
+        val data = source(schedules = listOf(recurring), rows = listOf(row("next-month", 20260501, -3_000, schedule = "aluguel")))
+        val forecast = build(data)
+        assertEquals("sched:mp:aluguel:20260430", forecast.openOutflows.single().key)
+        assertNull(forecast.dailyAllowanceCents)
+    }
+
     @Test fun buildingTwiceNeverDuplicates() {
         val source = source(schedules = listOf(rent, salary))
         assertEquals(build(source), build(source))
@@ -431,6 +506,19 @@ class ForecastBuilderTest {
         val imported = build(data.copy(panels = listOf(panel(card = snapshot, institution = Institutions.NUBANK))))
         assertEquals(listOf(true, false), imported.commitments.map { it.amountKnown })
         assertNull(imported.dailyAllowanceCents)
+    }
+
+    @Test fun overridingAnUndatedBillDoesNotInventAnOriginalDueDate() {
+        val data = source(schedules = emptyList(), cards = listOf(ForecastCard("card", "Cartão", -12_000, null)))
+        val bill = build(data).commitments.single()
+        assertTrue(!bill.dateKnown && !bill.originalDateKnown)
+        val corrected = LocalDate.of(2026, 4, 23)
+        val edited = build(data.copy(overrides = mapOf(bill.key to ForecastOverride(dueDate = corrected)))).commitments.single()
+        assertTrue(edited.dateKnown && edited.moved && !edited.originalDateKnown)
+        assertEquals(corrected, edited.dueDate)
+        assertEquals(bill.key, edited.key)
+        // Removing the override restores the lack of a date, not the calculation’s month-end placeholder.
+        assertTrue(!build(data).commitments.single().dateKnown)
     }
 
     @Test fun unreportedBankBillIsUnknownRegardlessOfUsedCreditOrConfiguredCycleOrPlannedTransfer() {

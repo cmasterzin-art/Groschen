@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_banksync_unlink_title">%1$s の連携を解除しますか？</string>
+    <string name="g080_banksync_unlink_body">この口座の新しい銀行データの取り込みを停止します。口座と既存の取引は予算に残ります。</string>
+    <string name="g080_banksync_last_ok">前回の同期成功：%1$s %2$s</string>
+    <string name="g080_banksync_no_history">同期日時の記録がありません</string>
+    <string name="g080_banksync_retry">このプロファイルで再検索</string>
+    <string name="g080_banksync_discover_hint">連携する口座を検索します。連携済みの口座を更新するには、口座一覧を下に引きます。</string>
+    <string name="g080_banksync_recovery">銀行から同意の更新を求められた場合は、Meu Pluggy で同意を更新してから、このプロファイルで再検索してください。プロファイルを削除する必要はありません。</string>
+    <string name="g080_banksync_replace_items">認証情報と、残しておくすべての Item ID を入力してください。保存するとこのプロファイルの一覧が置き換わります。</string>
+    <string name="g080_banksync_example">同じ Pluggy アプリに Nubank と Itaú がある場合は、両方の Item ID をひとつのプロファイルに入力します。もうひとつのプロファイルは別の Pluggy アプリに使用します。</string>
+    <string name="g080_banksync_items">入力した接続数（重複を除く）：%1$d</string>
+</resources>

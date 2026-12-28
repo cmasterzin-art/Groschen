@@ -37,4 +37,42 @@ class GlobalSearchScreenTest {
         compose.onNodeWithText("Parent for different").assertIsDisplayed()
         assertEquals(listOf("child-only", "different"), requests)
     }
+    @Test fun retryPreservesTheQueryAndFetchesTheSamePage() {
+        val offsets = mutableListOf<Int>()
+        compose.setContent {
+            MaterialTheme {
+                GlobalSearchScreen(emptyList(), { query, _, offset ->
+                    offsets += offset
+                    if (offsets.size == 1) error("synthetic read failure")
+                    listOf(Transaction("result", "20260908", "Found $query", "Split", "Checking", -10, false))
+                }, emptyList(), emptyList(), emptyList(), false, {}, {}, {}, { _, _ -> }, {}, {}, {}, {})
+            }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("office")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Try again").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Try again").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Found office").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf(0, 0), offsets)
+    }
+
+    @Test fun anEmptyEntityScopeCanSearchAllTypesWithoutReenteringTheQuery() {
+        var queried = 0
+        var opened = ""
+        compose.setContent {
+            MaterialTheme {
+                GlobalSearchScreen(emptyList(), { _, _, _ -> queried++; emptyList() }, emptyList(),
+                    listOf("São João"), emptyList(), false, {}, {}, {}, { _, _ -> }, {}, {}, {}, { opened = it })
+            }
+        }
+        compose.onNodeWithText("Accounts").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("Joao")
+        compose.onNodeWithText("Search all types").assertIsDisplayed()
+        assertEquals(0, queried)
+        compose.onNodeWithText("Search all types").performClick()
+        compose.onNodeWithText("São João").performClick()
+        assertEquals("São João", opened)
+        compose.onNodeWithContentDescription("Clear search").performClick()
+        compose.onNodeWithText("São João").assertDoesNotExist()
+    }
+
 }

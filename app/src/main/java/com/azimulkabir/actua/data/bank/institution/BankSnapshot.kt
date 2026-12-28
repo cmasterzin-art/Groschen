@@ -64,9 +64,10 @@ object CardBills {
      * Pluggy's documented rule: bill N is settled when the payments on bill N+1 cover N's total plus
      * the charges on N+1. The newest bill has no following one, so its status is unknown.
      */
-    fun views(bills: List<CardBill>): List<BillView> {
+    fun views(bills: List<CardBill>, complete: Boolean = true): List<BillView> {
         val ordered = bills.sortedBy { it.dueDay }
         return ordered.mapIndexed { index, bill ->
+            if (!complete) return@mapIndexed BillView(bill, BillStatus.UNKNOWN, null)
             val next = ordered.getOrNull(index + 1) ?: return@mapIndexed BillView(bill, BillStatus.UNKNOWN, null)
             val status = when {
                 next.paymentsCents >= bill.totalCents + next.chargesCents -> BillStatus.PAID
@@ -125,7 +126,24 @@ data class BankAccountSnapshot(
     val loansState: DataState = DataState.NOT_REPORTED,
     /** Whether the consent covers credit cards; null when it does not say. */
     val cardsAuthorized: Boolean? = null,
+    /** Local opaque key for the validated application, Item and provider account. Absent on older snapshots. */
+    val productScope: String? = null,
 ) {
+    internal fun billViews(): List<BillView> = CardBills.views(bills, complete = billsState != DataState.ERROR)
+
+    /** Only complete data from the exact same origin can stand in for an unavailable product. */
+    internal fun retainingUnavailableProducts(previous: BankAccountSnapshot?): BankAccountSnapshot {
+        if (productScope == null || previous?.productScope != productScope || previous.kind != kind) return this
+        return copy(
+            bills = if (billsState == DataState.ERROR) previous.bills else bills,
+            loans = if (loansState == DataState.ERROR) previous.loans else loans,
+        )
+    }
+
+    /** Pluggy reported a partial refresh but did not identify which product failed. */
+    internal val unspecifiedPartialRefresh: Boolean
+        get() = executionStatus == "PARTIAL_SUCCESS" && staleProducts.isEmpty()
+
     fun toJson(): JSONObject = JSONObject().apply {
         put("kind", kind.name); put("fetchedAt", fetchedAt)
         putOpt("bankUpdatedAt", bankUpdatedAt); putOpt("balanceReadAt", balanceReadAt); putOpt("institutionId", institutionId); putOpt("connectorName", connectorName)
@@ -151,6 +169,7 @@ data class BankAccountSnapshot(
             JSONObject().put("id", it.id).put("due", it.dueDay).putOpt("close", it.closeDay).put("total", it.totalCents)
                 .putOpt("minimum", it.minimumCents).put("payments", it.paymentsCents).put("charges", it.chargesCents)
         }))
+        putOpt("productScope", productScope)
         put("billsState", billsState.name); put("vanished", JSONArray(vanished))
         put("loans", JSONArray(loans.map(LoanContract::toJson))); put("loansState", loansState.name); putOpt("cardsAuthorized", cardsAuthorized)
     }
@@ -189,6 +208,7 @@ data class BankAccountSnapshot(
                     CardBill(it.getString("id"), it.getInt("due"), it.long("close")?.toInt(), it.getLong("total"), it.long("minimum"),
                         it.getLong("payments"), it.getLong("charges"))
                 },
+                productScope = json.text("productScope"),
                 billsState = DataState.valueOf(json.optString("billsState", DataState.NOT_REPORTED.name)),
                 vanished = json.strings("vanished"),
                 loans = json.objects("loans").map(LoanContract::fromJson),

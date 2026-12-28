@@ -73,6 +73,8 @@ import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.formatDate
+import com.azimulkabir.actua.ui.components.BalanceVisibility
+import com.azimulkabir.actua.util.PrivacyText
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
@@ -158,13 +160,19 @@ private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean, modifier: Modifier 
         LoanPaymentFrequency.BIWEEKLY -> stringResource(R.string.loans_payment_frequency_biweekly_value, payment)
         LoanPaymentFrequency.WEEKLY -> stringResource(R.string.loans_payment_frequency_weekly_value, payment)
     }
+    val today = DayDate.today()
+    val projectedMonth = remember(loan, today) { if (loan.isPaidOff) null else loan.payoffMonth(loan.projectionStart(today)) }
     val payoff = when {
         loan.isPaidOff -> null
-        else -> loan.payoffMonth()?.let { stringResource(R.string.loans_payoff_month, payoffMonthText(it)) }
-            ?: stringResource(R.string.loans_payment_too_small)
+        projectedMonth != null -> stringResource(R.string.g080_bill_projected_payoff, payoffMonthText(projectedMonth))
+        else -> stringResource(R.string.g080_bill_payoff_unknown)
     }
-    val description = stringResource(R.string.loans_row_description, loan.accountName, balance, percent, paymentText) +
-        (payoff?.let { ", $it" }.orEmpty())
+    val amountsHidden = BalanceVisibility.hidden
+    val safeName = PrivacyText.mask(loan.accountName)
+    val hiddenLabel = stringResource(R.string.g080_theme_amount_hidden)
+    val description = if (amountsHidden) "$safeName. $hiddenLabel" else
+        stringResource(R.string.loans_row_description, safeName, balance, percent, paymentText) +
+            (payoff?.let { ", $it" }.orEmpty())
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(
             Modifier.padding(12.dp).clearAndSetSemantics { contentDescription = description },
@@ -173,11 +181,12 @@ private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean, modifier: Modifier 
             Row(Modifier.fillMaxWidth()) {
                 Text(loan.accountName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(
-                    balance,
+                    if (amountsHidden) hiddenLabel else balance,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (loan.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
+                    color = if (!amountsHidden && loan.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
                 )
             }
+            if (amountsHidden) return@Column
             LinearProgressIndicator(progress = { loan.paidOffPermille / 1000f }, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth()) {
                 Text(percent, style = MaterialTheme.typography.bodySmall,
@@ -187,8 +196,7 @@ private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean, modifier: Modifier 
             }
             payoff?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall,
-                    color = if (loan.payoffMonth() == null) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -224,8 +232,8 @@ private fun LoanEditorSheet(
     val originalCents = parsePositiveCents(original, decimals)
     val paymentCents = parsePositiveCents(payment, decimals)
     val escrowCents = parsePositiveCents(escrow, decimals)
-    // A blank rate means an interest-free loan; anything typed must parse.
-    val rateValue = if (rate.isBlank()) 0.0 else parseRatePercent(rate)
+    // Zero interest is valid, but should not be inferred from a missing contractual rate.
+    val rateValue = parseRatePercent(rate)
     val dayOrDateValid = when (frequency) {
         LoanPaymentFrequency.MONTHLY -> paymentDay.isBlank() || dayValue != null
         LoanPaymentFrequency.SEMI_MONTHLY -> (paymentDay.isBlank() || dayValue != null) &&
@@ -281,7 +289,7 @@ private fun LoanEditorSheet(
                     ActuaFormTextField(Icons.Outlined.RequestQuote, stringResource(R.string.loans_original_balance), original,
                         { value -> original = value.filter { it.isDigit() || it == '.' || it == ',' } }, keyboardOptions = decimal)
                     ActuaCardDivider()
-                    ActuaFormTextField(Icons.Outlined.Percent, stringResource(R.string.loans_interest_rate), rate,
+                    ActuaFormTextField(Icons.Outlined.Percent, stringResource(R.string.g080_bill_annual_rate), rate,
                         { value -> rate = value.filter { it.isDigit() || it == '.' || it == ',' } }, keyboardOptions = decimal)
                     ActuaCardDivider()
                     ActuaMenuRow(

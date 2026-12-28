@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reconcile_privacy_hint">I saldi sono nascosti. Puoi mostrare gli importi solo per questa verifica senza cambiare le impostazioni di riservatezza.</string>
+    <string name="g080_reconcile_reveal">Mostra gli importi per questa verifica</string>
+</resources>

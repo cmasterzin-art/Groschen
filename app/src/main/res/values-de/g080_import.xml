@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">Erfassung und Automatisierung einrichten</string>
+    <string name="g080_import_matching">Passende Buchungen werden gesucht…</string>
+    <string name="g080_import_match_failed">Übereinstimmungen konnten nicht geprüft werden. Es wurde nichts gespeichert.</string>
+    <string name="g080_queue_changed">Die Warteschlange hat sich geändert. Prüfe die verbleibenden Zeilen vor dem Speichern.</string>
+    <string name="g080_import_processed">Verarbeitete Zeilen: %1$d. Dazu zählen auch bereits vorhandene Buchungen.</string>
+    <string name="g080_import_review">Vor dem Speichern prüfen</string>
+    <string name="g080_import_selection">Ausgewählt: %1$d von %2$d</string>
+    <string name="g080_import_history">%1$s · Verarbeitet: %2$d · Nicht in diesem Stapel: %3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">Dies löscht ausstehende Erfassungen, Benachrichtigungseinstellungen und den Automatisierungszugriff auf diesem Gerät. Gespeicherte Buchungen bleiben unverändert.</string>
+    <string name="g080_rule_erase_detail">Für neue Buchungen gilt diese Regel nicht mehr. Frühere Änderungen werden nicht rückgängig gemacht.</string>
+    <string name="g080_import_not_saved">Bei diesem Versuch wurde nichts gespeichert. Prüfe die Auswahl und versuche es erneut.</string>
+    <string name="g080_capture_budget_changed">Öffne das für diese Erfassung verwendete Budget und prüfe sie dort.</string>
+</resources>

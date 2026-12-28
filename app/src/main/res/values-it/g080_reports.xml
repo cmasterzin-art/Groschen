@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">Impossibile cercare le transazioni.</string>
+    <string name="g080_reports_search_empty">Nessun risultato. Prova un altro nome o una ricerca più breve.</string>
+    <string name="g080_reports_search_all">Cerca in tutte le tipologie</string>
+    <string name="g080_reports_unavailable">Impossibile caricare la selezione. Nessun importo visualizzato.</string>
+    <string name="g080_reports_private">Grafici e importi sono nascosti. Disattiva la modalità che nasconde i saldi per visualizzarli.</string>
+    <string name="g080_reports_selected_accounts">Conti: %1$d</string>
+    <string name="g080_reports_selected_groups">Gruppi: %1$d</string>
+    <string name="g080_reports_reset">Cancella filtri</string>
+    <string name="g080_reports_zero_activity">Nessuna variazione netta nel periodo selezionato.</string>
+    <string name="g080_reports_show_year">Mostra %1$d</string>
+    <string name="g080_reports_this_year">Torna all’anno corrente</string>
+    <string name="g080_reports_this_month">Torna al mese corrente</string>
+    <string name="g080_reports_last_n_months">Ultimi %1$d mesi</string>
+    <string name="g080_reports_ytd">Da inizio anno</string>
+    <string name="g080_reports_last_year">Anno scorso</string>
+    <string name="g080_reports_all_time">Tutto il periodo</string>
+    <string name="g080_reports_prior_ytd">Anno scorso fino a questa data</string>
+    <string name="g080_reports_switch_dashboard">Cambia pannello</string>
+</resources>

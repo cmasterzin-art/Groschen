@@ -28,6 +28,8 @@ data class ImportCandidate(
     val financialId: String? = null,
     /** A category chosen while reviewing the row; rules still run on it (#2089). */
     val categoryId: String? = null,
+    /** Device-only destination of a started capture commit, persisted before the ledger write. */
+    val captureBudgetId: String? = null,
 )
 
 /** The trimmed imported payee, title-cased as Actual's file import does unless [ImportCandidate.keepPayeeCase]. */

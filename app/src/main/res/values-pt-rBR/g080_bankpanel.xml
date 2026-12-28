@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">Posições</string>
+    <string name="g080_bankpanel_no_rows">Nenhuma movimentação salva para esta conexão.</string>
+    <string name="g080_bankpanel_ledger">Com base nas movimentações salvas. Não é o saldo do banco.</string>
+    <string name="g080_bankpanel_no_yield">Nenhum rendimento registrado. Isso não significa rendimento zero.</string>
+    <string name="g080_bankpanel_unhide">Exiba os valores antes de conferir o ajuste.</string>
+</resources>

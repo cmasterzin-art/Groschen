@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">取引を検索できませんでした。</string>
+    <string name="g080_reports_search_empty">一致する結果がありません。別の名前や短い語句で検索してください。</string>
+    <string name="g080_reports_search_all">すべてを検索</string>
+    <string name="g080_reports_unavailable">選択したデータを読み込めませんでした。数値は表示されません。</string>
+    <string name="g080_reports_private">残高の非表示がオンのため、グラフと金額は表示されません。確認するには残高を表示してください。</string>
+    <string name="g080_reports_selected_accounts">口座：%1$d</string>
+    <string name="g080_reports_selected_groups">グループ：%1$d</string>
+    <string name="g080_reports_reset">フィルターを解除</string>
+    <string name="g080_reports_zero_activity">選択期間の純増減はゼロです。</string>
+    <string name="g080_reports_show_year">%1$d年を表示</string>
+    <string name="g080_reports_this_year">今年に戻る</string>
+    <string name="g080_reports_this_month">今月に戻る</string>
+    <string name="g080_reports_last_n_months">過去%1$dか月</string>
+    <string name="g080_reports_ytd">年初から今日まで</string>
+    <string name="g080_reports_last_year">昨年</string>
+    <string name="g080_reports_all_time">全期間</string>
+    <string name="g080_reports_prior_ytd">前年の年初から同日まで</string>
+    <string name="g080_reports_switch_dashboard">ダッシュボードを切り替える</string>
+</resources>

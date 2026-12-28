@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">Posiciones</string>
+    <string name="g080_bankpanel_no_rows">No hay movimientos guardados para esta conexión.</string>
+    <string name="g080_bankpanel_ledger">Se basa en los movimientos guardados. No es el saldo bancario.</string>
+    <string name="g080_bankpanel_no_yield">No hay rendimientos registrados. Esto no significa que sean cero.</string>
+    <string name="g080_bankpanel_unhide">Muestra los importes antes de revisar el ajuste.</string>
+</resources>

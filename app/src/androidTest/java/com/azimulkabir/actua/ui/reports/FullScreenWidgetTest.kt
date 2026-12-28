@@ -165,4 +165,41 @@ class FullScreenWidgetTest {
         compose.onNodeWithText("2026-03-31").assertDoesNotExist()
         assertNull(requestedQuery)
     }
+    @Test fun failedRangeDoesNotShowOrExportADifferentRangeAndCanRetry() {
+        var attempts = 0
+        compose.setContent {
+            MaterialTheme {
+                ReportsScreen(
+                    snapshot = ReportSnapshot(emptyList(), emptyList(), 0, listOf(ReportDashboardPage("o", "Overview", listOf(saved)))),
+                    hideDecimalPlaces = false, onExportReportCsv = { _, _ -> },
+                    loadWidgetForRange = { _, _ -> if (++attempts == 1) null else twelveMonths },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Expand chart").performClick()
+        compose.onNodeWithText("12 months").performClick()
+        compose.onNodeWithText("Data table").performClick()
+        compose.onNodeWithText("2026-05-31").assertDoesNotExist()
+        compose.onNodeWithText("Export to CSV").assertDoesNotExist()
+        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText("2026-03-31").assertIsDisplayed()
+        assertEquals(2, attempts)
+    }
+
+    @Test fun hiddenBalanceSuppressesPlotSemanticsLegendsAndTabulatedValues() {
+        val original = com.azimulkabir.actua.ui.components.BalanceVisibility.hidden
+        try {
+            com.azimulkabir.actua.ui.components.BalanceVisibility.hidden = true
+            setContent()
+            compose.onNodeWithContentDescription("Trend chart", substring = true).assertDoesNotExist()
+            compose.onNodeWithContentDescription("2026-05:", substring = true).assertDoesNotExist()
+            compose.onNodeWithContentDescription("Expand chart").performClick()
+            compose.onNodeWithText("Data table").performClick()
+            compose.onNodeWithText("2026-05-31").assertDoesNotExist()
+            compose.onNodeWithText("Charts and figures are hidden.", substring = true).assertIsDisplayed()
+        } finally {
+            com.azimulkabir.actua.ui.components.BalanceVisibility.hidden = original
+        }
+    }
+
 }

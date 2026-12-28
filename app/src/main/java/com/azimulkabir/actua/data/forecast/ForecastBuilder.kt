@@ -141,6 +141,7 @@ object ForecastBuilder {
         }
 
         private fun doubt(one: ForecastCommitment): ForecastDoubt? = when {
+            one.source == CommitmentSource.SCHEDULE && !one.amountKnown -> ForecastDoubt(ForecastDoubtKind.SCHEDULE_AMOUNT_UNKNOWN, one.name, one.accountId, one.key)
             !one.reliable -> ForecastDoubt(if (one.source == CommitmentSource.CARD_BILL) ForecastDoubtKind.CARD_UNRELIABLE else ForecastDoubtKind.LOAN_UNRELIABLE, one.name, one.accountId, one.key)
             // An income in doubt is never counted, so it cannot raise the suggestion.
             one.status == CommitmentStatus.NEEDS_REVIEW && one.isOutflow && !one.singleExactSuggestion -> ForecastDoubt(ForecastDoubtKind.AMBIGUOUS_MATCH, one.name, one.accountId, one.key)
@@ -152,14 +153,24 @@ object ForecastBuilder {
         ): Occurrence {
             val moved = source.overrides[key]?.dueDate
             return Occurrence(key, kind, name, accountId, cents ?: 0, date ?: end, moved ?: shown ?: end,
-                amountKnown = cents != null, dateKnown = date != null || moved != null, moved = moved != null)
+                amountKnown = cents != null, dateKnown = date != null || moved != null, moved = moved != null, originalDateKnown = date != null)
         }
 
         private fun schedules(): List<Occurrence> {
             val linked = rows.filter { it.scheduleId != null }.groupBy { it.scheduleId }
             return source.schedules.flatMap { (item, transfer) ->
                 val schedule = item.schedule
-                if ((schedule.accountId != null && schedule.accountId !in spendableIds) || transfer in spendableIds || schedule.postAmount == 0L) return@flatMap emptyList()
+                if ((schedule.accountId != null && schedule.accountId !in spendableIds) || transfer in spendableIds) return@flatMap emptyList()
+                val amount = schedule.amount
+                // Actual's posting default is zero for an undefined amount. A signed range can
+                // also round to zero without being free. Only a genuine zero has no cash effect.
+                val onlyZero = when (amount) {
+                    is ScheduledAmount.Fixed -> amount.cents == 0L
+                    is ScheduledAmount.Range -> amount.first == 0L && amount.second == 0L
+                    null -> false
+                }
+                if (onlyZero) return@flatMap emptyList()
+                val expectedCents = amount?.postAmount?.takeUnless { it == 0L }
                 // A corrected date can bring a neighbouring month's occurrence into this one.
                 val months = listOf(month.minusMonths(1), month, month.plusMonths(1))
                 val prefix = "sched:${schedule.accountId ?: "any"}:${schedule.id}:"
@@ -173,8 +184,13 @@ object ForecastBuilder {
                 // A daily recurrence can have several dates within three days of a posting. Assign it
                 // once, preferring the exact date and then Actual's own occurrence window.
                 val assigned = linked[schedule.id].orEmpty().filter { row ->
-                    !row.startingBalance && (row.cents < 0) == (schedule.postAmount < 0) &&
-                        (schedule.accountId == null || row.accountId == schedule.accountId)
+                    !row.startingBalance && row.cents != 0L && (schedule.accountId == null || row.accountId == schedule.accountId) &&
+                        when {
+                            expectedCents != null -> (row.cents < 0) == (expectedCents < 0)
+                            row.pending -> false
+                            amount is ScheduledAmount.Range -> if (row.cents < 0) minOf(amount.first, amount.second) < 0 else maxOf(amount.first, amount.second) > 0
+                            else -> true // Actual itself assigned this nonzero row to the schedule.
+                        }
                 }.groupBy { row ->
                     val paidOn = DayDate.from(row.date)
                     if (schedule.dateCondition is ScheduleDateCondition.Fixed) return@groupBy dates.singleOrNull()
@@ -185,13 +201,14 @@ object ForecastBuilder {
                 }
                 dates.mapNotNull { stored ->
                     val date = stored.localDate
-                    if (transfer != null && schedule.postAmount < 0 && cardBills[transfer].orEmpty().any {
+                    if (transfer != null && expectedCents != null && expectedCents < 0 && cardBills[transfer].orEmpty().any {
                             it.amountKnown && it.dateKnown && sameCardCycle(it.originalDate, date)
                         }) return@mapNotNull null
                     val key = prefix + stored.yyyymmdd
                     val mine = assigned[stored].orEmpty()
                     // Already in the ledger with a date to come: that row is the commitment.
-                    if (mine.isNotEmpty() && mine.all { it.date > today }) return@mapNotNull null
+                    if (mine.isNotEmpty() && mine.all { it.date > today } &&
+                        (expectedCents != null || mine.all { it.date <= end })) return@mapNotNull null
                     val link = source.links[key]
                     val known = mine.isNotEmpty() || link == ForecastPreferences.NONE || ForecastPreferences.transactionId(link)?.let { id -> past.any { it.id == id } } == true
                     // Actual moves on only from an occurrence that was paid or skipped.
@@ -200,8 +217,9 @@ object ForecastBuilder {
                     if (date < start && stored != schedule.nextDate && link != ForecastPreferences.NONE && source.overrides[key]?.dueDate == null) return@mapNotNull null
                     val shown = (schedule.dateCondition as? ScheduleDateCondition.Recurring)
                         ?.let { ScheduleRecurrence.displayDate(it.config, stored, source.nonWorkingDays).localDate } ?: date
-                    occurrence(key, CommitmentSource.SCHEDULE, item.title, schedule.accountId, schedule.postAmount, date, shown).copy(
-                        amounts = amounts(schedule.amount, schedule.amountOp, schedule.postAmount), scheduleId = schedule.id, transferAccountId = transfer,
+                    occurrence(key, CommitmentSource.SCHEDULE, item.title, schedule.accountId, expectedCents, date, shown).copy(
+                        amounts = expectedCents?.let { amounts(amount, schedule.amountOp, it) } ?: LongRange.EMPTY,
+                        scheduleId = schedule.id, transferAccountId = transfer,
                         linkedRows = mine.filter { it.date <= today }.mapTo(LinkedHashSet()) { it.id },
                     )
                 }

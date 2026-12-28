@@ -6,6 +6,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -15,7 +27,6 @@ import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -29,6 +40,7 @@ import com.azimulkabir.actua.data.bank.institution.OperationAnswers
 import com.azimulkabir.actua.data.bank.institution.OperationKind
 import com.azimulkabir.actua.data.bank.institution.PanelRow
 import com.azimulkabir.actua.data.bank.institution.RefundReview
+import com.azimulkabir.actua.ui.components.DateDisplay
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
@@ -55,37 +67,104 @@ internal enum class StatementFilter(val label: Int, val kinds: Set<OperationKind
     }
 }
 
-/** Rows shown at first and added by each "show more": a long history stays light. */
-private const val PAGE = 60
+private val accents = Regex("\\p{M}+")
+private val spaces = Regex("\\s+")
+private fun searchFold(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+    .replace(accents, "").lowercase(java.util.Locale.ROOT)
 
-internal fun LazyListScope.statement(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions, onOpenRow: (String) -> Unit, onOpenPix: () -> Unit) {
+/** Search only user-facing local fields, never raw bank payloads, documents or account identifiers. */
+internal fun PanelRow.statementSearchKey(): String = searchFold(
+    listOfNotNull(title, transaction.categoryName?.let(com.azimulkabir.actua.util.PrivacyText::mask),
+        date.toString(), formatDate(date)).joinToString(" "),
+)
+internal fun statementTerms(query: String): List<String> =
+    searchFold(query).trim().split(spaces).filter { it.isNotEmpty() }
+
+internal class StatementView(
+    val filter: StatementFilter,
+    val filters: List<StatementFilter>,
+    val query: String,
+    val searching: Boolean,
+    val rows: List<PanelRow>,
+    val netCents: Long,
+    val onFilter: (StatementFilter) -> Unit,
+    val onSearch: () -> Unit,
+    val onQuery: (String) -> Unit,
+    val onReset: () -> Unit,
+)
+
+@Composable
+internal fun rememberStatement(panel: BankPanel): StatementView {
+    var filterName by rememberSaveable { mutableStateOf(StatementFilter.ALL.name) }
+    // The user's search can include a private name. Keep it in memory only, never in restored state.
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val available = remember(panel.rows) { StatementFilter.entries.filter { it == StatementFilter.ALL || panel.rows.any(it::matches) } }
+    val filter = available.firstOrNull { it.name == filterName } ?: StatementFilter.ALL
+    val terms = remember(query) { statementTerms(query) }
+    val searchNeeded = terms.isNotEmpty()
+    val searchKeys = remember(panel.rows, searchNeeded, DateDisplay.format, java.util.Locale.getDefault()) {
+        if (searchNeeded) panel.rows.associate { it.id to it.statementSearchKey() } else emptyMap()
+    }
+    val rows = remember(panel.rows, filter, terms, searchKeys) {
+        if (filter == StatementFilter.ALL && !searchNeeded) panel.rows else panel.rows.filter { row ->
+            filter.matches(row) && terms.all { term -> searchKeys[row.id].orEmpty().contains(term) }
+        }
+    }
+    val total = remember(rows) { rows.sumOf { it.amountCents } }
+    return StatementView(filter, available, query, searching, rows, total,
+        onFilter = { filterName = it.name }, onSearch = { searching = !searching; query = "" }, onQuery = { query = it },
+        onReset = { query = ""; searching = false; filterName = StatementFilter.ALL.name })
+}
+
+internal fun LazyListScope.statement(panel: BankPanel, hideDecimals: Boolean, actions: BankPanelActions, view: StatementView, onOpenRow: (String) -> Unit, onOpenPix: () -> Unit) {
     val review = panel.refunds.filter { it.purchase == null && !it.confirmedByUser && it.candidates.isNotEmpty() }
     if (review.isNotEmpty()) item("refund-review") { RefundReviewCard(review, hideDecimals, actions) }
     if (panel.pix.contacts.isNotEmpty()) item("pix-contacts") {
         PanelCard(onClick = onOpenPix) { PanelTitle(stringResource(R.string.pix_title)); PanelNote(panel.pix.contacts.take(3).joinToString(", ") { it.name }) }
     }
-    item("statement") { StatementList(panel, hideDecimals, onOpenRow) }
-}
-
-@Composable
-private fun StatementList(panel: BankPanel, hideDecimals: Boolean, onOpenRow: (String) -> Unit) {
-    var filterName by rememberSaveable { mutableStateOf(StatementFilter.ALL.name) }
-    var shown by rememberSaveable { mutableIntStateOf(PAGE) }
-    val filter = StatementFilter.valueOf(filterName)
-    // A chip only for what the statement has.
-    val available = StatementFilter.entries.filter { it == StatementFilter.ALL || panel.rows.any(it::matches) }
-    val rows = panel.rows.filter(filter::matches)
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            available.forEach {
-                FilterChip(selected = it == filter, onClick = { filterName = it.name; shown = PAGE }, label = { Text(stringResource(it.label)) })
+    if (panel.rows.isEmpty()) {
+        item("statement-none") { PanelCard { PanelNote(stringResource(R.string.g080_bankpanel_no_rows)) } }
+        return
+    }
+    item("statement-controls") {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { PanelTitle(stringResource(R.string.panel_tab_statement)) }
+                IconButton(onClick = view.onSearch) {
+                    Icon(if (view.searching) Icons.Outlined.Close else Icons.Outlined.Search,
+                        contentDescription = stringResource(if (view.searching) R.string.widget_clear_search else R.string.transactions_search))
+                }
+            }
+            if (view.searching) OutlinedTextField(value = view.query, onValueChange = view.onQuery,
+                label = { Text(stringResource(R.string.transactions_search)) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("bank_statement_query"))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                view.filters.forEach {
+                    FilterChip(selected = it == view.filter, onClick = { view.onFilter(it) }, label = {
+                        Text(stringResource(if (it == StatementFilter.POTS) panel.institution.fundsTabLabel() else it.label))
+                    })
+                }
             }
         }
+    }
+    item("statement-result") {
         PanelCard {
-            if (rows.isEmpty()) PanelNote(stringResource(R.string.panel_state_empty))
-            else MoneyLine(stringResource(R.string.panel_statement_sum, rows.size), rows.sumOf { it.amountCents }, hideDecimals, signed = true)
-            rows.take(shown).forEach { row -> StatementLine(row, hideDecimals) { onOpenRow(row.id) } }
-            if (rows.size > shown) SheetAction(onClick = { shown += PAGE }) { Text(stringResource(R.string.panel_show_more)) }
+            if (view.rows.isEmpty()) {
+                PanelNote(stringResource(R.string.search_no_matching_transactions))
+                SheetAction(onClick = view.onReset) { Text(stringResource(R.string.category_ai_clear)) }
+            } else {
+                MoneyLine(stringResource(R.string.panel_statement_sum, view.rows.size), view.netCents, hideDecimals, signed = true)
+                PanelNote(stringResource(R.string.g080_bankpanel_ledger))
+            }
+        }
+    }
+    // A long history no longer instantiates a page of rows inside one large lazy item.
+    items(view.rows, key = { "movement:" + it.id }, contentType = { "statement-row" }) { row ->
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.md)) {
+                StatementLine(row, hideDecimals) { onOpenRow(row.id) }
+            }
         }
     }
 }

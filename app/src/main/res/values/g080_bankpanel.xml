@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bankpanel_positions">Positions</string>
+    <string name="g080_bankpanel_no_rows">No transactions saved for this connection.</string>
+    <string name="g080_bankpanel_ledger">Based on saved transactions, not a bank balance.</string>
+    <string name="g080_bankpanel_no_yield">No yield has been recorded. This is not a reported zero.</string>
+    <string name="g080_bankpanel_unhide">Show amounts before reviewing an adjustment.</string>
+</resources>

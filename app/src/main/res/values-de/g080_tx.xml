@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">Suche schließen und Suchtext löschen</string>
+    <string name="g080_tx_clear_filters">Filter zurücksetzen</string>
+    <string name="g080_tx_search_failed">Ergebnisse konnten nicht geladen werden.</string>
+    <string name="g080_tx_retry">Erneut versuchen</string>
+    <string name="g080_tx_remove_line">Diese Teilbuchung entfernen?</string>
+    <string name="g080_tx_remove_split">Aufteilung entfernen?</string>
+    <string name="g080_tx_split_warning">Die gewählten Details werden aus dem Entwurf entfernt. Die Buchung ändert sich erst beim Speichern.</string>
+    <string name="g080_tx_transfer_warning">Beim Wechsel zu einer Umbuchung entfallen alle Teilbuchungen im Entwurf. Die Buchung ändert sich erst beim Speichern.</string>
+    <string name="g080_tx_net">Nettobetrag</string>
+    <string name="g080_tx_category_net">Kategorieanteil</string>
+</resources>

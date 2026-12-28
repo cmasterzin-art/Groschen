@@ -37,7 +37,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.gdrive.BackupEncryptionException
-import com.azimulkabir.actua.data.settingsbackup.InvalidSettingsBackupException
 import com.azimulkabir.actua.data.settingsbackup.SettingsBackupCodec
 import com.azimulkabir.actua.data.settingsbackup.SettingsBackupService
 import com.azimulkabir.actua.data.settingsbackup.SettingsSnapshot
@@ -49,8 +48,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-
-private const val MAX_SETTINGS_FILE_BYTES = 2 * 1024 * 1024
 
 /**
  * Backs up this phone's Actua settings (not the budget) to a password-protected file and restores them.
@@ -75,30 +72,53 @@ fun SettingsBackupSection(
     var pendingFile by remember { mutableStateOf<ByteArray?>(null) }
     var restorePassword by remember { mutableStateOf("") }
     var snapshot by remember { mutableStateOf<SettingsSnapshot?>(null) }
-    var restoreLogin by remember { mutableStateOf(true) }
+    var restoreLogin by remember { mutableStateOf(false) }
+    var openingFile by remember { mutableStateOf(false) }
+    var passwordError by remember { mutableStateOf(false) }
+
+    fun clearExport() {
+        exportPassword = ""
+        passwordVisible = false
+        includeLogin = false
+    }
 
     val create = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri: Uri? ->
+        if (uri == null) {
+            clearExport()
+            return@rememberLauncherForActivityResult
+        }
+        // Never persist the password across recreation. If the picker outlived this UI,
+        // ask for a fresh export, rather than writing a file encrypted with an empty password.
+        if (exportPassword.isBlank()) {
+            clearExport()
+            onMessage(resources.getString(R.string.could_not_export_backup))
+            return@rememberLauncherForActivityResult
+        }
         val password = exportPassword.toCharArray()
         val withLogin = includeLogin
-        exportPassword = ""
-        includeLogin = false
-        if (uri != null) scope.launch {
-            onBusyChange(true)
-            suspendRunCatching {
-                withContext(Dispatchers.IO) {
-                    val bytes = SettingsBackupCodec.encode(service.capture(withLogin), password)
-                    context.contentResolver.openOutputStream(uri, "w")!!.use { it.write(bytes) }
-                }
-            }.onSuccess { onMessage(resources.getString(R.string.settings_backup_exported)) }
-                .onFailure { onMessage(it.message ?: resources.getString(R.string.could_not_export_backup)) }
-            onBusyChange(false)
+        clearExport()
+        onBusyChange(true)
+        scope.launch {
+            try {
+                suspendRunCatching {
+                    withContext(Dispatchers.IO) {
+                        val bytes = SettingsBackupCodec.encode(service.capture(withLogin), password)
+                        checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
+                    }
+                }.onSuccess { onMessage(resources.getString(R.string.settings_backup_exported)) }
+                    .onFailure { onMessage(resources.getString(R.string.could_not_export_backup)) }
+            } finally {
+                password.fill('\u0000')
+                onBusyChange(false)
+            }
         }
     }
 
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) scope.launch {
+            onBusyChange(true)
             suspendRunCatching {
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)!!.use { input ->
@@ -108,13 +128,14 @@ fun SettingsBackupSection(
                             val read = input.read(buffer)
                             if (read < 0) break
                             out.write(buffer, 0, read)
-                            require(out.size() <= MAX_SETTINGS_FILE_BYTES) { "too large" }
+                            require(out.size() <= SettingsBackupCodec.MAX_FILE_BYTES) { "too large" }
                         }
                         out.toByteArray()
                     }
                 }
-            }.onSuccess { pendingFile = it; restorePassword = "" }
+            }.onSuccess { pendingFile = it; restorePassword = ""; passwordVisible = false; passwordError = false }
                 .onFailure { onMessage(resources.getString(R.string.could_not_read_selected_file)) }
+            onBusyChange(false)
         }
     }
 
@@ -122,6 +143,8 @@ fun SettingsBackupSection(
         pendingFile = null
         snapshot = null
         restorePassword = ""
+        passwordVisible = false
+        passwordError = false
     }
 
     ActuaGroupLabel(stringResource(R.string.settings_backup_section))
@@ -145,7 +168,7 @@ fun SettingsBackupSection(
 
     if (showExport) {
         AlertDialog(
-            onDismissRequest = { showExport = false; exportPassword = ""; includeLogin = false },
+            onDismissRequest = { showExport = false; clearExport() },
             title = { Text(stringResource(R.string.settings_backup_export)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -170,7 +193,7 @@ fun SettingsBackupSection(
                 }) { Text(stringResource(R.string.export)) }
             },
             dismissButton = {
-                TextButton(onClick = { showExport = false; exportPassword = ""; includeLogin = false }) {
+                TextButton(onClick = { showExport = false; clearExport() }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -180,35 +203,50 @@ fun SettingsBackupSection(
     val file = pendingFile
     if (file != null && snapshot == null) {
         AlertDialog(
-            onDismissRequest = ::clearRestore,
+            onDismissRequest = { if (!openingFile) clearRestore() },
             title = { Text(stringResource(R.string.settings_backup_restore)) },
             text = {
-                PasswordField(restorePassword, { restorePassword = it }, passwordVisible) { passwordVisible = !passwordVisible }
+                Column {
+                    PasswordField(restorePassword, { restorePassword = it; passwordError = false }, passwordVisible) {
+                        passwordVisible = !passwordVisible
+                    }
+                    if (passwordError) Text(stringResource(R.string.settings_backup_wrong_password),
+                        color = MaterialTheme.colorScheme.error)
+                }
             },
             confirmButton = {
-                TextButton(enabled = restorePassword.isNotBlank(), onClick = {
+                TextButton(enabled = !openingFile && restorePassword.isNotBlank(), onClick = {
                     val password = restorePassword.toCharArray()
+                    openingFile = true
                     scope.launch {
-                        suspendRunCatching {
-                            withContext(Dispatchers.IO) { SettingsBackupCodec.decode(file, password) }
-                        }.onSuccess { snapshot = it; restoreLogin = true }
-                            .onFailure {
-                                clearRestore()
-                                onMessage(
-                                    resources.getString(
-                                        when (it) {
-                                            is UnsupportedSettingsBackupException -> R.string.settings_backup_newer
-                                            is InvalidSettingsBackupException -> R.string.settings_backup_invalid
-                                            is BackupEncryptionException -> R.string.settings_backup_wrong_password
-                                            else -> R.string.settings_backup_invalid
-                                        },
-                                    ),
-                                )
+                        try {
+                            suspendRunCatching {
+                                withContext(Dispatchers.IO) { SettingsBackupCodec.decode(file, password) }
+                            }.onSuccess {
+                                snapshot = it
+                                restoreLogin = false
+                                restorePassword = ""
+                                passwordVisible = false
+                            }.onFailure {
+                                if (it is BackupEncryptionException.AuthenticationFailed) {
+                                    // Retain the encrypted file so the user can retry without opening the picker.
+                                    restorePassword = ""
+                                    passwordVisible = false
+                                    passwordError = true
+                                } else {
+                                    clearRestore()
+                                    onMessage(resources.getString(if (it is UnsupportedSettingsBackupException)
+                                        R.string.settings_backup_newer else R.string.settings_backup_invalid))
+                                }
                             }
+                        } finally {
+                            password.fill('\u0000')
+                            openingFile = false
+                        }
                     }
                 }) { Text(stringResource(R.string.restore)) }
             },
-            dismissButton = { TextButton(onClick = ::clearRestore) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(enabled = !openingFile, onClick = ::clearRestore) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -247,7 +285,7 @@ fun SettingsBackupSection(
                                     ),
                                 )
                             }
-                            .onFailure { onMessage(it.message ?: resources.getString(R.string.settings_backup_invalid)) }
+                            .onFailure { onMessage(resources.getString(R.string.settings_backup_invalid)) }
                         onBusyChange(false)
                     }
                 }) { Text(stringResource(R.string.restore)) }

@@ -2,6 +2,22 @@
 
 Use this checklist for release candidates before promoting a beta or stable build. CI remains the automated gate; this checklist covers device, integration, and user-flow behavior that repository tests cannot fully prove.
 
+## Groschen 0.8.0: daily use
+
+Use a disposable budget and synthetic bank fixtures. These are **acceptance steps, not results**. Record the exact APK, package, signing fingerprint, OS and outcome; mark unavailable checks as not run. Do not share private budgets, bank identifiers or credentials as evidence.
+
+| Scenario | Action and expected result |
+| --- | --- |
+| [ ] In-place update | In 0.7.0 (code 9), create dated entries and export a private backup. Verify the candidate is 0.8.0 (10), has the same package and signer, and installs over the existing app without uninstalling. Reopen the budget and compare history, balances, and existing account links. On a mismatch, stop without clearing data. |
+| [ ] Daily forecast | Give a card bill a known amount but no date. It should appear under undated commitments, not on month end; if the uncertainty affects the calculation, there is no projected spendable amount. Add/undo a date correction, then confirm/undo a suggested payment. Undo restores the reservation without deleting the statement row. Check that changing the agenda filter does not change totals. |
+| [ ] Two profiles, same display name | Use two fixture applications with identically named accounts but different ledger IDs and balances. Open each account's register and bank panel, switch tabs, rotate, and go back; compare entries and balances against its own fixture. Make one application's discovery fail; retry it without deleting either profile or altering the other account's history. With two Item IDs from a **single** application, use just one profile. |
+| [ ] Cards, loans and reserves | Give a card a running balance but no statement for this due date: the calendar must show neither that amount nor “paid”. Supply a zero-due statement and a different month's paid statement; keep the cases distinct. Test a loan due on the 31st across February, including 0% APR. Check that missing cofrinho balances aren't included as a confirmed total. |
+| [ ] Transactions, categories and limits | Split a R$ 100 purchase into R$ 70 and R$ 30. Filter on the second category: expect that category's R$ 30 expense, not R$ 100. Clear filters and check the active account/month is preserved. Cancel the confirmation to remove the split and verify the draft is intact. Test a tracking limit at one cent below, at, and one cent above its threshold. |
+| [ ] Privacy, readability and navigation | Enable hidden balances. Inspect the home forecast, category limits, cofrinhos, bank and report charts/tables, and transaction feedback visually and with TalkBack: check for raw amounts, ratios or chart values. Try dark mode and a narrow display with enlarged fonts; actions, search results and the last row must remain reachable. |
+| [ ] Import and recovery | Preview a synthetic statement containing duplicates; change the destination and make matching fail, then retry. No rows should be posted before confirmation or posted twice on a retry. Separately, create two budget backups, import a compatible ZIP and verify the running budget stays unchanged. Only **Restore** replaces it (no merge); try a wrong-budget archive and confirm it is rejected without touching the active budget or recovery point. Exported budget ZIPs are unencrypted. |
+
+Run device/emulator checks separately from unit tests. A fixture or screenshot does not establish a live Nubank/Itaú sync; that requires the account holder's consent and a separate check. Never test restore on the only copy of a real budget.
+
 ## Groschen 0.7.0: upgrade and two-profile banking
 
 Use a disposable budget and synthetic records for the following cases. An unchecked item is a procedure, not a passing result. Record the APK version, device/API level and outcome; keep bank data and credentials out of reports.

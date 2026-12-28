@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">Não foi possível buscar os lançamentos.</string>
+    <string name="g080_reports_search_empty">Nada encontrado. Tente outro nome ou uma busca mais curta.</string>
+    <string name="g080_reports_search_all">Buscar em tudo</string>
+    <string name="g080_reports_unavailable">Não foi possível carregar esta seleção. Nenhum valor foi exibido.</string>
+    <string name="g080_reports_private">Os gráficos e valores estão ocultos. Desative a opção de ocultar saldos para vê-los.</string>
+    <string name="g080_reports_selected_accounts">Contas: %1$d</string>
+    <string name="g080_reports_selected_groups">Grupos: %1$d</string>
+    <string name="g080_reports_reset">Limpar filtros</string>
+    <string name="g080_reports_zero_activity">Não houve variação líquida no período selecionado.</string>
+    <string name="g080_reports_show_year">Mostrar %1$d</string>
+    <string name="g080_reports_this_year">Voltar ao ano atual</string>
+    <string name="g080_reports_this_month">Voltar ao mês atual</string>
+    <string name="g080_reports_last_n_months">Últimos %1$d meses</string>
+    <string name="g080_reports_ytd">Do início do ano até hoje</string>
+    <string name="g080_reports_last_year">Ano passado</string>
+    <string name="g080_reports_all_time">Todo o período</string>
+    <string name="g080_reports_prior_ytd">Ano passado até esta data</string>
+    <string name="g080_reports_switch_dashboard">Trocar painel</string>
+</resources>

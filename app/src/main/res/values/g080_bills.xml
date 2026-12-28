@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">No statement for this date</string>
+    <string name="g080_bill_no_amount_due">Nothing due</string>
+    <string name="g080_bill_partial_totals">Totals exclude entries without an amount. Choose “To check” to see them.</string>
+    <string name="g080_bill_all_month">Show all this month</string>
+    <string name="g080_bill_annual_rate" formatted="false">Annual interest rate (%; enter 0 if interest-free)</string>
+    <string name="g080_bill_projected_payoff">Estimated payoff: %1$s</string>
+    <string name="g080_bill_payoff_unknown">No payoff estimate within 50 years with these terms.</string>
+    <string name="g080_bill_post_confirm">This adds an entry to your ledger for %1$s. It does not send a payment to the bank.</string>
+    <string name="g080_bill_skip_confirm">Skip this occurrence of %1$s without recording a transaction?</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_ac_reorder">Reordenar cuentas</string>
+    <string name="g080_ac_options">Opciones de visualización de cuentas</string>
+    <string name="g080_ac_monthly">Resumen mensual</string>
+    <string name="g080_ac_ungrouped">Cuentas sin grupo</string>
+    <string name="g080_ac_unnamed_group">Grupo sin nombre</string>
+    <string name="g080_ac_ledger_total">Saldo registrado de todas las cuentas</string>
+    <string name="g080_ac_actions">Acciones de la cuenta</string>
+    <string name="g080_ac_bank_used_limit">Banco (límite utilizado, no la factura): %1$s</string>
+    <string name="g080_ac_partial_total">Saldo parcial informado por los bancos</string>
+    <string name="g080_ac_bank_total">Saldo informado por los bancos</string>
+    <string name="g080_ac_goals_known">Metas con saldo conocido: %1$s de %2$s</string>
+    <string name="g080_ac_statement_period">Período del extracto</string>
+    <string name="g080_ac_no_month_activity">No hay movimientos registrados este mes.</string>
+    <string name="g080_ac_manage_groups">Gestionar grupos de cuentas</string>
+    <string name="g080_ac_expand_all">Expandir todo</string>
+    <string name="g080_ac_collapse_all">Contraer todo</string>
+    <string name="g080_ac_open_account">Abrir cuenta</string>
+</resources>

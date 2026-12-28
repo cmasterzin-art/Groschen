@@ -203,6 +203,7 @@ fun BankSyncScreen(
     var expanded by remember(localBudget) { mutableStateOf(if (localBudget) "pluggyai" else null) }
     var linkingSource by remember { mutableStateOf<Pair<DiscoveredBankAccount, String>?>(null) }
     var settingsAccount by remember { mutableStateOf<Account?>(null) }
+    var unlinkId by remember { mutableStateOf<String?>(null) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         ActuaScreenHeader(title = stringResource(R.string.fs_bank_sync_title), onBack = onBack)
@@ -215,6 +216,35 @@ fun BankSyncScreen(
                         onClick = { onSyncOnOpenChange(!syncOnOpen) },
                         trailing = { Switch(checked = syncOnOpen, onCheckedChange = null) },
                     )
+                }
+                SectionLabel(stringResource(R.string.fs_linked_accounts))
+                ActuaSectionCard {
+                    linkedAccounts.forEachIndexed { index, account ->
+                        if (index > 0) ActuaCardDivider(inset = Spacing.screenHorizontal)
+                        val statusLabel = bankSyncStatusLabel(account.bankSyncStatus)
+                        ActuaListRow(
+                            title = { Text(account.name) },
+                            subtitle = {
+                                Column {
+                                    Text(
+                                        statusLabel ?: ((when {
+                                            account.isCofrinho -> stringResource(R.string.cofrinhos_title)
+                                            account.bankSyncSource == "pluggyai" -> stringResource(R.string.fs_provider_pluggyai)
+                                            else -> account.bankSyncSource.orEmpty()
+                                        }).ifBlank {
+                                            stringResource(R.string.fs_bank_sync_linked)
+                                        } + " · " + stringResource(R.string.fs_sync_settings)),
+                                        color = if (statusLabel != null) MaterialTheme.colorScheme.error
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    LastBankSyncLabel(account.bankSyncLastSync)
+                                }
+                            },
+                            onClick = { settingsAccount = account },
+                            trailing = { TextButton(onClick = { unlinkId = account.id }) { Text(stringResource(R.string.fs_unlink)) } },
+                        )
+                    }
                 }
             }
             if (devicePluggy.configured.isNotEmpty()) {
@@ -319,38 +349,23 @@ fun BankSyncScreen(
                     }
                 }
             }
-
-            if (linkedAccounts.isNotEmpty()) {
-                SectionLabel(stringResource(R.string.fs_linked_accounts))
-                ActuaSectionCard {
-                    linkedAccounts.forEachIndexed { index, account ->
-                        if (index > 0) ActuaCardDivider(inset = Spacing.screenHorizontal)
-                        val statusLabel = bankSyncStatusLabel(account.bankSyncStatus)
-                        ActuaListRow(
-                            title = { Text(account.name) },
-                            subtitle = {
-                                Text(
-                                    statusLabel ?: ((when {
-                                        account.isCofrinho -> stringResource(R.string.cofrinhos_title)
-                                        account.bankSyncSource == "pluggyai" -> stringResource(R.string.fs_provider_pluggyai)
-                                        else -> account.bankSyncSource.orEmpty()
-                                    }).ifBlank {
-                                        stringResource(R.string.fs_bank_sync_linked)
-                                    } + " · " + stringResource(R.string.fs_sync_settings)),
-                                    color = if (statusLabel != null) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            },
-                            onClick = { settingsAccount = account },
-                            trailing = { TextButton(onClick = { onUnlink(account) }) { Text(stringResource(R.string.fs_unlink)) } },
-                        )
-                    }
-                }
-            }
         }
     }
 
+    // A confirmation targets a currently linked account, never a row index or a stale Account.
+    linkedAccounts.firstOrNull { it.id == unlinkId }?.let { account ->
+        AlertDialog(
+            onDismissRequest = { unlinkId = null },
+            title = { Text(stringResource(R.string.g080_banksync_unlink_title, account.name)) },
+            text = { Text(stringResource(R.string.g080_banksync_unlink_body)) },
+            confirmButton = {
+                TextButton(onClick = { unlinkId = null; onUnlink(account) }) { Text(stringResource(R.string.fs_unlink)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { unlinkId = null }) { Text(stringResource(R.string.fs_cancel)) }
+            },
+        )
+    }
     settingsAccount?.let { account ->
         SyncSettingsSheet(
             account = account,
@@ -373,6 +388,19 @@ fun BankSyncScreen(
             onCreateNew = { name, offBudget -> onCreateAndLink(discovered, name, offBudget, source); linkingSource = null },
         )
     }
+}
+
+/** last_sync is a successful bank import in epoch milliseconds, not discovery or a failed attempt. */
+@Composable
+private fun LastBankSyncLabel(raw: String?) {
+    val context = LocalContext.current
+    val stamp = recordedBankSyncMillis(raw)?.let { java.util.Date(it) }
+    val label = if (stamp != null) {
+        val date = android.text.format.DateFormat.getDateFormat(context).format(stamp)
+        val time = android.text.format.DateFormat.getTimeFormat(context).format(stamp)
+        stringResource(R.string.g080_banksync_last_ok, date, time)
+    } else stringResource(R.string.g080_banksync_no_history)
+    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -584,10 +612,19 @@ private fun PluggyAiSetup(
             SharedCredentialsNote(perBudgetAvailable = canStorePerBudget)
         }
         if (configured && !editing) {
+            val shouldRetry = onDevice && discovery.needsPluggyDiscoveryRetry()
             Button(shape = actuaButtonShape(), modifier = Modifier.fillMaxWidth(), onClick = onDiscover, enabled = !busy) {
-                Text(stringResource(R.string.fs_discover_accounts))
+                Text(stringResource(if (shouldRetry) R.string.g080_banksync_retry else R.string.fs_discover_accounts))
+            }
+            if (onDevice && discovery == DiscoveryState.Idle) {
+                Text(stringResource(R.string.g080_banksync_discover_hint),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             DiscoveryResults(discovery, onLink)
+            if (shouldRetry) {
+                Text(stringResource(R.string.g080_banksync_recovery),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             TextButton(onClick = { editing = true }, enabled = !busy) { Text(stringResource(R.string.fs_edit)) }
             if (onDevice) {
                 TextButton(onClick = { confirmRemoval = true }, enabled = !busy) {
@@ -595,7 +632,14 @@ private fun PluggyAiSetup(
                 }
             }
         } else {
-            if (onDevice) PluggyInstructions()
+            if (onDevice) {
+                if (configured) {
+                    Text(stringResource(R.string.g080_banksync_replace_items), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text(stringResource(R.string.g080_banksync_example), style = MaterialTheme.typography.bodyMedium)
+                }
+                PluggyInstructions()
+            }
             PluggyCredentialForm(onDevice, canStorePerBudget, changing) { id, secret, items, scope ->
                 onSaveCredentials(id, secret, items, scope)
                 // In device mode the form is dismissed only after the credential store confirms the save.
@@ -654,7 +698,9 @@ private fun PluggyCredentialForm(
     var perBudget by remember { mutableStateOf(false) }
     val ids = remember(itemIds) { PluggyItemIds.parse(itemIds) }
     Column {
-        OutlinedTextField(clientId, { clientId = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_client_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(clientId, { clientId = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_client_id)) },
+            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(
             clientSecret, { clientSecret = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_client_secret)) },
@@ -662,7 +708,13 @@ private fun PluggyCredentialForm(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(Spacing.xs))
-        OutlinedTextField(itemIds, { itemIds = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_item_ids)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(itemIds, { itemIds = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_item_ids)) },
+            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            supportingText = if (onDevice && ids.isNotEmpty()) {
+                { Text(stringResource(R.string.g080_banksync_items, ids.size)) }
+            } else null,
+            modifier = Modifier.fillMaxWidth())
         if (canStorePerBudget) {
             Row(Modifier.fillMaxWidth().clickable { perBudget = !perBudget }, verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = perBudget, onCheckedChange = null)

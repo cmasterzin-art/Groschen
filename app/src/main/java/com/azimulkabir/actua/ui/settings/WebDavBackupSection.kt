@@ -79,7 +79,9 @@ fun WebDavBackupSection(
 
     var config by remember { mutableStateOf(manager.config()) }
     var hasPassphrase by remember { mutableStateOf(manager.hasEncryptionPassphrase()) }
-    var remoteBackups by remember { mutableStateOf<List<RemoteBackupItem>>(emptyList()) }
+    var remoteBackups by remember(budgetId) { mutableStateOf<List<RemoteBackupItem>>(emptyList()) }
+    var remoteReadFailed by remember(budgetId) { mutableStateOf(false) }
+    var remoteRevision by remember(budgetId) { mutableStateOf(0) }
     var statusRevision by remember { mutableStateOf(0) }
 
     var showSetup by remember { mutableStateOf(false) }
@@ -99,17 +101,7 @@ fun WebDavBackupSection(
     var restorePassphraseVisible by remember { mutableStateOf(false) }
     var restorePassphraseError by remember { mutableStateOf<String?>(null) }
 
-    fun refreshRemote() {
-        if (!manager.isConfigured()) {
-            remoteBackups = emptyList()
-            return
-        }
-        scope.launch {
-            remoteBackups = suspendRunCatching {
-                withContext(Dispatchers.IO) { manager.listRemoteBackups(budgetId) }
-            }.getOrDefault(emptyList())
-        }
-    }
+    fun refreshRemote() { remoteRevision++ }
 
     fun connectNow(newConfig: WebDavConfig) {
         onBusyChange(true)
@@ -173,6 +165,13 @@ fun WebDavBackupSection(
         )
     }
 
+    fun clearRestorePassword() {
+        restorePassphrasePrompt = false
+        restorePassphraseInput = ""
+        restorePassphraseVisible = false
+        restorePassphraseError = null
+    }
+
     fun performRestore(item: RemoteBackupItem, passphrase: String?) {
         onBusyChange(true)
         onBeforeRestore()
@@ -188,9 +187,7 @@ fun WebDavBackupSection(
             }.onSuccess {
                 onMessage(resources.getString(R.string.backup_restored))
                 pendingRestore = null
-                restorePassphrasePrompt = false
-                restorePassphraseInput = ""
-                restorePassphraseError = null
+                clearRestorePassword()
                 onBusyChange(false)
                 onLocalBackupsChanged()
                 refreshRemote()
@@ -209,14 +206,22 @@ fun WebDavBackupSection(
                     else -> {
                         onMessage(withContext(Dispatchers.IO) { manager.describe(error) })
                         pendingRestore = null
-                        restorePassphrasePrompt = false
+                        clearRestorePassword()
                     }
                 }
+                // Match the pre-restore close even after a failed download or password check.
+                onRestored()
             }
         }
     }
 
-    LaunchedEffect(budgetId, config) { refreshRemote() }
+    LaunchedEffect(budgetId, config, remoteRevision) {
+        remoteReadFailed = false
+        remoteBackups = if (config != null) {
+            suspendRunCatching { withContext(Dispatchers.IO) { manager.listRemoteBackups(budgetId) } }
+                .onFailure { remoteReadFailed = true }.getOrDefault(emptyList())
+        } else emptyList()
+    }
 
     // --- Dialogs -----------------------------------------------------------------------------------------
 
@@ -245,7 +250,7 @@ fun WebDavBackupSection(
 
     if (showPassphraseDialog) {
         AlertDialog(
-            onDismissRequest = { showPassphraseDialog = false },
+            onDismissRequest = { showPassphraseDialog = false; passphraseInput = ""; passphraseVisible = false },
             title = { Text(stringResource(R.string.passphrase_dialog_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -286,12 +291,13 @@ fun WebDavBackupSection(
                         hasPassphrase = true
                         showPassphraseDialog = false
                         passphraseInput = ""
+                        passphraseVisible = false
                         onMessage(resources.getString(R.string.backup_encryption_password_saved))
                     },
                 ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showPassphraseDialog = false; passphraseInput = "" }) {
+                TextButton(onClick = { showPassphraseDialog = false; passphraseInput = ""; passphraseVisible = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -321,7 +327,7 @@ fun WebDavBackupSection(
 
     if (restorePassphrasePrompt && pendingRestore != null) {
         AlertDialog(
-            onDismissRequest = { if (!busy) { restorePassphrasePrompt = false; pendingRestore = null } },
+            onDismissRequest = { if (!busy) { clearRestorePassword(); pendingRestore = null } },
             title = { Text(stringResource(R.string.enter_backup_password)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -362,7 +368,7 @@ fun WebDavBackupSection(
                 }
             },
             dismissButton = {
-                TextButton(enabled = !busy, onClick = { restorePassphrasePrompt = false; pendingRestore = null }) {
+                TextButton(enabled = !busy, onClick = { clearRestorePassword(); pendingRestore = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -373,7 +379,7 @@ fun WebDavBackupSection(
         AlertDialog(
             onDismissRequest = { if (!busy) pendingRestore = null },
             title = { Text(stringResource(R.string.webdav_restore_title)) },
-            text = { Text(stringResource(R.string.restore_backup_description)) },
+            text = { Text(stringResource(R.string.g080_backup_restore_warning)) },
             confirmButton = {
                 TextButton(
                     enabled = !busy,
@@ -464,6 +470,12 @@ fun WebDavBackupSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
+    if (config != null && remoteReadFailed) {
+        Text(stringResource(R.string.g080_backup_list_error), color = MaterialTheme.colorScheme.error)
+        TextButton(enabled = !busy, onClick = ::refreshRemote) {
+            Text(stringResource(R.string.navigation_unopened_budget_try_again))
+        }
+    }
     if (config != null && remoteBackups.isNotEmpty()) {
         ActuaGroupLabel(stringResource(R.string.webdav_backups_label))
         ActuaFormCard {

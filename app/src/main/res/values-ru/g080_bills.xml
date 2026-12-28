@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">Нет выписки на эту дату</string>
+    <string name="g080_bill_no_amount_due">Ничего не нужно платить</string>
+    <string name="g080_bill_partial_totals">Итоги не включают записи без суммы. Их можно найти с помощью фильтра проверки.</string>
+    <string name="g080_bill_all_month">Показать весь месяц</string>
+    <string name="g080_bill_annual_rate" formatted="false">Годовая ставка (%; 0 для беспроцентного займа)</string>
+    <string name="g080_bill_projected_payoff">Ожидаемое погашение: %1$s</string>
+    <string name="g080_bill_payoff_unknown">При таких условиях погашение в течение 50 лет не прогнозируется.</string>
+    <string name="g080_bill_post_confirm">В журнале появится запись «%1$s». Платёж в банк не отправляется.</string>
+    <string name="g080_bill_skip_confirm">Пропустить этот платёж по расписанию «%1$s» без записи операции?</string>
+</resources>

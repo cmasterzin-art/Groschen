@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">Capture and automation settings</string>
+    <string name="g080_import_matching">Checking for matching transactions…</string>
+    <string name="g080_import_match_failed">Matches could not be checked. Nothing was saved.</string>
+    <string name="g080_queue_changed">The capture queue changed. Review the remaining rows before saving.</string>
+    <string name="g080_import_processed">Statement rows processed: %1$d. This includes matches, not just new transactions.</string>
+    <string name="g080_import_review">Review before saving</string>
+    <string name="g080_import_selection">Selected: %1$d of %2$d</string>
+    <string name="g080_import_history">%1$s · Processed: %2$d · Not in this batch: %3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">This clears queued captures, notification preferences and automation access on this device. Transactions already in your accounts stay unchanged.</string>
+    <string name="g080_rule_erase_detail">This rule will no longer apply to new transactions. Deleting it does not undo changes already made.</string>
+    <string name="g080_import_not_saved">Nothing was saved by this attempt. Review your selection and try again.</string>
+    <string name="g080_capture_budget_changed">Open the budget used for this capture, then review it there.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">Em aberto</string>
+    <string name="g080_forecast_filter_empty">Nenhum compromisso corresponde ao filtro. Selecione Todos para ver os demais.</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s: o valor do agendamento está indefinido. Confira o lançamento antes de usar a previsão.</string>
+    <string name="g080_forecast_card_incomplete">%1$s: falta confirmar o valor ou o vencimento da fatura. Abra o cartão e confira a fatura.</string>
+    <string name="g080_forecast_add_account">Em Contas, adicione uma conta corrente a este orçamento. Uma conta manual funciona sem conexão com o banco.</string>
+    <string name="g080_forecast_match_hint">O valor coincide, mas isso não comprova o pagamento. Ele continua reservado até você confirmar.</string>
+    <string name="g080_forecast_remove_date">Remover a data que informei</string>
+    <string name="g080_forecast_known_costs">Compromissos com valor conhecido</string>
+    <string name="g080_forecast_wait">Os saldos diários aparecerão depois que você resolver as pendências.</string>
+    <string name="g080_forecast_on_hold">Aguardando conferência</string>
+</resources>

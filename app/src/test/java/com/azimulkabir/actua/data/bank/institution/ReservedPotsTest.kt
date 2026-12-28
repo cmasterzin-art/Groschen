@@ -48,6 +48,10 @@ class ReservedPotsTest {
         assertEquals(30_005L to PotAmount.KNOWN, pot(band(100.02), band("200.0300")).let { it.cents to it.amount })
         assertEquals(PotAmount.MISSING, pot(band(100), band(null)).amount)
         assertEquals(PotAmount.MISSING, pot().amount)
+        assertEquals(PotAmount.MISSING, pot(band(100), JSONObject().put("amount", 10)).amount)
+        assertEquals(PotAmount.MISSING, pot(JSONObject().put("amount", 10)).amount)
+        assertEquals(PotAmount.MISSING, pot(band("92233720368547758.07"), band("0.01")).amount)
+        assertEquals(1000L to PotAmount.KNOWN, pot(band(10, "brl")).let { it.cents to it.amount })
         assertEquals(PotAmount.OTHER_CURRENCY, pot(band(100), band(10, "USD")).amount)
         assertEquals(0L to PotAmount.KNOWN, pot(band(0)).let { it.cents to it.amount })
     }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reconcile_privacy_hint">余额已隐藏。你可以只在本次核对中显示金额，而不更改隐私设置。</string>
+    <string name="g080_reconcile_reveal">仅在本次核对中显示金额</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">Aperti</string>
+    <string name="g080_forecast_filter_empty">Nessun impegno corrisponde al filtro. Seleziona Tutti per vedere gli altri.</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s: l’importo del movimento programmato non è noto. Verificalo prima di usare la previsione.</string>
+    <string name="g080_forecast_card_incomplete">%1$s: importo o scadenza dell’estratto conto non confermati. Apri la carta e controlla l’estratto conto.</string>
+    <string name="g080_forecast_add_account">In Conti, aggiungi un conto corrente a questo budget. Un conto manuale funziona senza collegamento alla banca.</string>
+    <string name="g080_forecast_match_hint">L’importo coincide, ma questo non dimostra il pagamento. Resta accantonato fino alla tua conferma.</string>
+    <string name="g080_forecast_remove_date">Rimuovi la data inserita</string>
+    <string name="g080_forecast_known_costs">Impegni con importo noto</string>
+    <string name="g080_forecast_wait">I saldi giornalieri appariranno dopo la risoluzione delle questioni in sospeso.</string>
+    <string name="g080_forecast_on_hold">In attesa di verifica</string>
+</resources>

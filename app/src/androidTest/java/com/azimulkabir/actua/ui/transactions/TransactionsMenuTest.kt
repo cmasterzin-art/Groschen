@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Account
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -46,5 +47,24 @@ class TransactionsMenuTest {
         compose.onNodeWithText(strings.getString(R.string.transactions_running_balance)).assertExists()
         compose.onNodeWithText(strings.getString(R.string.transactions_group_by_date)).assertIsOff().performClick()
         compose.runOnIdle { assertTrue(groupByDate) }
+    }
+
+    @Test
+    fun seededSearchIsVisibleAndClearingFiltersPreservesTheAccountScope() {
+        fun row(id: String, payee: String, account: String) =
+            Transaction(id, "20261228", payee, "", account, -10, false)
+        val rows = listOf(row("1", "Padaria", "Conta"), row("2", "Mercado", "Conta"), row("3", "Farmácia", "Outra"))
+        compose.setContent {
+            MaterialTheme {
+                TransactionsScreen(accountName = "Conta", onBack = {}, onEdit = {}, transactions = rows,
+                    initialSearch = "  padaria  ", groupTransactionsByDate = false)
+            }
+        }
+        compose.onNodeWithContentDescription(strings.getString(R.string.widget_clear_search)).assertExists()
+        compose.onNodeWithText("Padaria").assertExists()
+        compose.onNodeWithText("Mercado").assertDoesNotExist()
+        compose.onNodeWithText(strings.getString(R.string.g080_tx_clear_filters)).performClick()
+        compose.onNodeWithText("Mercado").assertExists()
+        compose.onNodeWithText("Farmácia").assertDoesNotExist()
     }
 }

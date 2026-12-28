@@ -79,6 +79,12 @@ fun TransactionImpactPopup(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Do not animate out a previously visible amount: AnimatedVisibility keeps its content
+    // alive during exit. Privacy wins immediately, including when toggled during a running cue.
+    if (BalanceVisibility.hidden) {
+        LaunchedEffect(cues) { if (cues.isNotEmpty()) onDismiss() }
+        return
+    }
     var stage by remember { mutableIntStateOf(STAGE_BALANCE) }
     // Read when a change lands, so turning the setting on or off in Manage applies to the next one.
     var enabled by remember { mutableStateOf(true) }
@@ -143,9 +149,9 @@ private fun TransactionImpactPill(cue: TransactionImpactCue, stage: Int, animate
                 label = "balanceImpactValue",
             ) { value ->
                 val text = when (value) {
-                    STAGE_BALANCE -> formatMoneyCents(cue.balanceBeforeCents, hideDecimalPlaces, respectBalanceVisibility = false)
-                    STAGE_AMOUNT -> formatMoneyCents(cue.deltaCents, hideDecimalPlaces, showPositiveSign = true, respectBalanceVisibility = false)
-                    else -> formatMoneyCents(cue.balanceAfterCents, hideDecimalPlaces, respectBalanceVisibility = false)
+                    STAGE_BALANCE -> formatMoneyCents(cue.balanceBeforeCents, hideDecimalPlaces)
+                    STAGE_AMOUNT -> formatMoneyCents(cue.deltaCents, hideDecimalPlaces, showPositiveSign = true)
+                    else -> formatMoneyCents(cue.balanceAfterCents, hideDecimalPlaces)
                 }
                 Text(
                     text,

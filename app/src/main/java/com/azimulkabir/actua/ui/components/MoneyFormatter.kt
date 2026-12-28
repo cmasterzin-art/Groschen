@@ -1,13 +1,21 @@
 package com.azimulkabir.actua.ui.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 import kotlin.math.absoluteValue
 
+/** One device preference for app UI, read even inside ordinary formatter calls. Snapshot state
+ * invalidates already-visible rows when privacy is toggled. Widgets resolve their own preference.
+ * Production writes come only from the navigation composition on the main thread. */
 object BalanceVisibility {
-    @Volatile var hidden: Boolean = false
+    var hidden by mutableStateOf(false)
 }
+
+internal const val HIDDEN_AMOUNT = "••••"
 
 object CurrencyDisplay {
     @Volatile var code: String = "USD"
@@ -50,7 +58,7 @@ fun formatMoneyCents(
     showPositiveSign: Boolean = false,
     respectBalanceVisibility: Boolean = true,
 ): String {
-    if (respectBalanceVisibility && BalanceVisibility.hidden) return "••••"
+    if (respectBalanceVisibility && BalanceVisibility.hidden) return HIDDEN_AMOUNT
     val magnitude = cents.absoluteValue
     val scale = minorUnitsPerWhole()
     val showsFraction = !hideDecimalPlaces && CurrencyDisplay.decimalPlaces > 0

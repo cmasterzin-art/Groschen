@@ -17,6 +17,25 @@ class LoanAmortizationTest {
     private fun carLoan(payment: Long, escrow: Long = 0, extras: Map<DayDate, Long> = emptyMap()) =
         LoanAmortization.schedule(2_200_000, 6.0, payment, start, escrow, extras)
 
+    @Test fun monthlyPaymentDatesReturnToTheContractDayAfterFebruary() {
+        val january = DayDate(2028, 1, 31)
+        val expected = listOf(january, DayDate(2028, 2, 29), DayDate(2028, 3, 31), DayDate(2028, 4, 30))
+        val entries = requireNotNull(LoanAmortization.schedule(40_000L, 0.0, 10_000L, january)).entries
+        assertEquals(expected, entries.map { it.month })
+        assertEquals(expected.map { it.iso }, LoanPlanner.periods(january, 5).drop(1))
+    }
+
+    @Test fun aBiweeklyExtraOnTheSecondDateIsNotAppliedTwice() {
+        val first = DayDate(2026, 1, 3)
+        val second = first.addingDays(14)
+        val entries = requireNotNull(LoanAmortization.schedule(
+            100_000L, 0.0, 10_000L, first,
+            extraPayments = mapOf(second to 5_000L), frequency = LoanPaymentFrequency.BIWEEKLY,
+        )).entries
+        assertEquals(listOf(10_000L, 15_000L, 10_000L), entries.take(3).map { it.payment })
+        assertEquals(100_000L, entries.sumOf { it.payment })
+    }
+
     @Test
     fun monthlyInterestIsTheAnnualRateOverTwelve() {
         assertEquals(11_000L, LoanAmortization.monthlyInterest(2_200_000, 6.0))

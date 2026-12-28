@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_ac_reorder">Упорядочить счета</string>
+    <string name="g080_ac_options">Настройки отображения счетов</string>
+    <string name="g080_ac_monthly">Сводка за месяц</string>
+    <string name="g080_ac_ungrouped">Счета без группы</string>
+    <string name="g080_ac_unnamed_group">Группа без названия</string>
+    <string name="g080_ac_ledger_total">Учётный остаток по всем счетам</string>
+    <string name="g080_ac_actions">Действия со счётом</string>
+    <string name="g080_ac_bank_used_limit">По данным банка (использованный лимит, не сумма к оплате): %1$s</string>
+    <string name="g080_ac_partial_total">Частичный остаток по данным банков</string>
+    <string name="g080_ac_bank_total">Остаток по данным банков</string>
+    <string name="g080_ac_goals_known">Цели с известным остатком: %1$s из %2$s</string>
+    <string name="g080_ac_statement_period">Период выписки</string>
+    <string name="g080_ac_no_month_activity">За этот месяц операции не зафиксированы.</string>
+    <string name="g080_ac_manage_groups">Управление группами счетов</string>
+    <string name="g080_ac_expand_all">Развернуть всё</string>
+    <string name="g080_ac_collapse_all">Свернуть всё</string>
+    <string name="g080_ac_open_account">Открыть счёт</string>
+</resources>

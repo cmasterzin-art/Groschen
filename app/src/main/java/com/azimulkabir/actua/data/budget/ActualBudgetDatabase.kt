@@ -2867,6 +2867,29 @@ class ActualBudgetDatabase private constructor(
     private fun quoteIdentifier(value: String): String = "\"${value.replace("\"", "\"\"")}\""
 
     /**
+     * Reserve newly seen capture identities in the writer's existing transaction. A rollback
+     * removes both the receipts and ledger/messages. No amount, payee or account detail is stored.
+     * The table intentionally has no "id" column: StoredMessageReplay.schema excludes it from
+     * Actual's syncable schema. File backups carry the receipts with their matching ledger.
+     */
+    @Synchronized
+    internal fun reserveCaptureReceipts(queueIds: Set<String>): Set<String> {
+        if (queueIds.isEmpty()) return emptySet()
+        check(database.inTransaction()) { "Capture receipts require an active ledger transaction" }
+        database.execSQL("CREATE TABLE IF NOT EXISTS groschen_local_capture_receipts (queue_id TEXT NOT NULL PRIMARY KEY)")
+        val existing = queueIds.chunked(250).flatMapTo(mutableSetOf()) { ids ->
+            val bound = ids.joinToString(",") { "?" }
+            database.rawQuery("SELECT queue_id FROM groschen_local_capture_receipts WHERE queue_id IN ($bound)", ids.toTypedArray())
+                .use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+        }
+        val fresh = queueIds - existing
+        fresh.forEach { opaqueId ->
+            database.execSQL("INSERT INTO groschen_local_capture_receipts (queue_id) VALUES (?)", arrayOf(opaqueId))
+        }
+        return fresh
+    }
+
+    /**
      * Runs [block] in one SQLite transaction. The writers' own transactions nest inside it, so
      * messages from several writers commit together or not at all.
      */

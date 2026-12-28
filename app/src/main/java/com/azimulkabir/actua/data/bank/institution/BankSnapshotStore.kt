@@ -15,7 +15,14 @@ class BankSnapshotStore(context: Context) {
 
     fun record(budgetId: String, snapshots: Map<String, BankAccountSnapshot>) {
         if (snapshots.isEmpty()) return
-        preferences.edit().apply { snapshots.forEach { (id, value) -> putString("$budgetId|$id", value.toJson().toString()) } }.apply()
+        preferences.edit().apply {
+            snapshots.forEach { (id, value) ->
+                val key = "$budgetId|$id"
+                val prior = if (value.billsState == DataState.ERROR || value.loansState == DataState.ERROR)
+                    preferences.getString(key, null)?.let(BankAccountSnapshot::fromJson) else null
+                putString(key, value.retainingUnavailableProducts(prior).toJson().toString())
+            }
+        }.apply()
     }
 
     fun read(budgetId: String): Map<String, BankAccountSnapshot> {

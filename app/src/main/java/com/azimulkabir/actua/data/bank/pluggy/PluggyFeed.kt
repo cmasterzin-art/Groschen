@@ -51,8 +51,7 @@ internal object PluggyFeed {
         if (account.optString("type") == "CREDIT") return null
         val bankData = account.optJSONObject("bankData") ?: return null
         if (!bankData.has("automaticallyInvestedBalance") || bankData.isNull("automaticallyInvestedBalance")) return null
-        val invested = bankData.optDouble("automaticallyInvestedBalance").takeIf { it.isFinite() } ?: return null
-        return roundHalfUp(invested * 100)
+        return centsOf(bankData.opt("automaticallyInvestedBalance"))
     }
 
     /** [startDate] is `YYYY-MM-DD`; rows dated (UTC) before it are left out, as Actual does. */
@@ -80,21 +79,26 @@ internal object PluggyFeed {
         val rows = transactions.mapNotNull { trans ->
             val date = trans.optInstant("date") ?: return@mapNotNull null
             if (utcDay(date) < start && !sandbox) return@mapNotNull null
-            var amount = trans.optDouble("amount", 0.0)
-            var inAccountCurrency = if (trans.has("amountInAccountCurrency") && !trans.isNull("amountInAccountCurrency"))
-                trans.optDouble("amountInAccountCurrency") else null
-            if (credit) {
-                if (inAccountCurrency != null && inAccountCurrency != 0.0) inAccountCurrency = -inAccountCurrency
-                amount = -amount
+            // A missing amount is not a zero, and raw foreign currency is not account currency.
+            // Reject the whole account response so the cursor/date can be retried without losing rows.
+            val converted = !trans.isNull("amountInAccountCurrency")
+            val rowCurrency = trans.nonBlank("currencyCode")
+            val accountCurrency = account.nonBlank("currencyCode")
+            if (!converted && rowCurrency != null && accountCurrency != null && !rowCurrency.equals(accountCurrency, ignoreCase = true)) {
+                throw org.json.JSONException("Missing Pluggy account-currency amount")
             }
-            val value = roundHalfUp((inAccountCurrency ?: amount) * 100) / 100.0
+            val key = if (converted) "amountInAccountCurrency" else "amount"
+            val amount = trans.optDouble(key).takeIf { it.isFinite() && centsOf(trans.opt(key)) != null }
+                ?: throw org.json.JSONException("Invalid Pluggy transaction amount")
+            // Preserve Actual's existing card sign and rounding for supported amounts.
+            val value = roundHalfUp((if (credit) -amount else amount) * 100) / 100.0
             val flattened = flatten(trans).apply { remove("amount") }
             flattened
                 .put("booked", trans.optString("status") != "PENDING")
                 .put("date", utcDay(correctedDate(trans, date)).toString())
                 .put("payeeName", payeeName(trans))
                 .put("notes", trans.nonBlank("descriptionRaw") ?: trans.opt("description").takeUnless { it == JSONObject.NULL })
-                .put("transactionAmount", JSONObject().put("amount", value).put("currency", trans.opt("currencyCode")))
+                .put("transactionAmount", JSONObject().put("amount", value).put("currency", if (converted) accountCurrency ?: rowCurrency else rowCurrency))
                 .put("transactionId", trans.opt("id"))
                 .put("sortOrder", date.toEpochMilli())
                 .put("originalDate", utcDay(date).toString())

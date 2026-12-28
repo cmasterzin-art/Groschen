@@ -2,6 +2,15 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.8.0
+
+- Home and Forecast distinguish unavailable data from a confirmed zero. Undated commitments stay off the dated calendar. A doubtful forecast withholds its allowance and projected balances; a single exact-amount suggestion alone still reserves the outflow and does not confirm payment.
+- The register reports the net of posted, filtered rows. Filtering a split receipt by category counts only matching lines, including refunds. Removing a filled split prompts before changing the draft. Tracking budgets surface exceeded, reached and approaching category limits; category review accepts searches without accents.
+- Bank panels separate cards and identify partial balances; statement searches show a filtered total, not the account balance. Pluggy discovery/retry is scoped to the selected application. A successful refresh has a source and date when available; disconnecting a bank link keeps ledger history. An unknown amount or currency is not a zero-BRL asset.
+- The bills calendar shows a missing statement separately from zero due or paid. It no longer substitutes a card’s live balance or a different month’s statement. Posting and skipping a scheduled occurrence require confirmation. Loan payoff is an estimate, with an explicit interest rate and correct month-end handling.
+- Hidden balances also mask sensitive totals in the revised charts, tables and feedback. Searches distinguish loading, errors and no results. Statement import checks matches per destination and keeps the review open when a write fails. Local backup export, import and restore describe their different effects; same-second copies no longer overwrite one another.
+- The [candidate acceptance checklist](RELEASE_SMOKE_TEST.md#groschen-080-daily-use) covers duplicate account names, two Pluggy applications, privacy, upgrade and recovery. Connector capabilities depend on consent and available data; these changes do not establish live-bank or physical-device validation.
+
 ## Groschen 0.7.0
 
 ### Added

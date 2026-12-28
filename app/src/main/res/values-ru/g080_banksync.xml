@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_banksync_unlink_title">Отвязать %1$s?</string>
+    <string name="g080_banksync_unlink_body">Новые банковские данные для этого счёта больше не будут импортироваться. Счёт и уже загруженные операции останутся в бюджете.</string>
+    <string name="g080_banksync_last_ok">Последняя успешная синхронизация: %1$s, %2$s</string>
+    <string name="g080_banksync_no_history">Дата синхронизации не записана</string>
+    <string name="g080_banksync_retry">Повторить поиск в этом профиле</string>
+    <string name="g080_banksync_discover_hint">Найдите счета для привязки. Чтобы обновить уже привязанные счета, потяните список счетов вниз.</string>
+    <string name="g080_banksync_recovery">Если банк просит повторно дать согласие, сделайте это в Meu Pluggy и повторите поиск в этом профиле. Удалять профили не нужно.</string>
+    <string name="g080_banksync_replace_items">Введите учётные данные заново и укажите все Item ID, которые хотите сохранить. При сохранении список этого профиля будет заменён.</string>
+    <string name="g080_banksync_example">Nubank и Itaú в одном приложении Pluggy? Добавьте оба Item ID в один профиль. Второй профиль предназначен для другого приложения Pluggy.</string>
+    <string name="g080_banksync_items">Указано разных подключений: %1$d</string>
+</resources>

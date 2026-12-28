@@ -29,6 +29,8 @@ import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.data.ActuaRepository
+import com.azimulkabir.actua.data.importing.ImportGroup
+import com.azimulkabir.actua.data.importing.NotificationImportPreferences
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.data.schedules.SchedulePrefill
 import com.azimulkabir.actua.data.notifications.ScheduleReminderSettings
@@ -85,6 +87,26 @@ internal fun NavigationScheduleScreens(
     scheduleReminderLeadDays: Int,
     onScheduleReminderLeadDaysChange: (Int) -> Unit,
 ) {
+    // The navigation runner reports a success after invalidating data. Release the review screen's
+    // one-submit guard on failure as well, without swallowing the runner's normal error feedback.
+    fun importReviewed(groups: List<ImportGroup>, cleared: Boolean, complete: (Boolean) -> Unit) {
+        onMutate(R.string.navigation_importing_transactions, { complete(true) }) {
+            var success = false
+            try {
+                val captureIds = groups.flatMap { group -> group.candidates.mapNotNull { it.queueId } }.toSet()
+                val budgetId = repository.activeMetadata?.id
+                success = (captureIds.isEmpty() || (budgetId != null &&
+                    budgetId == com.azimulkabir.actua.data.budget.ActiveBudgetStore(context).budgetId)) &&
+                    NotificationImportPreferences(context).withReviewedCaptures(captureIds, budgetId) {
+                        repository.importTransactions(groups, cleared) == groups.sumOf { it.candidates.size }
+                    }
+                success
+            } finally {
+                if (!success) ContextCompat.getMainExecutor(context).execute { complete(false) }
+            }
+        }
+    }
+
     // Category choices for the capture review rows (#2089), read off the main thread.
     val reviewCategories by produceState(emptyList<Pair<String, String>>(), repository, dataVersion, detail) {
         value = if (detail == DetailDestination.ReviewCaptured) {
@@ -199,11 +221,7 @@ internal fun NavigationScheduleScreens(
             findMatches = { accountId, candidates ->
                 repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
             },
-            onImport = { groups, cleared, onImported ->
-                onMutate(R.string.navigation_importing_transactions, onImported) {
-                    repository.importTransactions(groups, cleared) == groups.sumOf { it.candidates.size }
-                }
-            },
+            onImport = ::importReviewed,
             onBack = { onDetailChange(DetailDestination.Main) },
             modifier = contentModifier,
             initialSharedText = sharedImportText,
@@ -220,11 +238,7 @@ internal fun NavigationScheduleScreens(
                 findMatches = { accountId, candidates ->
                     repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
                 },
-                onImport = { groups, cleared, onImported ->
-                    onMutate(R.string.navigation_importing_transactions, onImported) {
-                        repository.importTransactions(groups, cleared) == groups.sumOf { it.candidates.size }
-                    }
-                },
+                onImport = ::importReviewed,
                 onBack = onReturnFromCapturedReview,
                 modifier = contentModifier,
                 capturedReviewOnly = true,

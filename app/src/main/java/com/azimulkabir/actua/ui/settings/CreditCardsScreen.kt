@@ -73,8 +73,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
-import java.math.BigDecimal
-import java.math.RoundingMode
+import com.azimulkabir.actua.model.parsePositiveCents
 import java.time.LocalDate
 import java.util.Locale
 
@@ -153,16 +152,17 @@ private fun CreditCardRow(
     onViewStatements: () -> Unit = {},
 ) {
     val statementDue = card.pendingStatementDue()
-    val isSettled = statementDue?.remainingDue == 0L
+    val isSettled = statementDue?.isPaid == true
     val days = card.cycle.daysUntilDue(dueDate = statementDue?.dueDate)
     val urgency = when {
+        statementDue == null || statementDue.statementBalance == 0L -> MaterialTheme.colorScheme.outline
         isSettled -> MaterialTheme.colorScheme.success
         days <= 3 -> MaterialTheme.colorScheme.error
         days <= 7 -> MaterialTheme.colorScheme.warning
         else -> Color(0xFFF9A825)
     }
     // The pill's short text and its long form for TalkBack, which keeps the date the pill drops.
-    val priorStatement = !isSettled && statementDue != null && card.cycle.isPriorStatementDue(statementDue.dueDate)
+    val priorStatement = statementDue != null && statementDue.remainingDue > 0L && card.cycle.isPriorStatementDue(statementDue.dueDate)
     val pillText = duePillText(statementDue, isSettled, card.cycle, days, hideDecimals, short = true)
     val lastStatementPill = if (priorStatement) stringResource(R.string.fs_last_statement_due, pillText) else null
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -251,12 +251,12 @@ private fun duePillText(
     hideDecimals: Boolean,
     short: Boolean,
 ): String {
+    if (statementDue == null) return stringResource(R.string.g080_bill_missing)
     if (isSettled) return stringResource(R.string.fs_status_paid)
-    val summary = if (short) dueShortLabel(cycle, days, statementDue?.dueDate)
-        else dueLongLabel(cycle, days, statementDue?.dueDate)
-    return statementDue?.let {
-        CreditCardCycle.duePillText(formatMoneyCents(it.remainingDue, hideDecimals), summary, it.remainingDue)
-    } ?: summary
+    if (statementDue.remainingDue == 0L) return stringResource(R.string.g080_bill_no_amount_due)
+    val summary = if (short) dueShortLabel(cycle, days, statementDue.dueDate)
+        else dueLongLabel(cycle, days, statementDue.dueDate)
+    return CreditCardCycle.duePillText(formatMoneyCents(statementDue.remainingDue, hideDecimals), summary, statementDue.remainingDue)
 }
 
 /** Localized "Due in Nd" short summary for the cards row (long form for a day or less). */
@@ -298,9 +298,7 @@ private fun CardEditorSheet(
     val validDay = day.toIntOrNull()?.takeIf { it in 1..31 }
     val validOffset = offset.toIntOrNull()?.takeIf { it in 1..CreditCardCycle.MAX_DUE_OFFSET_DAYS }
     val validDueDay = dueDay.toIntOrNull()?.takeIf { it in 1..31 }
-    val limitCents = runCatching { limit.takeIf(String::isNotBlank)?.let {
-        BigDecimal(it).movePointRight(STORED_DECIMALS).setScale(0, RoundingMode.HALF_UP).longValueExact().takeIf { cents -> cents > 0 }
-    } }.getOrNull()
+    val limitCents = parsePositiveCents(limit, STORED_DECIMALS)
     val validPaymentDue = if (useFixedDueDay) validDueDay != null else validOffset != null
     val numberKeyboard = KeyboardOptions(keyboardType = KeyboardType.Number)
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -370,7 +368,7 @@ private fun CardEditorSheet(
                         icon = Icons.Outlined.Payments,
                         label = stringResource(R.string.fs_credit_limit_optional),
                         value = limit,
-                        onValueChange = { value -> limit = value.filter { it.isDigit() || it == '.' } },
+                        onValueChange = { value -> limit = value },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     )
                 }

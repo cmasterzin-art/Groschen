@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">关闭搜索并清除搜索内容</string>
+    <string name="g080_tx_clear_filters">清除筛选条件</string>
+    <string name="g080_tx_search_failed">无法加载结果。</string>
+    <string name="g080_tx_retry">重试</string>
+    <string name="g080_tx_remove_line">移除此拆分项？</string>
+    <string name="g080_tx_remove_split">移除拆分？</string>
+    <string name="g080_tx_split_warning">所选拆分明细将从草稿移除。保存前不会更改交易。</string>
+    <string name="g080_tx_transfer_warning">改为转账会移除草稿中的所有拆分项。保存前不会更改交易。</string>
+    <string name="g080_tx_net">净额</string>
+    <string name="g080_tx_category_net">分类所占金额</string>
+</resources>

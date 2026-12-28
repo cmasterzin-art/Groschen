@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">No se pudieron buscar las transacciones.</string>
+    <string name="g080_reports_search_empty">Sin resultados. Prueba otro nombre o una búsqueda más corta.</string>
+    <string name="g080_reports_search_all">Buscar en todo</string>
+    <string name="g080_reports_unavailable">No se pudo cargar la selección. No se muestran importes.</string>
+    <string name="g080_reports_private">Los gráficos y los valores están ocultos. Desactiva la opción de ocultar saldos para verlos.</string>
+    <string name="g080_reports_selected_accounts">Cuentas: %1$d</string>
+    <string name="g080_reports_selected_groups">Grupos: %1$d</string>
+    <string name="g080_reports_reset">Borrar filtros</string>
+    <string name="g080_reports_zero_activity">Sin variación neta en el período seleccionado.</string>
+    <string name="g080_reports_show_year">Mostrar %1$d</string>
+    <string name="g080_reports_this_year">Volver al año actual</string>
+    <string name="g080_reports_this_month">Volver al mes actual</string>
+    <string name="g080_reports_last_n_months">Últimos %1$d meses</string>
+    <string name="g080_reports_ytd">Desde el inicio del año</string>
+    <string name="g080_reports_last_year">Año pasado</string>
+    <string name="g080_reports_all_time">Todo el período</string>
+    <string name="g080_reports_prior_ytd">Año anterior hasta esta fecha</string>
+    <string name="g080_reports_switch_dashboard">Cambiar de panel</string>
+</resources>

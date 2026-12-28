@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -25,11 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.azimulkabir.actua.ui.theme.AmountTypography
+import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 
 /**
@@ -84,16 +84,11 @@ fun AttentionSheet(title: String, note: String?, modifier: Modifier = Modifier, 
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) { AttentionRow(title, note, onClick = onClick) }
 
 /**
- * A text action inside a sheet. Its words line up with the text above, and its 48dp touch area no longer
- * pushes the sheet's edge away.
+ * In-sheet action with a real, non-overlapping 48dp touch target. Keep the text on the ledger
+ * gutter without removing space from the hit area reported to accessibility services.
  */
 @Composable
 fun SheetAction(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) = TextButton(
     onClick = onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 0.dp), content = content,
-    // A short word would be centered in the button's minimum width, off the text above it.
-    modifier = modifier.defaultMinSize(minWidth = 1.dp).layout { measurable, constraints ->
-        val placed = measurable.measure(constraints)
-        val trim = 10.dp.roundToPx().coerceAtMost(placed.height / 4)
-        layout(placed.width, placed.height - 2 * trim) { placed.place(0, -trim) }
-    },
+    modifier = modifier.sizeIn(minWidth = Sizes.minimumTouchTarget, minHeight = Sizes.minimumTouchTarget),
 )

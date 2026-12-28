@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_banksync_unlink_title">解除 %1$s 的关联？</string>
+    <string name="g080_banksync_unlink_body">此账户将不再导入新的银行数据。账户及现有交易仍会保留在预算中。</string>
+    <string name="g080_banksync_last_ok">上次同步成功：%1$s %2$s</string>
+    <string name="g080_banksync_no_history">暂无同步日期记录</string>
+    <string name="g080_banksync_retry">在此配置中重新查找</string>
+    <string name="g080_banksync_discover_hint">查找要关联的账户。要更新已关联的账户，请下拉账户列表。</string>
+    <string name="g080_banksync_recovery">如果银行要求重新授权，请在 Meu Pluggy 中授权后，在此配置中重新查找。无需移除任何配置。</string>
+    <string name="g080_banksync_replace_items">请重新输入凭据，并填写要保留的所有 Item ID。保存后将替换此配置的列表。</string>
+    <string name="g080_banksync_example">Nubank 和 Itaú 在同一个 Pluggy 应用中？请把两个 Item ID 填入同一个配置。第二个配置用于其他 Pluggy 应用。</string>
+    <string name="g080_banksync_items">已输入的不同连接数：%1$d</string>
+</resources>

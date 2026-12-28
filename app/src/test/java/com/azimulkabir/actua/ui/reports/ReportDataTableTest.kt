@@ -125,4 +125,26 @@ class ReportDataTableTest {
         assertFalse(isRangeable(ReportWidgetKind.MONTE_CARLO))
         assertFalse(isRangeable(ReportWidgetKind.BALANCE_FORECAST))
     }
+    @Test fun missingFiguresAreNotZeroOnScreenOrInTheExport() {
+        listOf(false, true).forEach { csv ->
+            val spending = ReportWidget("spending", ReportWidgetKind.SPENDING, "This month", comparisonCents = 0)
+            val rows = reportDataTable(spending, money, csv)!!.rows
+            assertEquals(listOf(listOf("Comparison", "$0")), rows.map { it.cells })
+            val summary = ReportWidget("summary", ReportWidgetKind.SUMMARY, "Total")
+            assertTrue(reportDataTable(summary, money, csv)!!.rows.isEmpty())
+            assertEquals("$0", reportDataTable(summary.copy(valueCents = 0), money, csv)!!.rows.single().cells.single())
+        }
+    }
+
+    @Test fun missingPercentilesAreNotExportedAsFiveRealZeroes() {
+        val widget = ReportWidget("mc", ReportWidgetKind.MONTE_CARLO, "Simulation", points = listOf(
+            ReportPoint("2026-05", 0, percentileCents = listOf(100)),
+            ReportPoint("2026-06", 0, percentileCents = List(5) { 0L }),
+        ))
+        val table = reportDataTable(widget, money, csv = true)!!
+        assertEquals(listOf("2026-05") + List(5) { "" }, table.rows[0].cells)
+        assertEquals(listOf("2026-06") + List(5) { "$0" }, table.rows[1].cells)
+        assertEquals(listOf("2026-05") + List(5) { "—" }, reportDataTable(widget, money)!!.rows[0].cells)
+    }
+
 }

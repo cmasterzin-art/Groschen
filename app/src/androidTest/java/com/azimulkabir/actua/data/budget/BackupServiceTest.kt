@@ -45,6 +45,81 @@ class BackupServiceTest {
         }
     }
 
+    @Test fun cloudArchiveRestoredToStandaloneCannotRestoreServerRegistrationOrKey() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val files = BudgetFileManager(context)
+        val id = "restore-detached-${UUID.randomUUID()}"
+        val directory = files.budgetDirectory(id).also { it.mkdirs() }
+        try {
+            seed(files, id, "historic-state")
+            val service = BackupService(context, files)
+            val archive = service.makeBackup(id)
+            // Same local ID is retained when importing an existing cloud archive as standalone.
+            files.metadataFile(id).writeText(JSONObject().put("id", id).put("budgetName", "local copy").toString())
+            SQLiteDatabase.openDatabase(files.databaseFile(id).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                it.execSQL("UPDATE notes SET value='local-state'")
+            }
+            service.restore(id, archive.name)
+            assertEquals("historic-state", note(files, id))
+            val metadata = JSONObject(files.metadataFile(id).readText())
+            for (field in listOf("cloudFileId", "encryptKeyId", "groupId", "lastUploaded")) assertTrue(metadata.isNull(field))
+            service.restore(id, BackupService.LATEST_ID)
+            assertEquals("local-state", note(files, id))
+            assertTrue(files.metadata(id)!!.isUserLocalOnly)
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test fun equalLocalIdCannotReplaceAnotherCloudFileOrConsumeExistingBackups() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val files = BudgetFileManager(context)
+        val id = "restore-other-cloud-${UUID.randomUUID()}"
+        val directory = files.budgetDirectory(id).also { it.mkdirs() }
+        try {
+            seed(files, id, "archived")
+            val service = BackupService(context, files)
+            val archive = service.makeBackup(id)
+            val live = JSONObject(files.metadataFile(id).readText()).put("cloudFileId", "different-synthetic-file").toString()
+            files.metadataFile(id).writeText(live)
+            SQLiteDatabase.openDatabase(files.databaseFile(id).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                it.execSQL("UPDATE notes SET value='keep-live'")
+            }
+            val before = service.availableBackups(id)
+            assertThrows(BudgetFileException.IncompatibleBudget::class.java) { service.restore(id, archive.name) }
+            assertThrows(BudgetFileException.IncompatibleBudget::class.java) {
+                archive.inputStream().use { service.importArchive(id, it) }
+            }
+            assertEquals(before, service.availableBackups(id))
+            assertEquals(live, files.metadataFile(id).readText())
+            assertEquals("keep-live", note(files, id))
+            assertFalse(files.latestDatabaseFile(id).exists())
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test fun twoSnapshotsInTheSameSecondKeepBothBudgetStates() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val files = BudgetFileManager(context)
+        val id = "backup-collision-${UUID.randomUUID()}"
+        val directory = files.budgetDirectory(id).also { it.mkdirs() }
+        try {
+            seed(files, id, "first")
+            val service = BackupService(context, files)
+            val now = Instant.now()
+            val first = service.makeBackup(id, now)
+            SQLiteDatabase.openDatabase(files.databaseFile(id).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                it.execSQL("UPDATE notes SET value='second'")
+            }
+            val second = service.makeBackup(id, now)
+            assertFalse(first.name == second.name)
+            assertEquals(2, service.availableBackups(id).filterIsInstance<BackupItem.Archive>().size)
+            service.restore(id, first.name)
+            assertEquals("first", note(files, id))
+            service.restore(id, second.name)
+            assertEquals("second", note(files, id))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
     @Test fun openedBudgetAndItsBackupListOnlyActualsMigrationsInOrder() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val files = BudgetFileManager(context)
@@ -118,6 +193,12 @@ class BackupServiceTest {
             }
 
             val otherArchive = service.makeBackup(otherId, Instant.parse("2026-09-05T01:02:03Z"))
+            // An archive manually put in the managed directory must still be checked at restore.
+            val misplaced = otherArchive.copyTo(java.io.File(files.backupsDirectory(id), "misplaced.zip"))
+            assertThrows(BudgetFileException.IncompatibleBudget::class.java) { service.restore(id, misplaced.name) }
+            assertEquals("active-state", note(files, id))
+            assertFalse(files.latestDatabaseFile(id).exists())
+            assertTrue(misplaced.delete())
             assertThrows(BudgetFileException.IncompatibleBudget::class.java) {
                 otherArchive.inputStream().use { service.importArchive(id, it) }
             }

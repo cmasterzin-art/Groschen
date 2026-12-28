@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -56,6 +57,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -65,6 +67,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -101,6 +104,7 @@ internal class TrackingActions(
     val onReview: () -> Unit,
     val onAddCategory: (() -> Unit)?,
     val onUseBrazilianCategories: () -> Unit,
+    val onAddFirstGroup: (() -> Unit)? = null,
 )
 
 /** The tracking budget: what came in, what went out, what was kept and how each limit is doing. */
@@ -112,6 +116,11 @@ internal fun TrackingBudgetContent(
     var quietChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
     // A new budget has only these: hiding them would leave the screen with nothing to set up.
     val showQuiet = quietChoice ?: month.categories.isEmpty()
+    var limitsOnlyRequested by rememberSaveable(month.month.toString()) { mutableStateOf(false) }
+    val limited = remember(month.categories) { month.limitsByPriority() }
+    // Always offer a way back. A live edit may remove the last limit or the last unlimited category.
+    val canFilter = limited.isNotEmpty() && (limited.size != month.categories.size || month.quiet.isNotEmpty())
+    val limitsOnly = canFilter && limitsOnlyRequested
     LazyColumn(
         state = listState, modifier = Modifier.fillMaxSize().testTag("trackingBudget"),
         contentPadding = PaddingValues(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.sm, bottom = bottomPadding + Spacing.md),
@@ -123,23 +132,43 @@ internal fun TrackingBudgetContent(
             Box(Modifier.testTag("reviewPending")) { PendingMoney(month.money.pending, hideDecimals, onClick = actions.onReview) }
         }
         if (month.limitCents > 0) item("limits") { LimitsCard(month, hideDecimals) }
-        item("spending-title") { SectionTitle(stringResource(R.string.track_spending)) }
+        item("spending-title") {
+            Column {
+                SectionTitle(stringResource(R.string.track_spending))
+                if (canFilter) FilterChip(
+                    selected = limitsOnly,
+                    onClick = { limitsOnlyRequested = !limitsOnly },
+                    label = { Text(stringResource(R.string.g080_budget_with_limits)) },
+                    modifier = Modifier.testTag("trackingLimitFilter"),
+                )
+            }
+        }
         if (month.categories.isEmpty()) item("spending-empty") {
-            Card { Text(stringResource(R.string.track_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Card {
+                Text(stringResource(R.string.track_empty), style = MaterialTheme.typography.bodyMedium)
+                if (month.quiet.isNotEmpty()) {
+                    Text(stringResource(R.string.g080_budget_empty_hint), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = Spacing.xs))
+                } else if (actions.onAddFirstGroup != null) {
+                    TextButton(onClick = actions.onAddFirstGroup) { Text(stringResource(R.string.categories_add_group)) }
+                } else actions.onAddCategory?.let { add ->
+                    TextButton(onClick = add) { Text(stringResource(R.string.track_add_category)) }
+                }
+            }
         }
         // One sheet, one line each: twelve boxes said nothing twelve times.
-        if (month.categories.isNotEmpty()) item("categories") { CategorySheet(month.categories) { CategoryLine(it, hideDecimals, actions) } }
-        if (month.quiet.isNotEmpty()) item("quiet-toggle") {
+        if (month.categories.isNotEmpty()) item("categories") { CategorySheet(if (limitsOnly) limited else month.categories) { CategoryLine(it, hideDecimals, actions) } }
+        if (!limitsOnly && month.quiet.isNotEmpty()) item("quiet-toggle") {
             TextButton(onClick = { quietChoice = !showQuiet }, modifier = Modifier.testTag("quietCategories")) {
                 Text(stringResource(if (showQuiet) R.string.track_quiet_hide else R.string.track_quiet_show, month.quiet.size))
             }
         }
-        if (showQuiet && month.quiet.isNotEmpty()) item("quiet") { CategorySheet(month.quiet) { CategoryLine(it, hideDecimals, actions) } }
+        if (!limitsOnly && showQuiet && month.quiet.isNotEmpty()) item("quiet") { CategorySheet(month.quiet) { CategoryLine(it, hideDecimals, actions) } }
         if (month.income.isNotEmpty()) {
             item("income-title") { SectionTitle(stringResource(R.string.track_income)) }
             item("income") { CategorySheet(month.income) { IncomeLine(it, hideDecimals, actions) } }
         }
-        actions.onAddCategory?.let { add -> item("add") { TextButton(onClick = add) { Text(stringResource(R.string.track_add_category)) } } }
+        if (month.categories.isNotEmpty() || month.quiet.isNotEmpty()) actions.onAddCategory?.let { add -> item("add") { TextButton(onClick = add) { Text(stringResource(R.string.track_add_category)) } } }
     }
 }
 
@@ -160,7 +189,12 @@ private fun SummaryCard(month: TrackingMonth, hideDecimals: Boolean) {
     HeroSlab(Modifier.testTag("trackingSummary")) {
         val ink = LocalContentColor.current
         HeroFigure(stringResource(R.string.home_month_result), formatMoneyCents(money.resultCents, hideDecimals, showPositiveSign = true))
-        Row(Modifier.padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+        if (stackedFigures()) {
+            Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Figure(stringResource(R.string.home_income), money.incomeCents, change(money.incomeCents, month.previous.incomeCents), hideDecimals, Modifier.fillMaxWidth())
+                Figure(stringResource(R.string.home_expenses), money.expenseCents, change(money.expenseCents, month.previous.expenseCents), hideDecimals, Modifier.fillMaxWidth())
+            }
+        } else Row(Modifier.padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
             Figure(stringResource(R.string.home_income), money.incomeCents, change(money.incomeCents, month.previous.incomeCents), hideDecimals, Modifier.weight(1f))
             Figure(stringResource(R.string.home_expenses), money.expenseCents, change(money.expenseCents, month.previous.expenseCents), hideDecimals, Modifier.weight(1f))
         }
@@ -204,14 +238,14 @@ internal fun MoneyNature.label(): Int = when (this) {
 }
 
 @Composable
+private fun stackedFigures(): Boolean = LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale >= 1.3f
+
+@Composable
 private fun Figure(label: String, cents: Long, change: Int?, hideDecimals: Boolean, modifier: Modifier) = Column(modifier) {
     Text(label, style = MaterialTheme.typography.labelMedium)
     Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     if (change != null && !BalanceVisibility.hidden) Text(signedPercent(change), style = MaterialTheme.typography.labelSmall)
 }
-
-/** Change against the earlier figure in whole percent; null when there is nothing to compare with. */
-internal fun change(now: Long, before: Long): Int? = if (before <= 0) null else ((now - before) * 100 / before).coerceIn(-999, 999).toInt()
 
 private fun signedPercent(value: Int) = (if (value > 0) "+" else if (value < 0) "−" else "") + kotlin.math.abs(value) + "%"
 
@@ -230,7 +264,7 @@ private fun LimitsCard(month: TrackingMonth, hideDecimals: Boolean) = Card(Modif
             style = MaterialTheme.typography.bodySmall)
     }
     LimitBar(month.spentInLimitsCents, month.limitCents)
-    month.exceeded.takeIf { it.isNotEmpty() }?.let { over ->
+    month.exceeded.takeIf { !BalanceVisibility.hidden && it.isNotEmpty() }?.let { over ->
         Row(Modifier.padding(top = Spacing.sm).testTag("exceededLimits"), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(Spacing.sm))
@@ -245,7 +279,11 @@ private fun LimitBar(spent: Long, limit: Long) {
     val fraction = if (limit > 0) spent.coerceAtLeast(0).toFloat() / limit else 0f
     LinearProgressIndicator(
         progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm).height(8.dp).clip(CircleShape),
-        color = when { fraction > 1f -> MaterialTheme.colorScheme.error; fraction >= 0.8f -> MaterialTheme.colorScheme.tertiary; else -> MaterialTheme.colorScheme.primary },
+        color = when (spendingLimitStatus(spent, limit)) {
+            SpendingLimitStatus.OVER -> MaterialTheme.colorScheme.error
+            SpendingLimitStatus.NEAR, SpendingLimitStatus.REACHED -> MaterialTheme.colorScheme.tertiary
+            else -> MaterialTheme.colorScheme.primary
+        },
         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp, drawStopIndicator = {},
     )
 }
@@ -269,18 +307,32 @@ private fun CategoryLine(item: TrackedCategory, hideDecimals: Boolean, actions: 
         CategoryBadge(category)
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
-            Row {
+            if (stackedFigures()) {
+                Text(category.name, style = MaterialTheme.typography.bodyLarge)
+                Text(formatMoneyCents(item.spentCents, hideDecimals), style = AmountTypography.rowAmount)
+            } else Row {
                 Text(category.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(Spacing.sm))
                 Text(formatMoneyCents(item.spentCents, hideDecimals), style = AmountTypography.rowAmount)
             }
             if (limit != null) LimitBar(item.spentCents, limit)
-            if (limit != null) Text(
-                if (item.exceeded) stringResource(R.string.home_limit_over, formatMoneyCents(item.spentCents - limit, hideDecimals))
-                else stringResource(R.string.track_left, formatMoneyCents(item.remainingCents ?: 0, hideDecimals), formatMoneyCents(limit, hideDecimals), item.percent ?: 0),
-                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs),
-                color = if (item.exceeded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            ) else if (item.previousCents > 0) Text(stringResource(R.string.track_before, formatMoneyCents(item.previousCents, hideDecimals)),
+            if (limit != null && !BalanceVisibility.hidden) {
+                val status = item.status
+                val limitText = formatMoneyCents(limit, hideDecimals)
+                val remaining = formatMoneyCents(item.remainingCents ?: 0, hideDecimals)
+                val detail = when (status) {
+                    SpendingLimitStatus.OVER -> stringResource(R.string.home_limit_over, formatMoneyCents(item.spentCents - limit, hideDecimals))
+                    SpendingLimitStatus.REACHED -> stringResource(R.string.g080_budget_limit_reached, limitText)
+                    SpendingLimitStatus.NEAR -> stringResource(R.string.g080_budget_limit_near, remaining, limitText)
+                    else -> stringResource(R.string.track_left, remaining, limitText, item.percent ?: 0)
+                }
+                Text(detail, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Spacing.xs),
+                    color = when (status) {
+                        SpendingLimitStatus.OVER -> MaterialTheme.colorScheme.error
+                        SpendingLimitStatus.NEAR, SpendingLimitStatus.REACHED -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    })
+            } else if (limit == null && item.previousCents > 0) Text(stringResource(R.string.track_before, formatMoneyCents(item.previousCents, hideDecimals)),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = { actions.onEditLimit(item.group, category) }, modifier = Modifier.testTag("limit_${category.id}")) {

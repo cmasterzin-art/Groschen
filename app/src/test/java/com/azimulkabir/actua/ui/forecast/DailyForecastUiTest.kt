@@ -103,9 +103,11 @@ class DailyForecastUiTest {
         text("Quanto posso gastar hoje?").assertIsDisplayed()
         compose.onNodeWithTag("forecastAmount").assertIsDisplayed()
         text("300,00 livres para os próximos 15 dias, incluindo hoje.").assertIsDisplayed()
-        text("Aluguel em 20/04 •").assertIsDisplayed()
+        // The commitment is now a single accessible calendar action, with a title, date and amount.
+        val next = compose.onNode(hasTestTag("homeNextCommitment") and hasText("Aluguel") and hasText("20/04") and hasText("700,00", substring = true))
+        next.assertIsDisplayed()
         compose.onNodeWithText("Ver cálculo ›").performClick()
-        compose.onNodeWithText("Abrir calendário ›").performClick()
+        next.performClick()
         assertEquals(listOf("calculation", "calendar"), events)
     }
 
@@ -179,6 +181,52 @@ class DailyForecastUiTest {
         text("Pago").assertExists()
         compose.onNodeWithText("Desfazer associação").performClick()
         assertEquals(listOf("link $rentKey null"), events)
+    }
+
+    @Test fun tappingAnEmptyDayStillShowsItsProjectedClosingBalance() {
+        show("previsao-dia-sem-evento") { ForecastCalendarScreen(forecast(), false, actions, {}) }
+        compose.onNodeWithTag("forecastDay_19").performClick()
+        val list = compose.onNodeWithTag("forecastCalendar")
+        list.performScrollToNode(hasText("Nenhum compromisso neste dia."))
+        text("Saldo ao fim do dia:").assertExists()
+        text("1.120,00").assertExists()
+        assertEquals(emptyList<String>(), events)
+    }
+
+    @Test fun reviewFilterExplainsEmptyResultsWithoutDismissingOrChangingMoney() {
+        show("previsao-filtro") { ForecastCalendarScreen(forecast(), false, actions, {}) }
+        val list = compose.onNodeWithTag("forecastCalendar")
+        list.performScrollToNode(hasTestTag("forecastFilter_REVIEW"))
+        compose.onNodeWithTag("forecastFilter_REVIEW").performClick()
+        list.performScrollToNode(hasText("Nenhum compromisso corresponde ao filtro.", substring = true))
+        compose.onNodeWithTag("commitment_$rentKey").assertDoesNotExist()
+        list.performScrollToNode(hasTestTag("forecastFilter_ALL"))
+        compose.onNodeWithTag("forecastFilter_ALL").performClick()
+        list.performScrollToNode(hasTestTag("commitment_$rentKey"))
+        assertEquals(emptyList<String>(), events)
+    }
+
+    @Test fun missingRentAmountAtHomeShowsTheNamedScheduleNotAFalseDailyOrMonthlyAmount() {
+        val today = LocalDate.of(2026, 4, 16)
+        val rent = schedule("aluguel", "Aluguel", 20260420, -1).let { it.copy(item = it.item.copy(schedule = it.item.schedule.copy(amount = null))) }
+        val forecast = requireNotNull(ForecastBuilder.build(ForecastSource(today, today.atStartOfDay(ZoneId.of("UTC")).toInstant(),
+            listOf(ActualAccount("mp", "Conta", ActualAccountType.CHECKING, false, false, 0.0, 10_000)), emptyList(),
+            listOf(rent), emptyList(), emptyList(), emptyList())))
+        compose.setContent { ActuaTheme { Home(forecast) } }
+        compose.onNodeWithTag("forecastSuspended").assertExists()
+        compose.onNodeWithText("Aluguel: o valor do agendamento está indefinido.", substring = true).assertExists()
+        compose.onNodeWithTag("forecastAmount").assertDoesNotExist()
+        compose.onNodeWithText("livres", substring = true, ignoreCase = true).assertDoesNotExist()
+    }
+
+    @Test fun heldForecastDoesNotPublishAnApparentlyReliableRemainderOrDailyTable() {
+        show("previsao-calculo-pendente") {
+            ForecastCalculationScreen(forecast(rows = ambiguous, today = LocalDate.of(2026, 4, 20)), false, actions, {}, {})
+        }
+        val list = compose.onNodeWithTag("forecastCalculation")
+        list.performScrollToNode(hasText("Aguardando conferência"))
+        list.performScrollToNode(hasText("Os saldos diários aparecerão depois que você resolver as pendências."))
+        compose.onNodeWithText("Com a entrada prevista").assertDoesNotExist()
     }
 
     @Test fun daylightSavingChangesTheWaitUntilLocalMidnight() {

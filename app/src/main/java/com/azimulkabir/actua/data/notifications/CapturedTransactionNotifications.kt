@@ -49,6 +49,7 @@ object CapturedTransactionNotifications {
     const val ACTION_IMPORT = "com.azimulkabir.actua.action.IMPORT_CAPTURED"
     const val EXTRA_QUEUE_ID = "queueId"
     const val EXTRA_ACCOUNT_ID = "accountId"
+    const val EXTRA_BUDGET_ID = "budgetId"
     private const val CHANNEL_ID = "captured-transactions"
 
     /** Queues [candidate] for review and, when enabled, schedules its notification. */
@@ -130,10 +131,10 @@ object CapturedTransactionNotifications {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    internal fun importIntent(context: Context, queueId: String, accountId: String): PendingIntent = PendingIntent.getBroadcast(
+    internal fun importIntent(context: Context, queueId: String, accountId: String, budgetId: String): PendingIntent = PendingIntent.getBroadcast(
         context, notificationId(queueId),
         Intent(context, CapturedImportReceiver::class.java).setAction(ACTION_IMPORT)
-            .putExtra(EXTRA_QUEUE_ID, queueId).putExtra(EXTRA_ACCOUNT_ID, accountId),
+            .putExtra(EXTRA_QUEUE_ID, queueId).putExtra(EXTRA_ACCOUNT_ID, accountId).putExtra(EXTRA_BUDGET_ID, budgetId),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -175,10 +176,11 @@ class CapturedTransactionNotifyWorker(context: Context, parameters: WorkerParame
         val queueId = inputData.getString(CapturedTransactionNotifications.EXTRA_QUEUE_ID) ?: return Result.failure()
         val candidate = store.queued().firstOrNull { it.queueId == queueId } ?: return Result.success()
         val repository = ActuaRepository(applicationContext)
+        val budgetId = repository.activeMetadata?.id
         val content = try {
             val format = CapturedTransactionNotifications.amountFormatter(applicationContext, repository)
-            val account = if (!repository.isUsingActualBudget) null else {
-                val budgetId = ActiveBudgetStore(applicationContext).budgetId ?: "no-budget"
+            val account = if (!repository.isUsingActualBudget || budgetId == null ||
+                candidate.captureBudgetId?.let { it != budgetId } == true) null else {
                 prefilledImportAccount(candidate.accountHint, candidate.sourceLabel, repository.accounts()) {
                     store.rememberedAccount(budgetId, it)
                 }
@@ -198,9 +200,9 @@ class CapturedTransactionNotifyWorker(context: Context, parameters: WorkerParame
             setContentText(content.text)
             val localized = applicationContext.withAppLanguage()
             addAction(0, localized.getString(R.string.captured_action_review), review)
-            content.importAccountId?.let { accountId ->
+            if (budgetId != null) content.importAccountId?.let { accountId ->
                 addAction(0, localized.getString(R.string.captured_action_import),
-                    CapturedTransactionNotifications.importIntent(applicationContext, queueId, accountId))
+                    CapturedTransactionNotifications.importIntent(applicationContext, queueId, accountId, budgetId))
             }
         }
         return Result.success()
@@ -218,6 +220,7 @@ class CapturedImportReceiver : BroadcastReceiver() {
             OneTimeWorkRequestBuilder<CapturedImportWorker>().setInputData(workDataOf(
                 CapturedTransactionNotifications.EXTRA_QUEUE_ID to queueId,
                 CapturedTransactionNotifications.EXTRA_ACCOUNT_ID to accountId,
+                CapturedTransactionNotifications.EXTRA_BUDGET_ID to intent.getStringExtra(CapturedTransactionNotifications.EXTRA_BUDGET_ID),
             )).build(),
         )
     }
@@ -232,45 +235,55 @@ sealed interface CapturedImportOutcome {
 /**
  * Imports the queued row [queueId] into [accountId] exactly as the review screen would: one group,
  * cleared unless the user turned "Mark as cleared" off for this budget (#1529), through
- * [ActuaRepository.importTransactions]. The row is claimed from the queue first so
- * a second tap cannot import it twice, and put back if the import fails.
+ * [ActuaRepository.importTransactions]. Keep the row durable and budget-bound until the
+ * ledger and its local capture receipt commit. A stopped worker can safely deliver it again.
  */
-fun importCapturedTransaction(context: Context, queueId: String, accountId: String): CapturedImportOutcome {
+fun importCapturedTransaction(
+    context: Context, queueId: String, accountId: String,
+    expectedBudgetId: String? = ActiveBudgetStore(context).budgetId,
+): CapturedImportOutcome {
     val localized = context.withAppLanguage()
     val store = NotificationImportPreferences(context)
-    val candidate = store.removeQueued(queueId) ?: return CapturedImportOutcome.NotQueued
-    val repository = ActuaRepository(context)
-    val outcome = try {
-        val account = repository.accounts().firstOrNull { it.id == accountId && !it.closed }
-        when {
-            !repository.isUsingActualBudget ->
-                CapturedImportOutcome.Failed(localized.getString(R.string.captured_failed_no_budget))
-            account == null ->
-                CapturedImportOutcome.Failed(localized.getString(R.string.captured_failed_account_closed))
-            repository.importTransactions(
-                listOf(ImportGroup(accountId, listOf(candidate))),
-                // Same budget key as the review screen, so both follow one remembered choice.
-                cleared = store.markCleared(ActiveBudgetStore(context).budgetId ?: "no-budget"),
-            ) != 1 ->
-                CapturedImportOutcome.Failed(localized.getString(R.string.captured_failed_generic))
-            else -> CapturedImportOutcome.Imported(candidate, requireNotNull(account).name)
+    val candidate = store.queued().firstOrNull { it.queueId == queueId } ?: return CapturedImportOutcome.NotQueued
+    if (expectedBudgetId == null || ActiveBudgetStore(context).budgetId != expectedBudgetId ||
+        candidate.captureBudgetId?.let { it != expectedBudgetId } == true
+    ) return CapturedImportOutcome.Failed(localized.getString(R.string.g080_capture_budget_changed))
+    val failure = CapturedImportOutcome.Failed(localized.getString(R.string.captured_failed_generic))
+    var outcome: CapturedImportOutcome = failure
+    try {
+        val repository = ActuaRepository(context)
+        try {
+            val account = repository.accounts().firstOrNull { it.id == accountId && !it.closed }
+            outcome = when {
+                !repository.isUsingActualBudget ->
+                    CapturedImportOutcome.Failed(localized.getString(R.string.captured_failed_no_budget))
+                repository.activeMetadata?.id != expectedBudgetId ->
+                    CapturedImportOutcome.Failed(localized.getString(R.string.g080_capture_budget_changed))
+                account == null ->
+                    CapturedImportOutcome.Failed(localized.getString(R.string.captured_failed_account_closed))
+                store.withReviewedCaptures(setOf(queueId), expectedBudgetId) {
+                    repository.importTransactions(
+                        listOf(ImportGroup(accountId, listOf(candidate))),
+                        cleared = store.markCleared(expectedBudgetId),
+                    ) == 1
+                } -> CapturedImportOutcome.Imported(candidate, account.name)
+                store.queued().none { it.queueId == queueId } -> CapturedImportOutcome.NotQueued
+                else -> failure
+            }
+        } finally {
+            repository.close()
         }
-    } catch (error: Exception) {
-        CapturedImportOutcome.Failed(error.message ?: localized.getString(R.string.captured_failed_generic))
-    } finally {
-        repository.close()
+    } catch (_: Exception) {
+        outcome = failure
     }
-    if (outcome is CapturedImportOutcome.Imported) {
-        val budgetId = ActiveBudgetStore(context).budgetId ?: "no-budget"
-        store.rememberAccounts(budgetId, mapOf(importAccountMemoryKey(candidate.accountHint, candidate.sourceLabel) to accountId))
+    val imported = outcome as? CapturedImportOutcome.Imported
+    if (imported != null) {
+        store.rememberAccounts(expectedBudgetId, mapOf(importAccountMemoryKey(candidate.accountHint, candidate.sourceLabel) to accountId))
         ImportPreferences(context).addHistory(ImportHistoryEntry(
             localized.getString(R.string.captured_notification_source),
-            StatementFormat.NOTIFICATION, outcome.accountName, 1, 0, System.currentTimeMillis(),
+            StatementFormat.NOTIFICATION, imported.accountName, 1, 0, System.currentTimeMillis(),
         ))
-        // An open app reloads its balances and lists, as it does after a background sync.
         SyncSignals.dataChanged()
-    } else {
-        store.enqueue(candidate)
     }
     return outcome
 }
@@ -281,7 +294,8 @@ class CapturedImportWorker(context: Context, parameters: WorkerParameters) : Cor
         val accountId = inputData.getString(CapturedTransactionNotifications.EXTRA_ACCOUNT_ID) ?: return Result.failure()
         val context = applicationContext
         val localized = context.withAppLanguage()
-        when (val outcome = importCapturedTransaction(context, queueId, accountId)) {
+        when (val outcome = importCapturedTransaction(context, queueId, accountId,
+            inputData.getString(CapturedTransactionNotifications.EXTRA_BUDGET_ID))) {
             is CapturedImportOutcome.Imported -> CapturedTransactionNotifications.post(
                 context, queueId, CapturedTransactionNotifications.transactionsIntent(context, queueId),
             ) {

@@ -57,6 +57,19 @@ class GroschenPaletteTest {
         }
     }
 
+    @Test fun dueDateInkRemainsReadableOnPagesAndCardsAcrossPresets() {
+        val palettes = AccentPalette.entries.map { it to null } +
+            listOf(0xFFFAF0A0.toInt(), 0xFF40105A.toInt(), 0xFF101010.toInt()).map { AccentPalette.Custom to it }
+        for ((palette, custom) in palettes) for (dark in listOf(false, true)) {
+            val s = palette.colorScheme(dark, custom)
+            val ink = if (dark) WarningAmberDark else WarningAmberLight
+            for (surface in listOf(s.background, s.surfaceContainerLow, s.surfaceContainer, s.surfaceContainerHigh, s.surfaceContainerHighest)) {
+                assertTrue("$palette $dark: due text must be readable", contrast(ink, surface) >= 4.5)
+                assertTrue("$palette $dark: section titles must be readable", contrast(s.onSurfaceVariant, surface) >= 4.5)
+            }
+        }
+    }
+
     @Test fun moneyDigitsAreTabular() {
         listOf(
             Typography.bodyLarge, Typography.bodyMedium, Typography.bodySmall, Typography.titleLarge,

@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -22,6 +23,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.azimulkabir.actua.ui.components.Text
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
@@ -54,7 +58,13 @@ import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
 import com.azimulkabir.actua.ui.transactions.TransactionRow
 import com.azimulkabir.actua.ui.transactions.rememberClearedToggle
 
-private enum class SearchFilter(val label: String) { ALL("All"), TRANSACTIONS("Transactions"), ACCOUNTS("Accounts"), PAYEES("Payees"), CATEGORIES("Categories") }
+private enum class SearchFilter(val label: Int) {
+    ALL(R.string.transactions_filter_all),
+    TRANSACTIONS(R.string.navigation_transactions),
+    ACCOUNTS(R.string.navigation_accounts),
+    PAYEES(R.string.settings_payees),
+    CATEGORIES(R.string.category_order_categories_tab),
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -81,9 +91,10 @@ fun GlobalSearchScreen(
     onSaveSearch: ((name: String, query: String, scope: String) -> Unit)? = null,
     onRenameSearch: (SavedGlobalSearch, String) -> Unit = { _, _ -> },
     onDeleteSearch: (SavedGlobalSearch) -> Unit = {},
+    onAccountSelected: (Account) -> Unit = { onAccountClick(it.name) },
 ) {
-    var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf(SearchFilter.ALL) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(SearchFilter.ALL) }
     var selectedTransaction by remember { mutableStateOf<Transaction?>(null) }
     var savingSearch by remember { mutableStateOf(false) }
     var managingSearch by remember { mutableStateOf<SavedGlobalSearch?>(null) }
@@ -91,13 +102,19 @@ fun GlobalSearchScreen(
     var searchName by remember { mutableStateOf("") }
     val toggleCleared = rememberClearedToggle(onTransactionClearedChange, onTransactionUnlock)
     val term = query.trim()
-    var page by remember(term, transactions) { mutableStateOf(0) }
-    var matchingTransactions by remember(term, transactions) { mutableStateOf(emptyList<Transaction>()) }
-    var loading by remember(term, transactions) { mutableStateOf(term.isNotBlank()) }
-    var hasMore by remember(term, transactions) { mutableStateOf(false) }
-    var searchFailed by remember(term, transactions) { mutableStateOf(false) }
-    LaunchedEffect(term, page, transactions, searchTransactions) {
-        if (term.isBlank()) return@LaunchedEffect
+    val includeTransactions = filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS
+    val transactionLabel = stringResource(SearchFilter.TRANSACTIONS.label)
+    val accountLabel = stringResource(SearchFilter.ACCOUNTS.label)
+    val payeeLabel = stringResource(SearchFilter.PAYEES.label)
+    val categoryLabel = stringResource(SearchFilter.CATEGORIES.label)
+    var attempt by remember(term, transactions, includeTransactions) { mutableStateOf(0) }
+    var page by remember(term, transactions, includeTransactions) { mutableStateOf(0) }
+    var matchingTransactions by remember(term, transactions, includeTransactions) { mutableStateOf(emptyList<Transaction>()) }
+    var loading by remember(term, transactions, includeTransactions) { mutableStateOf(term.isNotBlank() && includeTransactions) }
+    var hasMore by remember(term, transactions, includeTransactions) { mutableStateOf(false) }
+    var searchFailed by remember(term, transactions, includeTransactions) { mutableStateOf(false) }
+    LaunchedEffect(term, page, transactions, searchTransactions, includeTransactions, attempt) {
+        if (!includeTransactions || term.isBlank()) return@LaunchedEffect
         loading = true
         searchFailed = false
         try {
@@ -114,13 +131,18 @@ fun GlobalSearchScreen(
             loading = false
         }
     }
-    val matchingAccounts = remember(term, accounts) { if (term.isBlank()) emptyList() else accounts.filter { it.name.contains(term, true) } }
-    val matchingPayees = remember(term, payees) { if (term.isBlank()) emptyList() else payees.filter { it.contains(term, true) }.take(20) }
-    val matchingCategories = remember(term, categories) { if (term.isBlank()) emptyList() else categories.filter { it.contains(term, true) }.take(20) }
+    val normalized = remember(term) { searchableName(term) }
+    val matchingAccounts = entityMatches(filter == SearchFilter.ALL || filter == SearchFilter.ACCOUNTS, accounts, normalized) { it.name }
+    val matchingPayees = entityMatches(filter == SearchFilter.ALL || filter == SearchFilter.PAYEES, payees, normalized) { it }
+    val matchingCategories = entityMatches(filter == SearchFilter.ALL || filter == SearchFilter.CATEGORIES, categories, normalized) { it }
+    val noMatches = term.isNotBlank() && matchingAccounts.isEmpty() && matchingPayees.isEmpty() &&
+        matchingCategories.isEmpty() && (!includeTransactions || (!loading && !searchFailed && matchingTransactions.isEmpty()))
 
     BackHandler(onBack = onBack)
+    var exportingTerm by rememberSaveable { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) onExportCsv?.invoke(term, uri)
+        exportingTerm?.let { original -> if (uri != null) onExportCsv?.invoke(original, uri) }
+        exportingTerm = null
     }
     val exportFileName = stringResource(R.string.search_export_csv_filename)
     Column(modifier.fillMaxSize()) {
@@ -129,8 +151,13 @@ fun GlobalSearchScreen(
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             placeholder = { Text(stringResource(R.string.ui_search_groschen)) },
-            leadingIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } },
-            trailingIcon = { Icon(Icons.Outlined.Search, "Search") },
+            leadingIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back)) } },
+            trailingIcon = {
+                if (query.isBlank()) Icon(Icons.Outlined.Search, contentDescription = null)
+                else IconButton(onClick = { query = "" }) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.widget_clear_search))
+                }
+            },
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge,
         )
@@ -139,7 +166,7 @@ fun GlobalSearchScreen(
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
             items(SearchFilter.entries) { item ->
-                FilterChip(selected = filter == item, onClick = { filter = item }, label = { Text(item.label) })
+                FilterChip(selected = filter == item, onClick = { filter = item }, label = { Text(stringResource(item.label)) })
             }
         }
         if (onSaveSearch != null) {
@@ -187,9 +214,20 @@ fun GlobalSearchScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(24.dp))
         } else {
-            LazyColumn(Modifier.fillMaxSize()) {
-                if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
-                    searchSection("Transactions", matchingTransactions) { transaction ->
+            val listState = androidx.compose.runtime.key(term, filter) {
+                androidx.compose.foundation.lazy.rememberLazyListState()
+            }
+            LazyColumn(Modifier.fillMaxSize(), state = listState) {
+                if (noMatches) item("search-empty") {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+                        Text(stringResource(R.string.g080_reports_search_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (filter != SearchFilter.ALL) TextButton(onClick = { filter = SearchFilter.ALL }) {
+                            Text(stringResource(R.string.g080_reports_search_all))
+                        }
+                    }
+                }
+                if (includeTransactions) {
+                    searchSection(transactionLabel, matchingTransactions) { transaction ->
                         TransactionRow(
                             transaction = transaction,
                             hideDecimalPlaces = hideDecimalPlaces,
@@ -201,33 +239,35 @@ fun GlobalSearchScreen(
                         )
                     }
                 }
-                if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
+                if (includeTransactions) {
                     item("transaction-search-status") {
                         when {
                             loading -> Text(stringResource(R.string.ui_searching), modifier = Modifier.padding(20.dp))
-                            searchFailed -> Text(stringResource(R.string.ui_search_failed_change_the_search_to_try), modifier = Modifier.padding(20.dp))
+                            searchFailed -> Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                                Text(stringResource(R.string.g080_reports_search_error), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.navigation_unopened_budget_try_again)) }
+                            }
                             hasMore -> TextButton(onClick = { page += 1 }) { Text(stringResource(R.string.ui_load_more_transactions)) }
-                            matchingTransactions.isEmpty() -> Text(stringResource(R.string.ui_no_matching_transactions), modifier = Modifier.padding(20.dp))
                         }
                     }
                     if (onExportCsv != null && matchingTransactions.isNotEmpty() && !loading && !searchFailed) {
                         item("transaction-search-export") {
-                            TextButton(onClick = { exportLauncher.launch(exportFileName) }) {
+                            TextButton(onClick = { exportingTerm = term; exportLauncher.launch(exportFileName) }) {
                                 Text(stringResource(R.string.search_export_csv))
                             }
                         }
                     }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.ACCOUNTS) {
-                    searchSection("Accounts", matchingAccounts) { account ->
-                        SearchRow(account.name, account.type, onClick = { onAccountClick(account.name) })
+                    searchSection(accountLabel, matchingAccounts) { account ->
+                        SearchRow(account.name, account.type, onClick = { onAccountSelected(account) })
                     }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.PAYEES) {
-                    searchSection("Payees", matchingPayees) { payee -> SearchRow(payee, onClick = { onPayeeClick(payee) }) }
+                    searchSection(payeeLabel, matchingPayees) { payee -> SearchRow(payee, onClick = { onPayeeClick(payee) }) }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.CATEGORIES) {
-                    searchSection("Categories", matchingCategories) { category -> SearchRow(category, onClick = { onCategoryClick(category) }) }
+                    searchSection(categoryLabel, matchingCategories) { category -> SearchRow(category, onClick = { onCategoryClick(category) }) }
                 }
             }
         }
@@ -275,6 +315,14 @@ fun GlobalSearchScreen(
     }
 }
 
+/** Cache the local spelling index between keystrokes, and only build it for the scopes in view. */
+@Composable
+private fun <T> entityMatches(enabled: Boolean, items: List<T>, normalized: String, name: (T) -> String): List<T> {
+    if (!enabled || normalized.isEmpty()) return emptyList()
+    val index = remember(items, name) { items.map { it to searchableName(name(it)) } }
+    return remember(index, normalized) { index.filter { normalized in it.second }.map { it.first } }
+}
+
 private fun <T> androidx.compose.foundation.lazy.LazyListScope.searchSection(
     title: String,
     values: List<T>,
@@ -283,7 +331,7 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.searchSection(
     if (values.isEmpty()) return
     item("header-$title") {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
+            color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp).semantics { heading() })
     }
     items(values) { value -> content(value) }
 }

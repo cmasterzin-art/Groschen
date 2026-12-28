@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_capture_settings">Configura acquisizioni e automazioni</string>
+    <string name="g080_import_matching">Verifica delle transazioni corrispondenti…</string>
+    <string name="g080_import_match_failed">Impossibile verificare le corrispondenze. Nessun dato salvato.</string>
+    <string name="g080_queue_changed">La coda è cambiata. Controlla le righe rimanenti prima di salvare.</string>
+    <string name="g080_import_processed">Righe elaborate: %1$d. Il totale include le corrispondenze, non solo le nuove transazioni.</string>
+    <string name="g080_import_review">Controlla prima di salvare</string>
+    <string name="g080_import_selection">Selezionate: %1$d di %2$d</string>
+    <string name="g080_import_history">%1$s · Elaborate: %2$d · Escluse dal lotto: %3$d · %4$s</string>
+    <string name="g080_capture_erase_detail">Verranno cancellati le acquisizioni in attesa, le preferenze di notifica e l’accesso delle automazioni su questo dispositivo. Le transazioni salvate rimangono invariate.</string>
+    <string name="g080_rule_erase_detail">Questa regola non verrà più applicata alle nuove transazioni. Eliminarla non annulla le modifiche già apportate.</string>
+    <string name="g080_import_not_saved">Nessun dato salvato in questo tentativo. Controlla la selezione e riprova.</string>
+    <string name="g080_capture_budget_changed">Apri il budget utilizzato per questa acquisizione e controllala lì.</string>
+</resources>

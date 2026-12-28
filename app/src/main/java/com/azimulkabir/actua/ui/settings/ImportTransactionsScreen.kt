@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -72,7 +73,9 @@ import com.azimulkabir.actua.data.importing.ReviewedCandidate
 import com.azimulkabir.actua.data.importing.groupImportRows
 import com.azimulkabir.actua.data.importing.ImportColumnMapping
 import com.azimulkabir.actua.data.importing.ImportColumnRole
-import com.azimulkabir.actua.data.importing.ImportDuplicateDetector
+import com.azimulkabir.actua.data.importing.checkedReviewMatches
+import com.azimulkabir.actua.data.importing.repeatedReviewIndexes
+import com.azimulkabir.actua.data.importing.ReviewSubmission
 import com.azimulkabir.actua.data.importing.ImportMatch
 import com.azimulkabir.actua.data.importing.ImportHistoryEntry
 import com.azimulkabir.actua.data.importing.ImportPreferences
@@ -176,12 +179,13 @@ private data class ReviewRow(
     val confidence: ImportConfidence = ImportConfidence.HIGH,
     val sourceLabel: String = "Statement",
     /** Add the row even though it matches an existing transaction (Actual's `forceAddTransaction`). */
-    val addAsNew: Boolean = false,
+    val forceMatchId: String? = null,
     /** This row's own account when queued rows are reviewed (#1037); null until one is chosen. */
     val accountId: String? = null,
     val accountHint: String? = null,
     /** The captured row's queue id, so its notification can be dismissed once handled (#1046). */
     val queueId: String? = null,
+    val captureBudgetId: String? = null,
     val keepPayeeCase: Boolean = false,
     val financialId: String? = null,
     /** The category picked in the review; null leaves the row uncategorized for the rules. */
@@ -195,9 +199,9 @@ fun ImportTransactionsScreen(
     findMatches: (String, List<ImportCandidate>) -> List<ImportMatch?>,
     /**
      * The reviewed candidates grouped by account, whether to mark them cleared, and a callback once
-     * they are all imported in one batch.
+     * the atomic write finishes (true on success, false on failure). Callback is on the main thread.
      */
-    onImport: (List<ImportGroup>, Boolean, onImported: () -> Unit) -> Unit,
+    onImport: (List<ImportGroup>, Boolean, complete: (Boolean) -> Unit) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     initialSharedText: String? = null,
@@ -225,7 +229,15 @@ fun ImportTransactionsScreen(
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val rows = remember { mutableStateListOf<ReviewRow>() }
-    var account by remember { mutableStateOf(accounts.firstOrNull()) }
+    val submission = remember { ReviewSubmission() }
+    var submitting by remember { mutableStateOf(false) }
+    val openAccounts = accounts.filterNot(Account::closed)
+    var pickedAccountId by rememberSaveable { mutableStateOf<String?>(null) }
+    var hintedAccountId by remember { mutableStateOf<String?>(null) }
+    // Never choose the first of several accounts just because of its position in the list.
+    val account = openAccounts.firstOrNull { it.id == pickedAccountId }
+        ?: openAccounts.firstOrNull { it.id == hintedAccountId }
+        ?: openAccounts.singleOrNull()
     var problems by remember { mutableStateOf<List<ImportProblem>>(emptyList()) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -292,18 +304,26 @@ fun ImportTransactionsScreen(
     fun perRowAccounts() = sourceFormat == StatementFormat.NOTIFICATION
     fun ReviewRow.targetAccountId(): String? = if (perRowAccounts()) accountId else account?.id
     // Selected, valid rows with their candidates; matching follows Actual's file import (#1009).
-    val readyRows = rows.withIndex().filter { it.value.selected }
-        .mapNotNull { (index, row) -> row.toCandidateOrNull()?.let { Triple(index, it, row.targetAccountId()) } }
-    val matchesByRow by produceState(emptyMap<Int, ImportMatch>(), readyRows) {
-        value = suspendRunCatching {
-            withContext(Dispatchers.IO) {
-                readyRows.filter { it.third != null }.groupBy { requireNotNull(it.third) }
-                    .flatMap { (accountId, inAccount) ->
-                        inAccount.map { it.first }.zip(findMatches(accountId, inAccount.map { it.second }))
-                    }
-            }
-        }.getOrDefault(emptyList()).mapNotNull { (index, match) -> match?.let { index to it } }.toMap()
+    fun duplicateScope(id: String?, hint: String?, source: String): String? =
+        if (!perRowAccounts()) null else id?.let { "account:$it" } ?: importAccountMemoryKey(hint, source)
+    val parsedRows = rows.map { it.toCandidateOrNull() }
+    val repeated = repeatedReviewIndexes(rows.mapIndexed { index, row ->
+        parsedRows[index] to duplicateScope(row.accountId, row.accountHint, row.sourceLabel)
+    })
+    val readyRows = rows.mapIndexedNotNull { index, row ->
+        parsedRows[index]?.takeIf { row.selected }?.let { Triple(index, it, row.targetAccountId()) }
     }
+    var matchAttempt by remember { mutableStateOf(0) }
+    // Changing an amount or destination invalidates the old preview immediately, even before
+    // the new IO job starts. A null result means loading; a failed result never unlocks approval.
+    val matchPreview by key(readyRows, matchAttempt) {
+        produceState<Result<Map<Int, ImportMatch>>?>(null) {
+            value = suspendRunCatching {
+                withContext(Dispatchers.IO) { checkedReviewMatches(readyRows, findMatches) }
+            }
+        }
+    }
+    val matchesByRow = matchPreview?.getOrNull().orEmpty()
 
     fun prefilledAccountId(hint: String?, source: String): String? =
         prefilledImportAccount(hint, source, accounts) { notificationPreferences.rememberedAccount(budgetId, it) }?.id
@@ -315,7 +335,6 @@ fun ImportTransactionsScreen(
         if (rows[index].accountId == null) rows[index] = rows[index].copy(accountId = accountId)
     }
 
-    val openAccounts = accounts.filterNot(Account::closed)
     var defaultAccountId by remember { mutableStateOf(notificationPreferences.defaultAccount(budgetId)) }
     val defaultAccount = openAccounts.firstOrNull { it.id == defaultAccountId }
 
@@ -333,23 +352,28 @@ fun ImportTransactionsScreen(
     }
 
     fun reviewCandidates(candidates: List<ImportCandidate>, parseProblems: List<ImportProblem>) {
-        if (!perRowAccounts()) candidates.mapNotNull(ImportCandidate::accountHint).distinct().singleOrNull()?.let { hint ->
-            accountForImportHint(hint, accounts)?.let { account = it }
+        if (!perRowAccounts()) {
+            hintedAccountId = candidates.mapNotNull(ImportCandidate::accountHint).distinct().singleOrNull()?.let { hint ->
+                accountForImportHint(hint, openAccounts)?.id
+            }
         }
         rows.clear()
         // Rows the account already holds are matched and updated instead (#1009); only repeats
         // inside this file start unchecked.
-        val knownKeys = mutableSetOf<String>()
-        rows += candidates.map { candidate ->
-            val key = candidate.financialId?.let { "id:$it" }
-                ?: ImportDuplicateDetector.key(candidate.date, candidate.amountCents, candidate.payee)
-            val duplicate = !knownKeys.add(key)
+        val destinations = candidates.map { candidate ->
+            if (perRowAccounts()) prefilledAccountId(candidate.accountHint, candidate.sourceLabel) else null
+        }
+        val duplicates = repeatedReviewIndexes(candidates.mapIndexed { index, candidate ->
+            candidate to duplicateScope(destinations[index], candidate.accountHint, candidate.sourceLabel)
+        })
+        rows += candidates.mapIndexed { index, candidate ->
+            val duplicate = index in duplicates
             ReviewRow(candidate.sourceRow, formatDate(candidate.date), candidate.payee,
                 BigDecimal.valueOf(candidate.amountCents, 2).toPlainString(), candidate.notes,
-                candidate.reference, selected = !duplicate, candidate.confidence, candidate.sourceLabel,
-                accountId = if (perRowAccounts()) prefilledAccountId(candidate.accountHint, candidate.sourceLabel) else null,
-                accountHint = candidate.accountHint, queueId = candidate.queueId, keepPayeeCase = candidate.keepPayeeCase,
-                financialId = candidate.financialId)
+                candidate.reference, selected = !duplicate && (candidate.captureBudgetId == null || candidate.captureBudgetId == budgetId), candidate.confidence, candidate.sourceLabel,
+                accountId = destinations[index],
+                accountHint = candidate.accountHint, queueId = candidate.queueId, captureBudgetId = candidate.captureBudgetId, keepPayeeCase = candidate.keepPayeeCase,
+                financialId = candidate.financialId, categoryId = candidate.categoryId)
         }
         problems = parseProblems
         message = if (rows.isEmpty()) resources.getString(R.string.no_valid_transactions_found) else null
@@ -402,6 +426,9 @@ fun ImportTransactionsScreen(
 
     fun load(uri: Uri, requireKnownFormat: Boolean = false) {
         val previous = statementJob
+        // A failed second file must never leave the previous file armed for approval.
+        rows.clear(); problems = emptyList(); table = null; mapping = null; message = null
+        sourceName = ""; profileName = ""; hintedAccountId = null
         aiConsent = null
         aiOffer = null
         statementJob = scope.launch {
@@ -474,7 +501,7 @@ fun ImportTransactionsScreen(
                             else -> R.string.could_not_parse_statement
                         }
                     )
-                    else -> error.message ?: resources.getString(R.string.could_not_parse_statement)
+                    else -> resources.getString(R.string.could_not_parse_statement)
                 }
             } finally {
                 busy = false
@@ -536,6 +563,12 @@ fun ImportTransactionsScreen(
         }
     }
 
+    if (submitting) AlertDialog(
+        onDismissRequest = {},
+        title = { Text(stringResource(R.string.navigation_importing_transactions)) },
+        text = { CircularProgressIndicator() },
+        confirmButton = {},
+    )
     aiConsent?.let { offer ->
         StatementAiConsentDialog(offer, onDismiss = { aiConsent = null }, onConfirm = { readWithAi(offer) })
     }
@@ -574,6 +607,37 @@ fun ImportTransactionsScreen(
                         if (credentials.receiptAiEnabled) R.string.import_review_before_saving else R.string.import_transactions_privacy
                     ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ActuaGroupLabel(stringResource(R.string.statement_file))
+                    ActuaFormCard {
+                        ActuaMenuRow(
+                            icon = Icons.Outlined.AccountBalanceWallet,
+                            label = stringResource(R.string.import_into),
+                            value = account?.name ?: stringResource(if (openAccounts.isEmpty()) R.string.no_open_account else R.string.choose_an_account),
+                            valueIsPlaceholder = account == null,
+                            choices = openAccounts.map { it.name to it.id },
+                        ) { pickedAccountId = it }
+                    }
+                    ActuaSecondaryButton(
+                        text = stringResource(if (busy) R.string.reading else R.string.choose_statement_file),
+                        icon = Icons.Outlined.UploadFile,
+                        enabled = !busy && openAccounts.isNotEmpty(),
+                        onClick = { picker.launch(arrayOf(
+                            "text/csv", "text/comma-separated-values", "text/plain",
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf",
+                            "image/png", "image/jpeg",
+                            "application/x-ofx", "application/ofx", "application/qfx", "application/x-qfx",
+                            "application/qif", "text/qif", "application/xml", "text/xml", "*/*",
+                        )) },
+                        modifier = Modifier.padding(vertical = Spacing.md),
+                    )
+                    aiOffer?.takeIf { rows.isEmpty() }?.let { offer ->
+                        ActuaSecondaryButton(
+                            text = stringResource(R.string.import_ai_read),
+                            icon = Icons.Outlined.UploadFile,
+                            enabled = !busy && openAccounts.isNotEmpty(),
+                            onClick = { aiConsent = offer },
+                        )
+                    }
                     ActuaGroupLabel(stringResource(R.string.message_group))
                     OutlinedTextField(pastedText, { pastedText = it }, label = { Text(stringResource(R.string.paste_financial_alert)) },
                         minLines = 3, modifier = Modifier.fillMaxWidth())
@@ -594,242 +658,234 @@ fun ImportTransactionsScreen(
                             onSourceChange = { captureTestPackage = it },
                         )
                     }
-                    ActuaGroupLabel(stringResource(R.string.bank_notifications))
-                    ActuaFormCard {
-                        ActuaFormRow(
-                            icon = Icons.Outlined.NotificationsActive,
-                            label = stringResource(R.string.capture_bank_notifications),
-                            value = null,
-                            checked = captureEnabled,
-                            onClick = {
-                                val enabled = !captureEnabled
-                                if (enabled && allowedPackages.isEmpty()) {
-                                    message = resources.getString(R.string.select_app_before_capture)
-                                    appMenu = true
-                                } else {
-                                    captureEnabled = enabled; notificationPreferences.enabled = enabled
-                                    if (enabled) context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                                }
-                            },
-                        )
-                        ActuaCardDivider()
+                    var showCaptureSettings by rememberSaveable { mutableStateOf(false) }
+                    ActuaFormCard(Modifier.padding(vertical = Spacing.sm)) {
                         ActuaFormRow(
                             icon = Icons.Outlined.Notifications,
-                            label = stringResource(R.string.notify_about_captures),
-                            value = null,
-                            caption = stringResource(R.string.notify_captures_caption),
-                            checked = confirmNotifications,
-                            onClick = {
-                                val enabled = !confirmNotifications
-                                if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-                                    PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                } else {
-                                    confirmNotifications = enabled
-                                    notificationPreferences.confirmNotificationsEnabled = enabled
-                                }
-                            },
+                            label = stringResource(R.string.g080_capture_settings),
+                            value = stringResource(if (showCaptureSettings) R.string.budget_group_expanded else R.string.budget_group_collapsed),
+                            onClick = { showCaptureSettings = !showCaptureSettings },
                         )
-                        ActuaCardDivider()
-                        Box(Modifier.fillMaxWidth()) {
-                            ActuaFormRow(
-                                icon = Icons.Outlined.Apps,
-                                label = stringResource(R.string.notification_apps),
-                                value = if (allowedPackages.isEmpty()) stringResource(R.string.select_notification_apps)
-                                else pluralStringResource(R.plurals.selected_apps, allowedPackages.size, allowedPackages.size),
-                                valueIsPlaceholder = allowedPackages.isEmpty(),
-                                onClick = { appMenu = true },
-                            )
-                            DropdownMenu(appMenu, { appMenu = false }) {
-                                notificationApps.forEach { (packageName, label) ->
-                                    DropdownMenuItem(
-                                        text = { Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Checkbox(packageName in allowedPackages, null)
-                                            Text(label)
-                                        } },
-                                        onClick = {
-                                            allowedPackages = allowedPackages.toMutableSet().apply {
-                                                if (!add(packageName)) remove(packageName)
-                                            }
-                                            notificationPreferences.allowedPackages = allowedPackages
-                                            if (allowedPackages.isEmpty()) {
-                                                captureEnabled = false; notificationPreferences.enabled = false
-                                            }
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                        ActuaCardDivider()
-                        DefaultAccountRow()
-                        ActuaCardDivider()
-                        ActuaFormRow(
-                            icon = Icons.Outlined.PersonOff,
-                            label = stringResource(R.string.leave_unknown_payee_empty),
-                            value = null,
-                            caption = stringResource(R.string.leave_unknown_payee_empty_caption),
-                            checked = blankUnknownPayee,
-                            onClick = {
-                                blankUnknownPayee = !blankUnknownPayee
-                                notificationPreferences.blankUnknownPayee = blankUnknownPayee
-                            },
-                        )
-                        ActuaCardDivider()
-                        ActuaFormRow(
-                            icon = Icons.AutoMirrored.Outlined.Notes,
-                            label = stringResource(R.string.leave_notes_empty),
-                            value = null,
-                            caption = stringResource(R.string.leave_notes_empty_caption),
-                            checked = blankNotes,
-                            onClick = {
-                                blankNotes = !blankNotes
-                                notificationPreferences.blankNotes = blankNotes
-                            },
-                        )
-                        if (!blankNotes) {
-                            ActuaCardDivider()
-                            ActuaFormTextField(
-                                icon = Icons.Outlined.Edit,
-                                label = stringResource(R.string.import_note_text),
-                                value = notesTemplate,
-                                placeholder = stringResource(R.string.import_note_text_placeholder),
-                                onValueChange = {
-                                    notesTemplate = it.take(FinancialMessageProfile.MAX_NOTES_TEMPLATE_LENGTH)
-                                    notificationPreferences.notesTemplate = notesTemplate
-                                },
-                            )
-                            Text(stringResource(R.string.import_note_text_caption),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs))
-                        }
-                        ActuaCardDivider()
-                        ActuaFormRow(
-                            icon = Icons.Outlined.Edit,
-                            label = stringResource(R.string.capture_pattern_substring_keywords),
-                            value = null,
-                            caption = stringResource(R.string.capture_pattern_substring_caption),
-                            checked = substringKeywords,
-                            onClick = {
-                                substringKeywords = !substringKeywords
-                                notificationPreferences.substringKeywords = substringKeywords
-                            },
-                        )
-                        ActuaCardDivider()
-                        ActuaFormTextField(icon = Icons.AutoMirrored.Outlined.TrendingDown, label = stringResource(R.string.debit_keywords),
-                            value = debitKeywords, onValueChange = { debitKeywords = it })
-                        ActuaCardDivider()
-                        ActuaFormTextField(icon = Icons.AutoMirrored.Outlined.TrendingUp, label = stringResource(R.string.credit_keywords),
-                            value = creditKeywords, onValueChange = { creditKeywords = it })
                     }
-                    Text(stringResource(R.string.notification_access_description),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.sm))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TextButton(onClick = {
-                            val debit = debitKeywords.split(',').map { it.trim().lowercase() }.filter(String::isNotBlank).toSet()
-                            val credit = creditKeywords.split(',').map { it.trim().lowercase() }.filter(String::isNotBlank).toSet()
-                            if (debit.isEmpty() || credit.isEmpty()) message = resources.getString(R.string.keep_debit_credit_keyword)
-                            else {
-                                notificationPreferences.saveProfile(FinancialMessageProfile(debit, credit))
-                                message = resources.getString(R.string.saved_parser_keywords)
-                            }
-                        }) { Text(stringResource(R.string.save_parser_words)) }
-                        TextButton(onClick = {
-                            CapturedTransactionNotifications.cancel(context, notificationPreferences.queued().mapNotNull { it.queueId })
-                            notificationPreferences.clearAll(); captureEnabled = false; confirmNotifications = false; queued = emptyList()
-                            automationEnabled = false; automationToken = null
-                            blankUnknownPayee = false; blankNotes = false; notesTemplate = ""
-                            substringKeywords = false; capturePatterns = emptyList(); captureTestPackage = null
-                            allowedPackages = emptySet()
-                            debitKeywords = notificationPreferences.profile().debitKeywords.joinToString(", ")
-                            creditKeywords = notificationPreferences.profile().creditKeywords.joinToString(", ")
-                            message = resources.getString(R.string.deleted_notification_data)
-                        }) { Text(stringResource(R.string.delete_notification_data)) }
-                    }
-                    CapturePatternSettings(capturePatterns, allowedApps) {
-                        notificationPreferences.saveCapturePatterns(it)
-                        capturePatterns = it
-                    }
-                    ActuaGroupLabel(stringResource(R.string.automation_apps))
-                    ActuaFormCard {
-                        ActuaFormRow(
-                            icon = Icons.Outlined.Bolt,
-                            label = stringResource(R.string.accept_from_automation_apps),
-                            value = null,
-                            checked = automationEnabled,
-                            onClick = {
-                                automationEnabled = !automationEnabled
-                                notificationPreferences.automationEnabled = automationEnabled
-                                automationToken = notificationPreferences.automationToken
-                            },
-                        )
-                        automationToken?.let { token ->
-                            ActuaCardDivider()
+                    if (showCaptureSettings) {
+                        ActuaGroupLabel(stringResource(R.string.bank_notifications))
+                        ActuaFormCard {
                             ActuaFormRow(
-                                icon = Icons.Outlined.Key,
-                                label = stringResource(R.string.token_label),
-                                value = token,
-                                caption = stringResource(R.string.tap_to_copy),
-                                onClick = {
-                                    copySensitiveText(context, resources.getString(R.string.automation_token_clipboard_label), token)
-                                    message = resources.getString(R.string.copied_automation_token)
-                                },
-                            )
-                        }
-                        automationRejection?.let { rejection ->
-                            ActuaCardDivider()
-                            ActuaFormRow(
-                                icon = Icons.Outlined.ErrorOutline,
-                                label = stringResource(R.string.last_broadcast_ignored),
+                                icon = Icons.Outlined.NotificationsActive,
+                                label = stringResource(R.string.capture_bank_notifications),
                                 value = null,
-                                caption = rejection.reason,
-                                supportingValue = relativeTime(rejection.atMillis),
+                                checked = captureEnabled,
+                                onClick = {
+                                    val enabled = !captureEnabled
+                                    if (enabled && allowedPackages.isEmpty()) {
+                                        message = resources.getString(R.string.select_app_before_capture)
+                                        appMenu = true
+                                    } else {
+                                        captureEnabled = enabled; notificationPreferences.enabled = enabled
+                                        if (enabled) context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                    }
+                                },
                             )
+                            ActuaCardDivider()
+                            ActuaFormRow(
+                                icon = Icons.Outlined.Notifications,
+                                label = stringResource(R.string.notify_about_captures),
+                                value = null,
+                                caption = stringResource(R.string.notify_captures_caption),
+                                checked = confirmNotifications,
+                                onClick = {
+                                    val enabled = !confirmNotifications
+                                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                                        PackageManager.PERMISSION_GRANTED
+                                    ) {
+                                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    } else {
+                                        confirmNotifications = enabled
+                                        notificationPreferences.confirmNotificationsEnabled = enabled
+                                    }
+                                },
+                            )
+                            ActuaCardDivider()
+                            Box(Modifier.fillMaxWidth()) {
+                                ActuaFormRow(
+                                    icon = Icons.Outlined.Apps,
+                                    label = stringResource(R.string.notification_apps),
+                                    value = if (allowedPackages.isEmpty()) stringResource(R.string.select_notification_apps)
+                                    else pluralStringResource(R.plurals.selected_apps, allowedPackages.size, allowedPackages.size),
+                                    valueIsPlaceholder = allowedPackages.isEmpty(),
+                                    onClick = { appMenu = true },
+                                )
+                                DropdownMenu(appMenu, { appMenu = false }) {
+                                    notificationApps.forEach { (packageName, label) ->
+                                        DropdownMenuItem(
+                                            text = { Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Checkbox(packageName in allowedPackages, null)
+                                                Text(label)
+                                            } },
+                                            onClick = {
+                                                allowedPackages = allowedPackages.toMutableSet().apply {
+                                                    if (!add(packageName)) remove(packageName)
+                                                }
+                                                notificationPreferences.allowedPackages = allowedPackages
+                                                if (allowedPackages.isEmpty()) {
+                                                    captureEnabled = false; notificationPreferences.enabled = false
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                            ActuaCardDivider()
+                            DefaultAccountRow()
+                            ActuaCardDivider()
+                            ActuaFormRow(
+                                icon = Icons.Outlined.PersonOff,
+                                label = stringResource(R.string.leave_unknown_payee_empty),
+                                value = null,
+                                caption = stringResource(R.string.leave_unknown_payee_empty_caption),
+                                checked = blankUnknownPayee,
+                                onClick = {
+                                    blankUnknownPayee = !blankUnknownPayee
+                                    notificationPreferences.blankUnknownPayee = blankUnknownPayee
+                                },
+                            )
+                            ActuaCardDivider()
+                            ActuaFormRow(
+                                icon = Icons.AutoMirrored.Outlined.Notes,
+                                label = stringResource(R.string.leave_notes_empty),
+                                value = null,
+                                caption = stringResource(R.string.leave_notes_empty_caption),
+                                checked = blankNotes,
+                                onClick = {
+                                    blankNotes = !blankNotes
+                                    notificationPreferences.blankNotes = blankNotes
+                                },
+                            )
+                            if (!blankNotes) {
+                                ActuaCardDivider()
+                                ActuaFormTextField(
+                                    icon = Icons.Outlined.Edit,
+                                    label = stringResource(R.string.import_note_text),
+                                    value = notesTemplate,
+                                    placeholder = stringResource(R.string.import_note_text_placeholder),
+                                    onValueChange = {
+                                        notesTemplate = it.take(FinancialMessageProfile.MAX_NOTES_TEMPLATE_LENGTH)
+                                        notificationPreferences.notesTemplate = notesTemplate
+                                    },
+                                )
+                                Text(stringResource(R.string.import_note_text_caption),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs))
+                            }
+                            ActuaCardDivider()
+                            ActuaFormRow(
+                                icon = Icons.Outlined.Edit,
+                                label = stringResource(R.string.capture_pattern_substring_keywords),
+                                value = null,
+                                caption = stringResource(R.string.capture_pattern_substring_caption),
+                                checked = substringKeywords,
+                                onClick = {
+                                    substringKeywords = !substringKeywords
+                                    notificationPreferences.substringKeywords = substringKeywords
+                                },
+                            )
+                            ActuaCardDivider()
+                            ActuaFormTextField(icon = Icons.AutoMirrored.Outlined.TrendingDown, label = stringResource(R.string.debit_keywords),
+                                value = debitKeywords, onValueChange = { debitKeywords = it })
+                            ActuaCardDivider()
+                            ActuaFormTextField(icon = Icons.AutoMirrored.Outlined.TrendingUp, label = stringResource(R.string.credit_keywords),
+                                value = creditKeywords, onValueChange = { creditKeywords = it })
                         }
-                    }
-                    Text(
-                        stringResource(
-                            R.string.automation_help_text,
-                            AutomationIntent.ACTION_QUEUE_TRANSACTION, context.packageName,
-                        ),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.sm))
-                    if (automationToken != null) TextButton(onClick = {
-                        automationToken = notificationPreferences.regenerateAutomationToken()
-                        message = resources.getString(R.string.token_regenerated)
-                    }) { Text(stringResource(R.string.new_token)) }
-                    ActuaGroupLabel(stringResource(R.string.statement_file))
-                    ActuaFormCard {
-                        ActuaMenuRow(
-                            icon = Icons.Outlined.AccountBalanceWallet,
-                            label = stringResource(R.string.import_into),
-                            value = account?.name ?: stringResource(R.string.no_open_account),
-                            valueIsPlaceholder = account == null,
-                            choices = accounts.map { it.name to it },
-                        ) { account = it }
-                    }
-                    ActuaSecondaryButton(
-                        text = stringResource(if (busy) R.string.reading else R.string.choose_statement_file),
-                        icon = Icons.Outlined.UploadFile,
-                        enabled = !busy && account != null,
-                        onClick = { picker.launch(arrayOf(
-                            "text/csv", "text/comma-separated-values", "text/plain",
-                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf",
-                            "image/png", "image/jpeg",
-                            "application/x-ofx", "application/ofx", "application/qfx", "application/x-qfx",
-                            "application/qif", "text/qif", "application/xml", "text/xml", "*/*",
-                        )) },
-                        modifier = Modifier.padding(vertical = Spacing.md),
-                    )
-                    aiOffer?.takeIf { rows.isEmpty() }?.let { offer ->
-                        ActuaSecondaryButton(
-                            text = stringResource(R.string.import_ai_read),
-                            icon = Icons.Outlined.UploadFile,
-                            enabled = !busy && account != null,
-                            onClick = { aiConsent = offer },
-                        )
+                        Text(stringResource(R.string.notification_access_description),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.sm))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            TextButton(onClick = {
+                                val debit = debitKeywords.split(',').map { it.trim().lowercase() }.filter(String::isNotBlank).toSet()
+                                val credit = creditKeywords.split(',').map { it.trim().lowercase() }.filter(String::isNotBlank).toSet()
+                                if (debit.isEmpty() || credit.isEmpty()) message = resources.getString(R.string.keep_debit_credit_keyword)
+                                else {
+                                    notificationPreferences.saveProfile(FinancialMessageProfile(debit, credit))
+                                    message = resources.getString(R.string.saved_parser_keywords)
+                                }
+                            }) { Text(stringResource(R.string.save_parser_words)) }
+                            var confirmEraseCapture by remember { mutableStateOf(false) }
+                            if (confirmEraseCapture) AlertDialog(
+                                onDismissRequest = { confirmEraseCapture = false },
+                                title = { Text(stringResource(R.string.delete_notification_data)) },
+                                text = { Text(stringResource(R.string.g080_capture_erase_detail)) },
+                                confirmButton = { TextButton(onClick = {
+                                    confirmEraseCapture = false
+                                    CapturedTransactionNotifications.cancel(context, notificationPreferences.queued().mapNotNull { it.queueId })
+                                    notificationPreferences.clearAll(); captureEnabled = false; confirmNotifications = false; queued = emptyList()
+                                    defaultAccountId = null; markCleared = notificationPreferences.markCleared(budgetId)
+                                    automationEnabled = false; automationToken = null
+                                    blankUnknownPayee = false; blankNotes = false; notesTemplate = ""
+                                    substringKeywords = false; capturePatterns = emptyList(); captureTestPackage = null
+                                    allowedPackages = emptySet()
+                                    debitKeywords = notificationPreferences.profile().debitKeywords.joinToString(", ")
+                                    creditKeywords = notificationPreferences.profile().creditKeywords.joinToString(", ")
+                                    message = resources.getString(R.string.deleted_notification_data)
+                                }) { Text(stringResource(R.string.delete_notification_data)) } },
+                                dismissButton = { TextButton(onClick = { confirmEraseCapture = false }) {
+                                    Text(stringResource(R.string.action_cancel))
+                                } },
+                            )
+                            TextButton(onClick = { confirmEraseCapture = true }) { Text(stringResource(R.string.delete_notification_data)) }
+                        }
+                        CapturePatternSettings(capturePatterns, allowedApps) {
+                            notificationPreferences.saveCapturePatterns(it)
+                            capturePatterns = it
+                        }
+                        ActuaGroupLabel(stringResource(R.string.automation_apps))
+                        ActuaFormCard {
+                            ActuaFormRow(
+                                icon = Icons.Outlined.Bolt,
+                                label = stringResource(R.string.accept_from_automation_apps),
+                                value = null,
+                                checked = automationEnabled,
+                                onClick = {
+                                    automationEnabled = !automationEnabled
+                                    notificationPreferences.automationEnabled = automationEnabled
+                                    automationToken = notificationPreferences.automationToken
+                                },
+                            )
+                            automationToken?.let { token ->
+                                ActuaCardDivider()
+                                ActuaFormRow(
+                                    icon = Icons.Outlined.Key,
+                                    label = stringResource(R.string.token_label),
+                                    value = token,
+                                    caption = stringResource(R.string.tap_to_copy),
+                                    onClick = {
+                                        copySensitiveText(context, resources.getString(R.string.automation_token_clipboard_label), token)
+                                        message = resources.getString(R.string.copied_automation_token)
+                                    },
+                                )
+                            }
+                            automationRejection?.let { rejection ->
+                                ActuaCardDivider()
+                                ActuaFormRow(
+                                    icon = Icons.Outlined.ErrorOutline,
+                                    label = stringResource(R.string.last_broadcast_ignored),
+                                    value = null,
+                                    caption = rejection.reason,
+                                    supportingValue = relativeTime(rejection.atMillis),
+                                )
+                            }
+                        }
+                        Text(
+                            stringResource(
+                                R.string.automation_help_text,
+                                AutomationIntent.ACTION_QUEUE_TRANSACTION, context.packageName,
+                            ),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.sm))
+                        if (automationToken != null) TextButton(onClick = {
+                            automationToken = notificationPreferences.regenerateAutomationToken()
+                            message = resources.getString(R.string.token_regenerated)
+                        }) { Text(stringResource(R.string.new_token)) }
                     }
                     val activeTable = table
                     val activeMapping = mapping
@@ -905,12 +961,20 @@ fun ImportTransactionsScreen(
                         ActuaGroupLabel(stringResource(R.string.recent_imports))
                         history.take(3).forEach { entry ->
                             Text(stringResource(
-                                R.string.import_history_entry,
+                                R.string.g080_import_history,
                                 entry.sourceName, entry.imported, entry.skipped, entry.accountName,
                             ),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                }
+                if (rows.isNotEmpty()) {
+                    ActuaGroupLabel(stringResource(R.string.g080_import_review))
+                    Text(
+                        stringResource(R.string.g080_import_selection, rows.count { it.selected }, rows.size),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
                 if (rows.isNotEmpty()) ActuaFormCard(Modifier.padding(top = Spacing.md)) {
                     if (perRowAccounts()) {
@@ -950,20 +1014,14 @@ fun ImportTransactionsScreen(
                     )
                 }
                 rows.forEachIndexed { index, row ->
-                    val candidate = row.toCandidateOrNull()
-                    val invalid = candidate == null
-                    val candidateKey = candidate?.let { ImportDuplicateDetector.key(it.date, it.amountCents, it.payee) }
-                    val duplicate = candidateKey != null && rows.take(index).any {
-                        it.toCandidateOrNull()?.let { prior ->
-                            ImportDuplicateDetector.key(prior.date, prior.amountCents, prior.payee) == candidateKey
-                        } == true
-                    }
-                    val duplicateReason = if (duplicate) stringResource(R.string.repeated_in_file) else null
+                    val otherBudget = row.captureBudgetId?.let { it != budgetId } == true
+                    val invalid = parsedRows[index] == null
+                    val duplicateReason = if (index in repeated) stringResource(R.string.repeated_in_file) else null
                     val match = matchesByRow[index]
                     ActuaFormCard(Modifier.padding(top = Spacing.md)) {
                         Column(Modifier.padding(start = Spacing.xs, end = Spacing.md, bottom = Spacing.sm)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = row.selected, onCheckedChange = { rows[index] = row.copy(selected = it) })
+                            Checkbox(checked = row.selected, enabled = !otherBudget, onCheckedChange = { rows[index] = row.copy(selected = it) })
                             Text(stringResource(R.string.format_row, sourceFormat.displayName(), row.sourceRow),
                                 style = MaterialTheme.typography.labelLarge)
                             if (duplicateReason != null) Text(
@@ -972,6 +1030,8 @@ fun ImportTransactionsScreen(
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
+                        if (otherBudget) Text(stringResource(R.string.g080_capture_budget_changed),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         if (perRowAccounts()) {
                             val rowAccount = accounts.firstOrNull { it.id == row.accountId }
                             ActuaMenuRow(
@@ -1006,14 +1066,16 @@ fun ImportTransactionsScreen(
                             )
                             Text(
                                 when {
-                                    row.addAsNew -> stringResource(R.string.match_add_as_new, existing)
+                                    row.forceMatchId == match.transactionId -> stringResource(R.string.match_add_as_new, existing)
                                     match.reconciled -> stringResource(R.string.match_reconciled, existing)
                                     else -> stringResource(R.string.match_updates, existing)
                                 },
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = row.addAsNew, onCheckedChange = { rows[index] = row.copy(addAsNew = it) })
+                                Checkbox(checked = row.forceMatchId == match.transactionId, onCheckedChange = { force ->
+                                    rows[index] = row.copy(forceMatchId = match.transactionId.takeIf { force })
+                                })
                                 Text(stringResource(R.string.add_as_new), style = MaterialTheme.typography.bodyMedium)
                             }
                         }
@@ -1053,52 +1115,81 @@ fun ImportTransactionsScreen(
                 Spacer(Modifier.height(Spacing.md))
             }
             val selected = rows.filter(ReviewRow::selected)
-            val reviewed = selected.mapNotNull { row ->
-                row.toCandidateOrNull()?.let { ReviewedCandidate(it, row.targetAccountId(), row.addAsNew) }
+            val reviewed = readyRows.map { (index, candidate, id) ->
+                ReviewedCandidate(candidate, id, rows[index].forceMatchId?.let { it == matchesByRow[index]?.transactionId } == true)
             }
             val importPlan = groupImportRows(reviewed)
             val waiting = importPlan.unassigned.size
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom = floatingBarClearance())
                 .onSizeChanged { actionHeight = with(density) { it.height.toDp() } }
                     .background(MaterialTheme.colorScheme.background)) {
+                if (readyRows.any { it.third != null } && matchPreview?.isSuccess != true) {
+                    Text(
+                        stringResource(if (matchPreview == null) R.string.g080_import_matching else R.string.g080_import_match_failed),
+                        color = if (matchPreview == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal),
+                    )
+                    if (matchPreview?.isFailure == true) TextButton(onClick = { matchAttempt++ }) {
+                        Text(stringResource(R.string.navigation_unopened_budget_try_again))
+                    }
+                }
                 ActuaPrimaryActionBar(
                     text = if (waiting > 0) stringResource(R.string.import_waiting_accounts, importPlan.importCount, waiting)
                         else pluralStringResource(R.plurals.approve_and_import, importPlan.importCount, importPlan.importCount),
                     onClick = {
                         val imported = importPlan.importCount
                         val accountNames = importPlan.groups.mapNotNull { group -> accounts.firstOrNull { it.id == group.accountId }?.name }
-                        // Ticked rows still without an account stay for review, and stay queued (#1037).
-                        var leftover = rows.filter { it.selected && it.toCandidateOrNull() != null && it.targetAccountId() == null }
-                        onImport(importPlan.groups, markCleared) {
-                            importPreferences.addHistory(ImportHistoryEntry(sourceName, sourceFormat, accountNames.joinToString(", "),
-                                imported, rows.size - imported, System.currentTimeMillis()))
+                        val submitted = rows.toList()
+                        val captured = sourceFormat == StatementFormat.NOTIFICATION
+                        val accepted = submitted.filter { it.selected && it.targetAccountId() != null }
+                        val acceptedIds = accepted.mapNotNull(ReviewRow::queueId).toSet()
+                        if (captured) {
+                            val stillQueued = notificationPreferences.queued().mapNotNull(ImportCandidate::queueId).toSet()
+                            if (!stillQueued.containsAll(acceptedIds)) {
+                                rows.removeAll { it.queueId !in stillQueued }
+                                queued = notificationPreferences.queued()
+                                message = resources.getString(R.string.g080_queue_changed)
+                                return@ActuaPrimaryActionBar
+                            }
+                        }
+                        val importedSource = sourceName
+                        val importedFormat = sourceFormat
+                        submission.submit(busy = { submitting = it }, completed = completed@{ success ->
+                            if (!success) {
+                                message = resources.getString(R.string.g080_import_not_saved)
+                                return@completed
+                            }
+                            importPreferences.addHistory(ImportHistoryEntry(importedSource, importedFormat, accountNames.joinToString(", "),
+                                imported, submitted.size - imported, System.currentTimeMillis()))
                             history = importPreferences.history()
-                            if (sourceFormat == StatementFormat.NOTIFICATION) {
-                                // Rows imported or dropped here no longer need their notifications (#1046).
-                                val keptIds = leftover.mapNotNull(ReviewRow::queueId).toSet()
-                                CapturedTransactionNotifications.cancel(context, rows.mapNotNull(ReviewRow::queueId).filterNot(keptIds::contains))
-                                // The next row from the same card or app starts with the account chosen now (#1045).
-                                notificationPreferences.rememberAccounts(budgetId, selected.mapNotNull { row ->
+                            val pending = if (captured) submitted.filter { it.queueId !in acceptedIds } else emptyList()
+                            if (captured) {
+                                CapturedTransactionNotifications.cancel(context, acceptedIds.toList())
+                                notificationPreferences.rememberAccounts(budgetId, accepted.mapNotNull { row ->
                                     row.accountId?.let { importAccountMemoryKey(row.accountHint, row.sourceLabel) to it }
                                 }.toMap())
-                                // Rows left waiting pick up the choices just remembered, as new captures do.
-                                leftover = leftover.map { row ->
-                                    row.copy(accountId = prefilledAccountId(row.accountHint, row.sourceLabel))
+                                val edits = pending.mapNotNull { row ->
+                                    row.queueId?.let { id -> row.toCandidateOrNull()?.let { id to it } }
+                                }.toMap()
+                                queued = notificationPreferences.finishReview(acceptedIds, edits)
+                                // Refresh arrivals without reselecting deliberately unchecked rows or losing their edits.
+                                reviewCandidates(queued, emptyList())
+                                val old = pending.associateBy(ReviewRow::queueId)
+                                for (index in rows.indices) {
+                                    val fresh = rows[index]
+                                    old[fresh.queueId]?.let { row ->
+                                        rows[index] = row.copy(accountId = row.accountId ?: fresh.accountId)
+                                    }
                                 }
-                                val remaining = leftover.mapNotNull(ReviewRow::toQueuedCandidateOrNull)
-                                notificationPreferences.replaceQueue(remaining); queued = remaining
+                            } else {
+                                rows.clear(); problems = emptyList()
                             }
-                            val waitingForAccount = leftover.count { it.targetAccountId() == null }
-                            message = resources.getQuantityString(R.plurals.imported_transactions, imported, imported) +
-                                if (waitingForAccount > 0) {
-                                    " " + resources.getQuantityString(
-                                        R.plurals.still_need_account, waitingForAccount, waitingForAccount,
-                                    )
-                                } else ""
-                            rows.clear(); rows += leftover; problems = emptyList()
-                        }
+                            // The writer returns HANDLED rows, not necessarily newly created transactions.
+                            message = resources.getString(R.string.g080_import_processed, imported)
+                        }) { complete -> onImport(importPlan.groups, markCleared, complete) }
                     },
-                    enabled = selected.isNotEmpty() && reviewed.size == selected.size && importPlan.importCount > 0,
+                    enabled = !busy && !submitting && selected.isNotEmpty() && reviewed.size == selected.size &&
+                        importPlan.importCount > 0 && matchPreview?.isSuccess == true,
                     icon = Icons.Outlined.Check,
                 )
                 if (!capturedReviewOnly) {
@@ -1219,12 +1310,10 @@ private fun ReviewRow.toCandidateOrNull(): ImportCandidate? = runCatching {
     // Rows from messages keep their payee's case and may have none (#1761); file rows always name one.
     require((payee.isNotBlank() || keepPayeeCase) && cents != 0L)
     ImportCandidate(sourceRow, parsedDate.year * 10_000 + parsedDate.monthValue * 100 + parsedDate.dayOfMonth,
-        payee.trim(), notes.trim(), cents, reference, keepPayeeCase = keepPayeeCase, financialId = financialId, categoryId = categoryId)
+        payee.trim(), notes.trim(), cents, reference, confidence = confidence, sourceLabel = sourceLabel,
+        accountHint = accountHint, queueId = queueId, keepPayeeCase = keepPayeeCase, financialId = financialId,
+        categoryId = categoryId, captureBudgetId = captureBudgetId)
 }.getOrNull()
-
-/** The row as it goes back to the notification queue, keeping its source and account hint. */
-private fun ReviewRow.toQueuedCandidateOrNull(): ImportCandidate? =
-    toCandidateOrNull()?.copy(confidence = confidence, sourceLabel = sourceLabel, accountHint = accountHint, queueId = queueId)
 
 private fun formatDate(value: Int): String = formatIsoDay(value)
 

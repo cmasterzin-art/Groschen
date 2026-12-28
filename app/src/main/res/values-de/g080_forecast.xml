@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">Offen</string>
+    <string name="g080_forecast_filter_empty">Für diesen Filter gibt es keine Einträge. Wähle Alle, um die anderen zu sehen.</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s: Der Betrag der geplanten Buchung ist unklar. Prüfe den Eintrag, bevor du die Prognose nutzt.</string>
+    <string name="g080_forecast_card_incomplete">%1$s: Betrag oder Fälligkeit der Abrechnung sind nicht bestätigt. Öffne die Karte und prüfe die Abrechnung.</string>
+    <string name="g080_forecast_add_account">Füge diesem Budget unter Konten ein Girokonto hinzu. Ein manuelles Konto benötigt keine Bankanbindung.</string>
+    <string name="g080_forecast_match_hint">Der Betrag stimmt überein. Das allein belegt keine Zahlung. Der Betrag bleibt bis zur Bestätigung reserviert.</string>
+    <string name="g080_forecast_remove_date">Eingegebenes Datum entfernen</string>
+    <string name="g080_forecast_known_costs">Verpflichtungen mit bekanntem Betrag</string>
+    <string name="g080_forecast_wait">Die Tagessalden werden angezeigt, sobald die offenen Fragen geklärt sind.</string>
+    <string name="g080_forecast_on_hold">Prüfung ausstehend</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_reports_search_error">无法搜索交易。</string>
+    <string name="g080_reports_search_empty">没有匹配项。请尝试其他名称或较短的搜索词。</string>
+    <string name="g080_reports_search_all">搜索全部类型</string>
+    <string name="g080_reports_unavailable">无法加载所选数据，未显示任何金额。</string>
+    <string name="g080_reports_private">图表和金额已隐藏。关闭隐藏余额选项即可查看。</string>
+    <string name="g080_reports_selected_accounts">账户：%1$d</string>
+    <string name="g080_reports_selected_groups">分组：%1$d</string>
+    <string name="g080_reports_reset">清除筛选</string>
+    <string name="g080_reports_zero_activity">所选期间的净变化为零。</string>
+    <string name="g080_reports_show_year">显示%1$d年</string>
+    <string name="g080_reports_this_year">返回今年</string>
+    <string name="g080_reports_this_month">返回本月</string>
+    <string name="g080_reports_last_n_months">最近%1$d个月</string>
+    <string name="g080_reports_ytd">年初至今</string>
+    <string name="g080_reports_last_year">去年</string>
+    <string name="g080_reports_all_time">全部时间</string>
+    <string name="g080_reports_prior_ytd">去年同期</string>
+    <string name="g080_reports_switch_dashboard">切换面板</string>
+</resources>

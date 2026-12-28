@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_tx_close_search">Chiudi la ricerca e cancella il testo</string>
+    <string name="g080_tx_clear_filters">Azzera filtri</string>
+    <string name="g080_tx_search_failed">Impossibile caricare i risultati.</string>
+    <string name="g080_tx_retry">Riprova</string>
+    <string name="g080_tx_remove_line">Rimuovere questa voce della suddivisione?</string>
+    <string name="g080_tx_remove_split">Rimuovere la suddivisione?</string>
+    <string name="g080_tx_split_warning">I dettagli selezionati verranno rimossi dalla bozza. Il movimento cambierà solo al salvataggio.</string>
+    <string name="g080_tx_transfer_warning">Il passaggio a un trasferimento rimuove tutte le voci della suddivisione dalla bozza. Il movimento cambierà solo al salvataggio.</string>
+    <string name="g080_tx_net">Totale netto</string>
+    <string name="g080_tx_category_net">Quota della categoria</string>
+</resources>

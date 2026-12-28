@@ -21,12 +21,15 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -89,6 +93,12 @@ fun CofrinhosScreen(
     onOpenPot: (String) -> Unit = {},
 ) {
     val shown = overview?.takeIf { it.pots.isNotEmpty() || it.gone.isNotEmpty() }
+    // A missing pot may still have a ledger account. Do not relist its old balance as current.
+    val knownAccountIds = remember(shown) {
+        shown?.let { group -> (group.pots + group.gone).mapNotNullTo(mutableSetOf()) { it.accountId } }.orEmpty()
+    }
+    val fallback = remember(model.listed, knownAccountIds) { model.listed.filterNot { it.account.id in knownAccountIds } }
+    val noFigures = shown == null && fallback.isEmpty() && model.statement.isEmpty() && rendendo.isEmpty()
     var editingKeywords by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize().testTag(COFRINHOS_SCREEN_TAG)) {
         ActuaScreenHeader(title = stringResource(R.string.cofrinhos_title), onBack = onBack)
@@ -102,21 +112,33 @@ fun CofrinhosScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             if (shown != null) potsOverview(shown, sort, hideDecimals, onSort, onReorder, onOpenPot)
-            // It only moves the statement figures below; the cofrinhos above are today's.
-            if (shown == null || model.statement.isNotEmpty()) item { MonthSwitcher(month, onMonthChange) }
-            if (shown == null && model.listed.isEmpty() && model.statement.isEmpty() && rendendo.isEmpty()) item {
-                Text(
-                    stringResource(R.string.cofrinhos_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(vertical = Spacing.md),
-                )
+            // This selector changes statement figures, not today's bank snapshot.
+            if (fallback.isNotEmpty() || model.statement.isNotEmpty()) item("statement-period") {
+                Column {
+                    Text(stringResource(R.string.g080_ac_statement_period), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    MonthSwitcher(month, onMonthChange)
+                }
             }
-            // The overview already shows them, with their balance and history.
-            items(model.listed.filter { listed -> shown?.pots?.none { it.accountId == listed.account.id } ?: true }, key = { "listed-" + it.account.id }) { ListedCard(it, hideDecimals, onOpenAccount) }
-            items(model.statement, key = { "statement-" + it.accountId }) { StatementCard(it, hideDecimals) }
+            if (noFigures) item("no-figures") {
+                if (overview == null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        Text(stringResource(R.string.fs_loading), style = MaterialTheme.typography.bodyMedium)
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                } else {
+                    CofrinhoCard(onClick = { editingKeywords = true }, clickLabel = stringResource(R.string.cofrinhos_keywords_title)) {
+                        Text(stringResource(R.string.cofrinhos_empty), style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.cofrinhos_keywords_title), style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+            items(fallback, key = { "listed-" + it.account.id }) { ListedCard(it, hideDecimals, onOpenAccount) }
+            items(model.statement, key = { "statement-" + it.accountId }) { StatementCard(it, month, hideDecimals) }
             items(rendendo, key = { "rendendo-" + it.accountId }) { RendendoCard(it, hideDecimals) }
-            item {
-                CofrinhoCard(onClick = { editingKeywords = true }) {
+            if (!noFigures) item("keywords") {
+                CofrinhoCard(onClick = { editingKeywords = true }, clickLabel = stringResource(R.string.cofrinhos_keywords_title)) {
                     Text(stringResource(R.string.cofrinhos_keywords_title), style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (keywords.isEmpty()) stringResource(R.string.cofrinhos_keywords_off) else keywordsToText(keywords),
@@ -155,10 +177,10 @@ private fun MonthSwitcher(month: YearMonth, onMonthChange: (YearMonth) -> Unit) 
 }
 
 @Composable
-private fun CofrinhoCard(onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+private fun CofrinhoCard(onClick: (() -> Unit)? = null, clickLabel: String? = null, content: @Composable () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it },
+        modifier = Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick, onClickLabel = clickLabel, role = Role.Button) else it },
     ) {
         Column(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(Spacing.lg),
@@ -169,7 +191,7 @@ private fun CofrinhoCard(onClick: (() -> Unit)? = null, content: @Composable () 
 
 @Composable
 private fun ListedCard(item: ListedCofrinho, hideDecimals: Boolean, onOpenAccount: (Account) -> Unit) {
-    CofrinhoCard(onClick = { onOpenAccount(item.account) }) {
+    CofrinhoCard(onClick = { onOpenAccount(item.account) }, clickLabel = stringResource(R.string.ui_view_transactions)) {
         AmountLine(item.account.name, item.account.balanceCents, hideDecimals, bold = true)
         AmountLine(stringResource(R.string.cofrinhos_in), item.inCents, hideDecimals, color = MaterialTheme.colorScheme.success)
         AmountLine(stringResource(R.string.cofrinhos_out), item.outCents, hideDecimals, color = MaterialTheme.colorScheme.error)
@@ -178,9 +200,12 @@ private fun ListedCard(item: ListedCofrinho, hideDecimals: Boolean, onOpenAccoun
 }
 
 @Composable
-private fun StatementCard(item: StatementCofrinho, hideDecimals: Boolean) {
+private fun StatementCard(item: StatementCofrinho, month: YearMonth, hideDecimals: Boolean) {
     var expanded by rememberSaveable(item.accountId) { mutableStateOf(false) }
-    CofrinhoCard(onClick = { expanded = !expanded }) {
+    var visibleRows by rememberSaveable(item.accountId, month.toString()) { mutableIntStateOf(12) }
+    val monthRows = remember(item.rows, month) { item.rows.filter { inMonth(it.date, month) } }
+    val toggle = stringResource(if (expanded) R.string.cofrinhos_hide_movements else R.string.cofrinhos_show_movements)
+    CofrinhoCard(onClick = { expanded = !expanded }, clickLabel = toggle) {
         Text(stringResource(R.string.cofrinhos_statement_title, item.accountName), style = MaterialTheme.typography.titleMedium)
         AmountLine(stringResource(R.string.cofrinhos_saved), item.savedCents, hideDecimals, color = MaterialTheme.colorScheme.success)
         AmountLine(stringResource(R.string.cofrinhos_withdrawn), item.withdrawnCents, hideDecimals, color = MaterialTheme.colorScheme.error)
@@ -193,11 +218,18 @@ private fun StatementCard(item: StatementCofrinho, hideDecimals: Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            stringResource(if (expanded) R.string.cofrinhos_hide_movements else R.string.cofrinhos_show_movements),
+            toggle,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
-        if (expanded) item.rows.forEach { MovementLine(it, hideDecimals) }
+        if (expanded) {
+            if (monthRows.isEmpty()) Text(stringResource(R.string.panel_state_empty),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            monthRows.take(visibleRows).forEach { MovementLine(it, hideDecimals) }
+            if (monthRows.size > visibleRows) TextButton(onClick = { visibleRows += 12 }) {
+                Text(stringResource(R.string.panel_show_more))
+            }
+        }
     }
 }
 
@@ -259,7 +291,7 @@ private fun KeywordsDialog(keywords: List<String>, onDismiss: () -> Unit, onSave
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(stringResource(R.string.cofrinhos_keywords_help), style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.cofrinhos_keywords_title)) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = { TextButton(onClick = { onSave(keywordsFromText(text)) }) { Text(stringResource(R.string.bank_categories_save)) } },

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">Keine Abrechnung für dieses Datum</string>
+    <string name="g080_bill_no_amount_due">Nichts fällig</string>
+    <string name="g080_bill_partial_totals">Einträge ohne Betrag fehlen in den Summen. Sie erscheinen im Prüffilter.</string>
+    <string name="g080_bill_all_month">Ganzen Monat anzeigen</string>
+    <string name="g080_bill_annual_rate" formatted="false">Jahreszins (%, bei Zinsfreiheit 0)</string>
+    <string name="g080_bill_projected_payoff">Voraussichtliche Tilgung: %1$s</string>
+    <string name="g080_bill_payoff_unknown">Mit diesen Konditionen ist keine Tilgung innerhalb von 50 Jahren berechenbar.</string>
+    <string name="g080_bill_post_confirm">Für %1$s wird eine Buchung erfasst. Es wird keine Zahlung an die Bank gesendet.</string>
+    <string name="g080_bill_skip_confirm">Dieses Vorkommen von %1$s ohne Buchung überspringen?</string>
+</resources>

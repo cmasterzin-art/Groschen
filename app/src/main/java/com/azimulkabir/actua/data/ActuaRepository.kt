@@ -2525,20 +2525,44 @@ class ActuaRepository(context: Context) {
         if (nonEmpty.isEmpty()) return 0
         val db = actualDatabase ?: return 0
         val writer = actualWriter ?: return 0
-        val accounts = db.fetchAccounts()
-        nonEmpty.forEach { group ->
-            require(accounts.any { it.id == group.accountId && !it.closed }) { "That account is unavailable" }
+        fun commit(todo: List<ImportGroup>) {
+            if (todo.isEmpty()) return
+            val accounts = db.fetchAccounts()
+            todo.forEach { group ->
+                require(accounts.any { it.id == group.accountId && !it.closed }) { "That account is unavailable" }
+            }
+            // One batch for every account: payees, rows, splits, updates and any transfer a rule's payee
+            // implies, with Actual's `now - index × increment` sort order to keep the file order (#1007).
+            val batch = writer.importBatch()
+            val now = System.currentTimeMillis()
+            var addedCount = 0
+            fun nextSortOrder() = (now - addedCount++ * ActualTransactionWriter.TRANSACTION_SORT_INCREMENT).toDouble()
+            todo.forEach { group ->
+                stageImport(db, batch, group, cleared, accounts.any { it.id == group.accountId && it.offBudget }, ::nextSortOrder)
+            }
+            batch.commit()
         }
-        // One batch for every account: payees, rows, splits, updates and any transfer a rule's payee
-        // implies, with Actual's `now - index × increment` sort order to keep the file order (#1007).
-        val batch = writer.importBatch()
-        val now = System.currentTimeMillis()
-        var addedCount = 0
-        fun nextSortOrder() = (now - addedCount++ * ActualTransactionWriter.TRANSACTION_SORT_INCREMENT).toDouble()
-        nonEmpty.forEach { group ->
-            stageImport(db, batch, group, cleared, accounts.any { it.id == group.accountId && it.offBudget }, ::nextSortOrder)
+        val captureIds = nonEmpty.flatMap { group -> group.candidates.mapNotNull { it.queueId } }
+        if (captureIds.isEmpty()) {
+            commit(nonEmpty) // unchanged statement/file path; does not create a local table
+        } else {
+            require(captureIds.size == captureIds.distinct().size) { "Capture appears twice in the same batch" }
+            // Keep receipts, ledger, CRDT clock and messages in the same SQLite transaction.
+            // No sync notification before successful commit. Replaying a capture does NOT run its
+            // rules again, undo a later manual edit, replace a bank FITID, or force a second insert.
+            writer.batch {
+                val fresh = db.reserveCaptureReceipts(captureIds.toSet())
+                val todo = nonEmpty.mapNotNull { group ->
+                    val kept = group.candidates.withIndex().filter { it.value.queueId == null || it.value.queueId in fresh }
+                    if (kept.isEmpty()) null else ImportGroup(
+                        group.accountId, kept.map { it.value }, kept.mapIndexedNotNull { i, e ->
+                            i.takeIf { e.index in group.addAsNew }
+                        }.toSet(),
+                    )
+                }
+                commit(todo)
+            }
         }
-        batch.commit()
         return nonEmpty.sumOf { it.candidates.size }
     }
 

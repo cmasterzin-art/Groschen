@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -34,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,7 +59,6 @@ import com.azimulkabir.actua.data.budget.gdrive.GoogleDriveBackupItem
 import com.azimulkabir.actua.data.budget.gdrive.GoogleDriveBackupManager
 import com.azimulkabir.actua.data.budget.gdrive.GoogleDriveConfig
 import com.azimulkabir.actua.data.budget.gdrive.GoogleDriveEncryptionStore
-import com.azimulkabir.actua.data.budget.webdav.WebDavBackupStore
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
@@ -94,17 +95,23 @@ fun BackupsScreen(
     val service = remember { BackupService(context) }
     val destinations = remember { BackupDestinationManager(context) }
     val driveManager = remember { GoogleDriveBackupManager(context) }
-    val webDavStore = remember { WebDavBackupStore(context) }
     val authState by GoogleDriveAuthManager.authState.collectAsState()
     val scope = rememberCoroutineScope()
 
-    var backups by remember { mutableStateOf<List<BackupItem>>(emptyList()) }
-    var remoteBackups by remember { mutableStateOf<List<GoogleDriveBackupItem>>(emptyList()) }
+    var backups by remember(budgetId) { mutableStateOf<List<BackupItem>>(emptyList()) }
+    var localRevision by remember(budgetId) { mutableStateOf(0) }
+    var localLoaded by remember(budgetId) { mutableStateOf(false) }
+    var localReadFailed by remember(budgetId) { mutableStateOf(false) }
+    var remoteBackups by remember(budgetId) { mutableStateOf<List<GoogleDriveBackupItem>>(emptyList()) }
+    var remoteReadFailed by remember(budgetId) { mutableStateOf(false) }
+    var remoteRevision by remember(budgetId) { mutableStateOf(0) }
     var destination by remember { mutableStateOf(destinations.read()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var pendingRestore by remember { mutableStateOf<BackupItem?>(null) }
-    var pendingExport by remember { mutableStateOf<BackupItem.Archive?>(null) }
+    var exportConfirmation by remember(budgetId) { mutableStateOf<BackupItem.Archive?>(null) }
+    // A system picker may recreate the activity; only the opaque archive name is saved.
+    var pendingExportId by rememberSaveable(budgetId) { mutableStateOf<String?>(null) }
     var confirmBackup by remember { mutableStateOf(false) }
 
     // Google Drive Dialog States
@@ -127,39 +134,19 @@ fun BackupsScreen(
     var restorePassphraseError by remember { mutableStateOf<String?>(null) }
 
     fun refresh() {
-        backups = runCatching { service.availableBackups(budgetId) }.getOrDefault(emptyList())
+        localRevision++
     }
 
-    fun refreshRemote() {
-        GoogleDriveAuthManager.updateFromStorage(context)
-        if (driveManager.isConnected()) {
-            scope.launch {
-                val list = suspendRunCatching {
-                    withContext(Dispatchers.IO) { driveManager.listRemoteBackups(budgetId) }
-                }.getOrDefault(emptyList())
-                remoteBackups = list
-            }
-        } else {
-            remoteBackups = emptyList()
-        }
-    }
+    fun refreshRemote() { remoteRevision++ }
+
+    BackHandler { if (!busy) onBack() }
 
     fun makeBackup() {
         busy = true
         scope.launch {
             suspendRunCatching { withContext(Dispatchers.IO) { service.makeBackup(budgetId) } }
-                .onSuccess {
-                    message = resources.getString(R.string.backup_created)
-                    val driveQueued = driveManager.isConnected() && driveManager.hasEncryptionPassphrase()
-                    val webDavQueued = webDavStore.isConfigured() && webDavStore.hasPassphrase()
-                    when {
-                        driveQueued && webDavQueued ->
-                            message = resources.getString(R.string.backup_created_and_queued_drive_webdav)
-                        driveQueued -> message = resources.getString(R.string.backup_created_and_queued_drive)
-                        webDavQueued -> message = resources.getString(R.string.backup_created_and_queued_webdav)
-                    }
-                }
-                .onFailure { message = it.message ?: resources.getString(R.string.could_not_create_backup) }
+                .onSuccess { message = resources.getString(R.string.backup_created) }
+                .onFailure { message = resources.getString(R.string.could_not_create_backup) }
             destination = destinations.read()
             busy = false
             refresh()
@@ -183,11 +170,18 @@ fun BackupsScreen(
                 message = resources.getString(R.string.uploaded_to_drive)
                 refreshRemote()
             }.onFailure {
-                message = it.message ?: resources.getString(R.string.drive_upload_failed)
+                message = resources.getString(R.string.drive_upload_failed)
             }
             busy = false
             refresh()
         }
+    }
+
+    fun clearRestorePassword() {
+        restorePassphrasePrompt = false
+        restorePassphraseInput = ""
+        restorePassphraseVisible = false
+        restorePassphraseError = null
     }
 
     fun performRemoteRestore(item: GoogleDriveBackupItem, passphrase: String?) {
@@ -205,9 +199,7 @@ fun BackupsScreen(
             }.onSuccess {
                 message = resources.getString(R.string.backup_restored)
                 pendingRestoreRemote = null
-                restorePassphrasePrompt = false
-                restorePassphraseInput = ""
-                restorePassphraseError = null
+                clearRestorePassword()
                 busy = false
                 refresh()
                 refreshRemote()
@@ -221,10 +213,12 @@ fun BackupsScreen(
                     restorePassphraseError = resources.getString(R.string.password_required_decrypt)
                     restorePassphrasePrompt = true
                 } else {
-                    message = error.message ?: resources.getString(R.string.could_not_restore_backup)
+                    message = resources.getString(R.string.could_not_restore_backup)
                     pendingRestoreRemote = null
-                    restorePassphrasePrompt = false
+                    clearRestorePassword()
                 }
+                // onBeforeRestore closed the live repository; reopen it even when nothing was replaced.
+                onRestored()
             }
         }
     }
@@ -239,25 +233,25 @@ fun BackupsScreen(
                     service.mirrorExisting(budgetId)
                 }
             }.onSuccess { message = resources.getString(R.string.existing_backups_mirrored) }
-                .onFailure { message = it.message ?: resources.getString(R.string.could_not_use_folder) }
+                .onFailure { message = resources.getString(R.string.could_not_use_folder) }
             destination = destinations.read()
             busy = false
         }
     }
 
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
-        val backup = pendingExport
-        pendingExport = null
-        if (uri != null && backup != null) scope.launch {
+        val archiveId = pendingExportId
+        pendingExportId = null
+        if (uri != null && archiveId != null) scope.launch {
             busy = true
             suspendRunCatching {
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "w")!!.use { output ->
-                        service.archiveFile(budgetId, backup.id).inputStream().use { it.copyTo(output) }
+                        service.archiveFile(budgetId, archiveId).inputStream().use { it.copyTo(output) }
                     }
                 }
             }.onSuccess { message = resources.getString(R.string.backup_exported) }
-                .onFailure { message = it.message ?: resources.getString(R.string.could_not_export_backup) }
+                .onFailure { message = resources.getString(R.string.could_not_export_backup) }
             busy = false
         }
     }
@@ -275,7 +269,7 @@ fun BackupsScreen(
                     message = if (it is SelectedBackupUnreadableException) {
                         resources.getString(R.string.could_not_read_selected_file)
                     } else {
-                        it.message ?: resources.getString(R.string.could_not_import_backup)
+                        resources.getString(R.string.could_not_import_backup)
                     }
                 }
             busy = false
@@ -283,19 +277,26 @@ fun BackupsScreen(
         }
     }
 
-    LaunchedEffect(budgetId) {
-        refresh()
-        refreshRemote()
+    LaunchedEffect(budgetId, localRevision) {
+        val result = suspendRunCatching { withContext(Dispatchers.IO) { service.availableBackups(budgetId) } }
+        result.onSuccess { backups = it }
+        localReadFailed = result.isFailure
+        localLoaded = true
     }
 
-    LaunchedEffect(authState.isConnected) {
-        refreshRemote()
+    LaunchedEffect(budgetId, authState.isConnected, remoteRevision) {
+        GoogleDriveAuthManager.updateFromStorage(context)
+        remoteReadFailed = false
+        remoteBackups = if (driveManager.isConnected()) {
+            suspendRunCatching { withContext(Dispatchers.IO) { driveManager.listRemoteBackups(budgetId) } }
+                .onFailure { remoteReadFailed = true }.getOrDefault(emptyList())
+        } else emptyList()
     }
 
     // Passphrase Configuration Dialog
     if (showPassphraseDialog) {
         AlertDialog(
-            onDismissRequest = { showPassphraseDialog = false },
+            onDismissRequest = { showPassphraseDialog = false; passphraseInput = ""; passphraseVisible = false },
             title = { Text(stringResource(R.string.passphrase_dialog_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -339,12 +340,13 @@ fun BackupsScreen(
                         driveManager.saveEncryptionPassphrase(passphraseInput.trim().toCharArray())
                         showPassphraseDialog = false
                         passphraseInput = ""
+                        passphraseVisible = false
                         message = resources.getString(R.string.backup_encryption_password_saved)
                     },
                 ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showPassphraseDialog = false; passphraseInput = "" }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { showPassphraseDialog = false; passphraseInput = ""; passphraseVisible = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -432,7 +434,7 @@ fun BackupsScreen(
     // Remote Restore Passphrase Prompt Dialog
     if (restorePassphrasePrompt && pendingRestoreRemote != null) {
         AlertDialog(
-            onDismissRequest = { if (!busy) { restorePassphrasePrompt = false; pendingRestoreRemote = null } },
+            onDismissRequest = { if (!busy) { clearRestorePassword(); pendingRestoreRemote = null } },
             title = { Text(stringResource(R.string.enter_backup_password)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -477,7 +479,7 @@ fun BackupsScreen(
             dismissButton = {
                 TextButton(
                     enabled = !busy,
-                    onClick = { restorePassphrasePrompt = false; pendingRestoreRemote = null },
+                    onClick = { clearRestorePassword(); pendingRestoreRemote = null },
                 ) { Text(stringResource(R.string.cancel)) }
             },
         )
@@ -489,7 +491,7 @@ fun BackupsScreen(
             onDismissRequest = { if (!busy) pendingRestoreRemote = null },
             title = { Text(stringResource(R.string.restore_drive_backup_title)) },
             text = {
-                Text(stringResource(R.string.restore_backup_description))
+                Text(stringResource(R.string.g080_backup_restore_warning))
             },
             confirmButton = {
                 TextButton(
@@ -518,9 +520,9 @@ fun BackupsScreen(
             title = { Text(stringResource(if (backup is BackupItem.Latest) R.string.revert_budget_title else R.string.restore_backup_title)) },
             text = {
                 Text(if (backup is BackupItem.Latest) {
-                    stringResource(R.string.revert_budget_description)
+                    stringResource(R.string.g080_backup_revert_warning)
                 } else {
-                    stringResource(R.string.restore_backup_description)
+                    stringResource(R.string.g080_backup_restore_warning)
                 })
             },
             confirmButton = {
@@ -536,7 +538,7 @@ fun BackupsScreen(
                                 })
                             }
                         }.onSuccess { message = resources.getString(R.string.backup_restored) }
-                            .onFailure { message = it.message ?: resources.getString(R.string.could_not_restore_backup) }
+                            .onFailure { message = resources.getString(R.string.could_not_restore_backup) }
                         pendingRestore = null
                         busy = false
                         refresh()
@@ -545,6 +547,20 @@ fun BackupsScreen(
                 }) { Text(stringResource(if (backup is BackupItem.Latest) R.string.revert else R.string.restore)) }
             },
             dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+
+    exportConfirmation?.let { archive ->
+        AlertDialog(
+            onDismissRequest = { exportConfirmation = null },
+            title = { Text(stringResource(R.string.export)) },
+            text = { Text(stringResource(R.string.g080_backup_export_warning)) },
+            confirmButton = { TextButton(onClick = {
+                exportConfirmation = null
+                pendingExportId = archive.id
+                export.launch(archive.id)
+            }) { Text(stringResource(R.string.export)) } },
+            dismissButton = { TextButton(onClick = { exportConfirmation = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -557,12 +573,74 @@ fun BackupsScreen(
     )
 
     Column(modifier.fillMaxSize()) {
-        ActuaScreenHeader(title = stringResource(R.string.backups_title), onBack = onBack)
+        ActuaScreenHeader(title = stringResource(R.string.backups_title), onBack = { if (!busy) onBack() })
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, bottom = floatingBarClearance() + Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            ActuaGroupLabel(stringResource(R.string.g080_backup_device))
+            val newest = backups.filterIsInstance<BackupItem.Archive>().maxByOrNull { it.modifiedAt }
+            when {
+                !localLoaded -> Text(stringResource(R.string.loading_backups))
+                localReadFailed -> {
+                    Text(stringResource(R.string.g080_backup_list_error), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = ::refresh, enabled = !busy) {
+                        Text(stringResource(R.string.navigation_unopened_budget_try_again))
+                    }
+                }
+                newest != null -> Text(
+                    stringResource(R.string.g080_backup_latest, DateFormat.getDateTimeInstance().format(Date.from(newest.modifiedAt))),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                else -> Text(stringResource(R.string.no_local_backups_yet), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(stringResource(R.string.g080_backup_local_note), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(
+                enabled = !busy && localLoaded && !localReadFailed,
+                modifier = Modifier.fillMaxWidth().height(Sizes.primaryButtonHeight),
+                shape = MaterialTheme.shapes.large,
+                onClick = { if (backups.any { it is BackupItem.Latest }) confirmBackup = true else makeBackup() },
+            ) {
+                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                Text(stringResource(R.string.back_up_now))
+            }
+            ActuaSecondaryButton(text = stringResource(R.string.import_backup), enabled = !busy, onClick = {
+                importBackup.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+            })
+            message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+
+            // Local Backups List
+            if (backups.isNotEmpty()) ActuaGroupLabel(stringResource(R.string.available_backups))
+            if (backups.isNotEmpty()) ActuaFormCard {
+                backups.forEachIndexed { index, backup ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable(enabled = !busy) { pendingRestore = backup }
+                            .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(when (backup) {
+                                BackupItem.Latest -> stringResource(R.string.pre_restore_version)
+                                is BackupItem.Archive -> DateFormat.getDateTimeInstance().format(Date.from(backup.modifiedAt))
+                            })
+                            Text(
+                                stringResource(
+                                    if (backup is BackupItem.Latest) R.string.tap_to_revert else R.string.tap_to_restore
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (backup is BackupItem.Archive) OutlinedButton(shape = actuaButtonShape(), enabled = !busy, onClick = {
+                            exportConfirmation = backup
+                        }) { Text(stringResource(R.string.export)) }
+                    }
+                    if (index != backups.lastIndex) ActuaCardDivider(inset = Spacing.lg)
+                }
+            }
+
             ActuaGroupLabel(stringResource(R.string.destination))
             ActuaFormCard {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -703,9 +781,9 @@ fun BackupsScreen(
                         }
                     }
 
-                    val driveError = driveManager.preferences.lastBackupError ?: authState.error
-                    driveError?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (driveManager.preferences.lastBackupError != null || authState.error != null) {
+                        val errorRes = if (authState.error != null) R.string.could_not_connect_server else R.string.drive_upload_failed
+                        Text(stringResource(errorRes), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -715,53 +793,13 @@ fun BackupsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Button(
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth().height(Sizes.primaryButtonHeight),
-                shape = MaterialTheme.shapes.large,
-                onClick = { if (backups.any { it is BackupItem.Latest }) confirmBackup = true else makeBackup() },
-            ) {
-                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
-                Text(stringResource(R.string.back_up_now))
-            }
-            ActuaSecondaryButton(text = stringResource(R.string.import_backup), enabled = !busy, onClick = {
-                importBackup.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
-            })
-            message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-
-            // Local Backups List
-            ActuaGroupLabel(stringResource(R.string.available_backups))
-            if (backups.isNotEmpty()) ActuaFormCard {
-                backups.forEachIndexed { index, backup ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable(enabled = !busy) { pendingRestore = backup }
-                            .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(when (backup) {
-                                BackupItem.Latest -> stringResource(R.string.pre_restore_version)
-                                is BackupItem.Archive -> DateFormat.getDateTimeInstance().format(Date.from(backup.modifiedAt))
-                            })
-                            Text(
-                                stringResource(
-                                    if (backup is BackupItem.Latest) R.string.tap_to_revert else R.string.tap_to_restore
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (backup is BackupItem.Archive) OutlinedButton(shape = actuaButtonShape(), enabled = !busy, onClick = {
-                            pendingExport = backup
-                            export.launch(backup.id)
-                        }) { Text(stringResource(R.string.export)) }
-                    }
-                    if (index != backups.lastIndex) ActuaCardDivider(inset = Spacing.lg)
+            // Google Drive Backups List
+            if (driveManager.isConnected() && remoteReadFailed) {
+                Text(stringResource(R.string.g080_backup_list_error), color = MaterialTheme.colorScheme.error)
+                TextButton(enabled = !busy, onClick = ::refreshRemote) {
+                    Text(stringResource(R.string.navigation_unopened_budget_try_again))
                 }
             }
-            if (backups.isEmpty()) Text(stringResource(R.string.no_local_backups_yet), color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            // Google Drive Backups List
             if (driveManager.isConnected() && remoteBackups.isNotEmpty()) {
                 ActuaGroupLabel(stringResource(R.string.drive_backups_label))
                 ActuaFormCard {

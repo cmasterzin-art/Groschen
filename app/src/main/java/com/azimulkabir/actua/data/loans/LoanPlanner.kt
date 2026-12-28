@@ -137,7 +137,8 @@ object LoanPlanner {
         var current = start
         for (i in 1 until points) {
             result.add(current.iso)
-            current = LoanAmortization.advanceDate(current, frequency, paymentDay, secondPaymentDay)
+            current = LoanAmortization.advanceDate(current, frequency,
+                if (frequency == LoanPaymentFrequency.MONTHLY) paymentDay ?: start.day else paymentDay, secondPaymentDay)
         }
         return result
     }

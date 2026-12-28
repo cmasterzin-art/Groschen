@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_bill_missing">Nessun estratto conto per questa data</string>
+    <string name="g080_bill_no_amount_due">Nulla da pagare</string>
+    <string name="g080_bill_partial_totals">I totali escludono le voci senza importo. Usa il filtro di verifica per trovarle.</string>
+    <string name="g080_bill_all_month">Mostra tutto il mese</string>
+    <string name="g080_bill_annual_rate" formatted="false">Tasso annuo (%; 0 se senza interessi)</string>
+    <string name="g080_bill_projected_payoff">Estinzione stimata: %1$s</string>
+    <string name="g080_bill_payoff_unknown">Con queste condizioni non è prevista un’estinzione entro 50 anni.</string>
+    <string name="g080_bill_post_confirm">Viene registrato un movimento per %1$s. Non viene inviato alcun pagamento alla banca.</string>
+    <string name="g080_bill_skip_confirm">Saltare questa scadenza di %1$s senza registrare un movimento?</string>
+</resources>

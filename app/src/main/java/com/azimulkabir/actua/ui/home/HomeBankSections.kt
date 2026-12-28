@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.institution.HomeBank
 import com.azimulkabir.actua.data.bank.institution.HomeDoubt
+import com.azimulkabir.actua.data.bank.institution.PotView
 import com.azimulkabir.actua.data.bank.institution.HomeQuestion
 import com.azimulkabir.actua.data.bank.institution.ReservedRelation
 import com.azimulkabir.actua.data.home.HomeSection
@@ -54,7 +55,13 @@ fun NetWorthSection(
         DashboardSectionHeader(stringResource(HomeSection.NET_WORTH.titleRes))
         CollapsibleBody {
             DashboardSurface {
-                bank.totalCents?.let { Line(stringResource(R.string.home_net_worth), it, hideDecimals, onClick, bold = true); DashboardDivider() }
+                val total = bank.totalCents
+                if (total == null) {
+                    TextRow(stringResource(R.string.worth_total), stringResource(R.string.worth_pending), onClick, bold = true)
+                } else {
+                    Line(stringResource(R.string.worth_total), total, hideDecimals, onClick, bold = true)
+                }
+                DashboardDivider()
                 Line(stringResource(R.string.home_worth_accounts), bank.accountsCents, hideDecimals, onClick)
                 if (bank.potsCents != 0L) Line(stringResource(R.string.cofrinhos_title), bank.potsCents, hideDecimals, onClick)
                 if (bank.absentCents != 0L) Line(stringResource(R.string.worth_absent), bank.absentCents, hideDecimals, onClick)
@@ -113,7 +120,10 @@ fun MyCofrinhosSection(bank: HomeBank, hideDecimals: Boolean, onClick: () -> Uni
                     if (pot.counts) Line(name, pot.balanceCents, hideDecimals, onClick) else TextRow(name, stringResource(R.string.panel_state_not_reported), onClick)
                 }
                 bank.pots.drop(SHOWN_POTS).takeIf { it.isNotEmpty() }?.let { rest ->
-                    Line(stringResource(R.string.home_other_pots) + " (" + rest.size + ")", rest.filter { it.counts }.sumOf { it.balanceCents }, hideDecimals, onClick)
+                    val label = stringResource(R.string.home_other_pots) + " (" + rest.size + ")"
+                    val total = rest.confirmedPotTotal()
+                    if (total == null) TextRow(label, stringResource(R.string.panel_state_not_reported), onClick)
+                    else Line(label, total, hideDecimals, onClick)
                 }
                 if (bank.yieldMonth.confirmedCents != 0L) {
                     DashboardDivider()
@@ -132,7 +142,13 @@ fun CommitmentsSection(bank: HomeBank, hideDecimals: Boolean, onClick: () -> Uni
         DashboardSectionHeader(stringResource(HomeSection.COMMITMENTS.titleRes))
         CollapsibleBody {
             DashboardSurface {
-                if (bank.pastDue > 0) Note(stringResource(R.string.loan_past_due, bank.pastDue), MaterialTheme.colorScheme.error)
+                if (bank.pastDue > 0) {
+                    com.azimulkabir.actua.ui.components.AttentionRow(
+                        stringResource(R.string.loan_past_due, bank.pastDue), null,
+                        modifier = Modifier.testTag("homeOverdueCommitments"), onClick = onClick,
+                    )
+                    if (bank.dues.isNotEmpty()) DashboardDivider()
+                }
                 bank.dues.take(SHOWN_DUES).forEach { (loan, due) ->
                     DashboardRow(onClick) {
                         Column(Modifier.weight(1f)) {
@@ -146,14 +162,22 @@ fun CommitmentsSection(bank: HomeBank, hideDecimals: Boolean, onClick: () -> Uni
                         Text(due.cents?.let { formatMoneyCents(it, hideDecimals) } ?: stringResource(R.string.panel_state_not_reported), style = AmountTypography.rowAmount)
                     }
                 }
+                Updated(bank)
             }
         }
     }
 }
 
+/** A grouped label names every pot in the group; a known subtotal cannot stand in for all of them. */
+internal fun List<PotView>.confirmedPotTotal(): Long? =
+    if (isNotEmpty() && all { it.counts }) sumOf { it.balanceCents } else null
+
 @Composable
 private fun Updated(bank: HomeBank) {
-    bank.updatedAt?.let { Note(stringResource(R.string.panel_bank_updated, formatMoment(it)) + if (bank.stale) " · " + stringResource(com.azimulkabir.actua.data.bank.institution.DataState.STALE.label()) else "") }
+    val whenReported = bank.updatedAt?.let { stringResource(R.string.panel_bank_updated, formatMoment(it)) }
+        ?: stringResource(R.string.panel_bank_updated_unknown)
+    val state = if (bank.stale) stringResource(com.azimulkabir.actua.data.bank.institution.DataState.STALE.label()) else null
+    Note(listOfNotNull(whenReported, state).joinToString(" · "))
 }
 
 @Composable

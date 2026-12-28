@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.cofrinhos
 
+import com.azimulkabir.actua.data.bank.institution.PotSort
+import com.azimulkabir.actua.data.bank.institution.PotSource
+import com.azimulkabir.actua.data.bank.institution.PotView
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
 import java.time.YearMonth
@@ -24,7 +27,26 @@ data class StatementCofrinho(
 data class CofrinhosScreenModel(val listed: List<ListedCofrinho>, val statement: List<StatementCofrinho>)
 
 internal fun inMonth(date: String, month: YearMonth): Boolean =
-    date.filter(Char::isDigit).startsWith("%04d%02d".format(month.year, month.monthValue))
+    date.filter(Char::isDigit).startsWith("%04d%02d".format(java.util.Locale.ROOT, month.year, month.monthValue))
+
+/** A missing bank figure is not a zero. Locally tracked and historical pots are not bank balances. */
+internal enum class ReportedPotState { NOT_REPORTED, PARTIAL, COMPLETE }
+
+internal fun reportedPotState(pots: List<PotView>): ReportedPotState {
+    val reported = pots.filter { it.source != PotSource.LOCAL && !it.missing }
+    return when {
+        reported.none { it.counts } -> ReportedPotState.NOT_REPORTED
+        reported.any { !it.counts } -> ReportedPotState.PARTIAL
+        else -> ReportedPotState.COMPLETE
+    }
+}
+
+/** Amount-based lists show known values first rather than sorting unknown amounts as zero. */
+internal fun overviewPotOrder(sort: PotSort, pots: List<PotView>): List<PotView> {
+    if (sort != PotSort.BALANCE_HIGH && sort != PotSort.BALANCE_LOW && sort != PotSort.GOAL) return sort.sorted(pots)
+    val (ranked, unavailable) = pots.partition { it.counts && (sort != PotSort.GOAL || (it.goalCents ?: 0L) > 0) }
+    return sort.sorted(ranked) + unavailable
+}
 
 /**
  * The Cofrinhos screen: listed cofrinhos from [monthTransactions] (opening balance is not money in,

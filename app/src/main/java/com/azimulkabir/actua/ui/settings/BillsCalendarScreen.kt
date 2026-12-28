@@ -51,6 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -101,6 +104,7 @@ fun BillsCalendarScreen(
     var filter by remember { mutableStateOf(BillFilter.ALL) }
     var selectedDate by remember { mutableStateOf<DayDate?>(null) }
     var actionItem by remember { mutableStateOf<BillCalendarItem?>(null) }
+    var pendingAction by remember { mutableStateOf<ScheduleActionRequest?>(null) }
     var pendingDelete by remember { mutableStateOf<BillCalendarItem?>(null) }
     val loadedItems by produceState<List<BillCalendarItem>?>(null, month, mode, refreshKey) {
         value = null
@@ -110,6 +114,7 @@ fun BillsCalendarScreen(
     }
     val items = loadedItems.orEmpty()
     val summary = BillsCalendarEngine.summarize(items)
+    val showTotals = loadedItems != null && (items.isEmpty() || items.any { it.amountCents != null })
     val visible = BillsCalendarEngine.filter(items, filter, selectedDate)
 
     if (onBack != null) BackHandler(onBack = onBack)
@@ -175,19 +180,24 @@ fun BillsCalendarScreen(
             )
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SummaryMetric(stringResource(R.string.fs_filter_upcoming), summary.upcomingCents,
+                SummaryMetric(stringResource(R.string.fs_filter_upcoming), summary.upcomingCents.takeIf { showTotals },
                     MaterialTheme.colorScheme.primary, hideDecimalPlaces, Modifier.weight(1f))
-                SummaryMetric(stringResource(R.string.fs_overdue), summary.overdueCents,
+                SummaryMetric(stringResource(R.string.fs_overdue), summary.overdueCents.takeIf { showTotals },
                     MaterialTheme.colorScheme.error, hideDecimalPlaces, Modifier.weight(1f))
-                SummaryMetric(stringResource(R.string.fs_filter_paid), summary.paidCents,
+                SummaryMetric(stringResource(R.string.fs_filter_paid), summary.paidCents.takeIf { showTotals },
                     MaterialTheme.colorScheme.success, hideDecimalPlaces, Modifier.weight(1f))
+            }
+
+            if (items.any { it.amountCents == null }) {
+                Text(stringResource(R.string.g080_bill_partial_totals), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                BillFilter.entries.forEach { option ->
+                BillFilter.entries.filter { it != BillFilter.TO_CHECK || filter == it || items.any { row -> row.amountCents == null } }.forEach { option ->
                     FilterChip(
                         selected = filter == option,
                         onClick = { filter = option },
@@ -219,20 +229,17 @@ fun BillsCalendarScreen(
                         Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             stringResource(
-                                if (mode == BillsTabMode.RECURRING) R.string.fs_no_schedules_due
+                                if (items.isNotEmpty()) R.string.fs_no_filter_matches
+                                else if (mode == BillsTabMode.RECURRING) R.string.fs_no_schedules_due
                                 else R.string.fs_no_card_bills_due,
                             ),
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Text(
-                            stringResource(
-                                if (selectedDate != null) R.string.fs_nothing_scheduled_date
-                                else R.string.fs_no_filter_matches,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                        if (filter != BillFilter.ALL || selectedDate != null) {
+                            TextButton(onClick = { filter = BillFilter.ALL; selectedDate = null }) {
+                                Text(stringResource(R.string.g080_bill_all_month))
+                            }
+                        }
                     }
                 }
             } else visible.forEach { item ->
@@ -242,7 +249,7 @@ fun BillsCalendarScreen(
                     hideDecimalPlaces = hideDecimalPlaces,
                     onClick = {
                         if (item.isCreditCard) onConfigureCards()
-                        else item.scheduleId?.let(onEditSchedule)
+                        else if (item.scheduleId != null) actionItem = item
                     },
                     onLongClick = { actionItem = item },
                 )
@@ -258,12 +265,22 @@ fun BillsCalendarScreen(
                 actionItem = null
                 if (item.isCreditCard) onConfigureCards() else item.scheduleId?.let(onEditSchedule)
             },
-            onPost = { todayOnly -> actionItem = null; item.scheduleId?.let { onPost(it, todayOnly) } },
-            onSkip = { actionItem = null; item.scheduleId?.let(onSkip) },
+            onPost = { todayOnly -> actionItem = null; item.scheduleId?.let { pendingAction = ScheduleActionRequest(it, item.title, item.date, todayOnly) } },
+            onSkip = { actionItem = null; item.scheduleId?.let { pendingAction = ScheduleActionRequest(it, item.title, item.date, null) } },
             onDelete = { actionItem = null; pendingDelete = item },
         )
     }
 
+    pendingAction?.let { request ->
+        val stillCurrent = items.any {
+            it.scheduleId == request.id && it.date == request.dueDate && it.isCurrentOccurrence &&
+                it.status !in setOf(ScheduleStatus.COMPLETED, ScheduleStatus.PAID)
+        }
+        ConfirmScheduleAction(request, stillCurrent, { pendingAction = null }) {
+            pendingAction = null
+            if (stillCurrent) request.postToday?.let { onPost(request.id, it) } ?: onSkip(request.id)
+        }
+    }
     pendingDelete?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
@@ -305,7 +322,7 @@ private fun BillsCalendarGrid(
             cells.chunked(7).forEach { week ->
                 Row(Modifier.fillMaxWidth()) {
                     (week + List(7 - week.size) { null }).forEach { day ->
-                        if (day == null) Spacer(Modifier.weight(1f).height(44.dp))
+                        if (day == null) Spacer(Modifier.weight(1f).height(48.dp))
                         else CalendarDay(day, day == today, day == selectedDate, byDate[day].orEmpty(),
                             { onSelect(day) }, Modifier.weight(1f))
                     }
@@ -325,8 +342,13 @@ private fun CalendarDay(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
+    val fullDate = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
+        .withLocale(LocalConfiguration.current.locales[0]).format(day.localDate)
     Column(
-        modifier.height(44.dp).combinedClickable(onClick = onClick),
+        modifier.height(48.dp).combinedClickable(onClick = onClick).semantics(mergeDescendants = true) {
+            contentDescription = fullDate
+            selected = isSelected
+        },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -347,14 +369,15 @@ private fun CalendarDay(
 }
 
 @Composable
-private fun SummaryMetric(title: String, cents: Long, color: Color, hideDecimals: Boolean, modifier: Modifier) {
+private fun SummaryMetric(title: String, cents: Long?, color: Color, hideDecimals: Boolean, modifier: Modifier) {
     Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Spacer(Modifier.size(7.dp).background(color, CircleShape))
                 Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.bodySmall,
+            Text(cents?.let { formatMoneyCents(it, hideDecimals) } ?: stringResource(R.string.panel_state_not_reported),
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -385,10 +408,13 @@ private fun BillCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(item.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(formatMoneyCents(item.amountCents, hideDecimalPlaces), modifier = Modifier.alignByBaseline(),
+                    val amount = item.amountCents
+                    Text(amount?.let { formatMoneyCents(it, hideDecimalPlaces) } ?: stringResource(R.string.panel_state_not_reported),
+                        modifier = Modifier.alignByBaseline(),
                         color = when {
-                            item.amountCents < 0L -> MaterialTheme.colorScheme.danger
-                            item.amountCents > 0L -> MaterialTheme.colorScheme.success
+                            amount == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                            amount < 0L -> MaterialTheme.colorScheme.danger
+                            amount > 0L -> MaterialTheme.colorScheme.success
                             else -> MaterialTheme.colorScheme.onSurface
                         },
                     )
@@ -396,9 +422,10 @@ private fun BillCard(
                     Text(relativeDueLabel(item, today), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alignByBaseline(),
                         color = statusColor(item.status))
                 }
-                Text(listOfNotNull(item.categoryName, item.accountName).joinToString(" · "),
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val context = listOfNotNull(item.categoryName, item.accountName)
+                    .distinct().filter { it != item.title }.joinToString(" · ")
+                if (context.isNotEmpty()) Text(context, style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -424,7 +451,7 @@ private fun BillActionsSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
             ActuaSheetTitle(item.title)
-            if (item.scheduleId != null && item.isCurrentOccurrence && item.status != ScheduleStatus.COMPLETED) {
+            if (item.scheduleId != null && item.isCurrentOccurrence && item.status !in setOf(ScheduleStatus.COMPLETED, ScheduleStatus.PAID)) {
                 ActuaSheetCard {
                     ActuaSheetAction(stringResource(R.string.fs_post_transaction), icon = Icons.Outlined.Add, onClick = { onPost(false) })
                     ActuaCardDivider()
@@ -461,12 +488,16 @@ private fun billFilterLabel(option: BillFilter): String = stringResource(
         BillFilter.UPCOMING -> R.string.fs_filter_upcoming
         BillFilter.OVERDUE -> R.string.fs_filter_overdue
         BillFilter.PAID -> R.string.fs_filter_paid
+        BillFilter.TO_CHECK -> R.string.forecast_status_review
     },
 )
 
 /** Localized "Paid"/"Overdue by N days"/"Due …" text for a calendar card (mirrors BillCalendarItem). */
 @Composable
 private fun relativeDueLabel(item: BillCalendarItem, today: DayDate): String {
+    if (item.status == null) return stringResource(
+        if (item.amountCents == null) R.string.g080_bill_missing else R.string.g080_bill_no_amount_due,
+    )
     if (item.status == ScheduleStatus.PAID) return stringResource(R.string.fs_status_paid)
     if (item.status == ScheduleStatus.COMPLETED) return stringResource(R.string.fs_status_completed)
     val days = today.daysUntil(item.date)
@@ -480,9 +511,10 @@ private fun relativeDueLabel(item: BillCalendarItem, today: DayDate): String {
 }
 
 @Composable
-private fun statusColor(status: ScheduleStatus): Color = when (status) {
+private fun statusColor(status: ScheduleStatus?): Color = when (status) {
     ScheduleStatus.MISSED -> MaterialTheme.colorScheme.error
-    ScheduleStatus.PAID, ScheduleStatus.COMPLETED -> MaterialTheme.colorScheme.success
+    ScheduleStatus.PAID -> MaterialTheme.colorScheme.success
+    ScheduleStatus.COMPLETED, null -> MaterialTheme.colorScheme.onSurfaceVariant
     ScheduleStatus.DUE -> MaterialTheme.colorScheme.tertiary
     else -> MaterialTheme.colorScheme.primary
 }

@@ -3,6 +3,7 @@ package com.azimulkabir.actua.ui.settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -48,6 +49,25 @@ class CreditCardEditorTest {
             Saved("visa", 20, CreditCardCycle.PaymentDue.DaysAfter(CreditCardCycle.DEFAULT_DUE_OFFSET_DAYS), null),
             saved,
         )
+    }
+
+    @Test fun limitAcceptsADecimalCommaWithoutMultiplyingTheAmount() {
+        var saved: Long? = null
+        compose.setContent {
+            MaterialTheme {
+                CreditCardsScreen(
+                    cards = emptyList(),
+                    accounts = listOf(Account(name = "Visa", balance = 0, type = "credit", id = "visa")),
+                    hideDecimalPlaces = false, onBack = {}, onRemove = {},
+                    onSave = { _, _, _, limit -> saved = limit },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Add credit card").performClick()
+        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("250,75")
+        closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        assertEquals(25_075L, saved)
     }
 
     @Test fun dayOfMonthDueSavesAFixedDueDay() {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g080_forecast_open">Open</string>
+    <string name="g080_forecast_filter_empty">No commitments match this filter. Choose All to see the others.</string>
+    <string name="g080_forecast_schedule_amount_unknown">%1$s: the scheduled amount is unknown. Check this entry before using the forecast.</string>
+    <string name="g080_forecast_card_incomplete">%1$s: the bill amount or due date is not confirmed. Open the card to check its statement.</string>
+    <string name="g080_forecast_add_account">In Accounts, add a checking account to this budget. A manual account works without a bank connection.</string>
+    <string name="g080_forecast_match_hint">The amount matches, but this is not proof of payment. It stays reserved until you confirm.</string>
+    <string name="g080_forecast_remove_date">Remove the date I entered</string>
+    <string name="g080_forecast_known_costs">Commitments with a known amount</string>
+    <string name="g080_forecast_wait">Daily balances will appear once the outstanding questions are resolved.</string>
+    <string name="g080_forecast_on_hold">Awaiting review</string>
+</resources>

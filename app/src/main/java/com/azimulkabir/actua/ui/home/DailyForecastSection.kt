@@ -1,6 +1,20 @@
 package com.azimulkabir.actua.ui.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
@@ -51,15 +65,35 @@ fun DailyForecastSection(forecast: DailyForecast, hideDecimals: Boolean, onCalcu
                 Text(stringResource(R.string.forecast_shortfall, formatMoneyCents(calculation.shortfallCents, hideDecimals)), style = MaterialTheme.typography.bodyMedium)
             }
         }
-        forecast.nextCommitment?.let {
-            HorizontalDivider(Modifier.padding(vertical = Spacing.sm), color = LocalContentColor.current.copy(alpha = 0.25f))
-            Text(stringResource(R.string.forecast_next), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.forecast_next_line, it.title(), shortDate(it.dueDate), formatMoneyCents(-it.cents, hideDecimals)), style = MaterialTheme.typography.titleSmall)
+        val next = forecast.nextCommitment
+        next?.let {
+            HorizontalDivider(Modifier.padding(top = Spacing.sm), color = LocalContentColor.current.copy(alpha = 0.25f))
+            Row(
+                modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.forecast_calendar_title), onClick = onCalendar)
+                    .heightIn(min = 48.dp).padding(vertical = Spacing.sm).testTag("homeNextCommitment"),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(20.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                        Text(stringResource(R.string.forecast_next), style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.forecast_open_calendar), style = MaterialTheme.typography.labelMedium)
+                    }
+                    Text(it.title(), style = MaterialTheme.typography.titleMedium)
+                    // Wrap instead of truncating the date or amount on narrow screens or at large font sizes.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                        Text(shortDate(it.dueDate), style = MaterialTheme.typography.bodyMedium)
+                        Text(formatMoneyCents(-it.cents, hideDecimals), style = MaterialTheme.typography.titleSmall)
+                    }
+                }
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null)
+            }
         }
         val ink = LocalContentColor.current
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
             SheetAction(onClick = onCalculation) { Text(stringResource(R.string.forecast_see_calculation), color = ink) }
-            SheetAction(onClick = onCalendar) { Text(stringResource(R.string.forecast_open_calendar), color = ink) }
+            if (next == null) SheetAction(onClick = onCalendar) { Text(stringResource(R.string.forecast_open_calendar), color = ink) }
         }
     }
 }
