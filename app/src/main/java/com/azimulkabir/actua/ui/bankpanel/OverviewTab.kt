@@ -91,7 +91,7 @@ internal fun LazyListScope.overview(
 /** What the bank holds and owes besides the balance, one line each. A line opens its tab. */
 @Composable
 private fun PlacesSheet(panel: BankPanel, hideDecimals: Boolean, today: LocalDate, onTab: (PanelTab) -> Unit) {
-    val listed = panel.pots.filter { it.source != PotSource.LOCAL }
+    val listed = listedFundGroups(panel.pots)
     val local = panel.pots.any { it.source == PotSource.LOCAL }
     val loans = LoansSummary.of(panel.loans, today)
     if (panel.pots.isEmpty() && loans.all.isEmpty() && panel.cards.isEmpty()) return
@@ -103,11 +103,14 @@ private fun PlacesSheet(panel: BankPanel, hideDecimals: Boolean, today: LocalDat
                 first = false
                 PlaceRow(icon, title, note, cents, hideDecimals) { onTab(tab) }
             }
-            if (listed.isNotEmpty()) place(Icons.Outlined.Savings, stringResource(R.string.panel_tab_pots), listed.take(3).joinToString(", ") { it.name }.ifBlank { null }, panel.listedPotsCents, PanelTab.POTS)
+            listed.forEach { group ->
+                place(Icons.Outlined.Savings, stringResource(group.label),
+                    group.positions.take(3).joinToString(", ") { it.name }.ifBlank { null }, group.total, PanelTab.POTS)
+            }
             if (local) place(Icons.Outlined.Savings, stringResource(R.string.panel_pots_statement_total), null, panel.statementPotsCents, PanelTab.POTS)
             if (loans.all.isNotEmpty()) place(Icons.Outlined.RequestQuote, stringResource(R.string.loan_outstanding),
                 loans.next?.second?.let { stringResource(R.string.loan_next) + " · " + formatDate(it.date) + if (it.projected) " (" + stringResource(R.string.loan_projected) + ")" else "" },
-                loans.outstandingCents.takeIf { loans.withoutOutstanding < loans.active.size || loans.active.isEmpty() }, PanelTab.CREDIT)
+                loans.outstandingCents.takeIf { loans.withoutOutstanding == 0 && loans.unknown.isEmpty() }, PanelTab.CREDIT)
             panel.cards.forEach { card ->
                 place(Icons.Outlined.CreditCard, card.account.name, stringResource(R.string.panel_card_open_bill), card.openBillCents, PanelTab.CREDIT)
             }

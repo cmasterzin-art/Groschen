@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_panel_investment_overlap">Itaú includes the automatic investment in your available balance. The connection does not say whether that money is also among the listed investments. They are shown separately; there is no confirmed total.</string>
+</resources>

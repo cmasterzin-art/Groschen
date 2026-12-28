@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.banksync.DevicePluggyUiState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,7 @@ internal class BankSyncProviderState(
     val enableBankingConfigured: MutableState<Boolean>,
     val pluggyAiConfigured: MutableState<Boolean>,
     val pluggyAiOnDevice: MutableState<Boolean>,
+    val devicePluggy: MutableState<DevicePluggyUiState>,
     val akahuConfigured: MutableState<Boolean>,
     val simpleFinDiscovery: MutableState<com.azimulkabir.actua.ui.banksync.DiscoveryState>,
     val goCardlessDiscovery: MutableState<com.azimulkabir.actua.ui.banksync.DiscoveryState>,
@@ -31,6 +33,7 @@ internal fun rememberBankSyncProviderState(): BankSyncProviderState =
         enableBankingConfigured = remember { mutableStateOf(false) },
         pluggyAiConfigured = remember { mutableStateOf(false) },
         pluggyAiOnDevice = remember { mutableStateOf(false) },
+        devicePluggy = remember { mutableStateOf(DevicePluggyUiState(routeReady = false)) },
         akahuConfigured = remember { mutableStateOf(false) },
         simpleFinDiscovery = remember { mutableStateOf<com.azimulkabir.actua.ui.banksync.DiscoveryState>(com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle) },
         goCardlessDiscovery = remember { mutableStateOf<com.azimulkabir.actua.ui.banksync.DiscoveryState>(com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle) },

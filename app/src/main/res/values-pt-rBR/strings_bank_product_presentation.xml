@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">Reservas</string>
+    <string name="panel_products_not_returned">Esta conexão não enviou reservas ou aplicações identificáveis. Confira no app do banco quais produtos você autorizou. Isso não significa saldo zero.</string>
+    <string name="panel_card_open_not_shared">A conexão não informou a fatura aberta. O limite utilizado não é o valor da fatura.</string>
+    <string name="panel_unnamed_reserve">Reserva</string>
+</resources>

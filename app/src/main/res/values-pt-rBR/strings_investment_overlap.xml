@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_panel_investment_overlap">O Itaú já inclui a aplicação automática no saldo disponível. A conexão não informa se esse dinheiro também aparece nos investimentos listados. Os valores ficam separados, sem um total confirmado.</string>
+</resources>

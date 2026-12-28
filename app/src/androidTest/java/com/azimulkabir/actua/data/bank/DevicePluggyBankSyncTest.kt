@@ -3,9 +3,17 @@ package com.azimulkabir.actua.data.bank
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.bank.pluggy.PluggyAiSource
+import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentials
+import com.azimulkabir.actua.data.bank.pluggy.PluggyOrigins
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileIds
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
+import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyProfilesSource
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.budget.ActualEntityWriter
 import com.azimulkabir.actua.data.budget.ActualTransactionWriter
+import com.azimulkabir.actua.data.network.ActualHttpResponse
+import com.azimulkabir.actua.data.network.ActualHttpTransport
+import com.azimulkabir.actua.data.network.ActualServerClient
 import com.azimulkabir.actua.data.network.BankSyncDownload
 import com.azimulkabir.actua.data.network.BankSyncTransaction
 import com.azimulkabir.actua.data.network.ProviderAccountsResult
@@ -54,6 +62,87 @@ class DevicePluggyBankSyncTest {
         ).sync(serverUrl = null, token = null, accountId = "nubank")
         assertEquals(listOf("Nubank: save credentials on this device"), result.problems)
         assertNull(database.fetchBankSyncAccounts().single { it.id == "nubank" }.status)
+    }
+
+    @Test fun removedDevicePrimaryCannotFallbackToActualButAnActualLinkStillUsesTheServer() = withDatabase { database ->
+        val paths = mutableListOf<String>()
+        val server = ActualServerClient(ActualHttpTransport { request ->
+            paths += request.url.path
+            ActualHttpResponse(200, """{"status":"ok","data":{"transactions":{"all":[]}}}""".encodeToByteArray())
+        })
+        val oldTag = PluggyProfileIds.applicationTag("former-primary")
+        val replacement = DevicePluggyProfilesSource(mapOf(PluggyProfileSlot.PRIMARY to PluggyCredentials("new-primary", "test-key", listOf("new-item")))) { _, _ ->
+            error("A colliding raw link must not reach this unrelated application")
+        }
+        fun run(origin: String, device: PluggyAiSource?) = BankSyncService(
+            database, ActualTransactionWriter(database = database, nodeId = "5252525252525252", nowMillis = { FIXED }),
+            ActualEntityWriter(database = database, nodeId = "6363636363636363", nowMillis = { FIXED }), server,
+            pluggy = device, pluggyOrigin = { origin },
+        ).sync("https://actual.test", "fixture", accountId = "nubank")
+        val initialRows = database.fetchTransactions("nubank").map { it.id }
+        assertEquals(false, run(oldTag, replacement).outcomes.single().downloaded)
+        assertEquals(false, run(oldTag, null).outcomes.single().downloaded)
+        assertEquals(false, run(PluggyOrigins.UNKNOWN, replacement).outcomes.single().downloaded)
+        assertTrue(paths.isEmpty())
+        assertEquals(initialRows, database.fetchTransactions("nubank").map { it.id })
+        assertTrue(run(PluggyOrigins.SERVER, replacement).problems.isEmpty())
+        assertEquals(listOf("/pluggyai/transactions"), paths)
+    }
+
+    @Test fun aMissingSecondaryProfileNeverSendsItsAccountIdToAnAuthenticatedActualServer() {
+        val key = PluggyProfileIds.external(PluggyProfileSlot.SECONDARY, "test-client-b", "provider-1")
+        withDatabase("UPDATE accounts SET account_id = '$key' WHERE id = 'nubank'") { database ->
+            val paths = mutableListOf<String>()
+            val server = ActualServerClient(ActualHttpTransport { request ->
+                paths += request.url.path
+                error("Unexpected remote request")
+            })
+            val result = BankSyncService(
+                database, ActualTransactionWriter(database = database, nodeId = "5252525252525252", nowMillis = { FIXED }),
+                ActualEntityWriter(database = database, nodeId = "6363636363636363", nowMillis = { FIXED }), server,
+                missingPluggyCredentials = "missing device credentials",
+            ).sync("https://actual.test", "fixture-token", accountId = "nubank")
+            assertTrue(paths.isEmpty())
+            assertEquals(listOf("Nubank: missing device credentials"), result.problems)
+            assertNull(database.fetchBankSyncAccounts().single { it.id == "nubank" }.status)
+        }
+    }
+
+    @Test fun equalProviderIdsSyncBothAccountsIdempotentlyAndFailureInOneDoesNotAbortTheOther() {
+        val a = PluggyCredentials("fixture-A", "sample-A", listOf("test-item-A"))
+        val b = PluggyCredentials("fixture-B", "sample-B", listOf("test-item-B"))
+        val key = PluggyProfileIds.external(PluggyProfileSlot.SECONDARY, b.clientId, "pluggy-acc-1")
+        withDatabase("INSERT INTO accounts(id,name,type,account_id,account_sync_source) VALUES ('second','Second','checking','$key','pluggyai')") { database ->
+            var rejectA = true
+            val device = DevicePluggyProfilesSource(mapOf(PluggyProfileSlot.PRIMARY to a, PluggyProfileSlot.SECONDARY to b)) { slot, _ ->
+                object : PluggyAiSource {
+                    override fun accounts() = ProviderAccountsResult.Available(emptyList())
+                    override fun download(accountId: String, startDate: String): BankSyncDownload {
+                        assertEquals("pluggy-acc-1", accountId)
+                        if (slot == PluggyProfileSlot.PRIMARY && rejectA) throw java.io.IOException("test")
+                        val amount = if (slot == PluggyProfileSlot.PRIMARY) -11L else -22L
+                        return BankSyncDownload(accountId, listOf(BankSyncTransaction("shared-tx", 20260910, amount,
+                            "Fixture", null, booked = true)), "ok", balanceCents = 5000)
+                    }
+                }
+            }
+            val service = BankSyncService(
+                database, ActualTransactionWriter(database = database, nodeId = "5252525252525252", nowMillis = { FIXED }),
+                ActualEntityWriter(database = database, nodeId = "6363636363636363", nowMillis = { FIXED }), server = null,
+                today = { java.time.LocalDate.of(2026, 9, 16) }, pluggy = device,
+            )
+            val ids = setOf("nubank", "second")
+            val first = service.sync(null, null, onlyAccountIds = ids)
+            assertEquals(1, first.imported)
+            assertEquals(1, first.problems.size)
+            rejectA = false
+            val second = service.sync(null, null, onlyAccountIds = ids)
+            assertTrue(second.problems.isEmpty())
+            assertEquals(1, second.imported)
+            assertEquals(0, service.sync(null, null, onlyAccountIds = ids).imported)
+            assertEquals(-11L, database.fetchTransactions("nubank").single { it.financialId == "shared-tx" }.amountCents)
+            assertEquals(-22L, database.fetchTransactions("second").single { it.financialId == "shared-tx" }.amountCents)
+        }
     }
 
     @Test fun investmentYieldRecordedOncePerDay() = withDatabase(

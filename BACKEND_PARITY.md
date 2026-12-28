@@ -147,16 +147,23 @@ lists what was ported, what was only checked by reading, and what is not ported.
   In device mode the app calls `api.pluggy.ai` itself (`/auth`, `/items`,
   `/accounts`, `/v2/transactions`) and builds the same JSON `/pluggyai/accounts` and
   `/pluggyai/transactions` return, translated from Actual's `app-pluggyai.ts`; the rest of the
-  pipeline (normalization, rules, matching, writers) is unchanged. Linked accounts keep
-  `account_sync_source = 'pluggyai'` and Pluggy's account id, so a budget stays compatible with
-  Actual's own Pluggy sync. Other providers still need the server; in a local budget they report so.
+  pipeline (normalization, rules, matching, writers) is unchanged. Primary-profile bank links keep
+  `account_sync_source = 'pluggyai'` and Pluggy's unmodified account ID, as in 0.6.0.
+  Groschen 0.7.0 allows two device-side application credential sets in one budget. Selecting a
+  profile edits its configuration; discovery and sync use the origin of each linked account.
+  Secondary links use `groschen-p2:<appTag>:<accountId>` (or
+  `investment:groschen-p2:<appTag>:<investmentId>`). The application tag is not a credential.
+  Only the raw provider ID goes to the matching Pluggy application. A verified device link follows its application across slot changes; a verified server-origin link stays with Actual even if device credentials are later added. A legacy raw link in a server-backed budget that also had a device profile cannot establish which side owned it: sync pauses until it is explicitly linked again to the same ledger account. Removing a link does not delete its imported history. Replacing/removing that
+  application does not route old links through the primary application or the Actual server.
+  A failing profile does not prevent the other from returning accounts. Budget data remains
+  portable; the Actual server does not implement the secondary profile's sync IDs. Other providers still need the server; in a local budget they report so.
   Difference: on the device a bank account's balance (starting balance and `balance_current`) is the
   larger of `balance` and `bankData.automaticallyInvestedBalance`, or the reading documented for the
   bank or chosen by the user (`groschen-invested-relation-<accountId>`). Groschen 0.2 and 0.3 used
   their sum, which could count the same money twice. Actual's server uses `balance` alone.
   Groschen only: device-side discovery also lists each item's active investments (`/investments`,
   e.g. Mercado Pago's cofrinhos). They link with `account_sync_source = 'pluggyai'` and
-  `account_id = 'investment:<id>'`; their rows come from `/investments/{id}/transactions` (CREDIT
+  `account_id = 'investment:<id>'` in the primary profile (secondary format above); their rows come from `/investments/{id}/transactions` (CREDIT
   in, DEBIT out) and their balance is the investment's current value. Actual's server does not know
   that id, so in Actual only those accounts fail to sync; the budget itself stays compatible.
   Groschen 0.3: the Pluggy category (`categoryId`, `category`) is read from each row's stored
@@ -172,6 +179,13 @@ lists what was ported, what was only checked by reading, and what is not ported.
   copy), and an estimated yield row is deleted when the bank lists the yield. Cofrinho, refund and
   balance choices are synced rows of `preferences` with a `groschen-` id, which Actual ignores. Bank
   snapshots and sync history stay on the device. No table or column was added.
+  Groschen 0.7.0 recognizes Nubank and Itaú and groups each panel by institution and profile.
+  Account, consent, investment and bill fields depend on the connector and granted scopes. A
+  missing value is not a zero; used credit is not an issued statement. Itaú's bank balance
+  includes its automatically invested portion; a potentially overlapping position is not an
+  additional asset until it can be distinguished. A generic Brazilian deposit product name is
+  not evidence of a named Nubank Caixinha. These are interpretation rules, not certification
+  against live accounts.
   Groschen 0.4.1: `bankData.reservedBalances` becomes one cofrinho each. Their balance history
   (`groschen-cofrinho-history-<key>@<YYYYMM>`), identity (`groschen-cofrinho-seen-<key>`), the user's
   answers and the list order are more `groschen-` rows of `preferences`. Credit contracts are read only
@@ -661,6 +675,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   row unlinked), corrected dates and dismissals use synced `groschen-forecast-*`
   preferences scoped to the budget. Inferred matches are recomputed locally.
   Forecasts create no ledger rows and change neither schedules nor the Actual schema.
+  In 0.7.0 an exact amount within the three-day window suggests a match, not a payment.
+  A single such suggestion reserves the expense while it awaits review; multiple plausible
+  matches can suspend the allowance. A confirmed link or Actual's schedule link can settle
+  one commitment; unlinking keeps the statement row. For imported bills, the forecast uses
+  bill-specific settlement evidence (or a confirmed allocation), not unrelated card credits
+  or the overall card balance to mark a statement paid.
 
 - **AI statement import** ([#2084](https://github.com/azimul-kabir/actua/issues/2084))
   reads PNG and JPEG images and PDFs the on-device importer cannot read. After consent,

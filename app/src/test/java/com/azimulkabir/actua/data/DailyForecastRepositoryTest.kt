@@ -61,9 +61,15 @@ class DailyForecastRepositoryTest {
     private fun load(on: LocalDate = LocalDate.of(2026, 4, 19)): DailyForecast = requireNotNull(repository.dailyForecast(on))
     private fun DailyForecast.rent() = commitments.single { it.name == "Aluguel" }
 
-    @Test fun theLedgerPaysTheRentAndUndoingKeepsItUndone() {
+    @Test fun onlyConfirmingTheLedgerCandidatePaysRentAndUndoingKeepsItUndone() {
         val transactions = dump("SELECT * FROM transactions ORDER BY id")
         val schema = dump("SELECT type, name, sql FROM sqlite_master ORDER BY name")
+        val waiting = load().rent()
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, waiting.status)
+        assertEquals(listOf("pix"), waiting.candidates.map { it.id })
+        assertNull(waiting.matched)
+        assertEquals(70_000L, load().calculation.openOutflowCents)
+        assertTrue(repository.linkForecast(waiting.key, "pix"))
         val paid = load()
         assertEquals(CommitmentStatus.PAID to "pix", paid.rent().let { it.status to it.matched?.id })
         assertEquals(120_000L, paid.availableCents)
@@ -79,7 +85,7 @@ class DailyForecastRepositoryTest {
         assertFalse("one transaction pays one commitment", repository.linkForecast("sched:mp:other:20260420", "pix"))
         assertFalse(repository.linkForecast(paid.rent().key, "missing"))
         assertTrue(repository.forgetForecastLink(paid.rent().key))
-        assertEquals("pix", load().rent().matched?.id)
+        assertEquals(waiting, load().rent())
 
         assertEquals(transactions, dump("SELECT * FROM transactions ORDER BY id"))
         assertEquals(schema, dump("SELECT type, name, sql FROM sqlite_master ORDER BY name"))
@@ -113,6 +119,7 @@ class DailyForecastRepositoryTest {
         repository.saveForecastMargin(0)
         repository.forgetForecastLink(key)
         repository.overrideForecast(key, ForecastOverride())
+        assertTrue(repository.linkForecast(key, "pix"))
         assertEquals(120_000L, load().calculation.freeCents)
         repository.close()
         backups.restore(budget.id, backups.availableBackups(budget.id).filterIsInstance<BackupItem.Archive>().first().id)
@@ -121,6 +128,7 @@ class DailyForecastRepositoryTest {
     }
 
     @Test fun theCardBillIsReservedWithoutItsPurchases() {
+        assertTrue(repository.linkForecast(load().rent().key, "pix"))
         execute("INSERT INTO transactions (id, acct, date, amount, cleared, tombstone, isParent, isChild) VALUES ('c1', 'card', 20260405, -30000, 1, 0, 0, 0), ('c2', 'card', 20260415, -5000, 1, 0, 0, 0)")
         assertNull("a card in use without a due date holds the suggestion", load().dailyAllowanceCents)
         repository.setCreditCard("card", 10, com.azimulkabir.actua.model.CreditCardCycle.PaymentDue.DayOfMonth(25))
@@ -142,6 +150,12 @@ class DailyForecastRepositoryTest {
         fun replay() = ActualBudgetDatabase.open(files.databaseFile(budget.id)).use { it.receiveMessages(messages) }
         repeat(2) {
             replay()
+            assertEquals(CommitmentStatus.NEEDS_REVIEW, load(on).rent().status)
+            assertEquals(70_000L, load(on).calculation.openOutflowCents)
+        }
+        assertTrue(repository.linkForecast(key, "bank"))
+        repeat(2) {
+            replay()
             assertEquals("bank", load(on).rent().matched?.id)
             assertEquals(0L, load(on).calculation.openOutflowCents)
             assertEquals(120_000L, load(on).availableCents)
@@ -153,10 +167,11 @@ class DailyForecastRepositoryTest {
         assertEquals(70_000L, load(on).calculation.openOutflowCents)
         assertEquals(120_000L, load(on).availableCents)
         assertEquals(1, dump("SELECT id FROM transactions WHERE id = 'bank'").size)
-        assertEquals(1, dump("SELECT row FROM messages_crdt WHERE dataset = 'preferences' AND row LIKE 'groschen-forecast-link-%'").size)
+        assertEquals(1, dump("SELECT DISTINCT row FROM messages_crdt WHERE dataset = 'preferences' AND row LIKE 'groschen-forecast-link-%'").size)
     }
 
     @Test fun aCardCreditNextMonthDoesNotSettleThisMonthsStatement() {
+        assertTrue(repository.linkForecast(load().rent().key, "pix"))
         execute("INSERT INTO transactions (id, acct, date, amount, cleared, tombstone, isParent, isChild) VALUES ('c1', 'card', 20260405, -30000, 1, 0, 0, 0), ('payment', 'card', 20260501, 30000, 0, 0, 0, 0)")
         repository.setCreditCard("card", 10, com.azimulkabir.actua.model.CreditCardCycle.PaymentDue.DayOfMonth(25))
         assertEquals(30_000L, load().calculation.openOutflowCents)

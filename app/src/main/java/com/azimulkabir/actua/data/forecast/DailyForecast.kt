@@ -28,6 +28,8 @@ data class StatementRow(
     val startingBalance: Boolean = false,
     /** Went to a cofrinho or another account of the same holder, so it paid nothing. */
     val onlyMoved: Boolean = false,
+    /** A bank credit that has not posted yet is not spendable or proof of payment. */
+    val pending: Boolean = false,
 )
 
 /** One occurrence of something to pay or receive. */
@@ -52,6 +54,9 @@ data class ForecastCommitment(
     val unlinked: Boolean = false,
     /** The user corrected the due date. */
     val moved: Boolean = false,
+    /** Sole exact ledger candidate, exclusive to this occurrence, but not proof of settlement.
+     * The full outflow remains reserved and a conservative allowance is still available. */
+    val singleExactSuggestion: Boolean = false,
 ) {
     val isOutflow: Boolean get() = cents < 0 || !amountKnown
     val isOpen: Boolean get() = status != CommitmentStatus.PAID
@@ -72,7 +77,7 @@ data class ForecastDoubt(val kind: ForecastDoubtKind, val name: String, val acco
 /** Everything the daily suggestion, its explanation and the calendar show. */
 data class DailyForecast(
     val today: LocalDate,
-    /** Open spendable accounts, without the rows dated after today. */
+    /** Open spendable accounts, excluding future rows and unposted credits. */
     val accountsCents: Long,
     /** Cofrinhos the user said are inside that balance. */
     val reservedCents: Long,

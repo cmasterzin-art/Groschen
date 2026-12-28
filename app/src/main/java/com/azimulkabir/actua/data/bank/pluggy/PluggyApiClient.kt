@@ -10,6 +10,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONException
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -62,20 +63,24 @@ class PluggyHttpException(val status: Int) : Exception("Pluggy answered HTTP $st
 class PluggyApiClient(
     private val clientId: String,
     private val clientSecret: String,
-    private val http: OkHttpClient = OkHttpClient(),
+    http: OkHttpClient = OkHttpClient(),
     private val baseUrl: HttpUrl = "https://api.pluggy.ai/".toHttpUrl(),
     /** Waits between attempts; tests pass a recorder. */
     private val sleep: (Long) -> Unit = Thread::sleep,
 ) {
+    // Never forward a grant or an API key on a redirect and never disk-cache financial payloads.
+    private val transport = http.newBuilder()
+        .followRedirects(false).followSslRedirects(false).cache(null).build()
     private var apiKey: String? = null
 
     fun accounts(itemId: String): List<JSONObject> =
-        get(listOf("accounts"), mapOf("itemId" to itemId)).optJSONArray("results").objects()
+        get(listOf("accounts"), mapOf("itemId" to itemId)).results()
 
     fun account(accountId: String): JSONObject = get(listOf("accounts", accountId))
 
     /** Every transaction of [accountId] from [from] (`YYYY-MM-DD`), following the cursor to the end. */
     fun transactions(accountId: String, from: String): List<JSONObject> = buildList {
+        val seen = HashSet<String>()
         var after: String? = null
         do {
             val query = buildMap {
@@ -84,9 +89,15 @@ class PluggyApiClient(
                 after?.let { put("after", it) }
             }
             val page = get(listOf("v2", "transactions"), query)
-            addAll(page.optJSONArray("results").objects())
-            after = page.optString("next").takeIf { page.has("next") && !page.isNull("next") }
-                ?.let { next -> baseUrl.resolve(next)?.queryParameter("after") }
+            addAll(page.results())
+            after = if (page.isNull("next")) null else {
+                // Follow only the cursor, preserving our original account, date and endpoint.
+                val next = (page.opt("next") as? String)?.let(baseUrl::resolve) ?: invalidResponse()
+                if (next.scheme != baseUrl.scheme || next.host != baseUrl.host || next.port != baseUrl.port) invalidResponse()
+                val cursor = next.queryParameterValues("after").singleOrNull()?.takeIf(String::isNotBlank) ?: invalidResponse()
+                if (!seen.add(cursor) || seen.size >= MAX_PAGES) invalidResponse()
+                cursor
+            }
         } while (after != null)
     }
 
@@ -119,10 +130,11 @@ class PluggyApiClient(
         var page = 1
         do {
             val answer = get(segments, query + ("page" to page.toString()))
-            addAll(answer.optJSONArray("results").objects())
-            val total = answer.optInt("totalPages", 1)
+            val total = if (answer.has("totalPages")) answer.optInt("totalPages", -1) else 1
+            if (total !in 0..MAX_PAGES || (answer.has("page") && answer.optInt("page", -1) != page)) invalidResponse()
+            addAll(answer.results())
             page++
-        } while (page <= total && page <= MAX_PAGES)
+        } while (page <= total)
     }
 
     fun item(itemId: String): PluggyItem {
@@ -155,13 +167,13 @@ class PluggyApiClient(
         }.build()
         val path = "/" + segments.first()
         var status = call(Request.Builder().url(url).header("X-API-KEY", key()).get().build(), path)
-        if (status.first == 401 || status.first == 403) {
+        if (status.first == 401) {
             // The key expired between calls: mint a new one and try once more.
             apiKey = null
             status = call(Request.Builder().url(url).header("X-API-KEY", key()).get().build(), path)
         }
         if (status.first !in 200..299) throw PluggyHttpException(status.first)
-        return JSONObject(status.second)
+        return readObject(status.second)
     }
 
     private fun key(): String = apiKey ?: authenticate().also { apiKey = it }
@@ -175,7 +187,9 @@ class PluggyApiClient(
         val (status, text) = call(request, "/auth")
         if (status == 400 || status == 401 || status == 403) throw PluggyCredentialsRejected()
         if (status !in 200..299) throw PluggyHttpException(status)
-        return JSONObject(text).optString("apiKey").takeIf(String::isNotBlank) ?: throw PluggyHttpException(status)
+        // Reject invalid header values here, before an HTTP validation error could reveal their text.
+        return (readObject(text).opt("apiKey") as? String)
+            ?.takeIf { it.isNotEmpty() && it.all { character -> character.code in 33..126 } } ?: invalidResponse()
     }
 
     /**
@@ -195,9 +209,9 @@ class PluggyApiClient(
             }
             if (answer != null) {
                 val retry = answer.status == 429 || answer.status >= 500
-                val asked = answer.retryAfterSeconds?.times(1000)?.takeIf { answer.status == 429 }
-                if (!retry || attempt >= MAX_ATTEMPTS || (asked ?: 0) > MAX_WAIT_MILLIS) return answer.status to answer.body
-                sleep(maxOf(wait, asked ?: 0))
+                val seconds = answer.retryAfterSeconds?.takeIf { answer.status == 429 && it >= 0 } ?: 0L
+                if (!retry || attempt >= MAX_ATTEMPTS || seconds > MAX_WAIT_MILLIS / 1_000L) return answer.status to answer.body
+                sleep(maxOf(wait, seconds * 1_000L))
             } else sleep(wait)
             attempt++
         }
@@ -210,15 +224,25 @@ class PluggyApiClient(
         val started = System.nanoTime()
         fun elapsed() = (System.nanoTime() - started) / 1_000_000
         try {
-            http.newCall(request).execute().use { response ->
+            transport.newCall(request).execute().use { response ->
                 DiagnosticsLog.http(request.method, pathShape, response.code, elapsed())
                 val wait = (response.header("RateLimit-Reset") ?: response.header("Retry-After"))?.trim()?.toLongOrNull()
-                return Answer(response.code, response.body?.string().orEmpty(), wait)
+                return Answer(response.code, if (response.isSuccessful) response.body?.string().orEmpty() else "", wait)
             }
         } catch (error: IOException) {
             DiagnosticsLog.http(request.method, pathShape, null, elapsed(), error)
             throw error
         }
+    }
+
+    // Some JSON parsers include raw data in syntax errors. Upstream callers get only this fixed error.
+    private fun invalidResponse(): Nothing = throw JSONException("Invalid response from Pluggy")
+
+    private fun readObject(body: String): JSONObject = try { JSONObject(body) } catch (_: JSONException) { invalidResponse() }
+
+    private fun JSONObject.results(): List<JSONObject> {
+        val items = optJSONArray("results") ?: invalidResponse()
+        return (0 until items.length()).map { items.optJSONObject(it) ?: invalidResponse() }
     }
 
     private fun JSONArray?.objects(): List<JSONObject> =

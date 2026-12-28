@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">Rücklagen</string>
+    <string name="panel_products_not_returned">Diese Verbindung hat keine erkennbaren Rücklagen oder Anlagen übermittelt. Prüfe in der Banking-App, welche Produkte du freigegeben hast. Das bedeutet nicht, dass der Saldo null ist.</string>
+    <string name="panel_card_open_not_shared">Die Verbindung hat keinen aktuellen Rechnungsbetrag gemeldet. Der genutzte Kredit entspricht nicht dem Rechnungsbetrag.</string>
+    <string name="panel_unnamed_reserve">Rücklage</string>
+</resources>

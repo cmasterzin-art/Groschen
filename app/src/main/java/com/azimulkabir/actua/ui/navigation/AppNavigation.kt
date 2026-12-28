@@ -1263,7 +1263,6 @@ fun AppNavigation(
         onMutate = { label, onChanged, action -> mutate(label, onChanged, action) },
     )
     val enableBankingFlow = bankSyncActions.enableBankingFlow
-    fun loadBankSyncProviderStatus() { bankSyncActions.loadBankSyncProviderStatus() }
     fun saveEnableBankingCredentials(applicationId: String, secretKey: String) { bankSyncActions.saveEnableBankingCredentials(applicationId, secretKey) }
     fun savePluggyAiCredentials(clientId: String, clientSecret: String, itemIds: String, perBudget: Boolean) { bankSyncActions.savePluggyAiCredentials(clientId, clientSecret, itemIds, perBudget) }
     fun saveAkahuCredentials(userToken: String, appToken: String) { bankSyncActions.saveAkahuCredentials(userToken, appToken) }
@@ -2178,9 +2177,7 @@ fun AppNavigation(
         val settingsCreditCardsClick: () -> Unit = {                        creditCardsReturnToBills = false
             detail = DetailDestination.CreditCards
         }
-        val settingsBankSyncClick: () -> Unit = {                        loadBankSyncProviderStatus()
-            detail = DetailDestination.BankSync
-        }
+        val settingsBankSyncClick: () -> Unit = { detail = DetailDestination.BankSync }
         val settingsRulesClick: () -> Unit = {                        scheduleRuleId = null
             rulesPayeeFilter = null
             detail = DetailDestination.Rules
@@ -3637,7 +3634,7 @@ fun AppNavigation(
                     onReviewCaptures = { openCapturedReview() },
                     newTransactionCounts = newBankTransactionCounts,
                     onSearch = { detail = DetailDestination.Search },
-                    onSetUpBankSync = { loadBankSyncProviderStatus(); detail = DetailDestination.BankSync },
+                    onSetUpBankSync = { detail = DetailDestination.BankSync },
                     onCofrinhosClick = { detail = DetailDestination.Cofrinhos },
                     isRefreshing = accountsRefreshing,
                     onRefresh = ::refreshAccounts,

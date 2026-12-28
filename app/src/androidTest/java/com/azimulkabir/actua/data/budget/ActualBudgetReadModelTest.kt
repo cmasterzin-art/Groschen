@@ -770,6 +770,29 @@ class ActualBudgetReadModelTest {
     }
 
     @Test
+    fun forecastStatementDuesIgnorePendingCreditsButKeepDebits() = withDatabase { database ->
+        val writer = ActualTransactionWriter(database, nodeId = "dddddddddddddddd")
+        fun row(amount: Long, date: Int, pending: Boolean) = com.azimulkabir.actua.data.budget.model.ActualTransaction(
+            UUID.randomUUID().toString(), "checking", date, amount, null, null, null, null, null, !pending,
+            false, null, false, null, false, null, null, null, null, pending = pending,
+        )
+        // Existing live balance of -3,000 on 3 Sep; pending credit dated after closing.
+        writer.createTransaction(row(2_000, 20260905, pending = true), applyRules = false)
+        writer.createTransaction(row(500, 20260906, pending = false), applyRules = false)
+        writer.createTransaction(row(-1_500, 20260903, pending = true), applyRules = false)
+        val legacy = ActualBudgetDatabase.StatementDueRequest("checking", DayDate(2026, 9, 3), DayDate(2026, 10, 1), -2_000)
+        val conservative = legacy.copy(liveBalanceCents = -4_000)
+        val normal = database.fetchCreditCardStatementDues(listOf(legacy)).getValue("checking").single()
+        val forecast = database.fetchCreditCardStatementDues(listOf(conservative), ignorePendingCredits = true).getValue("checking").single()
+        assertEquals(4_500L, normal.statementBalance)
+        assertEquals(2_500L, normal.paymentsSince)
+        assertEquals(2_000L, normal.remainingDue)
+        assertEquals(4_500L, forecast.statementBalance)
+        assertEquals(500L, forecast.paymentsSince)
+        assertEquals(4_000L, forecast.remainingDue)
+    }
+
+    @Test
     fun creditCardConfigsSkipOutOfRangeSyncedValues() = withDatabase { database ->
         val writer = ActualEntityWriter(database, nodeId = "cccccccccccccccc")
         val prefix = ActualBudgetDatabase.CREDIT_CARD_PREFERENCE_PREFIX

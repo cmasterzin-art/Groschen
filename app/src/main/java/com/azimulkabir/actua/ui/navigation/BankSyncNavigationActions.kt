@@ -1,5 +1,10 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileConflictException
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileConflict
+import com.azimulkabir.actua.ui.banksync.DevicePluggyUiActions
+import com.azimulkabir.actua.ui.banksync.DiscoveryState
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -26,7 +31,7 @@ internal class BankSyncNavigationActions(
     val savePluggyAiCredentials: (String, String, String, Boolean) -> Unit,
     val saveAkahuCredentials: (String, String) -> Unit,
     val discoverPluggyAiAccounts: () -> Unit,
-    val removePluggyAiFromDevice: () -> Unit,
+    val devicePluggy: DevicePluggyUiActions,
     val discoverAkahuAccounts: () -> Unit,
     val saveSimpleFinToken: (String) -> Unit,
     val saveGoCardlessCredentials: (String, String) -> Unit,
@@ -38,6 +43,15 @@ internal class BankSyncNavigationActions(
     val createAndLinkBankAccount: (com.azimulkabir.actua.ui.banksync.DiscoveredBankAccount, String, Boolean, String) -> Unit,
     val unlinkBankAccount: (Account) -> Unit,
 )
+
+internal enum class BankStatusProvider(val apiName: String) {
+    PLUGGY("pluggyai"), SIMPLE_FIN("simpleFin"), GO_CARDLESS("goCardless"), ENABLE_BANKING("enableBanking"), AKAHU("akahu"),
+}
+
+/** A null route means device profile storage could not be read, not that Pluggy belongs on the server. */
+internal fun serverBankStatusProviders(serverBacked: Boolean, pluggyOnDevice: Boolean?): List<BankStatusProvider> =
+    if (!serverBacked) emptyList()
+    else BankStatusProvider.entries.filter { it != BankStatusProvider.PLUGGY || pluggyOnDevice == false }
 
 /** Uses current repository/locale inputs and the original navigation-composition coroutine scope. */
 @Composable
@@ -56,6 +70,7 @@ internal fun bankSyncNavigationActions(
     var enableBankingConfigured by providerState.enableBankingConfigured
     var pluggyAiConfigured by providerState.pluggyAiConfigured
     var pluggyAiOnDevice by providerState.pluggyAiOnDevice
+    var devicePluggy by providerState.devicePluggy
     var akahuConfigured by providerState.akahuConfigured
     var simpleFinDiscovery by providerState.simpleFinDiscovery
     var goCardlessDiscovery by providerState.goCardlessDiscovery
@@ -70,24 +85,29 @@ internal fun bankSyncNavigationActions(
     fun loadBankSyncProviderStatus() {
         if (repository.activeMetadata?.isDemo == true) return
         coroutineScope.launch {
-            pluggyAiConfigured = repository.withBackgroundOperation {
-                runCatching { repository.bankSyncProviderConfigured("pluggyai") }.getOrDefault(false)
+            val localRoute = suspendRunCatching {
+                repository.withBackgroundOperation { repository.devicePluggyProfileSlots() to repository.pluggyOnDevice() }
+            }.getOrNull()
+            if (localRoute == null) {
+                // Unknown is not a server route. Only Pluggy is unavailable; the other providers are independent.
+                devicePluggy = devicePluggy.copy(routeReady = false, routeReadFailed = true)
+            } else {
+                val (configuredSlots, onDevice) = localRoute
+                devicePluggy = devicePluggy.copy(configured = configuredSlots, routeReady = true, routeReadFailed = false)
+                pluggyAiOnDevice = onDevice
+                pluggyAiConfigured = configuredSlots.isNotEmpty()
             }
-            pluggyAiOnDevice = repository.withBackgroundOperation {
-                runCatching { repository.pluggyOnDevice() }.getOrDefault(false)
-            }
-            if (!repository.isServerBacked) return@launch
-            simpleFinConfigured = repository.withBackgroundOperation {
-                runCatching { repository.bankSyncProviderConfigured("simpleFin") }.getOrDefault(false)
-            }
-            goCardlessConfigured = repository.withBackgroundOperation {
-                runCatching { repository.bankSyncProviderConfigured("goCardless") }.getOrDefault(false)
-            }
-            enableBankingConfigured = repository.withBackgroundOperation {
-                runCatching { repository.bankSyncProviderConfigured("enableBanking") }.getOrDefault(false)
-            }
-            akahuConfigured = repository.withBackgroundOperation {
-                runCatching { repository.bankSyncProviderConfigured("akahu") }.getOrDefault(false)
+            for (provider in serverBankStatusProviders(repository.isServerBacked, localRoute?.second)) {
+                val configured = repository.withBackgroundOperation {
+                    suspendRunCatching { repository.bankSyncProviderConfigured(provider.apiName) }.getOrDefault(false)
+                }
+                when (provider) {
+                    BankStatusProvider.PLUGGY -> pluggyAiConfigured = configured
+                    BankStatusProvider.SIMPLE_FIN -> simpleFinConfigured = configured
+                    BankStatusProvider.GO_CARDLESS -> goCardlessConfigured = configured
+                    BankStatusProvider.ENABLE_BANKING -> enableBankingConfigured = configured
+                    BankStatusProvider.AKAHU -> akahuConfigured = configured
+                }
             }
         }
     }
@@ -146,12 +166,43 @@ internal fun bankSyncNavigationActions(
 
     val pluggyAiRemovedMessage = stringResource(R.string.pluggy_device_removed)
 
-    fun removePluggyAiFromDevice() {
+    fun changeDeviceProfile(slot: PluggyProfileSlot, save: Boolean, change: () -> Unit) {
+        if (slot in devicePluggy.changing || devicePluggy.discovery[slot] == DiscoveryState.Loading) return
+        devicePluggy = devicePluggy.copy(changing = devicePluggy.changing + slot)
         coroutineScope.launch {
-            repository.withBackgroundOperation { repository.removeDevicePluggyCredentials() }
-            pluggyAiDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
-            loadBankSyncProviderStatus()
-            snackbarHostState.showSnackbar(pluggyAiRemovedMessage)
+            try {
+                suspendRunCatching { repository.withBackgroundOperation { change() } }
+                    .onSuccess {
+                        val configured = if (save) devicePluggy.configured + slot else devicePluggy.configured - slot
+                        devicePluggy = devicePluggy.copy(
+                            configured = configured,
+                            discovery = devicePluggy.discovery - slot,
+                            revision = devicePluggy.revision + (slot to ((devicePluggy.revision[slot] ?: 0) + 1)),
+                        )
+                        if (configured.isNotEmpty()) pluggyAiOnDevice = true
+                        pluggyAiConfigured = configured.isNotEmpty()
+                        if (!save && configured.isEmpty() && repository.isServerBacked) {
+                            devicePluggy = devicePluggy.copy(routeReady = false, routeReadFailed = false)
+                            loadBankSyncProviderStatus()
+                        }
+                        // Don't leave mutation/next discovery blocked for a snackbar's entire lifetime.
+                        val label = context.getString(R.string.pluggy_profile_number, slot.ordinal + 1)
+                        coroutineScope.launch { snackbarHostState.showSnackbar(label + " · " + if (save) pluggyAiSavedMessage else pluggyAiRemovedMessage) }
+                    }
+                    .onFailure { failure ->
+                        val reason = (failure as? PluggyProfileConflictException)?.reason
+                        // Never display exception text from a key store or a network client: IDs may be present.
+                        val msg = when (reason) {
+                            PluggyProfileConflict.DUPLICATE_CLIENT_ID -> context.getString(R.string.pluggy_duplicate_client)
+                            PluggyProfileConflict.DUPLICATE_ITEM_ID -> context.getString(R.string.pluggy_duplicate_item)
+                            PluggyProfileConflict.UNREADABLE_OTHER_PROFILE -> context.getString(R.string.pluggy_other_unreadable)
+                            null -> if (save) pluggyAiSaveFailedMessage else context.getString(R.string.pluggy_profile_remove_failed)
+                        }
+                        errorMessage = context.getString(R.string.pluggy_profile_number, slot.ordinal + 1) + " · " + msg
+                    }
+            } finally {
+                devicePluggy = devicePluggy.copy(changing = devicePluggy.changing - slot)
+            }
         }
     }
 
@@ -172,13 +223,23 @@ internal fun bankSyncNavigationActions(
         is com.azimulkabir.actua.data.network.ProviderAccountsResult.Available -> com.azimulkabir.actua.ui.banksync.DiscoveryState.Available(
             result.accounts.map {
                 com.azimulkabir.actua.ui.banksync.DiscoveredBankAccount(
-                    it.id, it.name, it.institution, bankId = it.bankId, bankName = it.institution,
+                    it.id, it.name, it.institution, bankId = it.bankId, bankName = it.institution, pluggyOrigin = it.pluggyOrigin,
                 )
             },
             problems = result.problems,
             notes = result.notes,
         )
         is com.azimulkabir.actua.data.network.ProviderAccountsResult.Error -> com.azimulkabir.actua.ui.banksync.DiscoveryState.Error(result.reason)
+    }
+
+    fun discoverDeviceProfile(slot: PluggyProfileSlot) {
+        if (slot !in devicePluggy.configured || slot in devicePluggy.changing || devicePluggy.discovery[slot] == DiscoveryState.Loading) return
+        devicePluggy = devicePluggy.copy(discovery = devicePluggy.discovery + (slot to DiscoveryState.Loading))
+        coroutineScope.launch {
+            val result = suspendRunCatching { repository.withBackgroundOperation { repository.discoverDevicePluggyAccounts(slot) } }
+                .fold(::providerDiscovery) { DiscoveryState.Error(pluggyAiLoadFailedMessage) }
+            devicePluggy = devicePluggy.copy(discovery = devicePluggy.discovery + (slot to result))
+        }
     }
 
     fun discoverPluggyAiAccounts() {
@@ -352,10 +413,14 @@ internal fun bankSyncNavigationActions(
                 goCardlessDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
                 simpleFinDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
                 pluggyAiDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
+                if (source == "pluggyai") {
+                    val slot = com.azimulkabir.actua.data.bank.pluggy.PluggyProfileIds.slot(discovered.id)
+                    devicePluggy = devicePluggy.copy(discovery = devicePluggy.discovery - slot)
+                }
                 akahuDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
                 enableBankingFlow.reset()
             },
-        ) { repository.linkBankAccount(account.id, externalId, source, requisitionId, bankName) }
+        ) { repository.linkBankAccount(account.id, externalId, source, requisitionId, bankName, discovered.pluggyOrigin) }
     }
 
     fun createAndLinkBankAccount(
@@ -376,10 +441,14 @@ internal fun bankSyncNavigationActions(
                 goCardlessDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
                 simpleFinDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
                 pluggyAiDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
+                if (source == "pluggyai") {
+                    val slot = com.azimulkabir.actua.data.bank.pluggy.PluggyProfileIds.slot(discovered.id)
+                    devicePluggy = devicePluggy.copy(discovery = devicePluggy.discovery - slot)
+                }
                 akahuDiscovery = com.azimulkabir.actua.ui.banksync.DiscoveryState.Idle
                 enableBankingFlow.reset()
             },
-        ) { repository.createLinkedAccount(name, offBudget, externalId, source, requisitionId, bankName) }
+        ) { repository.createLinkedAccount(name, offBudget, externalId, source, requisitionId, bankName, discovered.pluggyOrigin) }
     }
 
     fun unlinkBankAccount(account: Account) {
@@ -393,7 +462,15 @@ internal fun bankSyncNavigationActions(
         savePluggyAiCredentials = ::savePluggyAiCredentials,
         saveAkahuCredentials = ::saveAkahuCredentials,
         discoverPluggyAiAccounts = ::discoverPluggyAiAccounts,
-        removePluggyAiFromDevice = ::removePluggyAiFromDevice,
+        devicePluggy = DevicePluggyUiActions(
+            retry = ::loadBankSyncProviderStatus,
+            // Both slots are strictly local, including when a budget also has an Actual server.
+            save = { slot, id, secret, items ->
+                changeDeviceProfile(slot, true) { repository.setDevicePluggyProfile(slot, id, secret, items) }
+            },
+            remove = { slot -> changeDeviceProfile(slot, false) { repository.removeDevicePluggyCredentials(slot) } },
+            discover = ::discoverDeviceProfile,
+        ),
         discoverAkahuAccounts = ::discoverAkahuAccounts,
         saveSimpleFinToken = ::saveSimpleFinToken,
         saveGoCardlessCredentials = ::saveGoCardlessCredentials,

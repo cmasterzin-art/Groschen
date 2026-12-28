@@ -2,6 +2,22 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.7.0
+
+### Added
+
+- Two local Pluggy application profiles can import into one budget. Existing 0.6.0 device credentials stay in Profile 1. Verified links follow their original application across slot changes, including investments and colliding account IDs. Old links with ambiguous ownership (for example, in a server-backed budget that also used a local application) pause for explicit relinking to the existing account rather than guessing. Removing one profile keeps the other and all imported ledger entries.
+- Nubank and Itaú bank panels distinguish data the bank supplied from data it did not share. Used credit is not presented as an issued bill. Itaú's automatic investment is part of the bank balance, not an additional balance; a potentially overlapping investment is flagged instead of added twice.
+
+### Fixed
+
+- A statement debit with the same amount and a nearby date no longer automatically marks a commitment paid. One exact suggestion stays reserved until confirmed; several plausible candidates remain ambiguous. Undo keeps the original statement row.
+- A credit-card refund, other unallocated credit or lower aggregate card balance no longer settles an unrelated bank-reported bill. A payment must be attributable to the specific bill. The bank-reported bill takes precedence over locally inferred cycles.
+- Pending incoming bank credits do not inflate the daily allowance or settle a commitment; pending debits remain conservative.
+- Pluggy requests reject redirects, repeated pagination cursors and malformed data rather than exposing credentials or returning silent partial success. A failure reading local Pluggy profiles does not prevent refreshing other independent providers.
+
+Bank coverage depends on the connector and consent; this is not a claim of live-bank validation. See the [0.7.0 acceptance checklist](RELEASE_SMOKE_TEST.md#groschen-070-upgrade-and-two-profile-banking).
+
 ## Groschen 0.6.0 - 2026-12-25
 
 ### Changed

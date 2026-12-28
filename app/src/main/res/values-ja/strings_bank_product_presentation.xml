@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">積立・運用</string>
+    <string name="panel_products_not_returned">この接続からは積立金や投資商品を確認できませんでした。銀行のアプリで共有を許可した商品をご確認ください。残高がゼロという意味ではありません。</string>
+    <string name="panel_card_open_not_shared">この接続では現在の請求額を確認できません。利用枠の使用額と請求額は異なります。</string>
+    <string name="panel_unnamed_reserve">積立金</string>
+</resources>

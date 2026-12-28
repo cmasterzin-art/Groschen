@@ -2,6 +2,24 @@
 
 Use this checklist for release candidates before promoting a beta or stable build. CI remains the automated gate; this checklist covers device, integration, and user-flow behavior that repository tests cannot fully prove.
 
+## Groschen 0.7.0: upgrade and two-profile banking
+
+Use a disposable budget and synthetic records for the following cases. An unchecked item is a procedure, not a passing result. Record the APK version, device/API level and outcome; keep bank data and credentials out of reports.
+
+| Scenario | Acceptance on the candidate APK |
+| --- | --- |
+| [ ] Upgrade in place | Export a private backup from the published 0.6.0 APK. Compare package and signing-certificate fingerprints of old and new APKs, then install 0.7.0 (versionCode 9) over 0.6.0 (8). Open the existing local budget; history and original Profile 1 credentials must remain. Verify its known-origin links still sync. If the signatures differ, **stop**. Do not uninstall the old app or clear its data. |
+| [ ] Two applications, colliding IDs | Use two fixture applications with distinct Item IDs but the same raw account and investment IDs. Discover both profiles, link each origin once and sync twice. Check that each bank shows only its own rows, investment and balance; the second run must not duplicate them. Switching the editor profile must not change which accounts can sync. |
+| [ ] Independent failures and removal | Make Profile 2 require reauthorization or reject its credentials. Profile 1 must still refresh. Repeat with profiles reversed. Remove Profile 2; its imported history and Profile 1 must remain. Replace Profile 2 with a different application returning the same raw account ID: its rows must not flow into the old link, including in an Actual-connected budget. |
+| [ ] Preserve link ownership | Put the original fixture application in the other slot; the old link must use that application, not its replacement. In a server-backed 0.6.0 fixture with an existing device profile and an ambiguous raw link, sync must stop with no server/device fallback. Rediscover the intended origin, explicitly link it to the existing account and check that history stays intact. A verified server link should still use Actual after adding device credentials. |
+| [ ] No credentials in exported data | On a disposable budget, export a backup and a diagnostic report; check locally for the synthetic credential values. Neither export should contain them. Never use production keys for this check. |
+| [ ] Nubank without a bill | Give the fixture a card limit and used credit but no bill amount or due date. The used amount must not become a bill. Omit investment and consent fields: the panel must not invent a zero balance or claim a named Caixinha from an RDB/CDB label alone. |
+| [ ] Itaú balance overlap | Send R$ 1,000 as bank balance including R$ 300 automatically invested. Expected balance: R$ 1,000. Add a separate position that could represent the same R$ 300; the app must not silently raise the net worth to R$ 1,300. Repeat without the optional invested-amount field: missing is not an explicit zero. |
+| [ ] Same amount, unrelated debit | Start with R$ 1,200 available, R$ 200 margin, R$ 700 rent and 15 days left. A single unrelated R$ 700 debit near the due date must stay **A conferir**, not **Pago**: the reserved daily allowance is R$ 20. Confirm its link on the disposable budget, then undo. The reservation returns and the debit remains in the ledger. Add a second candidate: neither should be picked without confirmation. |
+| [ ] Separate card bills | Add separate R$ 500 and R$ 200 bank bills. A R$ 200 refund, or a drop in the card's running balance, must not mark either paid. A bank payment attributed only to one statement must not settle the other. Where the bank supplies a partial payment, reserve the remaining principal rather than treating the statement as fully paid. |
+
+Any real-bank acceptance is separate and requires the account holder's consent through the bank's own flow. A dry run, emulator test or screenshot from synthetic data is **not** evidence of a working live Nubank or Itaú connection.
+
 ## Release identity and install
 
 - [ ] Android CI is green for the exact release commit.

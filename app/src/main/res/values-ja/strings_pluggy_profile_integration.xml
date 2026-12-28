@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_device_already_linked">この Pluggy 口座は、この予算の別の有効な口座にすでに連携されています。</string>
+    <string name="pluggy_connection_missing_private">設定した接続が Pluggy に見つかりません。Item ID を確認してください。</string>
+    <string name="pluggy_device_invalid_response">Pluggy からの応答を読み取れませんでした。</string>
+</resources>

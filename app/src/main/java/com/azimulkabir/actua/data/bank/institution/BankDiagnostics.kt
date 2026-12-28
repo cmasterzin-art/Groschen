@@ -52,6 +52,8 @@ data class ConnectionReport(
     val readings: Map<OperationKind, Int> = emptyMap(),
     /** Pix rows, and how many identify the other party. */
     val pix: Pair<Int, Int> = 0 to 0,
+    /** Local UI label only; never contains the Pluggy client ID or item IDs. */
+    val profileNumber: Int? = null,
 )
 
 /** The structure of the reserved balances: counts and presence, never a name or an amount. */
@@ -158,7 +160,7 @@ class BankDiagnostics(private val client: PluggyApiClient, private val now: () -
     /** The invested figure is a field of the account: absent is "not reported", and an undocumented relation awaits validation. */
     private fun invested(accounts: ResourceReport, banks: List<JSONObject>, institution: Institution?, shape: MutableList<String>): ResourceReport {
         if (accounts.count == null) return accounts.copy(resource = BankResource.INVESTED_BALANCE, fields = emptyList())
-        val balances = banks.map { PluggyFeed.bankBalance(it, institution, null) }.filter { it.investedCents != null }
+        val balances = banks.mapNotNull { PluggyFeed.bankBalance(it, institution, null) }.filter { it.investedCents != null }
         balances.mapTo(shape) {
             val invested = it.investedCents ?: 0
             when {
@@ -183,9 +185,11 @@ class BankDiagnostics(private val client: PluggyApiClient, private val now: () -
         bank.optJSONObject("bankData")?.optJSONArray("reservedBalances")?.let { a -> (0 until a.length()).mapNotNull(a::optJSONObject) }.orEmpty()
 
     /** How the cofrinhos compare with the balance of their account: the figures stay on the device. */
-    private fun reserveShape(banks: List<JSONObject>, institution: Institution?): List<String> = banks.filter { reservesOf(it).isNotEmpty() }.map { bank ->
-        val pots = PluggySnapshots.reserved(reservesOf(bank)).filter { it.amount == PotAmount.KNOWN }.sumOf { it.cents }
-        val total = PluggyFeed.bankBalance(bank, institution, null).totalCents
+    private fun reserveShape(banks: List<JSONObject>, institution: Institution?): List<String> = banks.filter { reservesOf(it).isNotEmpty() }.mapNotNull { bank ->
+        val reserved = PluggySnapshots.reserved(reservesOf(bank))
+        if (reserved.any { it.amount != PotAmount.KNOWN }) return@mapNotNull null
+        val pots = reserved.sumOf { it.cents }
+        val total = PluggyFeed.bankBalance(bank, institution, null)?.totalCents ?: return@mapNotNull null
         if (pots == 0L) "RESERVED_ZERO" else if (pots == total) "RESERVED_EQUAL" else if (pots > total) "RESERVED_ABOVE_BALANCE" else "RESERVED_BELOW_BALANCE"
     }
 

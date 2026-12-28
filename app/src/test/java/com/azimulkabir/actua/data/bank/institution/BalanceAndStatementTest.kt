@@ -41,8 +41,26 @@ class BalanceAndStatementTest {
         assertEquals(mp, Institutions.identify(BankIdentity(connectorId = 606)))
         assertEquals(mp, Institutions.identify(BankIdentity(connectorName = "MeuPluggy", accountName = "Conta Mercado Pago")))
         assertEquals(mp, Institutions.identify(BankIdentity(connectorName = "MeuPluggy", compe = "323")))
-        assertNull(Institutions.identify(BankIdentity(connectorName = "Nubank")))
+        assertEquals(Institutions.NUBANK, Institutions.identify(BankIdentity(connectorName = "Nubank")))
         assertNull(Institutions.byName("Mercado Pagode"))
+    }
+
+    @Test fun openFinanceIdentityUsesDocumentedIdsBankCodesThenWholeNames() {
+        for ((bank, pf, pj, code) in listOf(
+            listOf("nubank", "612", "664", "260"), listOf("itau", "601", "618", "341")
+        )) {
+            assertTrue(Institutions.byId(bank)!!.hasPanel)
+            for (id in listOf(pf, pj)) assertEquals(bank, Institutions.identify(BankIdentity(id.toInt(), "Outra instituição"))?.id)
+            assertEquals(bank, Institutions.identify(BankIdentity(connectorName = "MeuPluggy", compe = code))?.id)
+        }
+        assertEquals(Institutions.NUBANK, Institutions.byName("NU PAGAMENTOS S.A."))
+        assertEquals(Institutions.ITAU, Institutions.byName("Itaú-Unibanco"))
+        assertEquals(Institutions.ITAU, Institutions.identify(BankIdentity(connectorName = "Nubank", compe = "341")))
+        assertEquals(Institutions.NUBANK, Institutions.identify(BankIdentity(612, "Itaú", compe = "341")))
+        for (text in listOf("Cartão Nu", "Nubankinho", "Banco Itaubá")) assertNull(Institutions.byName(text))
+        assertNull(Institutions.NUBANK.investedRelation)
+        assertNull(Institutions.NUBANK.statementHints)
+        assertNull(Institutions.ITAU.statementHints)
     }
 
     private fun read(cents: Long, card: Boolean = false, institution: Institution? = mp, vararg fields: Pair<String, Any?>) =

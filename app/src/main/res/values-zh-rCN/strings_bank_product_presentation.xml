@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">储备</string>
+    <string name="panel_products_not_returned">此连接未返回可识别的储备或投资产品。请在银行应用中查看已授权的产品。这不代表余额为零。</string>
+    <string name="panel_card_open_not_shared">此连接未提供当期账单金额。已用信用额度不等于账单金额。</string>
+    <string name="panel_unnamed_reserve">储备款</string>
+</resources>

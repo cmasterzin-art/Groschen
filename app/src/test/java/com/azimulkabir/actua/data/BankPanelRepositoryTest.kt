@@ -14,6 +14,9 @@ import com.azimulkabir.actua.data.bank.institution.PotSettings
 import com.azimulkabir.actua.data.bank.institution.SnapshotKind
 import com.azimulkabir.actua.data.bank.institution.SyncHistoryStore
 import com.azimulkabir.actua.data.bank.institution.SyncRun
+import com.azimulkabir.actua.data.bank.institution.SyncRunAccount
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileIds
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
 import com.azimulkabir.actua.data.bank.institution.SyncTrigger
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.budget.BackupItem
@@ -21,6 +24,7 @@ import com.azimulkabir.actua.data.budget.BackupService
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,11 +71,69 @@ class BankPanelRepositoryTest {
         assertEquals(before, transactionRows())
     }
 
-    @Test fun otherBanksKeepTheirRegister() {
-        assertNull(repository.bankPanel("nu"))
+    @Test fun nubankNowHasItsOwnPanelAndUnrecognizedBanksKeepTheRegister() {
         val byId = repository.accounts().associateBy { it.id }
-        assertNull(byId.getValue("nu").institutionId)
+        assertEquals("nubank", repository.bankPanel("nu")?.institution?.id)
+        assertEquals("nubank", byId.getValue("nu").institutionId)
         assertEquals("mercado-pago", byId.getValue("mp").institutionId)
+        assertTrue(repository.createLinkedAccount("Unknown Bank", false, "provider-unknown", "pluggyai"))
+        assertNull(repository.bankPanel(repository.accounts().single { it.name == "Unknown Bank" }.id))
+    }
+
+    @Test fun twoProfilesAtTheSameBankKeepTheirMembersRowsAndHistorySeparate() {
+        // Model a confirmed existing local origin; an old unverified raw ID is *not* silently cloned.
+        assertTrue(repository.linkBankAccount("mp", "acc-1", "pluggyai", pluggyOrigin = PluggyProfileIds.applicationTag("fixture-first")))
+        val other = PluggyProfileIds.external(PluggyProfileSlot.SECONDARY, "fixture-client", "acc-1")
+        assertTrue(repository.createLinkedAccount("Mercado Pago", false, other, "pluggyai"))
+        val secondId = repository.accounts().single { it.name == "Mercado Pago" && it.id != "mp" }.id
+        fun entry(id: String) = SyncRunAccount(id, 1, 0, 0, null, true)
+        SyncHistoryStore(context).record(budget.id, SyncRun(1, SyncTrigger.MANUAL, listOf(entry("mp"), entry(secondId))))
+
+        val original = requireNotNull(repository.bankPanel("mp"))
+        val secondary = requireNotNull(repository.bankPanel(secondId))
+        assertEquals(listOf("mp"), original.accounts.map { it.id })
+        assertNull(original.profileNumber) // Neither synthetic application is configured on this device.
+        assertNull(secondary.profileNumber)
+        assertEquals(listOf(secondId), secondary.accounts.map { it.id })
+        assertEquals(listOf("mp"), original.history.single().accounts.map { it.accountId })
+        assertEquals(listOf(secondId), secondary.history.single().accounts.map { it.accountId })
+        assertTrue(original.rows.isNotEmpty())
+        assertTrue(secondary.rows.isEmpty())
+        assertEquals(2, repository.bankPanels().count { it.institution.id == "mercado-pago" })
+    }
+
+    @Test fun duplicatePluggyLinkIsRejectedBeforeCreatingAnEmptyAccount() {
+        val before = repository.accounts().map { it.id }.toSet()
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.createLinkedAccount("Duplicated", false, "acc-1", "pluggyai")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.linkBankAccount("nu", "acc-1", "pluggyai")
+        }
+        assertEquals(before, repository.accounts().map { it.id }.toSet())
+        assertTrue(repository.linkBankAccount("mp", "acc-1", "pluggyai"))
+    }
+
+    @Test fun confirmedOriginIsDurableAndCannotCreateSameLedgerAfterMoveBetweenSlots() {
+        val tag = PluggyProfileIds.applicationTag("stable-fixture")
+        val moved = PluggyProfileIds.external(PluggyProfileSlot.SECONDARY, "stable-fixture", "acc-1")
+        val before = transactionRows()
+        val ids = repository.accounts().map { it.id }.toSet()
+        assertTrue(repository.linkBankAccount("mp", "acc-1", "pluggyai", pluggyOrigin = tag))
+        repository.close()
+        repository = ActuaRepository(context)
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.createLinkedAccount("duplicate A to B", false, moved, "pluggyai", pluggyOrigin = tag)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.linkBankAccount("mp", "acc-1", "pluggyai", pluggyOrigin = PluggyProfileIds.applicationTag("other-fixture"))
+        }
+        assertTrue(repository.linkBankAccount("mp", moved, "pluggyai", pluggyOrigin = tag))
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.createLinkedAccount("duplicate B to A", false, "acc-1", "pluggyai", pluggyOrigin = tag)
+        }
+        assertEquals(ids, repository.accounts().map { it.id }.toSet())
+        assertEquals(before, transactionRows())
     }
 
     @Test fun balanceChoiceRecomputesTheBankFigureAndNoTransaction() {

@@ -41,6 +41,31 @@ class DevicePluggySourceTest {
         """{"id":"$id","type":"BANK","name":"Conta $id","balance":100.5,"currencyCode":"BRL","taxNumber":"000",""" +
             """"itemId":"$itemId","updatedAt":"2026-12-10T12:00:00.000Z","bankData":{"closingBalance":100.5}}"""
 
+    @Test fun aReachableAccountOutsideConfiguredItemsIsNeverDownloaded() {
+        routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "unlisted-item")
+        val result = source("allowed-item").download("acc-1", "2026-12-01")
+        assertEquals("attention-required", result.status)
+        assertTrue(result.transactions.isEmpty())
+        assertEquals(2, server.requestCount) // /auth and the requested account metadata only
+    }
+
+    @Test fun aReachableInvestmentOutsideConfiguredItemsIsNeverDownloaded() {
+        routes["/investments/fund"] = 200 to investment("fund", "unlisted-item")
+        val result = source("allowed-item").download("investment:fund", "2026-12-01")
+        assertEquals("attention-required", result.status)
+        assertTrue(result.transactions.isEmpty())
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test fun discoveryIgnoresRowsExplicitlyBelongingToADifferentItem() {
+        item("item-1", "UPDATED", "Itaú")
+        routes["/accounts?itemId=item-1"] = 200 to """{"results":[${bankAccount("a1", "item-1")},${bankAccount("unexpected", "other")}]}"""
+        routes["/investments?itemId=item-1&page=1"] = 200 to """{"results":[${investment("fund", "other")}]}"""
+        val result = source("item-1").accounts() as ProviderAccountsResult.Available
+        assertEquals(listOf("a1"), result.accounts.map { it.id })
+        assertTrue(result.problems.isNotEmpty())
+    }
+
     @Test fun downloadCarriesInvestedCents() {
         item("item-1", "UPDATED", "Mercado Pago")
         routes["/accounts/acc-1"] = 200 to bankAccount("acc-1", "item-1").replace(
@@ -139,6 +164,15 @@ class DevicePluggySourceTest {
         val result = source("item-1").accounts() as ProviderAccountsResult.Available
 
         assertEquals(listOf("a1"), result.accounts.map { it.id })
+    }
+
+    @Test fun cannotReplaceAbsentAvailableBalanceWithZeroOrWithTheClosingBalance() {
+        item("item-1", "UPDATED", "Banco sem saldo")
+        val noBalance = org.json.JSONObject(bankAccount("a1", "item-1")).apply { remove("balance") }
+        // The closing figure includes blocked amounts; it is not the amount the customer can spend.
+        routes["/accounts?itemId=item-1"] = 200 to """{"results":[$noBalance]}"""
+        val accounts = source("item-1").accounts() as ProviderAccountsResult.Available
+        org.junit.Assert.assertNull(accounts.accounts.single().balance)
     }
 
     @Test fun unknownItemIdDoesNotBlockOtherBanks() {

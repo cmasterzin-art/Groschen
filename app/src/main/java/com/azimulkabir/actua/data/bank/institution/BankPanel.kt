@@ -151,6 +151,8 @@ data class BankPanel(
     val loansState: DataState = DataState.NOT_REPORTED,
     val loanPayments: List<LoanPaymentMatch> = emptyList(),
     val pix: PixBook = PixBook(emptyList(), emptyList()),
+    /** A display slot, never a connection identifier. Null for links with unknown or server origin. */
+    val profileNumber: Int? = null,
 ) {
     /** What the bank itself lists as cofrinhos. */
     val listedPotsCents: Long get() = pots.filter { it.source != PotSource.LOCAL && it.counts }.sumOf { it.balanceCents }
@@ -160,6 +162,10 @@ data class BankPanel(
 
     /** Money known to be earning. Reserved cofrinhos join it only once they are known to be apart from the balance. */
     val earningCents: Long get() = (worth.investedCents ?: 0) + worth.investmentCents + if (worth.relation == ReservedRelation.ADDITIONAL) worth.reservedCents else 0
+
+    /** Don't project a guessed principal: partial or overlapping product values are shown separately. */
+    val confirmedEarningCents: Long? get() = earningCents.takeIf { !worth.investmentOverlapPossible &&
+        WorthDoubt.UNKNOWN_AMOUNT !in worth.doubts && pots.none { it.source == PotSource.INVESTMENT && !it.counts } }
 
     /** Why there is no card, as far as the connection says. An empty list never proves there is none. */
     val cardAbsence: CardAbsence? get() = when {
@@ -247,10 +253,14 @@ object BankPanels {
             reserved.filterNot { it.settings.notPot }.associate { it.key to it.accountId!! })
         val open = movements.filter { it.transactionId !in assigned && it.transactionId !in input.potAnswers }
         val month = YearMonth.from(input.today)
-        val flow = rows.filter { YearMonth.from(it.date) == month && it.transaction.transferId == null && !it.transaction.startingBalance &&
+        // These Open Finance panels summarize observed outgoings and receipts, not future/pending
+        // transactions or credits to a card limit. Card refunds remain visible in the statement.
+        val openFinancePanel = input.institution in setOf(Institutions.NUBANK, Institutions.ITAU)
+        val flow = rows.filter { (!openFinancePanel || (!it.reading.pending && it.date <= input.today && (!it.card || it.amountCents < 0))) &&
+            YearMonth.from(it.date) == month && it.transaction.transferId == null && !it.transaction.startingBalance &&
             // A bill paid from here is spending only when its card, with the purchases, is not linked.
             (it.reading.kind !in MOVES || (it.reading.kind == OperationKind.CARD_PAYMENT && !it.card && input.accounts.none { account -> account.kind == SnapshotKind.CARD })) }
-        val cards = input.accounts.filter { it.kind == SnapshotKind.CARD }.map { card(it, rows.filter { row -> row.transaction.accountId == it.id }) }
+        val cards = input.accounts.filter { it.kind == SnapshotKind.CARD }.map { card(it, rows.filter { row -> row.transaction.accountId == it.id }, input.institution.pendingBillEstimate) }
         val refunds = refunds(rows, input.refundAnswers)
         val withMoves = reserved.map { pot ->
             val moves = movements.filter { assigned[it.transactionId] == pot.key }.sortedByDescending { it.date }
@@ -260,6 +270,11 @@ object BankPanels {
         }
         val (others, listed) = withMoves.partition { it.settings.notPot }
         val pots = pots(input, live, movements, assigned, yieldRows, listed)
+        val investments = pots.filter { it.source == PotSource.INVESTMENT }
+        // Investments belong to the connection, not whichever account happened to open the panel.
+        val holder = if (openFinancePanel) input.accounts.filter { it.kind == SnapshotKind.BANK }.minByOrNull { it.id }?.id else main?.id
+        val itauAutoInvestment = input.institution == Institutions.ITAU &&
+            input.accounts.any { it.kind == SnapshotKind.BANK && (it.snapshot?.balance?.investedCents ?: 0L) > 0L }
         val worths = input.accounts.filter { it.kind == SnapshotKind.BANK }.associate { account ->
             val balance = account.snapshot?.balance ?: account.bankCents?.let { BankBalance(it, null, it, BalanceConfidence.CONFIRMED) }
             val mine = listed.filter { it.accountId == account.id && (!it.missing || it.absent) }
@@ -267,8 +282,11 @@ object BankPanels {
             val (present, before) = mine.partition { !it.missing && (it.current(account) || it.history.isEmpty()) }
             account.id to NetWorth.of(balance, present.map {
                 ReservedPot(it.key, it.name, it.balanceCents, amount = if (it.current(account)) it.amount else PotAmount.MISSING)
-            }, if (account.id == main?.id) pots.filter { it.source == PotSource.INVESTMENT }.sumOf { it.balanceCents } else 0, input.reservedChoices[account.id],
-                absentCents = before.sumOf { it.balanceCents })
+            }, if (account.id == holder) investments.filter { it.counts }.sumOf { it.balanceCents } else 0, input.reservedChoices[account.id],
+                absentCents = before.sumOf { it.balanceCents }, unpricedInvestments = if (account.id == holder) investments.count { !it.counts } else 0,
+                // Itaú includes the automatic investment in the account. /investments does not link
+                // those funds to a position: neither equal amounts nor a product name prove overlap.
+                investmentOverlapPossible = account.id == holder && itauAutoInvestment && investments.any { it.counts && it.balanceCents > 0 })
         }
         val loans = input.accounts.flatMap { it.snapshot?.loans.orEmpty() }.distinctBy { it.id }
         return BankPanel(
@@ -390,7 +408,8 @@ object BankPanels {
             }.map { PotMovement(it.id, account.id, day(it.date), -it.amountCents, it.payeeName ?: it.importedPayee.orEmpty()) }
             view(key, PotSource.INVESTMENT, account.name, listed?.cents ?: account.bankCents ?: account.balanceCents,
                 settings[key], account.id, listed?.rate, moves, earned, account.snapshot?.bankUpdatedAt)
-                .copy(institutionName = input.institution.displayName, bankName = listed?.name, currency = listed?.currency)
+                .copy(institutionName = input.institution.displayName, bankName = listed?.name, currency = listed?.currency,
+                    amount = listed?.amount ?: if (account.bankCents != null) PotAmount.KNOWN else PotAmount.MISSING)
         }
         val local = input.potSettings.filter { it.isLocal && input.accounts.any { account -> account.id == it.accountId } }.map { pot ->
             val moves = movements.filter { assigned[it.transactionId] == pot.key }
@@ -414,12 +433,12 @@ object BankPanels {
         yields = earned,
     )
 
-    private fun card(account: PanelAccount, rows: List<PanelRow>): CardPanel {
+    private fun card(account: PanelAccount, rows: List<PanelRow>, pendingBillEstimate: Boolean): CardPanel {
         val pending = rows.filter { it.reading.pending && it.reading.kind != OperationKind.CARD_PAYMENT }
         return CardPanel(
             account = account, figures = account.snapshot?.card, bills = CardBills.views(account.snapshot?.bills.orEmpty()),
             billsState = account.snapshot?.billsState ?: DataState.NOT_REPORTED,
-            openBillCents = pending.takeIf { it.isNotEmpty() }?.let { list -> -list.sumOf { it.amountCents } },
+            openBillCents = pending.takeIf { pendingBillEstimate && it.isNotEmpty() }?.let { list -> -list.sumOf { it.amountCents } },
             plans = InstallmentPlans.build(rows.filter { it.amountCents < 0 }.mapNotNull { row ->
                 row.reading.installment?.let { InstallmentRow(row.id, row.date, row.amountCents, row.reading.counterparty ?: row.reading.original, it) }
             }),

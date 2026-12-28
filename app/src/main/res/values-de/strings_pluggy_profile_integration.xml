@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_device_already_linked">Dieses Pluggy-Konto ist bereits mit einem anderen offenen Konto in diesem Budget verknüpft.</string>
+    <string name="pluggy_connection_missing_private">Eine eingerichtete Verbindung wurde bei Pluggy nicht gefunden. Prüfe die Item-ID.</string>
+    <string name="pluggy_device_invalid_response">Groschen konnte die Antwort von Pluggy nicht lesen.</string>
+</resources>

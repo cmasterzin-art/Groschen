@@ -36,6 +36,10 @@ class DevicePluggyFailureTest {
         assertEquals(null to "unreachable", classify(SocketTimeoutException("timeout")))
     }
 
+    @Test fun unexpectedResponseDoesNotCopyFinancialDataToTheProblemOrHistory() {
+        assertEquals(null to messages.invalidResponse, classify(IllegalStateException("synthetic-private-payload")))
+    }
+
     @Test fun rejectedCredentialsFail() {
         assertEquals("failed" to "rejected", classify(PluggyCredentialsRejected()))
     }

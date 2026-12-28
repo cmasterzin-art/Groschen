@@ -43,7 +43,9 @@ class DevicePluggySource(
     private val items = mutableMapOf<String, PluggyItem>()
 
     /** Each item is asked once per sync: its linked accounts share the answer. */
-    private fun item(id: String): PluggyItem = items.getOrPut(id) { client.item(id) }
+    private fun item(id: String): PluggyItem = items.getOrPut(id) {
+        client.item(id).also { check(it.id.equals(id, ignoreCase = true)) { "O Pluggy devolveu outra conexão." } }
+    }
 
     private val loans = mutableMapOf<String, Result<List<org.json.JSONObject>>>()
     private val consents = mutableMapOf<String, List<org.json.JSONObject>?>()
@@ -60,7 +62,7 @@ class DevicePluggySource(
     override fun accounts(): ProviderAccountsResult {
         val problems = mutableListOf<String>()
         val banksWithoutInvestments = mutableListOf<String>()
-        val bankTotals = mutableMapOf<String, Long>()
+        val bankTotals = mutableMapOf<String, Long?>()
         var investmentsFound = false
         // A mistyped or deleted Item ID is named; the other banks stay listable. Refused
         // credentials and a lost connection still fail the whole listing.
@@ -72,18 +74,27 @@ class DevicePluggySource(
                     emptyList()
                 } else {
                     val bank = item.connectorName ?: unknownBank
-                    val listed = client.accounts(itemId)
+                    var skippedOtherItem = false
+                    fun belongs(record: org.json.JSONObject): Boolean {
+                        // These collections were requested for exactly one Item. Ignore any row
+                        // explicitly belonging to another; detail downloads also require proof.
+                        val match = record.isNull("itemId") || record.optString("itemId").equals(itemId, ignoreCase = true)
+                        if (!match) skippedOtherItem = true
+                        return match
+                    }
+                    val listed = client.accounts(itemId).filter(::belongs)
                     listed.filter { it.optString("type") != "CREDIT" }.forEach {
                         bankTotals[it.optString("id")] = PluggyFeed.accountTotalCents(it, PluggySnapshots.institution(it, item), null)
                     }
                     val investments = try {
-                        client.investments(itemId).filter(PluggyInvestmentFeed::isActive).map(PluggyInvestmentFeed::asAccount)
-                            .also { if (it.isEmpty()) banksWithoutInvestments += bank }
+                        client.investments(itemId).filter(::belongs).filter(PluggyInvestmentFeed::isActive).map(PluggyInvestmentFeed::asAccount)
+                            .also { if (it.isEmpty() && !skippedOtherItem) banksWithoutInvestments += bank }
                     } catch (error: PluggyHttpException) {
                         // Not every connector offers investments, but a refusal is not "none": it is said.
                         problems += investmentsFailed(bank, error.status)
                         emptyList()
                     }
+                    if (skippedOtherItem) problems += "O Pluggy retornou dados de outra conexão. Esses registros foram ignorados."
                     investmentsFound = investmentsFound || investments.isNotEmpty()
                     listed + investments
                 }
@@ -97,7 +108,9 @@ class DevicePluggySource(
             // Spec 1b.7: say plainly when no linked bank lists a cofrinho, so a first real test can tell.
             is ProviderAccountsResult.Available -> parsed.copy(
                 // The shared reader adds the invested figure as Actual's client does; here the resolved total is shown.
-                accounts = parsed.accounts.map { account -> bankTotals[account.id]?.let { account.copy(balance = it / 100.0) } ?: account },
+                accounts = parsed.accounts.map { account ->
+                    if (account.id in bankTotals) account.copy(balance = bankTotals[account.id]?.let { it / 100.0 }) else account
+                },
                 problems = problems,
                 notes = if (investmentsFound) emptyList() else banksWithoutInvestments.distinct().map(noInvestments),
             )
@@ -117,9 +130,11 @@ class DevicePluggySource(
             read()
         } catch (error: PluggyHttpException) {
             if (error.status != 404) throw error
-            val ended = itemIds.firstNotNullOfOrNull { id ->
-                try { item(id).takeIf { it.needsRenewal(now()) } } catch (_: PluggyHttpException) { null }
-            } ?: throw error
+            // A 404 does not identify its Item. With two or more Items an unrelated
+            // expired consent is not evidence about this account.
+            val id = itemIds.distinct().singleOrNull() ?: throw error
+            val ended = try { item(id).takeIf { it.needsRenewal(now()) } } catch (_: PluggyHttpException) { null }
+            if (ended == null) throw error
             return renew(accountId, ended)
         }
         return found(value)
@@ -134,10 +149,24 @@ class DevicePluggySource(
         else -> null
     }
 
+    // A newly configured Item/application must not adopt an old link merely because its account
+    // ID is accepted by the API. Enforce membership before reading balances, movements or bills.
+    private fun ownerOf(record: org.json.JSONObject, rawId: String): String? {
+        if (record.optString("id") != rawId || record.isNull("itemId")) return null
+        val itemId = record.optString("itemId")
+        return itemId.takeIf { candidate -> candidate.isNotBlank() && itemIds.any { it.equals(candidate, ignoreCase = true) } }
+    }
+
+    private fun outsideProfile(accountId: String) = BankSyncDownload(
+        accountId, emptyList(), "attention-required", "A conta não pertence aos Item IDs configurados neste perfil Pluggy.",
+    )
+
     private fun downloadInvestment(accountId: String, startDate: String): BankSyncDownload =
         orRenewal(accountId, found@{ investment ->
-            val item = investment.optString("itemId").takeIf(String::isNotBlank)?.let(::item)
-            if (item != null && item.needsRenewal(now())) return@found renew(accountId, item)
+            val id = accountId.removePrefix(PluggyInvestmentFeed.INVESTMENT_PREFIX)
+            val owner = ownerOf(investment, id) ?: return@found outsideProfile(accountId)
+            val item = item(owner)
+            if (item.needsRenewal(now())) return@found renew(accountId, item)
             val movements = client.investmentTransactions(investment.optString("id"))
             val download = BankSyncFeedParsing.singleDownload(
                 PluggyInvestmentFeed.transactionsResponse(investment, movements, startDate), accountId,
@@ -151,8 +180,9 @@ class DevicePluggySource(
     override fun download(accountId: String, startDate: String): BankSyncDownload {
         if (accountId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)) return downloadInvestment(accountId, startDate)
         return orRenewal(accountId, found@{ account ->
-            val item = account.optString("itemId").takeIf(String::isNotBlank)?.let(::item)
-            if (item != null && item.needsRenewal(now())) return@found renew(accountId, item)
+            val owner = ownerOf(account, accountId) ?: return@found outsideProfile(accountId)
+            val item = item(owner)
+            if (item.needsRenewal(now())) return@found renew(accountId, item)
             val institution = PluggySnapshots.institution(account, item)
             val card = account.optString("type") == "CREDIT"
             val relation = investedRelation(accountId)
@@ -172,7 +202,7 @@ class DevicePluggySource(
                 problem = download.problem ?: staleNote(item),
                 investedCents = PluggyFeed.investedCents(account),
                 snapshot = PluggySnapshots.account(account, item, institution, balance, bills, now().toEpochMilli(),
-                    if (card || item == null) null else loansOf(item.id), if (card || item == null) null else consentsOf(item.id))
+                    if (card) null else loansOf(item.id), if (card) null else consentsOf(item.id))
                     .let { if (readAt != null) it.copy(balanceReadAt = readAt.toEpochMilli()) else it },
             )
         }) { client.account(accountId) }
@@ -207,6 +237,10 @@ class ServerPluggySource(
 ) : PluggyAiSource {
     override fun accounts(): ProviderAccountsResult = server.pluggyAiAccounts(serverUrl, token, fileId)
 
-    override fun download(accountId: String, startDate: String): BankSyncDownload =
-        server.downloadPluggyAiTransactions(serverUrl, token, accountId, startDate, fileId)
+    override fun download(accountId: String, startDate: String): BankSyncDownload {
+        if (PluggyProfileIds.slot(accountId) == PluggyProfileSlot.SECONDARY) {
+            return BankSyncDownload(accountId, emptyList(), "attention-required", "Esse vínculo Pluggy só pode ser usado no aparelho configurado.")
+        }
+        return server.downloadPluggyAiTransactions(serverUrl, token, accountId, startDate, fileId)
+    }
 }

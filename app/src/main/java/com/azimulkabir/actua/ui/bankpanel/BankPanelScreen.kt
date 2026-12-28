@@ -95,10 +95,12 @@ fun BankPanelScreen(
     today: LocalDate = LocalDate.now(),
     initialTab: PanelTab = PanelTab.OVERVIEW,
 ) {
-    var tabName by rememberSaveable { mutableStateOf(initialTab.name) }
-    var openRow by rememberSaveable { mutableStateOf<String?>(null) }
-    var openPot by rememberSaveable { mutableStateOf<String?>(null) }
-    var openPix by rememberSaveable { mutableStateOf(false) }
+    // Never carry an open statement, pot or Pix sheet into a different linked account.
+    val scope = panel?.main?.id ?: panel?.accounts?.firstOrNull()?.id
+    var tabName by rememberSaveable(scope) { mutableStateOf(initialTab.name) }
+    var openRow by rememberSaveable(scope) { mutableStateOf<String?>(null) }
+    var openPot by rememberSaveable(scope) { mutableStateOf<String?>(null) }
+    var openPix by rememberSaveable(scope) { mutableStateOf(false) }
     val opened = panel?.rows?.firstOrNull { it.id == openRow }
     if (panel != null && opened != null) MovementDialog(opened, panel, hideDecimals, actions) { openRow = null }
     val pot = panel?.pots?.firstOrNull { it.key == openPot }
@@ -111,7 +113,9 @@ fun BankPanelScreen(
         return
     }
     Column(modifier.fillMaxSize().testTag(BANK_PANEL_TAG)) {
-        ActuaScreenHeader(title = panel?.institution?.displayName.orEmpty(), onBack = actions.onBack) {
+        val bankName = panel?.institution?.displayName.orEmpty()
+        val profile = panel?.profileNumber?.let { stringResource(R.string.pluggy_profile_number, it) }
+        ActuaScreenHeader(title = if (profile == null) bankName else "$bankName · $profile", onBack = actions.onBack) {
             IconButton(onClick = actions.onDiagnostics) {
                 Icon(Icons.Outlined.MonitorHeart, contentDescription = stringResource(R.string.diag_title))
             }
@@ -127,7 +131,7 @@ fun BankPanelScreen(
         val tabs = PanelTab.entries
         val tab = tabs.firstOrNull { it.name == tabName } ?: PanelTab.OVERVIEW
         PrimaryTabRow(selectedTabIndex = tabs.indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
-            tabs.forEach { Tab(selected = it == tab, onClick = { tabName = it.name }, text = { Text(stringResource(it.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            tabs.forEach { Tab(selected = it == tab, onClick = { tabName = it.name }, text = { Text(stringResource(if (it == PanelTab.POTS) panel.institution.fundsTabLabel() else it.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         // Large fonts and long languages shrink to the tab instead of losing letters.
                         autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 14.sp)) }) }
         }

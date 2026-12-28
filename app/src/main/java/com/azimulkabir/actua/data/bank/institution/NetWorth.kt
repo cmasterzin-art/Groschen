@@ -49,7 +49,7 @@ data class NetWorth(
     /** Reserved cofrinhos with a known amount in the account's currency. */
     val reservedCents: Long,
     val unknownPots: Int,
-    /** Cofrinhos the bank lists as investments: always apart from the account. */
+    /** Known amounts of listed investments; overlap with the account can withhold the total. */
     val investmentCents: Long,
     val relation: ReservedRelation?,
     val doubts: Set<WorthDoubt>,
@@ -59,28 +59,31 @@ data class NetWorth(
     val readings: List<WorthReading>,
     /** Last known money of the cofrinhos the bank's last listing left out. In no total until they come back or the user says they closed. */
     val absentCents: Long = 0,
+    /** The bank did not identify whether the automatic balance and a separately listed position overlap. */
+    val investmentOverlapPossible: Boolean = false,
 ) {
     companion object {
-        fun of(balance: BankBalance?, reserved: List<ReservedPot>, investmentCents: Long, relation: ReservedRelation?, absentCents: Long = 0): NetWorth {
+        fun of(balance: BankBalance?, reserved: List<ReservedPot>, investmentCents: Long, relation: ReservedRelation?, absentCents: Long = 0,
+            unpricedInvestments: Int = 0, investmentOverlapPossible: Boolean = false): NetWorth {
             val known = reserved.filter { it.amount == PotAmount.KNOWN }
             val pots = known.sumOf { it.cents }
             val total = balance?.totalCents
             val doubts = buildSet {
                 if (total == null) add(WorthDoubt.NO_BALANCE)
-                if (balance?.confidence == BalanceConfidence.ESTIMATED) add(WorthDoubt.INVESTED_RELATION)
-                if (known.size < reserved.size) add(WorthDoubt.UNKNOWN_AMOUNT)
+                if (balance?.confidence == BalanceConfidence.ESTIMATED || investmentOverlapPossible) add(WorthDoubt.INVESTED_RELATION)
+                if (known.size < reserved.size || unpricedInvestments > 0) add(WorthDoubt.UNKNOWN_AMOUNT)
                 if (absentCents != 0L) add(WorthDoubt.ABSENT_POT)
                 if (pots != 0L && relation == null) add(WorthDoubt.RESERVED_RELATION)
                 if (relation == ReservedRelation.INCLUDED && total != null && pots > total) add(WorthDoubt.CONTRADICTION)
             }
             fun with(answer: ReservedRelation) = (total ?: 0) + investmentCents + if (answer == ReservedRelation.ADDITIONAL) pots else 0
             return NetWorth(
-                accountCents = total, investedCents = balance?.investedCents, reservedCents = pots, unknownPots = reserved.size - known.size,
+                accountCents = total, investedCents = balance?.investedCents, reservedCents = pots, unknownPots = reserved.size - known.size + unpricedInvestments,
                 investmentCents = investmentCents, relation = relation, doubts = doubts,
                 confirmedCents = if (doubts.isEmpty()) with(relation ?: ReservedRelation.INCLUDED) else null,
-                readings = if (total == null || pots == 0L) emptyList() else ReservedRelation.entries
+                readings = if (total == null || pots == 0L || investmentOverlapPossible || unpricedInvestments > 0) emptyList() else ReservedRelation.entries
                     .filter { it == ReservedRelation.ADDITIONAL || pots <= total }.map { WorthReading(it, with(it)) },
-                absentCents = absentCents,
+                absentCents = absentCents, investmentOverlapPossible = investmentOverlapPossible,
             )
         }
     }
