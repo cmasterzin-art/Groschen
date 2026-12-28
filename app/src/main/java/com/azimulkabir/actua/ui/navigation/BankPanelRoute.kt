@@ -42,11 +42,20 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.azimulkabir.actua.data.home.NonWorkingDays
+import com.azimulkabir.actua.ui.bankpanel.BankReviewCard
+import com.azimulkabir.actua.ui.bankpanel.BankReviewEvidence
+import com.azimulkabir.actua.ui.bankpanel.bankReviewEvidence
+import com.azimulkabir.actua.ui.bankpanel.nextBankReview
+import java.time.Instant
+import java.time.LocalDate
 import java.io.IOException
 
 /** Whether opening [account] shows its bank's panel. A cofrinho opens its own register from there. */
 internal fun hasBankPanel(account: Account): Boolean =
     !account.closed && !account.isCofrinho && Institutions.byId(account.institutionId)?.hasPanel == true
+
+private class BankReviewLoad(val next: String?)
 
 private class PanelLoad(val panel: BankPanel?, val rules: PanelPotRules)
 
@@ -57,6 +66,9 @@ internal fun BankPanelRoute(
     repository: ActuaRepository,
     dataVersion: Int,
     accountId: String?,
+    today: LocalDate,
+    nonWorkingDays: NonWorkingDays,
+    onOpenForecastReview: (String?) -> Unit,
     hideDecimals: Boolean,
     onChanged: () -> Unit,
     onMessage: (String) -> Unit,
@@ -71,8 +83,24 @@ internal fun BankPanelRoute(
     val progress by BankSyncProgress.current.collectAsState()
     var refreshing by remember { mutableStateOf(false) }
     val failed = stringResource(R.string.pluggy_unreachable)
-    val loaded = rememberLoaded(repository, dataVersion, initial = PanelLoad(null, PanelPotRules()), selectionKey = accountId) {
-        PanelLoad(accountId?.let(repository::bankPanel), PanelPotRules(repository.potRules(), repository.cofrinhoKeywords()))
+    val loaded = rememberLoaded(repository, dataVersion, today, initial = PanelLoad(null, PanelPotRules()), selectionKey = accountId) {
+        PanelLoad(accountId?.let { repository.bankPanel(it, today) }, PanelPotRules(repository.potRules(), repository.cofrinhoKeywords()))
+    }
+    // BankPanel scopes its accounts by budget, institution and Pluggy source. Use the actual opened
+    // member: panel.main may be a different checking account when the user opened a card.
+    val member = loaded.panel?.accounts?.singleOrNull { it.id == accountId }
+    val evidence = bankReviewEvidence(member?.snapshot, Instant.now())
+    val sourceKey = Triple(accountId, member?.snapshot?.productScope, loaded.panel?.profileNumber)
+    var reviewRequested by remember(repository, sourceKey) { mutableStateOf(false) }
+    val review = rememberLoaded<BankReviewLoad?>(repository, initial = null,
+        selectionKey = listOf(sourceKey, loaded, today, dataVersion, nonWorkingDays, evidence),
+        enabled = reviewRequested && member != null && evidence == BankReviewEvidence.DATED) {
+        // Reading the consolidated forecast is expensive; only do it on request and off the UI thread.
+        val selected = member ?: return@rememberLoaded BankReviewLoad(null)
+        val id = selected.id
+        val rows = loaded.panel.rows.asSequence().filter { it.transaction.accountId == id }.map { it.id }.toHashSet()
+        val forecast = if (rows.isEmpty()) null else repository.dailyForecast(today, nonWorkingDays)
+        BankReviewLoad(nextBankReview(id, bankReviewEvidence(selected.snapshot, Instant.now()), rows, forecast))
     }
     fun refresh() {
         val ids = loaded.panel?.accounts?.mapTo(HashSet()) { it.id } ?: return
@@ -99,6 +127,11 @@ internal fun BankPanelRoute(
         panel = loaded.panel, rules = loaded.rules, progress = progress, refreshing = refreshing, hideDecimals = hideDecimals, modifier = modifier,
         actions = BankPanelActions(
             onBack = onBack, onRefresh = ::refresh, onOpenRegister = onOpenRegister, onEditTransaction = onEditTransaction, onDiagnostics = onDiagnostics,
+            paymentReview = {
+                BankReviewCard(evidence, reviewRequested,
+                    loading = reviewRequested && evidence == BankReviewEvidence.DATED && review == null,
+                    next = review?.next, onCheck = { reviewRequested = true }, onOpen = onOpenForecastReview)
+            },
             onSavePot = { pot -> mutate(save) { repository.savePotSettings(pot) } },
             onDeletePot = { key -> mutate(save) { repository.deleteLocalPot(key) } },
             onSaveRules = { id, rules -> mutate(save) { repository.savePotRules(id, rules) } },

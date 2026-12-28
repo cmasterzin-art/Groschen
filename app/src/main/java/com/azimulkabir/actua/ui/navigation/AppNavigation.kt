@@ -170,6 +170,7 @@ import com.azimulkabir.actua.ui.transactions.UpcomingTransactionAction
 import com.azimulkabir.actua.data.export.ReportCsv
 import com.azimulkabir.actua.ui.reports.ReportDataTable
 import com.azimulkabir.actua.ui.transactions.OneTimeScheduleInfo
+import com.azimulkabir.actua.ui.reports.MonthlyCloseScreen
 import com.azimulkabir.actua.ui.reports.ReportsScreen
 import com.azimulkabir.actua.ui.search.GlobalSearchScreen
 import com.azimulkabir.actua.ui.home.GreetingStrip
@@ -205,7 +206,6 @@ import com.azimulkabir.actua.data.sync.SyncRunResult
 import com.azimulkabir.actua.data.sync.SyncSignals
 import com.azimulkabir.actua.data.sync.SyncStatus
 import com.azimulkabir.actua.data.sync.SyncStatusStore
-import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeLayoutPlanner
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.Holiday
@@ -347,11 +347,12 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
     DetailDestination.BankCategories, DetailDestination.CategoryReview, DetailDestination.Cofrinhos, DetailDestination.BankPanel, DetailDestination.BankDiagnostics,
-    DetailDestination.ForecastCalculation, DetailDestination.ForecastCalendar,
+    DetailDestination.ForecastCalculation, DetailDestination.ForecastCalendar, DetailDestination.BankReviewCalendar,
+    DetailDestination.ActionCategories, DetailDestination.MonthlyCloseCategories,
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, BankCategories, CategoryReview, Cofrinhos, BankPanel, BankDiagnostics, ForecastCalculation, ForecastCalendar }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, BankCategories, CategoryReview, Cofrinhos, BankPanel, BankDiagnostics, ForecastCalculation, ForecastCalendar, BankReviewCalendar, ActionCategories, MonthlyClose, MonthlyCloseCategories }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -363,6 +364,10 @@ private data class TabSnapshot(
     val transactionSearch: String = "",
     val activeBudgetCategory: String? = null,
     val transactionsReturnCategory: String? = null,
+    val fixedReviewMonth: String? = null,
+    val closeBillsOrigin: MainDestination? = null,
+    val bankReviewOwner: String? = null,
+    val bankReviewFocus: String? = null,
 )
 
 internal fun shouldRequestForegroundSync(foregroundGeneration: Int): Boolean =
@@ -561,19 +566,19 @@ fun AppNavigation(
     // The selected month's data loads off the main thread. The previous month stays on screen
     // until the new one arrives, and the screen reads its month from the data it shows so an edit
     // never lands on a month other than the one displayed.
-    val loadedBudgetMonth = rememberLoaded<BudgetMonthData?>(repository, dataVersion, budgetMonth, initial = null) {
-        BudgetMonthData.load(repository, budgetMonth)
+    val budgetReadVersion = dataVersion
+    val readMonth = budgetMonth
+    val budgetRead = rememberLoaded<Pair<Int, BudgetMonthData>?>(repository, budgetReadVersion, readMonth, initial = null) {
+        budgetReadVersion to BudgetMonthData.load(repository, readMonth)
     }
+    val loadedBudgetMonth = budgetRead?.second
     val budgetData = loadedBudgetMonth ?: remember(budgetMonth) { BudgetMonthData.empty(budgetMonth) }
-    val shownBudgetMonth = budgetData.month
-    val budgetMonthRange = budgetData.monthRange
     // Actual has no budget outside its range, so keep the selected month inside it.
-    LaunchedEffect(budgetMonthRange) {
-        val range = budgetMonthRange ?: return@LaunchedEffect
+    LaunchedEffect(budgetData.monthRange) {
+        val range = budgetData.monthRange ?: return@LaunchedEffect
         val selected = java.time.YearMonth.parse(budgetMonth)
         if (selected !in range) budgetMonth = selected.coerceIn(range.start, range.endInclusive).toString()
     }
-    val budgetGroups = budgetData.groups
     // Marks the first frame where the landing (Budget) screen has real data to show, so
     // Macrobenchmark's StartupTimingMetric can capture time-to-full-display instead of only
     // time-to-initial-display (which fires on the first empty/placeholder frame).
@@ -584,18 +589,12 @@ fun AppNavigation(
             (context as? Activity)?.reportFullyDrawn()
         }
     }
-    val budgetScheduleFunding = budgetData.scheduleFunding
-    val budgetOverview = budgetData.overview
-    val budgetMonthNote = budgetData.note
-    val budgetSettings = rememberLoaded(repository, dataVersion, initial = BudgetSettings.Default) {
-        BudgetSettings.load(repository)
-    }
+    val loadedBudgetSettings = rememberLoaded<BudgetSettings?>(repository, dataVersion, initial = null) { BudgetSettings.load(repository) }
+    val budgetSettings = loadedBudgetSettings ?: BudgetSettings.Default
     val budgetHidesFraction = budgetSettings.hidesFraction
     val budgetType = budgetSettings.type
     val homeTracking = budgetType == ActualBudgetDatabase.BUDGET_TYPE_TRACKING
     val homeLayoutState = rememberHomeLayoutState(homePreferences, homeTracking)
-    var homeLayout by homeLayoutState.homeLayout
-    var homeCollapsed by homeLayoutState.homeCollapsed
     // Set during composition, before any amount below is formatted or parsed.
     CurrencyDisplay.decimalPlaces = budgetSettings.decimalPlaces
     // The shared account, category, payee, credit card and loan lists load together off the main
@@ -682,7 +681,7 @@ fun AppNavigation(
         delay(1_000)
         withContext(Dispatchers.IO) { ScheduleReminderScheduler.refresh(appContext) }
     }
-    val greeting = rememberGreetingState(repository, dataVersion, budgetGroups, schedules, transactions)
+    val greeting = rememberGreetingState(repository, dataVersion, budgetData.groups, schedules, transactions)
     val upcomingTransactions = loadedSchedules?.upcomingTransactions.orEmpty()
     val upcomingRecurringScheduleIds = remember(schedules) { recurringScheduleIds(schedules) }
     val linkableSchedules = remember(schedules) {
@@ -706,6 +705,9 @@ fun AppNavigation(
     var selectedTab by rememberSaveable { mutableStateOf(destination) }
     var tabSwitchJob by remember { mutableStateOf<Job?>(null) }
     var detail by rememberSaveable { mutableStateOf(DetailDestination.Main) }
+    // Return markers belong only to this opened budget. They carry no account labels or monetary data.
+    val reviewNav = rememberReviewNavigationState(activeBudgetId)
+    fun closeParent(): DetailDestination = if (destination == MainDestination.Reports) DetailDestination.Main else DetailDestination.Reports
     LaunchedEffect(detail) {
         if (detail == DetailDestination.ManageCategories || detail == DetailDestination.ReorderGroups) {
             selectedTab = MainDestination.Budget
@@ -791,7 +793,7 @@ fun AppNavigation(
     var activeBudgetCategory by budgetSelectionState.activeBudgetCategory
     var reopenBudgetCategory by budgetSelectionState.reopenBudgetCategory
     var transactionsReturnCategory by budgetSelectionState.transactionsReturnCategory
-    val tabSnapshots = remember { mutableStateMapOf<MainDestination, TabSnapshot>() }
+    val tabSnapshots = remember(activeBudgetId) { mutableStateMapOf<MainDestination, TabSnapshot>() }
     val rootRequests = remember { mutableStateMapOf<MainDestination, Int>() }
     val tabStateHolder = rememberSaveableStateHolder()
     var reportSnapshot by remember(repository) { mutableStateOf<ReportSnapshot?>(null) }
@@ -1375,7 +1377,7 @@ fun AppNavigation(
 
     fun openAddTransactionForCategory() {
         editorReturnCategory = activeBudgetCategory
-        transactionCategory = activeBudgetCategory?.let { findCategory(budgetGroups, it)?.second?.name } ?: activeBudgetCategory
+        transactionCategory = activeBudgetCategory?.let { findCategory(budgetData.groups, it)?.second?.name } ?: activeBudgetCategory
         editingTransaction = null
         newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
         editorReturnsToTransactions = false
@@ -1777,10 +1779,46 @@ fun AppNavigation(
         creditCardsReturnToBills = false
     }
 
+    fun openReviewBudget(month: String, origin: DetailDestination) {
+        // Only an actual Budget month is a valid destination: never silently open an adjacent month.
+        val period = java.time.YearMonth.parse(month)
+        if (budgetData.monthRange == null || period !in budgetData.monthRange) {
+            errorMessage = resources.getString(R.string.home_open_budget) + ": " + resources.getString(R.string.panel_state_unavailable)
+            return
+        }
+        reviewNav.previousMonth = budgetMonth
+        reviewNav.budgetOriginTab = destination
+        reviewNav.budgetOriginDetail = origin
+        activeBudgetCategory = null
+        reopenBudgetCategory = null
+        budgetMonth = month
+        destination = MainDestination.Budget
+        detail = DetailDestination.Main
+    }
+    fun leaveBankReview() {
+        val account = bankPanelAccountId?.takeIf { it == reviewNav.bankOwner }
+        reviewNav.bankFocus = null
+        if (account != null && accounts.any { it.id == account && hasBankPanel(it) }) detail = DetailDestination.BankPanel
+        else { selectRegister(null); destination = MainDestination.Accounts; detail = DetailDestination.Main }
+    }
     val inBudgetCategory = detail == DetailDestination.Main &&
         destination == MainDestination.Budget && activeBudgetCategory != null
-    BackHandler(enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination)) {
+    BackHandler(enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination || reviewNav.budgetOriginTab != null)) {
         when {
+            detail == DetailDestination.MonthlyClose -> detail = closeParent()
+            detail == DetailDestination.MonthlyCloseCategories -> detail = DetailDestination.MonthlyClose
+            detail == DetailDestination.BankReviewCalendar -> leaveBankReview()
+            detail == DetailDestination.BillsCalendar && reviewNav.billsOriginTab == destination -> {
+                reviewNav.billsOriginTab = null
+                detail = DetailDestination.MonthlyClose
+            }
+            detail == DetailDestination.Main && destination == MainDestination.Budget && reviewNav.budgetOriginTab != null -> {
+                destination = reviewNav.budgetOriginTab ?: backGestureHomeDestination
+                detail = reviewNav.budgetOriginDetail
+                reviewNav.previousMonth?.let { budgetMonth = it }
+                reviewNav.budgetOriginTab = null
+                reviewNav.previousMonth = null
+            }
             detail == DetailDestination.EditTransaction -> leaveEditor()
             detail == DetailDestination.CreditCards -> leaveCreditCards()
             detail == DetailDestination.Rules && scheduleRuleId != null -> returnFromScheduleRule()
@@ -1973,6 +2011,10 @@ fun AppNavigation(
                         regular = regularTabBar,
                         selected = selectedTab == item,
                         onClick = {
+                            // Explicitly selecting a tab finishes cross-tab Budget review; do not resurrect an old flow.
+                            reviewNav.budgetOriginTab = null
+                            reviewNav.previousMonth = null
+                            if (item == destination) reviewNav.billsOriginTab = null
                             if (item != MainDestination.Manage && !repository.isUsingActualBudget) {
                                 tabSwitchJob?.cancel()
                                 selectedTab = MainDestination.Manage
@@ -2009,6 +2051,10 @@ fun AppNavigation(
                                     transactionSearch = transactionSearch,
                                     activeBudgetCategory = activeBudgetCategory,
                                     transactionsReturnCategory = transactionsReturnCategory,
+                                    fixedReviewMonth = reviewNav.categoryMonth,
+                                    closeBillsOrigin = reviewNav.billsOriginTab,
+                                    bankReviewOwner = reviewNav.bankOwner,
+                                    bankReviewFocus = reviewNav.bankFocus,
                                 )
                                 val restored = tabSnapshots[item] ?: TabSnapshot()
                                 selectedTab = item
@@ -2026,6 +2072,10 @@ fun AppNavigation(
                                     activeBudgetCategory = restored.activeBudgetCategory
                                     reopenBudgetCategory = restored.activeBudgetCategory
                                     transactionsReturnCategory = restored.transactionsReturnCategory
+                                    reviewNav.categoryMonth = restored.fixedReviewMonth
+                                    reviewNav.billsOriginTab = restored.closeBillsOrigin
+                                    reviewNav.bankOwner = restored.bankReviewOwner
+                                    reviewNav.bankFocus = restored.bankReviewFocus
                                 }
                             }
                         },
@@ -2273,9 +2323,10 @@ fun AppNavigation(
             },
             label = "Main navigation motion",
         ) { (shownDetail, shownDestination, shownAutomationCategory) ->
-        tabStateHolder.SaveableStateProvider("${shownDestination.name}:${shownDetail.name}") {
+        tabStateHolder.SaveableStateProvider("${activeBudgetId.orEmpty()}:${shownDestination.name}:${shownDetail.name}") {
         when (shownDetail) {
-            DetailDestination.Reports -> NavigationReportsScreen(
+            DetailDestination.Reports -> NavigationBranch { NavigationReportsScreen(
+                onMonthlyClose = { detail = DetailDestination.MonthlyClose },
                 snapshot = reportSnapshot,
                 snapshotVersion = reportSnapshotVersion,
                 dataVersion = dataVersion,
@@ -2314,8 +2365,8 @@ fun AppNavigation(
                         ReportCsv.write(table.headers, table.rows.map { it.cells }, it)
                     }
                 },
-            )
-            DetailDestination.Transactions -> key(registerLaunchNonce, transactionAccountId) { TransactionsScreen(
+            ) }
+            DetailDestination.Transactions -> NavigationBranch { key(registerLaunchNonce, transactionAccountId) { TransactionsScreen(
                 focusTransactionId = transferFocusId,
                 onGoToTransferPartner = { from, partner ->
                     transferOrigin = TransferOrigin(transactionAccount, transactionAccountId, bankPanelAccountId, transactionCategory, transactionMonth, from.id)
@@ -2561,8 +2612,8 @@ fun AppNavigation(
                 recurringScheduleIds = upcomingRecurringScheduleIds,
                 onUpcomingAction = ::onUpcomingAction,
                 hasFab = hasFab,
-            ) }
-            DetailDestination.EditTransaction -> {
+            ) } }
+            DetailDestination.EditTransaction -> NavigationBranch {
             // Otherwise these are rebuilt from the whole account/payee lists on every
             // recomposition of this (very broad) composable while the editor is open, e.g. on
             // every keystroke/amount-entry change, instead of only when the underlying data or
@@ -2577,8 +2628,8 @@ fun AppNavigation(
                 if (hideBalances) emptyMap() else nonClosedAccounts
                     .associate { accountChoices.labelOf(it.id, it.name) to formatMoneyCents(it.balanceCents, hideDecimalPlaces) }
             }
-            val categoryBalanceLabels = remember(budgetGroups, categoryChoices, hideBalances, hideDecimalPlaces) {
-                if (hideBalances) emptyMap() else budgetGroups
+            val categoryBalanceLabels = remember(budgetData.groups, categoryChoices, hideBalances, hideDecimalPlaces) {
+                if (hideBalances) emptyMap() else budgetData.groups
                     .asSequence()
                     .flatMap { it.categories.asSequence() }
                     .associate { categoryChoices.labelOf(it.id, it.name) to formatMoneyCents(it.balanceCents, hideDecimalPlaces) }
@@ -2861,7 +2912,7 @@ fun AppNavigation(
                     },
             )
             }
-            DetailDestination.Search -> GlobalSearchScreen(
+            DetailDestination.Search -> NavigationBranch { GlobalSearchScreen(
                 transactions = filteredTransactions,
                 searchTransactions = remember(repository, transactionStatusFilter) {
                     { query, limit, offset ->
@@ -2928,7 +2979,7 @@ fun AppNavigation(
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 modifier = contentModifier,
-            )
+            ) }
             DetailDestination.Connection -> ConnectionScreen(
                 onBack = { detail = DetailDestination.Main },
                 onBeforeBudgetReplacement = {
@@ -3056,7 +3107,7 @@ fun AppNavigation(
                 onDiagnostics = { bankPanelAccountId = null; detail = DetailDestination.BankDiagnostics },
                 mutate = { label, action -> mutate(label) { action() } },
             )
-            DetailDestination.Rules -> {
+            DetailDestination.Rules -> NavigationBranch {
             val rulesData = rememberLoaded(repository, dataVersion, initial = RulesData.Initial) { RulesData.load(repository) }
             RulesScreen(
                 rules = rulesData.rules,
@@ -3104,12 +3155,14 @@ fun AppNavigation(
             )
             DetailDestination.CustomizeHome -> CustomizeHomeScreen(
                 tracking = homeTracking,
-                layout = HomeLayoutPlanner.restrict(homeLayout, homeTracking),
+                layout = HomeLayoutPlanner.restrict(homeLayoutState.homeLayout.value, homeTracking),
+                displayMode = homeLayoutState.displayMode.value,
+                onDisplayModeChange = homeLayoutState::selectMode,
                 onBack = { detail = DetailDestination.Main },
                 onLayoutChange = { edited ->
-                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, homeTracking)
+                    val updated = HomeLayoutPlanner.restore(homeLayoutState.homeLayout.value, edited, homeTracking)
                     homePreferences.save(updated)
-                    homeLayout = updated
+                    homeLayoutState.homeLayout.value = updated
                 },
                 modifier = contentModifier,
             )
@@ -3120,8 +3173,25 @@ fun AppNavigation(
                 onBack = { detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
             )
+            DetailDestination.MonthlyClose -> NavigationBranch { MonthlyCloseScreen(
+                repository = repository, dataVersion = dataVersion, hideDecimals = hideDecimalPlaces,
+                onBack = { detail = closeParent() },
+                onCategories = { month -> reviewNav.categoryMonth = month; detail = DetailDestination.MonthlyCloseCategories },
+                onBills = { reviewNav.billsOriginTab = destination; billsCalendarReturnsToSchedules = false; detail = DetailDestination.BillsCalendar },
+                onBudget = { month -> openReviewBudget(month, DetailDestination.MonthlyClose) },
+                modifier = contentModifier,
+            ) }
+            DetailDestination.MonthlyCloseCategories, DetailDestination.ActionCategories -> NavigationBranch {
+                val month = reviewNav.categoryMonth
+                val parent = if (shownDetail == DetailDestination.ActionCategories) DetailDestination.Main else DetailDestination.MonthlyClose
+                if (month != null) key(month) { CategoryReviewRoute(
+                    modifier = contentModifier, repository = repository, dataVersion = dataVersion, month = month,
+                    hideDecimals = hideDecimalPlaces, onBack = { detail = parent },
+                    mutate = { label, action -> mutate(label) { action() } },
+                ) } else LaunchedEffect(Unit) { detail = parent }
+            }
             DetailDestination.CategoryReview -> CategoryReviewRoute(
-                modifier = contentModifier, repository = repository, dataVersion = dataVersion, month = shownBudgetMonth,
+                modifier = contentModifier, repository = repository, dataVersion = dataVersion, month = budgetData.month,
                 hideDecimals = hideDecimalPlaces, onBack = { detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
             )
@@ -3139,24 +3209,35 @@ fun AppNavigation(
                 onBack = { detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
             )
-            DetailDestination.ForecastCalculation, DetailDestination.ForecastCalendar -> NavigationBranch { ForecastRoute(
+            DetailDestination.ForecastCalculation, DetailDestination.ForecastCalendar, DetailDestination.BankReviewCalendar -> NavigationBranch {
+                val bankReview = shownDetail == DetailDestination.BankReviewCalendar
+                key(if (bankReview) reviewNav.bankRequest else 0) { ForecastRoute(
                 modifier = contentModifier, repository = repository, dataVersion = dataVersion, today = homeToday, nonWorkingDays = homeMonthStart.nonWorkingDays,
-                calendar = detail == DetailDestination.ForecastCalendar, hideDecimals = hideDecimalPlaces, conventionalAmountEntry = conventionalAmountEntry,
+                initialFocusKey = reviewNav.bankFocus.takeIf { bankReview && reviewNav.bankOwner == bankPanelAccountId },
+                calendar = shownDetail != DetailDestination.ForecastCalculation, hideDecimals = hideDecimalPlaces, conventionalAmountEntry = conventionalAmountEntry,
                 onOpenBank = { id ->
                     val panel = accounts.firstOrNull { it.id == id && hasBankPanel(it) }
                     bankPanelAccountId = panel?.id
-                    detail = if (panel != null) DetailDestination.BankPanel else DetailDestination.Cofrinhos
+                    if (panel != null) detail = DetailDestination.BankPanel
+                    else { selectRegister(null); destination = MainDestination.Accounts; detail = DetailDestination.Main }
                 },
                 onOpenCards = { detail = DetailDestination.CreditCards },
                 onOpenLoans = { detail = DetailDestination.Loans },
-                onBack = { detail = DetailDestination.Main },
+                onBack = { if (bankReview) leaveBankReview() else detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
-            ) }
-            DetailDestination.BankPanel -> BankPanelRoute(
+            ) } }
+            DetailDestination.BankPanel -> NavigationBranch { BankPanelRoute(
                 modifier = contentModifier,
                 repository = repository,
                 dataVersion = dataVersion,
                 accountId = bankPanelAccountId,
+                today = homeToday, nonWorkingDays = homeMonthStart.nonWorkingDays,
+                onOpenForecastReview = { focus ->
+                    reviewNav.bankOwner = bankPanelAccountId
+                    reviewNav.bankFocus = focus
+                    reviewNav.bankRequest++
+                    detail = DetailDestination.BankReviewCalendar
+                },
                 hideDecimals = hideDecimalPlaces,
                 onChanged = { dataVersion += 1 },
                 onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
@@ -3178,7 +3259,7 @@ fun AppNavigation(
                 onDiagnostics = { detail = DetailDestination.BankDiagnostics },
                 onBack = { bankPanelAccountId = null; detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
-            )
+            ) }
             DetailDestination.BankDiagnostics -> BankDiagnosticsRoute(
                 modifier = contentModifier,
                 repository = repository,
@@ -3209,14 +3290,14 @@ fun AppNavigation(
                 },
                 modifier = contentModifier,
             )
-            DetailDestination.BudgetAutomation -> shownAutomationCategory?.let { findCategory(budgetGroups, it) }?.let { (group, category) ->
+            DetailDestination.BudgetAutomation -> shownAutomationCategory?.let { findCategory(budgetData.groups, it) }?.let { (group, category) ->
                 BudgetAutomationScreen(
                     group = group,
                     category = category,
-                    month = shownBudgetMonth,
+                    month = budgetData.month,
                     hideDecimalPlaces = hideDecimalPlaces,
-                    scheduleFunding = budgetScheduleFunding,
-                    incomeCategories = budgetGroups.filter { it.isIncome }.flatMap { it.categories }
+                    scheduleFunding = budgetData.scheduleFunding,
+                    incomeCategories = budgetData.groups.filter { it.isIncome }.flatMap { it.categories }
                         .filter { it.name.isNotBlank() }.groupBy { it.name }
                         .mapValues { (_, categories) -> categories.singleOrNull()?.id },
                     conventionalAmountEntry = conventionalAmountEntry,
@@ -3241,7 +3322,7 @@ fun AppNavigation(
             DetailDestination.FindSchedules,
             DetailDestination.NewSchedule,
             DetailDestination.EditSchedule,
-            -> NavigationScheduleScreens(
+            -> NavigationBranch { NavigationScheduleScreens(
                 repository = repository,
                 dataVersion = dataVersion,
                 schedules = schedules,
@@ -3274,8 +3355,12 @@ fun AppNavigation(
                         repository.applyPayeeCleanup(plan)
                     }
                 },
-                detail = detail,
-                onDetailChange = { detail = it },
+                detail = shownDetail,
+                onDetailChange = { next ->
+                    if (shownDetail == DetailDestination.BillsCalendar && reviewNav.billsOriginTab == destination && next == DetailDestination.Main) {
+                        reviewNav.billsOriginTab = null; detail = DetailDestination.MonthlyClose
+                    } else detail = next
+                },
                 editingScheduleId = editingScheduleId,
                 onEditingScheduleIdChange = { editingScheduleId = it },
                 scheduleReturnsToBills = scheduleReturnsToBills,
@@ -3310,7 +3395,7 @@ fun AppNavigation(
                 onScheduleRemindersEnabledChange = { scheduleRemindersEnabled = it },
                 scheduleReminderLeadDays = scheduleReminderLeadDays,
                 onScheduleReminderLeadDaysChange = { scheduleReminderLeadDays = it },
-            )
+            ) }
             DetailDestination.Main -> if (onboarding) {
                 OnboardingScreen(
                     onManage = {
@@ -3342,7 +3427,12 @@ fun AppNavigation(
                     modifier = contentModifier,
                 )
             } else when (shownDestination) {
-                MainDestination.Home -> NavigationBranch { HomeScreen(
+                MainDestination.Home -> NavigationBranch {
+                    val homeSections = homeLayoutState.homeLayout.value.sectionsFor(homeLayoutState.displayMode.value, homeTracking)
+                    val actions = rememberHomeActionData(repository, dataVersion, homeToday, homeSections, budgetMonth,
+                        budgetRead?.takeIf { it.first == dataVersion }?.second,
+                        loadedBudgetSettings?.let { it.type == ActualBudgetDatabase.BUDGET_TYPE_TRACKING })
+                    HomeScreen(
                     firstAccount = if (accounts.isEmpty() && repository.activeMetadata?.isUserLocalOnly == true) {
                         {
                             FirstLocalAccount(
@@ -3365,13 +3455,10 @@ fun AppNavigation(
                     budgetDisplay = budgetDisplay,
                     showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
-                    scheduleFunding = budgetScheduleFunding,
-                    collapsedSections = homeCollapsed,
-                    onToggleCollapsed = { section ->
-                        homePreferences.setCollapsed(section, section !in homeCollapsed)
-                        homeCollapsed = homePreferences.collapsed()
-                    },
-                    sections = homeLayout.visibleSections.filter {
+                    scheduleFunding = budgetData.scheduleFunding,
+                    collapsedSections = homeLayoutState.homeCollapsed.value,
+                    onToggleCollapsed = homeLayoutState::toggle,
+                    sections = homeSections.filter {
                         it != HomeSection.GREETING || (greeting.show && greetingEnabled)
                     },
                     greetingFigures = greeting.figures,
@@ -3384,8 +3471,12 @@ fun AppNavigation(
                     },
                     onAccountsClick = { destination = MainDestination.Accounts },
                     onCofrinhosClick = { detail = DetailDestination.Cofrinhos },
-                    bank = rememberHomeBank(repository, dataVersion),
-                    forecast = rememberDailyForecast(repository, dataVersion, homeToday, homeMonthStart.nonWorkingDays, HomeSection.DAILY_FORECAST in homeLayout.visibleSections),
+                    bank = actions.banks?.home,
+                    actionToday = homeToday, actionBankPanels = actions.banks?.panels,
+                    actionUncategorizedCount = actions.uncategorized, actionOverLimitCount = actions.overLimit,
+                    onActionCategories = { reviewNav.categoryMonth = java.time.YearMonth.from(homeToday).toString(); detail = DetailDestination.ActionCategories },
+                    onActionBudget = { openReviewBudget(java.time.YearMonth.from(homeToday).toString(), DetailDestination.Main) },
+                    forecast = rememberDailyForecast(repository, dataVersion, homeToday, homeMonthStart.nonWorkingDays, needsHomeForecast(homeSections)),
                     onForecastCalculationClick = { detail = DetailDestination.ForecastCalculation },
                     onForecastCalendarClick = { detail = DetailDestination.ForecastCalendar },
                     onBankClick = {
@@ -3426,12 +3517,16 @@ fun AppNavigation(
                     returnToRootRequest = rootRequests[MainDestination.Home] ?: 0,
                     hasFab = hasFab,
                 ) }
-                MainDestination.Budget -> NavigationBranch { BudgetScreen(
+                MainDestination.Budget -> NavigationBranch {
+                    // A directed review must not briefly expose an editable month belonging to the previous visit.
+                    if (reviewNav.budgetOriginTab != null && loadedBudgetMonth?.month != budgetMonth) {
+                        Box(contentModifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    } else BudgetScreen(
                     contentModifier,
-                    groups = budgetGroups,
-                    overview = budgetOverview,
-                    month = shownBudgetMonth,
-                    monthRange = budgetMonthRange,
+                    groups = budgetData.groups,
+                    overview = budgetData.overview,
+                    month = budgetData.month,
+                    monthRange = budgetData.monthRange,
                     onMonthChange = { budgetMonth = it },
                     hideDecimalPlaces = hideDecimalPlaces,
                     displayOptions = budgetDisplay,
@@ -3443,9 +3538,9 @@ fun AppNavigation(
                     budgetType = budgetType,
                     onBudgetTypeChange = settingsBudgetTypeChange,
                     onHideIncomeGroupChange = settingsHideIncomeGroupInBudgetChange,
-                    budgetView = if (budgetOverview.toBudgetCents == null) trackingBudgetView else budgetView,
+                    budgetView = if (budgetData.overview.toBudgetCents == null) trackingBudgetView else budgetView,
                     onBudgetViewChange = {
-                        if (budgetOverview.toBudgetCents == null) {
+                        if (budgetData.overview.toBudgetCents == null) {
                             displayPreferences.trackingBudgetView = it
                             trackingBudgetView = it
                         } else {
@@ -3522,62 +3617,62 @@ fun AppNavigation(
                         transactionsReturnCategory = category.categoryKey.takeIf { returnToDetails }
                         selectRegister(null)
                         transactionCategory = category.name
-                        transactionMonth = if (thisMonth) shownBudgetMonth else null
+                        transactionMonth = if (thisMonth) budgetData.month else null
                         transactionSearch = ""
                         detail = DetailDestination.Transactions
                     },
                     onTransferBudget = { fromGroup, fromCategory, toGroup, toCategory, amount ->
                         mutate(R.string.navigation_moving_budget) {
-                            repository.transferBudget(fromGroup, fromCategory, toGroup, toCategory, amount, shownBudgetMonth)
+                            repository.transferBudget(fromGroup, fromCategory, toGroup, toCategory, amount, budgetData.month)
                         }
                     },
                     onSummaryMove = { group, category, amount, covering ->
                         mutate(R.string.navigation_moving_budget) {
                             if (covering) {
-                                repository.transferBudget(group, category, null, null, amount, shownBudgetMonth,
+                                repository.transferBudget(group, category, null, null, amount, budgetData.month,
                                     ActuaRepository.BudgetMoveKind.COVER_OVERBUDGETED)
                             } else {
-                                repository.transferBudget(null, null, group, category, amount, shownBudgetMonth,
+                                repository.transferBudget(null, null, group, category, amount, budgetData.month,
                                     ActuaRepository.BudgetMoveKind.FROM_TO_BUDGET)
                             }
                         }
                     },
                     onSetBudgetAmount = { group, category, amount ->
-                        mutate(R.string.navigation_updating_budget) { repository.setBudgetAmount(group, category, amount, shownBudgetMonth) }
+                        mutate(R.string.navigation_updating_budget) { repository.setBudgetAmount(group, category, amount, budgetData.month) }
                     },
-                    monthNote = budgetMonthNote,
+                    monthNote = budgetData.note,
                     onSetMonthNote = { note ->
-                        mutate(R.string.navigation_saving_month_note) { repository.setMonthNote(shownBudgetMonth, note) }
+                        mutate(R.string.navigation_saving_month_note) { repository.setMonthNote(budgetData.month, note) }
                     },
                     onSetCategoryNote = { categoryId, note ->
                         mutate(R.string.navigation_saving_category_note) { repository.setCategoryNote(categoryId, note) }
                     },
                     onSetCategoryCarryover = { categoryId, enabled ->
-                        mutate(R.string.navigation_updating_rollover) { repository.setCategoryCarryover(categoryId, enabled, shownBudgetMonth) }
+                        mutate(R.string.navigation_updating_rollover) { repository.setCategoryCarryover(categoryId, enabled, budgetData.month) }
                     },
                     onHoldForNextMonth = { amount ->
-                        mutate(R.string.navigation_holding_for_next_month) { repository.setBufferedAmount(shownBudgetMonth, amount) }
+                        mutate(R.string.navigation_holding_for_next_month) { repository.setBufferedAmount(budgetData.month, amount) }
                     },
                     onResetNextMonthBuffer = {
-                        mutate(R.string.navigation_resetting_next_month_buffer) { repository.resetNextMonthBuffer(shownBudgetMonth) }
+                        mutate(R.string.navigation_resetting_next_month_buffer) { repository.resetNextMonthBuffer(budgetData.month) }
                     },
                     onCopyPreviousMonth = {
-                        mutate(R.string.navigation_copying_previous_month_budget) { repository.copyPreviousMonthBudget(shownBudgetMonth) }
+                        mutate(R.string.navigation_copying_previous_month_budget) { repository.copyPreviousMonthBudget(budgetData.month) }
                     },
                     onCategoryBudgetAction = { categoryId, action ->
                         mutate(R.string.navigation_updating_budget) {
                             when (action) {
-                                CategoryBudgetAction.COPY_LAST_MONTH -> repository.copyCategoryFromPreviousMonth(categoryId, shownBudgetMonth)
-                                CategoryBudgetAction.AVERAGE_3 -> repository.setCategoryAverage(categoryId, shownBudgetMonth, 3)
-                                CategoryBudgetAction.AVERAGE_6 -> repository.setCategoryAverage(categoryId, shownBudgetMonth, 6)
-                                CategoryBudgetAction.AVERAGE_12 -> repository.setCategoryAverage(categoryId, shownBudgetMonth, 12)
-                                CategoryBudgetAction.COPY_TO_YEAR_END -> repository.copyCategoryToYearEnd(categoryId, shownBudgetMonth)
+                                CategoryBudgetAction.COPY_LAST_MONTH -> repository.copyCategoryFromPreviousMonth(categoryId, budgetData.month)
+                                CategoryBudgetAction.AVERAGE_3 -> repository.setCategoryAverage(categoryId, budgetData.month, 3)
+                                CategoryBudgetAction.AVERAGE_6 -> repository.setCategoryAverage(categoryId, budgetData.month, 6)
+                                CategoryBudgetAction.AVERAGE_12 -> repository.setCategoryAverage(categoryId, budgetData.month, 12)
+                                CategoryBudgetAction.COPY_TO_YEAR_END -> repository.copyCategoryToYearEnd(categoryId, budgetData.month)
                             }
                         }
                     },
-                    onPreviewAverageBudget = { months -> repository.averageBudgetPreview(shownBudgetMonth, months) },
+                    onPreviewAverageBudget = { months -> repository.averageBudgetPreview(budgetData.month, months) },
                     onResetIncomeHold = {
-                        mutate(R.string.navigation_updating_automatic_holds) { repository.resetIncomeHold(shownBudgetMonth) }
+                        mutate(R.string.navigation_updating_automatic_holds) { repository.resetIncomeHold(budgetData.month) }
                     },
                     onEditAutomations = { _, category ->
                         editingAutomationCategory = category.categoryKey
@@ -3586,10 +3681,10 @@ fun AppNavigation(
                     onApplyBudgetTemplate = { preview ->
                         mutate(R.string.navigation_applying_budget_template) { repository.applyBudgetTemplate(preview) }
                     },
-                    scheduleFunding = budgetScheduleFunding,
+                    scheduleFunding = budgetData.scheduleFunding,
                     templateHideFraction = budgetHidesFraction,
                     loanSnoozedMonths = loanSnoozedMonths,
-                    onPreviewCleanup = { repository.previewCleanup(shownBudgetMonth) },
+                    onPreviewCleanup = { repository.previewCleanup(budgetData.month) },
                     isRefreshing = budgetRefreshing,
                     onRefresh = ::refreshBudget,
                     onRefreshNoteTemplates = {
@@ -3613,7 +3708,7 @@ fun AppNavigation(
                     onShowUncategorizedTransactions = {
                         selectRegister(null)
                         transactionCategory = null
-                        transactionMonth = shownBudgetMonth
+                        transactionMonth = budgetData.month
                         transactionSearch = ""
                         transactionStatusFilter = TransactionStatusFilter.UNCATEGORIZED
                         detail = DetailDestination.Transactions
@@ -3643,7 +3738,7 @@ fun AppNavigation(
                     onCategoryDetailsChange = { category ->
                         activeBudgetCategory = category
                         // The request may be a name saved before keys while the screen reports an id: the same category.
-                        if (sameCategory(budgetGroups, category, reopenBudgetCategory)) reopenBudgetCategory = null
+                        if (sameCategory(budgetData.groups, category, reopenBudgetCategory)) reopenBudgetCategory = null
                     },
                     returnToRootRequest = rootRequests[MainDestination.Budget] ?: 0,
                     showNotes = showNotes,
@@ -3920,6 +4015,7 @@ fun AppNavigation(
                     modifier = contentModifier,
                 )
                 MainDestination.Reports -> NavigationReportsScreen(
+                    onMonthlyClose = { detail = DetailDestination.MonthlyClose },
                     snapshot = reportSnapshot,
                     snapshotVersion = reportSnapshotVersion,
                     dataVersion = dataVersion,
@@ -4064,7 +4160,7 @@ fun AppNavigation(
 }
 
 /**
- * Hosts one of the (size-critical) main destinations. The call inside [content] is compiled into its
+ * Hosts one of the size-critical detail or main destinations. The call inside [content] is compiled into its
  * own method, which keeps its many arguments out of the AnimatedContent content lambda that sits at
  * the JVM's 64 KB method limit.
  */
@@ -4075,6 +4171,7 @@ private fun NavigationBranch(content: @Composable () -> Unit) {
 
 @Composable
 private fun NavigationReportsScreen(
+    onMonthlyClose: () -> Unit,
     snapshot: ReportSnapshot?,
     snapshotVersion: Int,
     dataVersion: Int,
@@ -4114,6 +4211,7 @@ private fun NavigationReportsScreen(
     val savedReports = rememberLoaded(repository, dataVersion, initial = emptyList()) { repository.savedReports() }
     val reportEditorData = rememberLoaded(repository, dataVersion, initial = RuleEditorData()) { repository.ruleEditorData() }
     ReportsScreen(
+        onMonthlyClose = onMonthlyClose,
         snapshot = snapshot ?: ReportSnapshot(emptyList(), emptyList(), 0),
         hideDecimalPlaces = hideDecimalPlaces,
         modifier = modifier,

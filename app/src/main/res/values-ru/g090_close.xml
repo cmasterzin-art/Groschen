@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_close_title">Итоги месяца</string>
+    <string name="g090_close_progress">Месяц ещё идёт · по %1$s</string>
+    <string name="g090_close_through">Месяц завершён · по %1$s</string>
+    <string name="g090_close_future">Будущий месяц: итогов пока нет.</string>
+    <string name="g090_close_checklist">Что проверить</string>
+    <string name="g090_close_readonly">Обзор основан на текущих записях. Он не блокирует месяц и не подтверждает оплату.</string>
+    <string name="g090_close_checked">Действий не требуется</string>
+    <string name="g090_close_bank_pending">Ожидают подтверждения банка (не учтены): %1$d</string>
+    <string name="g090_close_no_limits">Лимиты по категориям на этот месяц не заданы.</string>
+    <string name="g090_close_limit_pair">Расходы: %1$s · Лимит: %2$s</string>
+    <string name="g090_close_reserve_flow">Пополнения резервов за вычетом снятий</string>
+    <string name="g090_close_reserve_stock">Учётный остаток в привязанных копилках</string>
+    <string name="g090_close_debt_stock">Учтённый долг по отслеживаемым кредитам</string>
+    <string name="g090_close_stock_note">Остатки указаны только для отслеживаемых счетов на дату обзора. Отсутствие данных не означает нулевой остаток.</string>
+    <string name="g090_close_next">Подготовка к следующему месяцу</string>
+    <string name="g090_close_plan">Проверьте предстоящие платежи и расставьте приоритеты на %1$s.</string>
+    <string name="g090_close_next_budget">Открыть бюджет следующего месяца</string>
+    <string name="g090_close_current_bills">Открыть текущий календарь счетов</string>
+</resources>

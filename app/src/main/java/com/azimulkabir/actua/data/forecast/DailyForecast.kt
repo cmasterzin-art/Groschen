@@ -30,6 +30,8 @@ data class StatementRow(
     val onlyMoved: Boolean = false,
     /** A bank credit that has not posted yet is not spendable or proof of payment. */
     val pending: Boolean = false,
+    /** Display only: masked local ledger account name, never an identifier or proof of origin. */
+    val accountName: String? = null,
 )
 
 /** One occurrence of something to pay or receive. */
@@ -105,7 +107,7 @@ data class DailyForecast(
 
     /** Rows the user could link to [commitment] by hand, the closest amounts first. */
     fun linkable(commitment: ForecastCommitment): List<StatementRow> = statement.filter { row ->
-        row.cents != 0L && !(commitment.source == CommitmentSource.SCHEDULE && !commitment.amountKnown && row.pending) &&
+        row.cents != 0L && !row.pending &&
             (row.cents < 0) == commitment.isOutflow && (commitment.source != CommitmentSource.SCHEDULE || commitment.accountId == null || commitment.accountId == row.accountId)
     }.sortedWith(compareBy<StatementRow> { kotlin.math.abs(it.cents - commitment.cents) }.thenByDescending { it.date }).take(MAX_LINKABLE)
 

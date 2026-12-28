@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_weekly_title">Piano di spesa</string>
+    <string name="g090_weekly_limit">Disponibile da spendere · dal %1$s al %2$s</string>
+    <string name="g090_weekly_expand">Vedi il piano e simula un acquisto</string>
+    <string name="g090_weekly_collapse">Nascondi dettagli</string>
+    <string name="g090_weekly_hidden">Mostra i saldi per vedere il piano.</string>
+    <string name="g090_weekly_unresolved">Piano in pausa. Verifica i dati in sospeso nella previsione prima di simulare un acquisto.</string>
+    <string name="g090_weekly_unavailable">Non è possibile ottenere una stima affidabile con questi importi.</string>
+    <string name="g090_weekly_income">Prossima entrata prevista: %1$s · %2$s. Non è ancora disponibile da spendere.</string>
+    <string name="g090_weekly_no_income">Nessuna entrata prevista con data e importo confermati questo mese.</string>
+    <string name="g090_weekly_until_income">Pianifica fino alla prossima entrata prevista</string>
+    <string name="g090_weekly_week">Torna al piano di sette giorni</string>
+    <string name="g090_weekly_basis">Dopo aver accantonato i fondi per le bollette e il margine di sicurezza, il piano distribuisce il denaro già disponibile sui giorni rimasti del mese. Non va oltre la fine del mese.</string>
+    <string name="g090_weekly_what_if">E se facessi un acquisto?</string>
+    <string name="g090_weekly_preview">È solo una simulazione. Non verrà registrata alcuna operazione.</string>
+    <string name="g090_weekly_amount">Importo dell’acquisto (%1$s)</string>
+    <string name="g090_weekly_invalid">Inserisci un importo positivo senza separatori delle migliaia.</string>
+    <string name="g090_weekly_purchase_date">Data dell’acquisto: %1$s</string>
+    <string name="g090_weekly_fits">L’acquisto rientra nell’importo disponibile per il periodo.</string>
+    <string name="g090_weekly_over">L’acquisto supera l’importo del periodo, ma le bollette del mese e il margine di sicurezza restano coperti.</string>
+    <string name="g090_weekly_short">Con questo acquisto, non ci sarà abbastanza denaro per le bollette del mese e il margine di sicurezza.</string>
+    <string name="g090_weekly_left">Quanto resta da spendere nel periodo</string>
+    <string name="g090_weekly_end_day">Saldo alla fine del giorno scelto prima di altre spese</string>
+    <string name="g090_weekly_month_gap">Quanto manca a fine mese per bollette e margine</string>
+    <string name="g090_weekly_before">Prima: %1$s</string>
+    <string name="g090_weekly_after">Dopo: %1$s</string>
+    <string name="g090_weekly_clear">Cancella simulazione</string>
+</resources>

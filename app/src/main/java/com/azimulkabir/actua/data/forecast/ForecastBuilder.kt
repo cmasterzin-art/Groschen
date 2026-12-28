@@ -274,7 +274,13 @@ object ForecastBuilder {
             val panel = bank?.cards?.firstOrNull { it.account.id == card.accountId }
             val usedLimitNotInvoice = bank?.institution?.id in setOf(Institutions.NUBANK.id, Institutions.ITAU.id)
             val reportedDates = panel?.bills.orEmpty().map { day(it.bill.dueDay) }
-            val reported = bankBills(panel).map { (date, cents, paid) -> bill(date, cents, paid, accountedRows = emptySet()) }
+            // The issuer's invoice belongs to this exact local card account. A posted transfer to it
+            // can be reviewed, not automatically treated as settlement. Pure movements must not
+            // become evidence just because a transfer destination is allowed.
+            val notEvidence = past.filter { it.onlyMoved }.mapTo(HashSet()) { it.id }
+            val reported = bankBills(panel).map { (date, cents, paid) ->
+                bill(date, cents, paid, accountedRows = notEvidence).copy(transferAccountId = card.accountId)
+            }
             val dues = card.dues
             if (!dues.isNullOrEmpty() && dues.any { it.statementBalance > 0 }) {
                 val left = dues.map { it.remainingDue }.toMutableList()

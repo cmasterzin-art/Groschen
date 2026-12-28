@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_close_title">Chiusura del mese</string>
+    <string name="g090_close_progress">In corso · fino al %1$s</string>
+    <string name="g090_close_through">Mese concluso · fino al %1$s</string>
+    <string name="g090_close_future">Mese futuro: non è ancora disponibile un risultato.</string>
+    <string name="g090_close_checklist">Lista di verifica</string>
+    <string name="g090_close_readonly">La verifica usa i movimenti attuali. Non blocca il mese e non conferma i pagamenti.</string>
+    <string name="g090_close_checked">Nessuna azione segnalata</string>
+    <string name="g090_close_bank_pending">Movimenti bancari in sospeso (esclusi): %1$d</string>
+    <string name="g090_close_no_limits">Nessun limite per categoria impostato per questo mese.</string>
+    <string name="g090_close_limit_pair">Spesa: %1$s · Limite: %2$s</string>
+    <string name="g090_close_reserve_flow">Versamenti nelle riserve meno prelievi</string>
+    <string name="g090_close_reserve_stock">Saldo contabile dei salvadanai collegati</string>
+    <string name="g090_close_debt_stock">Debito contabile dei prestiti monitorati</string>
+    <string name="g090_close_stock_note">I saldi riguardano solo i conti monitorati alla data di verifica. Un saldo non disponibile non equivale a zero.</string>
+    <string name="g090_close_next">Prepara il mese successivo</string>
+    <string name="g090_close_plan">Controlla le prossime scadenze e stabilisci le priorità per %1$s.</string>
+    <string name="g090_close_next_budget">Apri il budget del mese successivo</string>
+    <string name="g090_close_current_bills">Apri il calendario attuale delle bollette</string>
+</resources>

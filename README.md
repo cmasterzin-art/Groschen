@@ -6,7 +6,15 @@ Groschen é um fork modificado do [Actua](https://github.com/azimul-kabir/actua)
 
 O objetivo é ter no celular as funções de um app de controle financeiro completo (o Organizze serve só de referência para *quais* funções existem; nada dele é copiado) sem perder a compatibilidade com o Actual Budget.
 
-## No dia a dia com a 0.8.0
+## No dia a dia com a 0.9.0
+
+1. **Por onde começo?** No **Início → Central de ações**, veja primeiro os três grupos mais urgentes. Toque num grupo para abrir a tela de origem; use **Ver mais** para os outros. A central acompanha o mês de hoje, mesmo quando você consulta outro mês no orçamento. “Verificação incompleta” não significa que está tudo em dia.
+2. **Posso fazer essa compra?** Em **Início → Ver cálculo → Plano de gastos**, abra **Ver plano e simular uma compra**. Informe o valor e a data para comparar antes e depois: a compra pode caber, passar do valor livre da semana ou deixar faltar dinheiro para o mês. O plano usa até sete dias ou vai até a próxima entrada prevista, sem ultrapassar o mês. Reserva todos os compromissos abertos do mês e a margem de segurança; salário futuro não vira saldo disponível. A simulação não cria lançamento.
+3. **Esse débito pagou esta conta?** No **Resumo** do painel da conta bancária, abra **Conferir pagamentos → Procurar pagamento para comparar**. Com dados utilizáveis, um possível vínculo leva ao compromisso no calendário. Compare conta, valor e data antes de **Confirmar associação**. Até lá, o compromisso continua reservado. Desfazer devolve a reserva sem apagar o débito. Se a informação mudou enquanto você conferia, revise de novo. Não é uma função para mesclar ou excluir lançamentos; dados parciais, antigos ou sem origem não comprovam que a conta foi paga.
+4. **Como terminou o mês?** Abra **Relatórios → Fechamento do mês** e escolha o mês. Confira receitas, gastos, limites por categoria, aportes menos resgates e dívidas acompanhadas. O resultado do mês corrente vai só até hoje. Saldo atual não vale como saldo histórico de dívida ou cofrinho; dado indisponível não vira zero. **Abrir orçamento do próximo mês** leva ao mês seguinte ao selecionado; **Abrir calendário atual de contas** mostra o calendário atual. Essa revisão não bloqueia o mês, quita contas nem lança ajustes.
+5. **Quero um Início mais simples.** Abra **Início → Personalizar início → Essencial** para focar no saldo, na previsão diária e nas ações. Em orçamento por envelopes, **Para Orçar** continua em primeiro. As outras telas continuam disponíveis. Escolher **Completo** recupera a organização anterior; quem não muda a opção continua no modo Completo.
+
+### Recursos de uso diário que continuam disponíveis
 
 - **Quanto posso gastar hoje?** No **Início**, abra **Ver cálculo** para ver o que já está reservado. Sem vencimento, o compromisso fica em um grupo próprio; não aparece como se vencesse no último dia do mês. Se faltar informação que possa mudar o resultado, inclusive o valor de um agendamento, a projeção fica em **Aguardando conferência**.
 - **O que está pesando no mês?** No **Orçamento** de acompanhamento, filtre **Só categorias com limite** para ver primeiro as que precisam de atenção. Em **Lançamentos**, o filtro de categoria soma só a parte correspondente de uma compra dividida. Uma compra de R$ 100, com R$ 70 de mercado e R$ 30 de farmácia, soma R$ 30 no filtro de farmácia.
@@ -55,9 +63,9 @@ O Início divide o dinheiro já disponível pelos dias restantes, depois de desc
 
 **Mesmo valor e data próxima não comprovam pagamento.** Se um débito coincidir com um compromisso, abra o calendário e confira antes de associar. Uma coincidência exata e isolada continua **A conferir** e o compromisso continua reservado; se houver vários candidatos, a sugestão diária pode ficar suspensa. Desfazer a associação devolve a reserva sem apagar o lançamento do extrato. Para uma fatura informada pelo banco, um estorno, um crédito em outra fatura ou uma queda no saldo geral do cartão não quitam a fatura: é preciso pagamento atribuído àquela fatura ou uma associação que você confirmou.
 
-### Atualizar a instalação da 0.7.0
+### Atualizar a instalação da 0.8.0
 
-Faça um backup em **Configurações → Backups**, exporte-o e guarde a cópia fora do aplicativo em local privado. Para atualizar sem apagar os dados, o APK da 0.8.0 (código 10) precisa ter o mesmo identificador e certificado da sua 0.7.0 (código 9). Instale **sobre** a versão existente. Se o Android recusar a assinatura ou tentar instalar um segundo aplicativo, pare: não desinstale nem limpe os dados da versão atual. O backup do orçamento não inclui as credenciais do Pluggy. Veja o [roteiro de conferência da 0.8.0](RELEASE_SMOKE_TEST.md#groschen-080-daily-use). A compatibilidade com bancos reais depende do conector e do consentimento; não há homologação em aparelho físico nem em contas bancárias reais desta versão.
+Faça um backup em **Configurações → Backups**, exporte-o e guarde a cópia fora do aplicativo em local privado. Para atualizar sem apagar os dados, o APK da 0.9.0 (código 11) precisa ter o mesmo identificador e certificado da sua 0.8.0 (código 10). Instale **sobre** a versão existente. Se o Android recusar a assinatura ou tentar instalar um segundo aplicativo, pare: não desinstale nem limpe os dados da versão atual. O backup do orçamento não inclui as credenciais do Pluggy. Veja o [roteiro de conferência da 0.9.0](RELEASE_SMOKE_TEST.md#groschen-090-daily-routine). A compatibilidade com bancos reais depende do conector e do consentimento; não há homologação em aparelho físico nem em contas bancárias reais desta versão.
 
 ### Orçamento que mostra o mês (0.4.2)
 

@@ -366,6 +366,42 @@ class ForecastBuilderTest {
         assertEquals(0L, posted.calculation.expectedInflowCents)
     }
 
+    @Test fun pendingLinkedOrManuallyLinkedRentNeverSettlesBeforePosting() {
+        val date = day(20260420).localDate
+        for (actualLink in listOf("aluguel", null)) {
+            val hold = row("rent-payment", 20260420, -70_000, schedule = actualLink).copy(pending = true)
+            val saved = if (actualLink == null) mapOf(rentKey to ForecastPreferences.transaction(hold.id)) else emptyMap()
+            val data = source(accounts = listOf(account("mp", 50_000)), rows = listOf(hold), links = saved, on = date)
+            val forecast = build(data)
+            val bill = forecast.commitments.single()
+            assertEquals(CommitmentStatus.NEEDS_REVIEW, bill.status)
+            assertNull(bill.matched)
+            assertTrue(bill.candidates.isEmpty() && !bill.singleExactSuggestion)
+            assertTrue(forecast.linkable(bill).isEmpty() && ReconciliationReview.forManualSelection(forecast, bill).isEmpty())
+            assertNull(forecast.dailyAllowanceCents)
+            assertNull(WeeklyPlan.build(forecast).safeToSpendCents)
+            assertEquals(listOf(ForecastDoubtKind.AMBIGUOUS_MATCH), forecast.doubts.map { it.kind })
+            val posted = build(data.copy(rows = listOf(hold.copy(pending = false))))
+            assertEquals(CommitmentStatus.PAID, posted.commitments.single().status)
+            assertEquals(0L, posted.calculation.openOutflowCents)
+            assertNotNull(posted.dailyAllowanceCents)
+        }
+    }
+
+    @Test fun plausiblePendingScheduleDebitIsUnconfirmableUntilPostedButUnrelatedHoldIsIgnored() {
+        val hold = row("authorization", 20260420, -70_000).copy(pending = true)
+        val data = source(rows = listOf(hold), on = day(20260420).localDate)
+        val blocked = build(data)
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, blocked.commitments.single().status)
+        assertTrue(blocked.commitments.single().candidates.isEmpty())
+        assertNull(blocked.dailyAllowanceCents)
+        assertEquals(CommitmentStatus.PLANNED, build(data.copy(rows = listOf(hold.copy(cents = -99)))).commitments.single().status)
+        val posted = build(data.copy(rows = listOf(hold.copy(pending = false))))
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, posted.commitments.single().status)
+        assertTrue(posted.commitments.single().singleExactSuggestion)
+        assertEquals(listOf(hold.id), ReconciliationReview.forCommitment(posted, posted.commitments.single()).map { it.row.id })
+    }
+
     @Test fun aFutureTransactionOfAScheduleCountsOnce() {
         val rows = listOf(row("t", 20260420, -70_000, schedule = "aluguel"))
         val forecast = build(source(accounts = listOf(account("mp", 50_000)), rows = rows))
@@ -462,6 +498,32 @@ class ForecastBuilderTest {
         val forecast = build(source(schedules = emptyList(), panels = listOf(panel(card = snapshot)), cards = listOf(ForecastCard("card", "Cartão", -50_000, null))))
         assertEquals(listOf("card:card:20260422"), forecast.commitments.map { it.key })
         assertEquals(30_000L, forecast.calculation.openOutflowCents)
+    }
+
+    @Test fun postedTransferToIdentifiedIssuerCardIsReviewableButNeverAutomaticPayment() {
+        val snapshot = BankAccountSnapshot(SnapshotKind.CARD, now.toEpochMilli(), bankUpdatedAt = now.toEpochMilli(),
+            bills = listOf(CardBill("invoice", 20260416, 20260406, 10_000, null, 0, 0)), billsState = DataState.AVAILABLE)
+        val paid = row("posted", 20260416, -10_000, transfer = "card")
+        val rows = listOf(paid, paid.copy(id = "other-card", transferAccountId = "different-local-card"),
+            paid.copy(id = "pending", pending = true), paid.copy(id = "only-moved", transferAccountId = null, onlyMoved = true),
+            paid.copy(id = "part", cents = -1), paid.copy(id = "other-date", date = today.minusDays(4)),
+            paid.copy(id = "credit", accountId = "card", cents = 10_000, transferAccountId = "mp"))
+        for (institution in listOf(Institutions.NUBANK, Institutions.ITAU)) {
+            val source = source(schedules = emptyList(), panels = listOf(panel(card = snapshot, institution = institution)),
+                cards = listOf(ForecastCard("card", "Cartão", -10_000, null)), rows = rows)
+            val forecast = build(source)
+            val bill = forecast.commitments.single()
+            assertEquals(CommitmentStatus.NEEDS_REVIEW, bill.status)
+            assertEquals(10_000L, forecast.calculation.openOutflowCents)
+            assertEquals(listOf(paid.id), bill.candidates.map { it.id })
+            val review = ReconciliationReview.forCommitment(forecast, bill).single()
+            assertTrue(review.linkedDestination && review.exactAmount)
+            assertEquals(paid.id, review.row.id)
+            assertEquals(listOf(paid), ReconciliationReview.forManualSelection(forecast, bill))
+            val confirmed = build(source.copy(links = mapOf(bill.key to ForecastPreferences.transaction(paid.id))))
+            assertEquals(CommitmentStatus.PAID, confirmed.commitments.single().status)
+            assertEquals(0L, confirmed.calculation.openOutflowCents)
+        }
     }
 
     @Test fun refundInLaterCycleCannotSettleOrReduceAnImportedUnpaidBill() {

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_weekly_title">План расходов</string>
+    <string name="g090_weekly_limit">Доступно для трат · с %1$s по %2$s</string>
+    <string name="g090_weekly_expand">Посмотреть план и оценить покупку</string>
+    <string name="g090_weekly_collapse">Скрыть подробности</string>
+    <string name="g090_weekly_hidden">Включите показ остатков, чтобы посмотреть план.</string>
+    <string name="g090_weekly_unresolved">Расчёт приостановлен. Перед оценкой покупки проверьте нерешённые вопросы в прогнозе.</string>
+    <string name="g090_weekly_unavailable">Для этих сумм нет надёжной оценки.</string>
+    <string name="g090_weekly_income">Следующее ожидаемое поступление: %1$s · %2$s. Эти деньги пока нельзя тратить.</string>
+    <string name="g090_weekly_no_income">В этом месяце нет ожидаемых поступлений с подтверждёнными датой и суммой.</string>
+    <string name="g090_weekly_until_income">План до следующего ожидаемого поступления</string>
+    <string name="g090_weekly_week">Вернуться к плану на семь дней</string>
+    <string name="g090_weekly_basis">После вычета счетов и резерва план распределяет уже имеющиеся деньги на оставшиеся дни месяца. Расчёт не выходит за пределы месяца.</string>
+    <string name="g090_weekly_what_if">Что будет, если сделать покупку?</string>
+    <string name="g090_weekly_preview">Это только расчёт. Операция не будет добавлена.</string>
+    <string name="g090_weekly_amount">Стоимость покупки (%1$s)</string>
+    <string name="g090_weekly_invalid">Введите положительную сумму без разделителей тысяч.</string>
+    <string name="g090_weekly_purchase_date">Дата покупки: %1$s</string>
+    <string name="g090_weekly_fits">Покупка укладывается в доступную на период сумму.</string>
+    <string name="g090_weekly_over">Сумма на период превышена, но денег на счета месяца и резерв хватит.</string>
+    <string name="g090_weekly_short">После покупки денег на все счета месяца и резерв не хватит.</string>
+    <string name="g090_weekly_left">Остаётся на расходы в этом периоде</string>
+    <string name="g090_weekly_end_day">Остаток на конец выбранного дня без учёта других трат</string>
+    <string name="g090_weekly_month_gap">Нехватка средств на счета и резерв к концу месяца</string>
+    <string name="g090_weekly_before">До: %1$s</string>
+    <string name="g090_weekly_after">После: %1$s</string>
+    <string name="g090_weekly_clear">Сбросить расчёт покупки</string>
+</resources>

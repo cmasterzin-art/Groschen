@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">Вид главного экрана</string>
+    <string name="g090_essential">Основное</string>
+    <string name="g090_complete">Полный</string>
+    <string name="g090_essential_hint">На главном экране показано только самое нужное на каждый день. Все функции остаются доступны. Вернитесь к полному виду, чтобы восстановить сохранённый порядок.</string>
+</resources>

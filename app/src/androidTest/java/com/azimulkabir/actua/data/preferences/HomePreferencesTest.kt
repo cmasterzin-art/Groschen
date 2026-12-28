@@ -3,6 +3,7 @@ package com.azimulkabir.actua.data.preferences
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.home.Holiday
+import com.azimulkabir.actua.data.home.HomeDisplayMode
 import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.MonthStartRule
@@ -128,5 +129,30 @@ class HomePreferencesTest {
 
         preferences.setCollapsed(HomeSection.REPORTS, false)
         assertEquals(setOf(HomeSection.UPCOMING), HomePreferences(context).collapsed())
+    }
+
+    @Test fun legacyCustomLayoutAndCollapsedHeadersSurviveACompleteEssentialRoundTrip() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = context.getSharedPreferences("home_preferences", Context.MODE_PRIVATE)
+        store.edit().clear().commit()
+        val prefs = HomePreferences(context)
+        val complete = HomeLayout.default(true).let { it.copy(order = it.order.reversed(), hidden = it.hidden + HomeSection.DAILY_FORECAST) }
+        prefs.save(complete)
+        prefs.setCollapsed(HomeSection.REPORTS, true)
+        val savedLayout = store.getString("layout", null)
+        assertEquals(HomeDisplayMode.COMPLETE, prefs.displayMode())
+
+        prefs.setDisplayMode(HomeDisplayMode.ESSENTIAL)
+        val restarted = HomePreferences(context)
+        assertEquals(HomeDisplayMode.ESSENTIAL, restarted.displayMode())
+        assertEquals(emptySet<HomeSection>(), restarted.collapsed(restarted.displayMode()))
+        restarted.setCollapsed(HomeSection.DAILY_FORECAST, true, restarted.displayMode())
+        restarted.setDisplayMode(HomeDisplayMode.COMPLETE)
+
+        val completeAgain = HomePreferences(context)
+        assertEquals(setOf(HomeSection.REPORTS), completeAgain.collapsed(completeAgain.displayMode()))
+        assertEquals(setOf(HomeSection.DAILY_FORECAST), completeAgain.collapsed(HomeDisplayMode.ESSENTIAL))
+        assertEquals(savedLayout, store.getString("layout", null))
+        assertEquals(complete, completeAgain.layout(true))
     }
 }

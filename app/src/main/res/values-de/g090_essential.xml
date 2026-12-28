@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">Ansicht der Startseite</string>
+    <string name="g090_essential">Kompakt</string>
+    <string name="g090_complete">Vollständig</string>
+    <string name="g090_essential_hint">Die Startseite zeigt nur das Wichtigste für den Alltag. Alle Funktionen bleiben verfügbar. Wähle „Vollständig“, um deine gespeicherte Anordnung zu sehen.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">Movimiento sugerido</string>
+    <string name="g090_reconcile_ambiguous">Hay varias asociaciones posibles. Comprueba qué movimiento corresponde al compromiso.</string>
+    <string name="g090_reconcile_more">Usa la opción de asociar a un movimiento para ver todas las opciones.</string>
+    <string name="g090_reconcile_entry">Movimiento del extracto</string>
+    <string name="g090_reconcile_title">Revisar asociación</string>
+    <string name="g090_reconcile_expected">Compromiso previsto</string>
+    <string name="g090_reconcile_amount">Los importes coinciden.</string>
+    <string name="g090_reconcile_day">El movimiento es del día del vencimiento.</string>
+    <string name="g090_reconcile_account">Ambos son de la misma cuenta.</string>
+    <string name="g090_reconcile_destination">La transferencia identifica la cuenta de destino.</string>
+    <string name="g090_reconcile_effect">Confirma solo si este movimiento liquida el compromiso. Cambia la previsión, no el extracto. Puedes deshacer la asociación.</string>
+    <string name="g090_reconcile_confirm">Confirmar asociación</string>
+    <string name="g090_reconcile_no_evidence">Los datos de la cuenta no permiten identificar con seguridad un movimiento contabilizado. Revisa el extracto.</string>
+    <string name="g090_reconcile_unhide">Muestra los saldos para comparar el pago y elegir un movimiento del extracto.</string>
+</resources>

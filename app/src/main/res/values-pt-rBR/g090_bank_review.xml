@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">Conferir pagamentos</string>
+    <string name="g090_bank_review_source">Compare os lançamentos salvos nesta conta com os pagamentos previstos. Uma coincidência no extrato local não é confirmação do banco.</string>
+    <string name="g090_bank_review_old">Os dados do banco estão desatualizados. Atualize antes de comparar.</string>
+    <string name="g090_bank_review_partial">A atualização do banco foi parcial. Atualize antes de comparar.</string>
+    <string name="g090_bank_review_unknown">Não foi possível confirmar a origem ou a data dos dados do banco. O calendário do orçamento continua disponível.</string>
+    <string name="g090_bank_review_none">Nenhuma comparação disponível para esta conta. Isso não significa que tudo já foi pago.</string>
+    <string name="g090_bank_review_check">Procurar pagamento para comparar</string>
+    <string name="g090_bank_review_next">Revisar o próximo possível vínculo</string>
+    <string name="g090_bank_review_calendar">Abrir calendário de todas as contas</string>
+</resources>

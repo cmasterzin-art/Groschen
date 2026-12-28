@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_weekly_title">Plan de dépenses</string>
+    <string name="g090_weekly_limit">Disponible pour les dépenses · du %1$s au %2$s</string>
+    <string name="g090_weekly_expand">Voir le plan et simuler un achat</string>
+    <string name="g090_weekly_collapse">Masquer les détails</string>
+    <string name="g090_weekly_hidden">Affichez les soldes pour voir votre plan.</string>
+    <string name="g090_weekly_unresolved">Plan en pause. Vérifiez les éléments en attente dans la prévision avant de simuler un achat.</string>
+    <string name="g090_weekly_unavailable">Ces montants ne permettent pas une estimation fiable.</string>
+    <string name="g090_weekly_income">Prochaine rentrée prévue : %1$s · %2$s. Cet argent ne peut pas encore être dépensé.</string>
+    <string name="g090_weekly_no_income">Aucune rentrée prévue avec une date et un montant confirmés ce mois-ci.</string>
+    <string name="g090_weekly_until_income">Planifier jusqu’à la prochaine rentrée prévue</string>
+    <string name="g090_weekly_week">Revenir au plan sur sept jours</string>
+    <string name="g090_weekly_basis">Une fois les factures et la marge de sécurité mises de côté, le plan répartit l’argent déjà disponible sur les jours restants du mois. Il ne va pas au-delà de la fin du mois.</string>
+    <string name="g090_weekly_what_if">Et si je faisais un achat ?</string>
+    <string name="g090_weekly_preview">Ceci est une simulation. Aucune opération ne sera enregistrée.</string>
+    <string name="g090_weekly_amount">Montant de l’achat (%1$s)</string>
+    <string name="g090_weekly_invalid">Saisissez un montant positif sans séparateur de milliers.</string>
+    <string name="g090_weekly_purchase_date">Date de l’achat : %1$s</string>
+    <string name="g090_weekly_fits">L’achat respecte le montant disponible pour la période.</string>
+    <string name="g090_weekly_over">L’achat dépasse le montant de la période, mais les factures du mois et la marge de sécurité restent couvertes.</string>
+    <string name="g090_weekly_short">Après cet achat, il manquera de l’argent pour couvrir les factures du mois et la marge de sécurité.</string>
+    <string name="g090_weekly_left">Reste à dépenser sur la période</string>
+    <string name="g090_weekly_end_day">Solde à la fin du jour choisi avant les autres dépenses</string>
+    <string name="g090_weekly_month_gap">Montant manquant en fin de mois pour les factures et la marge</string>
+    <string name="g090_weekly_before">Avant : %1$s</string>
+    <string name="g090_weekly_after">Après : %1$s</string>
+    <string name="g090_weekly_clear">Effacer la simulation</string>
+</resources>

@@ -21,6 +21,9 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.home.HomeDisplayMode
 import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeLayoutPlanner
 import com.azimulkabir.actua.data.home.HomeSection
@@ -71,6 +76,8 @@ fun CustomizeHomeScreen(
     onLayoutChange: (HomeLayout) -> Unit,
     modifier: Modifier = Modifier,
     tracking: Boolean = false,
+    displayMode: HomeDisplayMode = HomeDisplayMode.COMPLETE,
+    onDisplayModeChange: (HomeDisplayMode) -> Unit = {},
 ) {
     val sanitized = remember(layout, tracking) {
         HomeLayoutPlanner.restrict(HomeLayoutPlanner.sanitize(layout, tracking), tracking)
@@ -169,7 +176,7 @@ fun CustomizeHomeScreen(
 
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.home_customize), onBack = onBack) {
-            IconButton(onClick = {
+            if (displayMode == HomeDisplayMode.COMPLETE) IconButton(onClick = {
                 val defaults = HomeLayoutPlanner.restrict(HomeLayout.default(tracking), tracking)
                 localOrder = defaults.order
                 localHidden = defaults.hidden
@@ -178,17 +185,45 @@ fun CustomizeHomeScreen(
                 Icon(Icons.Outlined.RestartAlt, contentDescription = stringResource(R.string.home_restore_layout))
             }
         }
-        Text(
-            stringResource(R.string.home_customize_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag("customizeHomeList"),
             contentPadding = PaddingValues(top = Spacing.sm, bottom = floatingBarClearance() + Spacing.xl),
         ) {
+            item(key = "home-display-mode") {
+                Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal)) {
+                    Text(stringResource(R.string.g090_home_mode), style = MaterialTheme.typography.titleSmall)
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        listOf(HomeDisplayMode.ESSENTIAL, HomeDisplayMode.COMPLETE).forEachIndexed { index, mode ->
+                            SegmentedButton(
+                                selected = displayMode == mode,
+                                onClick = { if (displayMode != mode) onDisplayModeChange(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(index, 2),
+                            ) {
+                                Text(stringResource(if (mode == HomeDisplayMode.ESSENTIAL)
+                                    R.string.g090_essential else R.string.g090_complete))
+                            }
+                        }
+                    }
+                    Text(
+                        stringResource(if (displayMode == HomeDisplayMode.ESSENTIAL)
+                            R.string.g090_essential_hint else R.string.home_customize_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = Spacing.sm),
+                    )
+                }
+            }
+            if (displayMode == HomeDisplayMode.ESSENTIAL) {
+                val essential = layout.sectionsFor(displayMode, tracking)
+                itemsIndexed(essential, key = { _, section -> section.name }) { index, section ->
+                    ActuaGroupedItem(position = GroupPosition.of(index, essential.size)) {
+                        Text(stringResource(section.titleRes), style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth().padding(Spacing.md))
+                    }
+                }
+                return@LazyColumn
+            }
             itemsIndexed(visibleOrder, key = { _, section -> section.name }) { index, section ->
                 val isDragging = draggingSection == section
                 val reorderIndex = reorderable.indexOf(section)

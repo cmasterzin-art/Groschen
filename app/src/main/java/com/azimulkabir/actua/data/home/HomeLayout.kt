@@ -24,6 +24,7 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
 
     // Groschen's tracking-mode sections. Declared after Actua's so an envelope budget keeps Actua's order.
     DAILY_FORECAST("What can I spend today?", R.string.forecast_section),
+    ACTION_CENTER("Action center", R.string.g090_actions_title),
     OVERALL_BALANCE("Overall balance", R.string.home_overall_balance),
     MONTH_INCOME_EXPENSES("Month's income and expenses", R.string.home_month_income_expenses),
     ACCOUNTS("Accounts", R.string.home_accounts),
@@ -38,7 +39,17 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
 
     companion object {
         /** Groschen's own sections, in their default order: the whole default Home of a tracking budget. */
-        val GROSCHEN: List<HomeSection> = listOf(DAILY_FORECAST, OVERALL_BALANCE, MONTH_INCOME_EXPENSES, ACCOUNTS, MY_COFRINHOS, CARDS, COMMITMENTS, SPENDING_LIMITS, NET_WORTH)
+        val GROSCHEN: List<HomeSection> = listOf(DAILY_FORECAST, ACTION_CENTER, OVERALL_BALANCE, MONTH_INCOME_EXPENSES, ACCOUNTS, MY_COFRINHOS, CARDS, COMMITMENTS, SPENDING_LIMITS, NET_WORTH)
+    }
+}
+
+/** Device-only Home presentation. It never changes the budget type or disables any destination. */
+enum class HomeDisplayMode {
+    COMPLETE, ESSENTIAL;
+
+    companion object {
+        /** Existing installations (and unknown future preference values) keep their customized Home. */
+        fun fromStoredName(value: String?): HomeDisplayMode = entries.firstOrNull { it.name == value } ?: COMPLETE
     }
 }
 
@@ -50,7 +61,21 @@ data class HomeLayout(val order: List<HomeSection>, val hidden: Set<HomeSection>
     /** Sections to render, in display order, with hidden ones already filtered out. */
     val visibleSections: List<HomeSection> get() = order.filterNot { it in hidden }
 
+    /** Essential is a read-only projection: switching back reveals the original order and visibility. */
+    fun sectionsFor(mode: HomeDisplayMode, tracking: Boolean): List<HomeSection> =
+        when (mode) {
+            HomeDisplayMode.COMPLETE -> visibleSections
+            HomeDisplayMode.ESSENTIAL ->
+                if (tracking) essentialTrackingSections else essentialEnvelopeSections
+        }
+
     companion object {
+        private val essentialTrackingSections = listOf(
+            HomeSection.ACTION_CENTER, HomeSection.OVERALL_BALANCE, HomeSection.DAILY_FORECAST,
+        )
+        // In envelope budgets the amount to assign stays pinned, just as in the full dashboard.
+        private val essentialEnvelopeSections = listOf(HomeSection.READY_TO_BUDGET) + essentialTrackingSections
+
         /**
          * The layout before the user customizes it. An envelope budget gets Actua's sections in Actua's order,
          * with Groschen's sections at the end and hidden. A tracking budget gets Groschen's sections first and
@@ -189,7 +214,7 @@ object HomeLayoutCodec {
             val json = JSONObject(raw)
             val order = json.getJSONArray("order").toSectionList()
             val hidden = json.optJSONArray("hidden")?.toSectionList()?.toSet() ?: emptySet()
-            withDailyForecast(HomeLayout(order, hidden), tracking)
+            withActionCenter(withDailyForecast(HomeLayout(order, hidden), tracking), tracking)
         }.getOrNull() ?: return HomeLayout.default(tracking)
         return HomeLayoutPlanner.sanitize(decoded, tracking)
     }
@@ -203,6 +228,16 @@ object HomeLayoutCodec {
         if (section in layout.order) return layout
         val index = layout.order.indexOfFirst { it in HomeSection.GROSCHEN }.takeIf { it >= 0 } ?: layout.order.size
         return HomeLayout(layout.order.toMutableList().apply { add(index, section) }, if (tracking) layout.hidden else layout.hidden + section)
+    }
+
+    /** Insert just the new block. Respect both custom ordering and the choice to hide the daily forecast.
+     * Envelopes keep their dashboard unchanged unless the user enables this block explicitly. */
+    private fun withActionCenter(layout: HomeLayout, tracking: Boolean): HomeLayout {
+        val section = HomeSection.ACTION_CENTER
+        if (section in layout.order) return layout
+        val at = layout.order.indexOf(HomeSection.DAILY_FORECAST).let { if (it >= 0) it + 1 else layout.order.size }
+        val hidden = if (tracking && HomeSection.DAILY_FORECAST !in layout.hidden) layout.hidden else layout.hidden + section
+        return HomeLayout(layout.order.toMutableList().apply { add(at, section) }, hidden)
     }
 
     private fun JSONArray.toSectionList(): List<HomeSection> =

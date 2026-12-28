@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g090_weekly_title">Spending plan</string>
+    <string name="g090_weekly_limit">Available to spend · %1$s to %2$s</string>
+    <string name="g090_weekly_expand">Explore plan and try a purchase</string>
+    <string name="g090_weekly_collapse">Hide details</string>
+    <string name="g090_weekly_hidden">Turn off balance privacy to see your plan.</string>
+    <string name="g090_weekly_unresolved">The plan is paused. Review the outstanding forecast items before estimating a purchase.</string>
+    <string name="g090_weekly_unavailable">A reliable estimate is unavailable for these values.</string>
+    <string name="g090_weekly_income">Next expected income: %1$s · %2$s. Not available to spend yet.</string>
+    <string name="g090_weekly_no_income">No upcoming income with a confirmed date and amount this month.</string>
+    <string name="g090_weekly_until_income">Plan through the next expected income</string>
+    <string name="g090_weekly_week">Return to the seven-day plan</string>
+    <string name="g090_weekly_basis">The plan spreads money already available across the days left in the month after setting aside bills and your safety margin. It stops at month-end.</string>
+    <string name="g090_weekly_what_if">What if I buy something?</string>
+    <string name="g090_weekly_preview">Preview only. Nothing is added to your transactions.</string>
+    <string name="g090_weekly_amount">Purchase amount (%1$s)</string>
+    <string name="g090_weekly_invalid">Enter a positive amount without thousands separators.</string>
+    <string name="g090_weekly_purchase_date">Purchase date: %1$s</string>
+    <string name="g090_weekly_fits">This purchase fits within the period allowance.</string>
+    <string name="g090_weekly_over">Above the period allowance, but the monthly bills and safety margin are still covered.</string>
+    <string name="g090_weekly_short">With this purchase, there is not enough money for all monthly bills and the safety margin.</string>
+    <string name="g090_weekly_left">Left to spend in the period</string>
+    <string name="g090_weekly_end_day">Cash at the end of the selected day, before other spending</string>
+    <string name="g090_weekly_month_gap">Missing at month-end to cover bills and margin</string>
+    <string name="g090_weekly_before">Before: %1$s</string>
+    <string name="g090_weekly_after">After: %1$s</string>
+    <string name="g090_weekly_clear">Clear purchase preview</string>
+</resources>

@@ -2,6 +2,15 @@
 
 All notable user-facing changes to Actua are recorded here. This project uses [Semantic Versioning](https://semver.org/) where practical. Versions marked `beta` were testing builds and may have contained incomplete workflows or required a clean reinstall before a future production release.
 
+## Groschen 0.9.0
+
+- A Home action center groups today's priorities and opens their source. Known items remain visible when another source cannot be checked; incomplete checks never become an all-clear.
+- The seven-day spending plan, optionally through the next reliable receipt this month, reserves the entire month's open outflows and safety margin. Expected income is not available cash. Simulating a purchase on a chosen date shows the difference between exceeding the period allowance and falling short for the month, without adding a ledger entry.
+- Bank account overviews now open a comparison in the forecast calendar. A candidate is scoped to the selected account and requires an explicit review before linking. Stale or partial bank data is not proof of settlement. Confirm and Undo recheck their inputs; neither action merges or deletes statement rows.
+- Reports now provide a guided monthly close: posted movements, categories, limits, transfers into and out of reserves, available dated balances, and preparation for the following month. The review does not lock past months or claim that a present balance was historical.
+- An optional Essential Home view keeps the daily essentials without replacing custom Complete-mode settings or hiding access to other modules.
+- Version code 11 follows 0.8.0 (10). Before installing over an existing build, verify the exact APK package and signing certificate. The [acceptance checklist](RELEASE_SMOKE_TEST.md#groschen-090-daily-routine) distinguishes reproducible fixture checks from physical-device and live-bank acceptance.
+
 ## Groschen 0.8.0
 
 - Home and Forecast distinguish unavailable data from a confirmed zero. Undated commitments stay off the dated calendar; an unknown scheduled amount suspends the forecast. A doubtful forecast withholds its allowance and projected balances; a single exact-amount suggestion alone still reserves the outflow and does not confirm payment.

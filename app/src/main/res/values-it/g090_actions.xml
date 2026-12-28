@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_actions_title">Centro azioni</string>
+    <string name="g090_actions_private">Quando i saldi sono nascosti, anche le azioni sono nascoste.</string>
+    <string name="g090_actions_clear">Nessuna azione in sospeso nei controlli di oggi.</string>
+    <string name="g090_actions_partial">Verifica incompleta: %1$s.</string>
+    <string name="g090_actions_less">Mostra meno</string>
+    <string name="g090_actions_more">Mostra altro (%1$d)</string>
+    <string name="g090_actions_source_forecast">Previsioni</string>
+    <string name="g090_actions_source_banks">Banche</string>
+    <string name="g090_actions_overdue">Pagamenti scaduti da verificare</string>
+    <string name="g090_actions_due">Pagamenti in scadenza</string>
+    <string name="g090_actions_bills">Estratti conto della carta in scadenza</string>
+    <string name="g090_actions_commitments">Impegni da verificare</string>
+    <string name="g090_actions_connection">Conti bancari da aggiornare</string>
+    <string name="g090_actions_divergence">Conti con saldo discordante</string>
+    <string name="g090_actions_uncategorized">Movimenti senza categoria</string>
+    <string name="g090_actions_budget">Categorie oltre il limite</string>
+    <string name="g090_actions_forecast">Previsioni da verificare</string>
+    <string name="g090_actions_count">%1$s: %2$d</string>
+    <string name="g090_actions_earliest">Prima scadenza: %1$s · %2$s</string>
+    <string name="g090_actions_risk_date">Prima data a rischio: %1$s · %2$s</string>
+</resources>

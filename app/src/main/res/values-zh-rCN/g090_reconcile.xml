@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">建议的交易</string>
+    <string name="g090_reconcile_ambiguous">存在多个可能的关联，请核对哪笔交易对应这项收付款。</string>
+    <string name="g090_reconcile_more">使用关联交易选项可查看全部候选记录。</string>
+    <string name="g090_reconcile_entry">账单交易</string>
+    <string name="g090_reconcile_title">核对关联</string>
+    <string name="g090_reconcile_expected">预计收付款</string>
+    <string name="g090_reconcile_amount">金额相符。</string>
+    <string name="g090_reconcile_day">交易日期与到期日相同。</string>
+    <string name="g090_reconcile_account">两者属于同一账户。</string>
+    <string name="g090_reconcile_destination">转账记录标明了收款账户。</string>
+    <string name="g090_reconcile_effect">仅当这笔交易确实结清该款项时再确认。关联只影响预测，不会更改账单，并且可以撤销。</string>
+    <string name="g090_reconcile_confirm">确认关联</string>
+    <string name="g090_reconcile_no_evidence">根据现有账户信息无法可靠地识别对应的已入账交易。请核对账单。</string>
+    <string name="g090_reconcile_unhide">请先显示余额，再核对付款并选择一笔流水。</string>
+</resources>

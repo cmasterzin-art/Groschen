@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_actions_title">Центр действий</string>
+    <string name="g090_actions_private">Когда баланс скрыт, список действий тоже не отображается.</string>
+    <string name="g090_actions_clear">При сегодняшней проверке незавершённых действий не найдено.</string>
+    <string name="g090_actions_partial">Проверка не завершена: %1$s.</string>
+    <string name="g090_actions_less">Свернуть</string>
+    <string name="g090_actions_more">Показать ещё (%1$d)</string>
+    <string name="g090_actions_source_forecast">Прогноз</string>
+    <string name="g090_actions_source_banks">Банки</string>
+    <string name="g090_actions_overdue">Просроченные платежи для проверки</string>
+    <string name="g090_actions_due">Ближайшие платежи</string>
+    <string name="g090_actions_bills">Ближайшие платежи по картам</string>
+    <string name="g090_actions_commitments">Обязательства для проверки</string>
+    <string name="g090_actions_connection">Банковские счета для обновления</string>
+    <string name="g090_actions_divergence">Счета с расхождением баланса</string>
+    <string name="g090_actions_uncategorized">Операции без категории</string>
+    <string name="g090_actions_budget">Категории с превышением лимита</string>
+    <string name="g090_actions_forecast">Данные прогноза для проверки</string>
+    <string name="g090_actions_count">%1$s: %2$d</string>
+    <string name="g090_actions_earliest">Ближайший срок: %1$s · %2$s</string>
+    <string name="g090_actions_risk_date">Первая дата риска: %1$s · %2$s</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">Vorgeschlagene Buchung</string>
+    <string name="g090_reconcile_ambiguous">Mehrere Zuordnungen sind möglich. Prüfe, welche Buchung zu dieser Verpflichtung gehört.</string>
+    <string name="g090_reconcile_more">Über die manuelle Zuordnung sind alle Optionen verfügbar.</string>
+    <string name="g090_reconcile_entry">Buchung im Kontoauszug</string>
+    <string name="g090_reconcile_title">Zuordnung prüfen</string>
+    <string name="g090_reconcile_expected">Erwartete Verpflichtung</string>
+    <string name="g090_reconcile_amount">Die Beträge stimmen überein.</string>
+    <string name="g090_reconcile_day">Die Buchung erfolgte am Fälligkeitstag.</string>
+    <string name="g090_reconcile_account">Beide gehören zum selben Konto.</string>
+    <string name="g090_reconcile_destination">Die Überweisung nennt das Zielkonto.</string>
+    <string name="g090_reconcile_effect">Bestätige nur, wenn diese Buchung die Verpflichtung begleicht. Nur die Prognose ändert sich, nicht der Kontoauszug. Die Zuordnung lässt sich rückgängig machen.</string>
+    <string name="g090_reconcile_confirm">Zuordnung bestätigen</string>
+    <string name="g090_reconcile_no_evidence">Anhand der Kontodaten lässt sich keine gebuchte Zahlung sicher zuordnen. Prüfe deinen Kontoauszug.</string>
+    <string name="g090_reconcile_unhide">Blende die Beträge ein, um die Zahlung zu vergleichen und einen Umsatz auszuwählen.</string>
+</resources>

@@ -12,7 +12,6 @@ import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.bank.InvestedBalance
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
-import com.azimulkabir.actua.data.bank.institution.HomeBank
 import com.azimulkabir.actua.data.bank.institution.PotSort
 import com.azimulkabir.actua.data.bank.institution.PotsOverview
 import com.azimulkabir.actua.ui.bankpanel.BankPanelActions
@@ -28,10 +27,6 @@ import com.azimulkabir.actua.ui.cofrinhos.cofrinhosScreenModel
 import java.time.YearMonth
 
 private class CofrinhosLoad(val statementRows: List<Transaction>, val invested: Map<String, InvestedBalance>, val keywords: List<String>, val overview: PotsOverview? = null, val sort: PotSort = PotSort.BALANCE_HIGH)
-
-/** The linked banks' part of Home, loaded apart so Home never waits for it. */
-@Composable
-internal fun rememberHomeBank(repository: ActuaRepository, dataVersion: Int): HomeBank? = rememberLoaded(repository, dataVersion, initial = null) { repository.homeBank() }
 
 /** "Cofrinhos", kept out of AppNavigation's destination lambda (JVM method size). */
 @Composable

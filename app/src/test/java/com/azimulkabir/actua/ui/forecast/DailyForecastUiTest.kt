@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -162,7 +163,12 @@ class DailyForecastUiTest {
         val list = compose.onNodeWithTag("forecastCalendar")
         list.performScrollToNode(hasTestTag("commitment_$rentKey"))
         text("A conferir").assertExists()
-        compose.onNodeWithTag("row_b").performClick()
+        compose.onNodeWithTag("forecastAmbiguous").assertExists()
+        text("Pix Bia").performClick()
+        text("Conferir associação").assertExists()
+        text("Os dois são da mesma conta.").assertExists()
+        assertEquals(listOf("resolve AMBIGUOUS_MATCH"), events)
+        compose.onNodeWithTag("forecastConfirmLink").performClick()
         compose.onNodeWithTag("commitment_sched:mp:salario:20260421").assertDoesNotExist()
         assertEquals(listOf("resolve AMBIGUOUS_MATCH", "link $rentKey b"), events)
     }
@@ -171,8 +177,73 @@ class DailyForecastUiTest {
         show("previsao-possivel") { ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20)), false, actions, {}) }
         compose.onNodeWithTag("forecastCalendar").performScrollToNode(hasTestTag("commitment_$rentKey"))
         text("A conferir").assertExists()
-        compose.onNodeWithTag("row_a").performClick()
+        compose.onNodeWithTag("forecastSuggestion").assertExists()
+        compose.onNodeWithTag("forecastCandidate_0").performClick()
+        text("Os valores coincidem.").assertExists()
+        assertEquals(emptyList<String>(), events)
+        compose.onNodeWithText("Cancelar").performClick()
+        assertEquals(emptyList<String>(), events)
+        compose.onNodeWithTag("forecastCandidate_0").performClick()
+        compose.onNodeWithTag("forecastConfirmLink").performClick()
         assertEquals(listOf("link $rentKey a"), events)
+    }
+
+    private fun assertNoPrivateLabels() {
+        for (leak in listOf("R$", "700,00", "Synthetic vendor", "Synthetic account")) {
+            assertEquals(0, compose.onAllNodesWithText(leak, substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertEquals(0, compose.onAllNodesWithContentDescription(leak, substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+        }
+    }
+
+    @Test fun turningPrivacyOnDiscardsSelectionAndHidesWholeCardUntilFreshReview() {
+        val row = ambiguous.first().copy(title = "Synthetic vendor Pix R$ 700,00", accountName = "Synthetic account")
+        val original = forecast(rows = listOf(row), today = LocalDate.of(2026, 4, 20))
+        val item = original.commitments.first { it.key == rentKey }.copy(name = "Aluguel R$ 700,00")
+        val f = original.copy(commitments = original.commitments.map { if (it.key == item.key) item else it })
+        compose.setContent { ActuaTheme { CommitmentCard(item, f, true, actions) } }
+        compose.onNodeWithTag("forecastCandidate_0").performClick()
+        compose.onNodeWithTag("forecastConfirmLink").assertExists()
+        compose.runOnIdle { BalanceVisibility.hidden = true }
+        compose.onNodeWithTag("forecastReviewHidden").assertExists()
+        compose.onNodeWithTag("forecastCandidate_0").assertDoesNotExist()
+        compose.onNodeWithTag("forecastConfirmLink").assertDoesNotExist()
+        compose.onNodeWithText("Associar a um lançamento").assertDoesNotExist()
+        assertNoPrivateLabels()
+        assertEquals(emptyList<String>(), events)
+        compose.runOnIdle { BalanceVisibility.hidden = false }
+        compose.onNodeWithTag("forecastConfirmLink").assertDoesNotExist()
+        compose.onNodeWithTag("forecastCandidate_0").performClick()
+        compose.onNodeWithTag("forecastConfirmLink").performClick()
+        assertEquals(listOf("link $rentKey a"), events)
+    }
+
+    @Test fun maskedPaidCardDoesNotReadNotesAsAmountsAndPreservesUndo() {
+        val row = ambiguous.first().copy(title = "Synthetic vendor R$ 700,00", accountName = "Synthetic account")
+        val f = forecast(rows = listOf(row), today = LocalDate.of(2026, 4, 20), links = mapOf(rentKey to "tx:a"))
+        val item = f.commitments.first { it.key == rentKey }.copy(name = "Aluguel R$ 700,00")
+        BalanceVisibility.hidden = true
+        compose.setContent { ActuaTheme { CommitmentCard(item, f, false, actions) } }
+        assertNoPrivateLabels()
+        assertEquals(emptyList<String>(), events)
+        compose.runOnIdle { BalanceVisibility.hidden = false }
+        compose.onNodeWithText("Desfazer associação").performClick()
+        assertEquals(listOf("link $rentKey null"), events)
+    }
+
+    @Test fun manualSelectionRejectsPendingDebitAndStillRequiresReviewForSettledDebit() {
+        val rows = listOf(
+            ambiguous.first().copy(id = "pending", title = "Pix pendente", pending = true),
+            ambiguous.last().copy(id = "settled", cents = -69_025, title = "Pix compensado"),
+        )
+        val f = forecast(rows = rows, today = LocalDate.of(2026, 4, 20))
+        compose.setContent { ActuaTheme { CommitmentCard(f.commitments.first { it.key == rentKey }, f, true, actions) } }
+        compose.onNodeWithText("Associar a um lançamento").performClick()
+        text("Pix pendente").assertDoesNotExist()
+        text("Pix compensado").performClick()
+        text("690,25").assertExists()
+        assertEquals(emptyList<String>(), events)
+        compose.onNodeWithTag("forecastConfirmLink").performClick()
+        assertEquals(listOf("link $rentKey settled"), events)
     }
 
     @Test fun calendarUndoesAPayment() {
@@ -253,8 +324,20 @@ class DailyForecastUiTest {
             ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20), links = mapOf(rentKey to "tx:a")), false, actions, {})
         }
         compose.onNodeWithTag("forecastCalendar").performScrollToNode(hasTestTag("commitment_$rentKey"))
-        text("Pix Ana").assertExists()
-        assertEquals(0, compose.onAllNodesWithText("R$", substring = true).fetchSemanticsNodes().size)
+        // 0.9 masks statement/commitment names too: imported free text can contain amounts.
+        // The generic linked-posting row is present, so absence is not a LazyColumn viewport accident.
+        val statement = compose.onNodeWithText("Lançamento do extrato", substring = true, useUnmergedTree = true)
+        fun assertMasked() {
+            statement.assertExists()
+            assertEquals(0, compose.onAllNodesWithText("Pix Ana", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertEquals(0, compose.onAllNodesWithText("R$", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+        }
+        assertMasked()
+        compose.runOnIdle { BalanceVisibility.hidden = false }
+        compose.onNodeWithText("Pix Ana", substring = true, useUnmergedTree = true).assertExists()
+        compose.runOnIdle { BalanceVisibility.hidden = true }
+        assertMasked()
+        assertEquals(emptyList<String>(), events)
     }
 
     @Test fun hidingDecimalsNeverRoundsAnAllowanceUp() {

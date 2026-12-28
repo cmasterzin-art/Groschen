@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">Rapprocher les paiements</string>
+    <string name="g090_bank_review_source">Comparez les opérations enregistrées sur ce compte avec les paiements prévus. Une correspondance locale ne vaut pas confirmation de la banque.</string>
+    <string name="g090_bank_review_old">Les données bancaires sont anciennes. Actualisez-les avant de comparer.</string>
+    <string name="g090_bank_review_partial">La mise à jour bancaire est partielle. Actualisez les données avant de comparer.</string>
+    <string name="g090_bank_review_unknown">La source ou la date des données bancaires reste incertaine. Le calendrier du budget est toujours accessible.</string>
+    <string name="g090_bank_review_none">Aucun rapprochement proposé pour ce compte. Cela ne veut pas dire que tout a été payé.</string>
+    <string name="g090_bank_review_check">Chercher un paiement à comparer</string>
+    <string name="g090_bank_review_next">Examiner la prochaine correspondance possible</string>
+    <string name="g090_bank_review_calendar">Ouvrir le calendrier de tous les comptes</string>
+</resources>

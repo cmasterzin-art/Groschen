@@ -688,6 +688,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 ## Actua-only features (not in Actual)
 
+**0.9.0 daily-use views.** The action center reads today's active budget and links to existing screens; a missing source is not an empty source. The weekly plan is derived from the conservative monthly forecast in integer cents. Its next-income horizon changes the end date, not the cash available. The dated purchase simulator is temporary UI state: it does not run the transaction writer, change a limit, or create a schedule.
+
+For bank review the selected ledger account, not its displayed bank name, identifies the eligible comparison. The panel needs usable dated evidence for its targeted route; the general calendar remains separate. Explicit links are budget-scoped forecast preferences written through the existing synchronized writer. Confirm and Undo check the displayed candidates or prior link against current state. No new bank API, automatic merging of ledger rows, claim of bank-confirmed settlement, or change to the Actual wire protocol is implied.
+
+Monthly close is a read-only report, not a synchronized “closed” flag. It distinguishes posted and pending movements, actual reserve flows from ordinary transfers, and known zero from a missing source. A current stock of linked reserves or tracked debt is not a historical balance. Opening the next budget is relative to the month under review; the separately labelled bills-calendar action is for the present. Essential is a local Home display preference and does not change the budget type, ledger, or Complete layout.
+
 - **Groschen daily forecast** projects spendable account balances through the end
   of the local calendar month. Future income appears only in the second projection.
   Schedule occurrences, unpaid bills and installments are read from the budget and

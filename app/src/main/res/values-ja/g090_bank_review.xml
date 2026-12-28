@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">支払いを照合</string>
+    <string name="g090_bank_review_source">この口座に保存した明細と支払い予定を比較します。帳簿上の一致は銀行による支払いの確認ではありません。</string>
+    <string name="g090_bank_review_old">銀行のデータが古くなっています。比較する前に更新してください。</string>
+    <string name="g090_bank_review_partial">銀行データの一部しか更新されていません。比較する前に更新してください。</string>
+    <string name="g090_bank_review_unknown">銀行データの取得元または更新日時を確認できません。予算カレンダーは開けます。</string>
+    <string name="g090_bank_review_none">この口座で比較できる候補はありません。すべて支払い済みという意味ではありません。</string>
+    <string name="g090_bank_review_check">比較する支払いを探す</string>
+    <string name="g090_bank_review_next">次の照合候補を確認</string>
+    <string name="g090_bank_review_calendar">全口座のカレンダーを開く</string>
+</resources>

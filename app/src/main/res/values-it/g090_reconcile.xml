@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">Movimento suggerito</string>
+    <string name="g090_reconcile_ambiguous">Sono possibili più associazioni. Verifica quale movimento corrisponde a questo impegno.</string>
+    <string name="g090_reconcile_more">Usa l’opzione di associazione a un movimento per vedere tutte le possibilità.</string>
+    <string name="g090_reconcile_entry">Movimento dell’estratto conto</string>
+    <string name="g090_reconcile_title">Verifica associazione</string>
+    <string name="g090_reconcile_expected">Impegno previsto</string>
+    <string name="g090_reconcile_amount">Gli importi corrispondono.</string>
+    <string name="g090_reconcile_day">Il movimento risale alla data di scadenza.</string>
+    <string name="g090_reconcile_account">Entrambi riguardano lo stesso conto.</string>
+    <string name="g090_reconcile_destination">Il bonifico identifica il conto di destinazione.</string>
+    <string name="g090_reconcile_effect">Conferma solo se questo movimento salda l’impegno. Cambia la previsione, non l’estratto conto. Puoi annullare l’associazione.</string>
+    <string name="g090_reconcile_confirm">Conferma associazione</string>
+    <string name="g090_reconcile_no_evidence">I dati del conto non consentono di identificare con certezza un movimento contabilizzato. Controlla l’estratto conto.</string>
+    <string name="g090_reconcile_unhide">Mostra i saldi per confrontare il pagamento e scegliere un movimento.</string>
+</resources>

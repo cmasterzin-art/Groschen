@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">ホームの表示</string>
+    <string name="g090_essential">シンプル</string>
+    <string name="g090_complete">すべて</string>
+    <string name="g090_essential_hint">ホームには日々の確認に必要な項目だけを表示します。すべての機能は引き続き利用できます。「すべて」に戻すと、保存した配置に戻ります。</string>
+</resources>

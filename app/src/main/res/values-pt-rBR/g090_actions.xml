@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_actions_title">Central de ações</string>
+    <string name="g090_actions_private">As ações ficam ocultas enquanto os saldos estão escondidos.</string>
+    <string name="g090_actions_clear">Nenhuma pendência encontrada nas verificações de hoje.</string>
+    <string name="g090_actions_partial">Verificação incompleta: %1$s.</string>
+    <string name="g090_actions_less">Mostrar menos</string>
+    <string name="g090_actions_more">Ver mais (%1$d)</string>
+    <string name="g090_actions_source_forecast">Previsão</string>
+    <string name="g090_actions_source_banks">Bancos</string>
+    <string name="g090_actions_overdue">Pagamentos vencidos a conferir</string>
+    <string name="g090_actions_due">Pagamentos com vencimento próximo</string>
+    <string name="g090_actions_bills">Faturas com vencimento próximo</string>
+    <string name="g090_actions_commitments">Compromissos a conferir</string>
+    <string name="g090_actions_connection">Contas bancárias que precisam de atualização</string>
+    <string name="g090_actions_divergence">Contas com diferença de saldo</string>
+    <string name="g090_actions_uncategorized">Lançamentos sem categoria</string>
+    <string name="g090_actions_budget">Categorias acima do limite</string>
+    <string name="g090_actions_forecast">Pontos a conferir na previsão</string>
+    <string name="g090_actions_count">%1$s: %2$d</string>
+    <string name="g090_actions_earliest">Primeiro vencimento: %1$s · %2$s</string>
+    <string name="g090_actions_risk_date">Primeira data de risco: %1$s · %2$s</string>
+</resources>

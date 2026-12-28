@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_actions_title">Aktionsübersicht</string>
+    <string name="g090_actions_private">Aktionen werden zusammen mit den Kontoständen ausgeblendet.</string>
+    <string name="g090_actions_clear">Bei den heutigen Prüfungen stehen keine Aktionen aus.</string>
+    <string name="g090_actions_partial">Prüfung noch unvollständig: %1$s.</string>
+    <string name="g090_actions_less">Weniger anzeigen</string>
+    <string name="g090_actions_more">Mehr anzeigen (%1$d)</string>
+    <string name="g090_actions_source_forecast">Prognose</string>
+    <string name="g090_actions_source_banks">Banken</string>
+    <string name="g090_actions_overdue">Überfällige Zahlungen prüfen</string>
+    <string name="g090_actions_due">Bald fällige Zahlungen</string>
+    <string name="g090_actions_bills">Bald fällige Kartenabrechnungen</string>
+    <string name="g090_actions_commitments">Verpflichtungen prüfen</string>
+    <string name="g090_actions_connection">Bankkonten mit Aktualisierungsbedarf</string>
+    <string name="g090_actions_divergence">Konten mit abweichendem Saldo</string>
+    <string name="g090_actions_uncategorized">Buchungen ohne Kategorie</string>
+    <string name="g090_actions_budget">Kategorien über dem Limit</string>
+    <string name="g090_actions_forecast">Prognoseangaben prüfen</string>
+    <string name="g090_actions_count">%1$s: %2$d</string>
+    <string name="g090_actions_earliest">Früheste Fälligkeit: %1$s · %2$s</string>
+    <string name="g090_actions_risk_date">Erstes Risikodatum: %1$s · %2$s</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_weekly_title">支出计划</string>
+    <string name="g090_weekly_limit">可用于支出 · %1$s 至 %2$s</string>
+    <string name="g090_weekly_expand">查看计划并模拟购买</string>
+    <string name="g090_weekly_collapse">收起详情</string>
+    <string name="g090_weekly_hidden">请先取消隐藏余额，再查看计划。</string>
+    <string name="g090_weekly_unresolved">计划已暂停。请先核对预测中待确认的项目，再模拟购买。</string>
+    <string name="g090_weekly_unavailable">无法根据这些金额得出可靠的估算。</string>
+    <string name="g090_weekly_income">下一笔预计收入：%1$s · %2$s。到账前不可用于支出。</string>
+    <string name="g090_weekly_no_income">本月没有日期和金额均已确定的预计收入。</string>
+    <string name="g090_weekly_until_income">规划至下一笔预计收入日</string>
+    <string name="g090_weekly_week">返回七天计划</string>
+    <string name="g090_weekly_basis">计划先从现有资金中预留账单和安全储备，再将余额分摊到本月剩余天数。计划最晚到本月末。</string>
+    <string name="g090_weekly_what_if">如果我买一样东西呢？</string>
+    <string name="g090_weekly_preview">此操作仅为模拟，不会创建交易。</string>
+    <string name="g090_weekly_amount">购买金额（%1$s）</string>
+    <string name="g090_weekly_invalid">请输入大于零的金额，不要使用千位分隔符。</string>
+    <string name="g090_weekly_purchase_date">购买日期：%1$s</string>
+    <string name="g090_weekly_fits">此项购买未超出本期可支配金额。</string>
+    <string name="g090_weekly_over">购买金额超出本期额度，但仍足以支付本月账单并保留安全储备。</string>
+    <string name="g090_weekly_short">购买后，资金将不足以支付本月全部账单并保留安全储备。</string>
+    <string name="g090_weekly_left">本期剩余可支配金额</string>
+    <string name="g090_weekly_end_day">所选日期结束时的余额（不含其他支出）</string>
+    <string name="g090_weekly_month_gap">月末支付账单并保留安全储备所缺金额</string>
+    <string name="g090_weekly_before">购买前：%1$s</string>
+    <string name="g090_weekly_after">购买后：%1$s</string>
+    <string name="g090_weekly_clear">清除购买模拟</string>
+</resources>

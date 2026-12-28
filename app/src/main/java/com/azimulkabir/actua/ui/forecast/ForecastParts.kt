@@ -8,23 +8,19 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +39,7 @@ import com.azimulkabir.actua.data.forecast.ForecastDoubt
 import com.azimulkabir.actua.data.forecast.ForecastDoubtKind
 import com.azimulkabir.actua.data.forecast.ForecastOverride
 import com.azimulkabir.actua.data.forecast.StatementRow
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.Text
 import com.azimulkabir.actua.ui.components.formatDate
@@ -65,6 +62,9 @@ data class ForecastActions(
     val onForgetLink: (key: String) -> Unit = {},
     val onOverride: (key: String, override: ForecastOverride) -> Unit = { _, _ -> },
     val onResolve: (ForecastDoubt) -> Unit = {},
+    /** Preserve the exact details the user saw for the fresh, budget-scoped comparison. */
+    val onReviewedLink: (ForecastCommitment, StatementRow?) -> Unit = { item, row -> onLink(item.key, row?.id) },
+    val onReviewedForget: (ForecastCommitment) -> Unit = { item -> onForgetLink(item.key) },
 )
 
 /** Day and month in the locale's order: 20/04. */
@@ -94,7 +94,7 @@ internal fun freeCaption(forecast: DailyForecast, hideDecimals: Boolean): String
 }
 
 @Composable
-internal fun ForecastCommitment.title(): String = name.ifBlank { stringResource(if (source == CommitmentSource.LOAN) R.string.forecast_loan else R.string.forecast_unnamed) }
+internal fun ForecastCommitment.title(): String = if (BalanceVisibility.hidden) stringResource(source.label()) else name.ifBlank { stringResource(if (source == CommitmentSource.LOAN) R.string.forecast_loan else R.string.forecast_unnamed) }
 
 @Composable
 internal fun ForecastDoubt.text(): String = stringResource(when (kind) {
@@ -110,10 +110,10 @@ internal fun ForecastDoubt.text(): String = stringResource(when (kind) {
     ForecastDoubtKind.CARD_UNRELIABLE -> R.string.g080_forecast_card_incomplete
     ForecastDoubtKind.LOAN_UNRELIABLE -> R.string.forecast_doubt_loan
     ForecastDoubtKind.LOANS_ERROR -> R.string.forecast_doubt_loans_error
-}, name.ifBlank { stringResource(R.string.forecast_loan) })
+}, if (BalanceVisibility.hidden) stringResource(R.string.g090_reconcile_expected) else name.ifBlank { stringResource(R.string.forecast_loan) })
 
 @StringRes
-private fun CommitmentSource.label(): Int = when (this) {
+internal fun CommitmentSource.label(): Int = when (this) {
     CommitmentSource.SCHEDULE -> R.string.forecast_source_schedule
     CommitmentSource.CARD_BILL -> R.string.forecast_source_card
     CommitmentSource.LOAN -> R.string.forecast_source_loan
@@ -147,7 +147,8 @@ private fun StatusBadge(status: CommitmentStatus) = when (status) {
 @Composable
 internal fun CommitmentCard(item: ForecastCommitment, forecast: DailyForecast, hideDecimals: Boolean, actions: ForecastActions, modifier: Modifier = Modifier) {
     var pickingDate by rememberSaveable(item.key) { mutableStateOf(false) }
-    var pickingRow by rememberSaveable(item.key) { mutableStateOf(false) }
+    val hidden = BalanceVisibility.hidden
+    var pickingRow by remember(item.key, hidden) { mutableStateOf(false) }
     ActuaSectionCard(modifier.testTag("commitment_" + item.key)) {
         Column(Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -168,60 +169,38 @@ internal fun CommitmentCard(item: ForecastCommitment, forecast: DailyForecast, h
                 item.dismissed -> TextButton(onClick = { actions.onOverride(item.key, ForecastOverride(item.dueDate.takeIf { item.moved })) }) { Text(stringResource(R.string.forecast_restore)) }
                 item.status == CommitmentStatus.PAID -> Paid(item, hideDecimals, actions)
                 else -> {
-                    if (item.status == CommitmentStatus.NEEDS_REVIEW) {
-                        if (item.singleExactSuggestion && item.isOutflow) Text(stringResource(R.string.g080_forecast_match_hint),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(stringResource(R.string.forecast_link_question), style = MaterialTheme.typography.bodyMedium)
-                        item.candidates.forEach { row -> RowButton(row, hideDecimals) { actions.onLink(item.key, row.id) } }
-                        TextButton(onClick = { actions.onLink(item.key, null) }) { Text(stringResource(R.string.forecast_link_none)) }
-                    }
+                    ReconciliationReviewPanel(forecast, item, hideDecimals, pickingRow, { pickingRow = false }, actions)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         // A transaction already in the ledger has its own editor for its date.
                         if (item.source != CommitmentSource.TRANSACTION) {
                             TextButton(onClick = { pickingDate = true }) { Text(stringResource(R.string.forecast_fix_date)) }
-                            TextButton(onClick = { pickingRow = true }) { Text(stringResource(R.string.forecast_link)) }
+                            if (!hidden) TextButton(onClick = { pickingRow = true }) { Text(stringResource(R.string.forecast_link)) }
                         }
                         TextButton(onClick = { actions.onOverride(item.key, ForecastOverride(item.dueDate.takeIf { item.moved }, dismissed = true)) }) { Text(stringResource(R.string.forecast_dismiss)) }
                         if (item.moved) TextButton(onClick = { actions.onOverride(item.key, ForecastOverride()) }) {
                             Text(if (item.originalDateKnown) stringResource(R.string.forecast_original_date, shortDate(item.originalDate))
                                 else stringResource(R.string.g080_forecast_remove_date))
                         }
-                        if (item.unlinked) TextButton(onClick = { actions.onForgetLink(item.key) }) { Text(stringResource(R.string.forecast_link_again)) }
+                        if (item.unlinked) TextButton(onClick = { actions.onReviewedForget(item) }) { Text(stringResource(R.string.forecast_link_again)) }
                     }
                 }
             }
         }
     }
     if (pickingDate) DueDateDialog(if (item.dateKnown) item.dueDate else forecast.today, onDismiss = { pickingDate = false }) { pickingDate = false; actions.onOverride(item.key, ForecastOverride(it)) }
-    if (pickingRow) AlertDialog(
-        onDismissRequest = { pickingRow = false },
-        title = { Text(stringResource(R.string.forecast_link_title)) },
-        text = {
-            val rows = item.candidates + forecast.linkable(item).filter { it !in item.candidates }
-            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                if (rows.isEmpty()) Text(stringResource(R.string.forecast_link_empty))
-                rows.forEach { row -> RowButton(row, hideDecimals) { pickingRow = false; actions.onLink(item.key, row.id) } }
-            }
-        },
-        confirmButton = { TextButton(onClick = { pickingRow = false }) { Text(stringResource(R.string.common_cancel)) } },
-    )
 }
 
 @Composable
 private fun Paid(item: ForecastCommitment, hideDecimals: Boolean, actions: ForecastActions) {
     val row = item.matched ?: return Text(stringResource(R.string.forecast_paid_itself), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(row.line(hideDecimals), style = MaterialTheme.typography.bodyMedium)
-    TextButton(onClick = { actions.onLink(item.key, null) }) { Text(stringResource(R.string.forecast_unlink)) }
+    TextButton(onClick = { actions.onReviewedLink(item, null) }) { Text(stringResource(R.string.forecast_unlink)) }
     Text(stringResource(R.string.forecast_unlink_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
 private fun StatementRow.line(hideDecimals: Boolean): String =
-    stringResource(R.string.forecast_paid_by, title.ifBlank { stringResource(R.string.forecast_unnamed) }, shortDate(date), formatMoneyCents(cents, hideDecimals))
-
-@Composable
-private fun RowButton(row: StatementRow, hideDecimals: Boolean, onClick: () -> Unit) =
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag("row_" + row.id)) { Text(row.line(hideDecimals)) }
+    stringResource(R.string.forecast_paid_by, if (BalanceVisibility.hidden) stringResource(R.string.g090_reconcile_entry) else title.ifBlank { stringResource(R.string.forecast_unnamed) }, shortDate(date), formatMoneyCents(cents, hideDecimals))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
