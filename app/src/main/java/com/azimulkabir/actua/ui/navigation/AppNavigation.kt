@@ -2342,7 +2342,7 @@ fun AppNavigation(
         ) { (shownDetail, shownDestination, shownAutomationCategory) ->
         tabStateHolder.SaveableStateProvider("${activeBudgetId.orEmpty()}:${shownDestination.name}:${shownDetail.name}") {
         when (shownDetail) {
-            DetailDestination.Reports -> NavigationReportsScreen(
+            DetailDestination.Reports -> NavigationBranch { NavigationReportsScreen(
                 onMonthlyClose = { detail = DetailDestination.MonthlyClose },
                 snapshot = reportSnapshot,
                 snapshotVersion = reportSnapshotVersion,
@@ -2382,8 +2382,8 @@ fun AppNavigation(
                         ReportCsv.write(table.headers, table.rows.map { it.cells }, it)
                     }
                 },
-            )
-            DetailDestination.Transactions -> key(registerLaunchNonce, transactionAccountId) { TransactionsScreen(
+            ) }
+            DetailDestination.Transactions -> NavigationBranch { key(registerLaunchNonce, transactionAccountId) { TransactionsScreen(
                 focusTransactionId = transferFocusId,
                 onGoToTransferPartner = { from, partner ->
                     transferOrigin = TransferOrigin(transactionAccount, transactionAccountId, bankPanelAccountId, transactionCategory, transactionMonth, from.id)
@@ -2629,8 +2629,8 @@ fun AppNavigation(
                 recurringScheduleIds = upcomingRecurringScheduleIds,
                 onUpcomingAction = ::onUpcomingAction,
                 hasFab = hasFab,
-            ) }
-            DetailDestination.EditTransaction -> {
+            ) } }
+            DetailDestination.EditTransaction -> NavigationBranch {
             // Otherwise these are rebuilt from the whole account/payee lists on every
             // recomposition of this (very broad) composable while the editor is open, e.g. on
             // every keystroke/amount-entry change, instead of only when the underlying data or
@@ -2929,7 +2929,7 @@ fun AppNavigation(
                     },
             )
             }
-            DetailDestination.Search -> GlobalSearchScreen(
+            DetailDestination.Search -> NavigationBranch { GlobalSearchScreen(
                 transactions = filteredTransactions,
                 searchTransactions = remember(repository, transactionStatusFilter) {
                     { query, limit, offset ->
@@ -2996,7 +2996,7 @@ fun AppNavigation(
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 modifier = contentModifier,
-            )
+            ) }
             DetailDestination.Connection -> ConnectionScreen(
                 onBack = { detail = DetailDestination.Main },
                 onBeforeBudgetReplacement = {
@@ -3124,7 +3124,7 @@ fun AppNavigation(
                 onDiagnostics = { bankPanelAccountId = null; detail = DetailDestination.BankDiagnostics },
                 mutate = { label, action -> mutate(label) { action() } },
             )
-            DetailDestination.Rules -> {
+            DetailDestination.Rules -> NavigationBranch {
             val rulesData = rememberLoaded(repository, dataVersion, initial = RulesData.Initial) { RulesData.load(repository) }
             RulesScreen(
                 rules = rulesData.rules,
@@ -3243,7 +3243,7 @@ fun AppNavigation(
                 onBack = { if (bankReview) leaveBankReview() else detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
             ) } }
-            DetailDestination.BankPanel -> BankPanelRoute(
+            DetailDestination.BankPanel -> NavigationBranch { BankPanelRoute(
                 modifier = contentModifier,
                 repository = repository,
                 dataVersion = dataVersion,
@@ -3276,7 +3276,7 @@ fun AppNavigation(
                 onDiagnostics = { detail = DetailDestination.BankDiagnostics },
                 onBack = { bankPanelAccountId = null; detail = DetailDestination.Main },
                 mutate = { label, action -> mutate(label) { action() } },
-            )
+            ) }
             DetailDestination.BankDiagnostics -> BankDiagnosticsRoute(
                 modifier = contentModifier,
                 repository = repository,
@@ -3339,7 +3339,7 @@ fun AppNavigation(
             DetailDestination.FindSchedules,
             DetailDestination.NewSchedule,
             DetailDestination.EditSchedule,
-            -> NavigationScheduleScreens(
+            -> NavigationBranch { NavigationScheduleScreens(
                 repository = repository,
                 dataVersion = dataVersion,
                 schedules = schedules,
@@ -3412,7 +3412,7 @@ fun AppNavigation(
                 onScheduleRemindersEnabledChange = { scheduleRemindersEnabled = it },
                 scheduleReminderLeadDays = scheduleReminderLeadDays,
                 onScheduleReminderLeadDaysChange = { scheduleReminderLeadDays = it },
-            )
+            ) }
             DetailDestination.Main -> if (onboarding) {
                 OnboardingScreen(
                     onManage = {
@@ -4176,7 +4176,7 @@ fun AppNavigation(
 }
 
 /**
- * Hosts one of the (size-critical) main destinations. The call inside [content] is compiled into its
+ * Hosts one of the size-critical detail or main destinations. The call inside [content] is compiled into its
  * own method, which keeps its many arguments out of the AnimatedContent content lambda that sits at
  * the JVM's 64 KB method limit.
  */
