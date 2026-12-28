@@ -2,7 +2,7 @@
 <resources>
     <string name="g080_backup_device">此设备上的预算</string>
     <string name="g080_backup_latest">最近的本地副本：%1$s</string>
-    <string name="g080_backup_local_note">导入只会将 ZIP 加入列表，不会更改预算。如需在应用外保留副本，请点按已保存副本旁的“导出”。</string>
+    <string name="g080_backup_local_note">导入会将 ZIP 加入列表，不会更改预算。导入的副本也可能被镜像或上传至已配置的备份目标。如需在应用外保留副本，请点按已保存副本旁的“导出”。</string>
     <string name="g080_backup_list_error">无法读取备份列表。</string>
     <string name="g080_backup_export_warning">ZIP 内含未设密码的财务数据。请将它保存在私密位置。导出不会更改预算。</string>
     <string name="g080_backup_restore_warning">选定的副本将替换当前预算。交易不会合并。当前云端关联将保留，但同步状态会被重置，可能需要重新设置同步。如需保留之后的更改，请先导出一份新的副本。</string>

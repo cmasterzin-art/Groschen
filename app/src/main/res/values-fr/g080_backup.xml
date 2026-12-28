@@ -2,7 +2,7 @@
 <resources>
     <string name="g080_backup_device">Ce budget sur cet appareil</string>
     <string name="g080_backup_latest">Copie locale la plus récente : %1$s</string>
-    <string name="g080_backup_local_note">Importer ajoute un ZIP à la liste sans modifier le budget. Pour conserver une copie en dehors de l’application, choisissez Exporter à côté d’une copie enregistrée.</string>
+    <string name="g080_backup_local_note">Importer ajoute un ZIP à la liste sans modifier le budget. La copie importée peut aussi être répliquée ou envoyée vers les destinations de sauvegarde configurées. Pour conserver une copie en dehors de l’application, choisissez Exporter à côté d’une copie enregistrée.</string>
     <string name="g080_backup_list_error">Impossible de lire la liste des sauvegardes.</string>
     <string name="g080_backup_export_warning">Le ZIP contient vos données financières sans mot de passe. Enregistrez-le dans un emplacement privé. L’exportation ne modifie pas le budget.</string>
     <string name="g080_backup_restore_warning">La copie sélectionnée remplacera le budget ouvert. Les opérations ne seront pas fusionnées. Le lien actuel avec le cloud est conservé, mais la synchronisation est réinitialisée et peut nécessiter une nouvelle configuration. Exportez d’abord une copie récente pour conserver les modifications ultérieures.</string>

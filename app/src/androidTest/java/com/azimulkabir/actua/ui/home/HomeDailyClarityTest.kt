@@ -83,7 +83,7 @@ class HomeDailyClarityTest {
         val next = ForecastCommitment("next", CommitmentSource.SCHEDULE, "Rent", "checking", -1500, today, today)
         var opened = false
         compose.setContent { MaterialTheme {
-            DailyForecastSection(forecast.copy(commitments = listOf(next)), false, {}, { opened = true })
+            DailyForecastSection(requireNotNull(forecast).copy(commitments = listOf(next)), false, {}, { opened = true })
         } }
         compose.onNodeWithTag("homeNextCommitment").performClick()
         compose.runOnIdle { assertTrue(opened) }

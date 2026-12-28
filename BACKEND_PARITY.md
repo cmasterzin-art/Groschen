@@ -297,7 +297,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   replacing live files or creating a recovery point. In-place restore preserves the live
   cloud-file identity and encryption-key reference, clears the sync group and last-upload
   state, and replaces rather than merges the ledger. A legacy archive without a cloud-file
-  identifier does not replace the active cloud identity.
+  identifier does not replace the active cloud identity. Importing a compatible archive
+  adds it to the managed backup list without changing the live ledger; it also requests
+  folder mirroring and configured Google Drive/WebDAV backups.
 - Rule JSON parsing, schema translation, ranking, condition/action evaluation,
   named-payee resolution, template and formula actions (including transaction-relative
   `BALANCE_OF` context), atomic rule-generated splits, live form previews, and rule application for incoming transactions,

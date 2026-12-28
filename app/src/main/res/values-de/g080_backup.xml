@@ -2,7 +2,7 @@
 <resources>
     <string name="g080_backup_device">Dieses Budget auf dem Gerät</string>
     <string name="g080_backup_latest">Neueste lokale Kopie: %1$s</string>
-    <string name="g080_backup_local_note">Der Import fügt eine ZIP-Datei zur Liste hinzu, ohne das Budget zu ändern. Mit „Exportieren“ neben einer Kopie speicherst du sie außerhalb der App.</string>
+    <string name="g080_backup_local_note">Der Import fügt eine ZIP-Datei zur Liste hinzu, ohne das Budget zu ändern. An konfigurierte Sicherungsziele kann die importierte Kopie auch gespiegelt oder hochgeladen werden. Mit „Exportieren“ neben einer Kopie speicherst du sie außerhalb der App.</string>
     <string name="g080_backup_list_error">Die Sicherungsliste konnte nicht gelesen werden.</string>
     <string name="g080_backup_export_warning">Die ZIP-Datei enthält deine Finanzdaten ohne Passwortschutz. Speichere sie an einem privaten Ort. Der Export ändert dein Budget nicht.</string>
     <string name="g080_backup_restore_warning">Die gewählte Kopie ersetzt das offene Budget. Buchungen werden nicht zusammengeführt. Die bestehende Cloud-Verknüpfung bleibt erhalten, aber der Synchronisierungsstatus wird zurückgesetzt und muss gegebenenfalls neu eingerichtet werden. Exportiere zuerst eine aktuelle Kopie, um spätere Änderungen zu behalten.</string>
