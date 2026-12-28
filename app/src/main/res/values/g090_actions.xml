@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g090_actions_title">Action center</string>
+    <string name="g090_actions_private">Actions are hidden while your balances are hidden.</string>
+    <string name="g090_actions_clear">No pending actions found in today’s checks.</string>
+    <string name="g090_actions_partial">Not fully checked: %1$s.</string>
+    <string name="g090_actions_less">Show fewer</string>
+    <string name="g090_actions_more">Show more (%1$d)</string>
+    <string name="g090_actions_source_forecast">Forecast</string>
+    <string name="g090_actions_source_banks">Banks</string>
+    <string name="g090_actions_overdue">Past-due payments to check</string>
+    <string name="g090_actions_due">Payments due soon</string>
+    <string name="g090_actions_bills">Card bills due soon</string>
+    <string name="g090_actions_commitments">Commitments to review</string>
+    <string name="g090_actions_connection">Bank accounts needing an update</string>
+    <string name="g090_actions_divergence">Accounts with a balance difference</string>
+    <string name="g090_actions_uncategorized">Movements without a category</string>
+    <string name="g090_actions_budget">Categories over their limit</string>
+    <string name="g090_actions_forecast">Forecast items to check</string>
+    <string name="g090_actions_count">%1$s: %2$d</string>
+    <string name="g090_actions_earliest">Earliest due: %1$s · %2$s</string>
+    <string name="g090_actions_risk_date">First date at risk: %1$s · %2$s</string>
+</resources>

@@ -88,7 +88,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.institution.BankPanel
 import com.azimulkabir.actua.data.bank.institution.HomeBank
+import com.azimulkabir.actua.data.home.ActionRoute
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.schedules.DayDate
@@ -127,6 +129,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
+import java.time.LocalDate
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import androidx.compose.ui.text.style.TextAlign
@@ -176,6 +179,14 @@ fun HomeScreen(
     returnToRootRequest: Int = 0,
     hasFab: Boolean = true,
     onAccountIdClick: ((String) -> Unit)? = null,
+    actionToday: LocalDate = LocalDate.now(),
+    actionBankPanels: List<BankPanel>? = null,
+    /** Null until the active budget’s current-calendar-month review has loaded. */
+    actionUncategorizedCount: Int? = null,
+    /** Positive-limit categories over budget; null until the month is loaded. */
+    actionOverLimitCount: Int? = null,
+    onActionCategories: () -> Unit = onUncategorizedClick,
+    onActionBudget: () -> Unit = onBudgetClick,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val monthLabel = remember(projection.budgetMonth, locale) {
@@ -252,6 +263,20 @@ fun HomeScreen(
                         projection.favoriteReports, onReportClick, onReportsClick)
                     HomeSection.RECENT_ACTIVITY -> RecentActivitySection(
                         projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
+                    HomeSection.ACTION_CENTER -> HomeActionCenter(
+                        today = actionToday, forecast = forecast, bankPanels = actionBankPanels,
+                        uncategorizedCount = actionUncategorizedCount,
+                        overLimitCount = actionOverLimitCount,
+                    ) { route ->
+                        when (route) {
+                            ActionRoute.FORECAST_CALENDAR -> onForecastCalendarClick()
+                            ActionRoute.FORECAST_CALCULATION -> onForecastCalculationClick()
+                            ActionRoute.UNCATEGORIZED -> onActionCategories()
+                            // A summary can cover several institutions/profiles; do not choose an arbitrary account.
+                            ActionRoute.BANKS -> onAccountsClick()
+                            ActionRoute.BUDGET -> onActionBudget()
+                        }
+                    }
                     HomeSection.DAILY_FORECAST -> forecast?.let { DailyForecastSection(it, hideDecimalPlaces, onForecastCalculationClick, onForecastCalendarClick) }
                     // One slab a screen: with the forecast on it, the balance is beside "Accounts".
                     HomeSection.OVERALL_BALANCE -> if (groschen != null &&

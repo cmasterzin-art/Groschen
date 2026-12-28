@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">Opération suggérée</string>
+    <string name="g090_reconcile_ambiguous">Plusieurs associations sont possibles. Vérifiez quelle opération correspond à cet engagement.</string>
+    <string name="g090_reconcile_more">Utilisez l’option d’association à une opération pour voir tous les choix.</string>
+    <string name="g090_reconcile_entry">Opération du relevé</string>
+    <string name="g090_reconcile_title">Vérifier l’association</string>
+    <string name="g090_reconcile_expected">Engagement prévu</string>
+    <string name="g090_reconcile_amount">Les montants correspondent.</string>
+    <string name="g090_reconcile_day">L’opération date du jour de l’échéance.</string>
+    <string name="g090_reconcile_account">Les deux concernent le même compte.</string>
+    <string name="g090_reconcile_destination">Le virement indique le compte destinataire.</string>
+    <string name="g090_reconcile_effect">Ne confirmez que si cette opération règle l’engagement. Seule la prévision change, pas le relevé. Vous pouvez annuler l’association.</string>
+    <string name="g090_reconcile_confirm">Confirmer l’association</string>
+    <string name="g090_reconcile_no_evidence">Les données du compte ne permettent pas d’identifier avec certitude une opération comptabilisée. Vérifiez le relevé.</string>
+    <string name="g090_reconcile_unhide">Affichez les soldes pour comparer le paiement et choisir une opération du relevé.</string>
+</resources>

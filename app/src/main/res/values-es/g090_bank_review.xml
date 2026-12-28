@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">Revisar pagos</string>
+    <string name="g090_bank_review_source">Compara los movimientos guardados de esta cuenta con los pagos previstos. Una coincidencia local no es una confirmación del banco.</string>
+    <string name="g090_bank_review_old">Los datos del banco son antiguos. Actualiza antes de comparar.</string>
+    <string name="g090_bank_review_partial">La actualización del banco fue parcial. Actualiza antes de comparar.</string>
+    <string name="g090_bank_review_unknown">No se pudo confirmar el origen o la fecha de los datos bancarios. El calendario del presupuesto sigue disponible.</string>
+    <string name="g090_bank_review_none">No hay comparaciones disponibles para esta cuenta. Esto no significa que todo esté pagado.</string>
+    <string name="g090_bank_review_check">Buscar un pago para comparar</string>
+    <string name="g090_bank_review_next">Revisar la próxima coincidencia posible</string>
+    <string name="g090_bank_review_calendar">Abrir el calendario de todas las cuentas</string>
+</resources>

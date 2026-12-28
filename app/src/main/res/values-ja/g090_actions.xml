@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_actions_title">アクションセンター</string>
+    <string name="g090_actions_private">残高を非表示にしている間は、アクションも表示されません。</string>
+    <string name="g090_actions_clear">今日の確認で見つかった保留中のアクションはありません。</string>
+    <string name="g090_actions_partial">確認が完了していない項目：%1$s</string>
+    <string name="g090_actions_less">表示を減らす</string>
+    <string name="g090_actions_more">もっと見る（残り%1$d）</string>
+    <string name="g090_actions_source_forecast">予測</string>
+    <string name="g090_actions_source_banks">銀行</string>
+    <string name="g090_actions_overdue">期限を過ぎた支払いの確認</string>
+    <string name="g090_actions_due">支払期限が近いもの</string>
+    <string name="g090_actions_bills">支払期限が近いカード請求</string>
+    <string name="g090_actions_commitments">確認が必要な支払い予定</string>
+    <string name="g090_actions_connection">更新が必要な銀行口座</string>
+    <string name="g090_actions_divergence">残高に差異がある口座</string>
+    <string name="g090_actions_uncategorized">未分類の取引</string>
+    <string name="g090_actions_budget">上限を超えたカテゴリー</string>
+    <string name="g090_actions_forecast">予測の要確認項目</string>
+    <string name="g090_actions_count">%1$s：%2$d</string>
+    <string name="g090_actions_earliest">最も早い期限：%1$s · %2$s</string>
+    <string name="g090_actions_risk_date">最初のリスク日：%1$s · %2$s</string>
+</resources>

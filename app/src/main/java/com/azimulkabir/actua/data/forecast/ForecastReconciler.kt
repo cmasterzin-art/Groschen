@@ -57,11 +57,28 @@ internal object ForecastReconciler {
                     else -> rows.filter { it.id !in reserved && fits(one, it) }
                 }
             }
+        // A card authorization can already reduce ledger cash without proving that a bill was paid.
+        // Compare its dates/identity as if posted only to decide whether to withhold advice; these
+        // copies never enter the statement, the candidate list, or the settlement path.
+        val heldDebits = rows.asSequence().filter { it.pending && it.cents < 0L && !it.startingBalance }
+            .map { it.copy(pending = false) }.toList()
         val wanted = options.values.flatten().groupingBy { it.id }.eachCount()
         return occurrences.map { one ->
             val candidates = options[one.key].orEmpty()
             val unique = candidates.singleOrNull()?.takeIf { wanted[it.id] == 1 }
             val row = matched[one.key] ?: unique?.takeIf { it.id in one.linkedRows }
+            val explicit = ForecastPreferences.transactionId(links[one.key])
+            val pendingQuestion = row == null && !one.paid && links[one.key] != ForecastPreferences.NONE &&
+                one.source != CommitmentSource.TRANSACTION && heldDebits.any { held ->
+                    one.accepts(held) && when {
+                        held.id == explicit || held.id in one.linkedRows -> true
+                        held.id in reserved || !one.reliable() -> false
+                        // A same-amount debit from another account or to another card proves nothing.
+                        one.source == CommitmentSource.SCHEDULE && one.accountId == held.accountId -> fits(one, held)
+                        one.transferAccountId != null && one.transferAccountId == held.transferAccountId -> fits(one, held)
+                        else -> false
+                    }
+                }
             // A real posting or a user-confirmed debit supplies evidence for this occurrence only.
             // Never turn a neighbouring recurrence with an undefined amount into a known one.
             val settledAmount = row?.cents?.takeIf { one.source == CommitmentSource.SCHEDULE && !one.amountKnown }
@@ -69,12 +86,12 @@ internal object ForecastReconciler {
                 key = one.key, source = one.source, name = one.name, accountId = one.accountId, cents = settledAmount ?: one.cents, originalDate = one.originalDate, dueDate = one.dueDate,
                 status = when {
                     row != null || (one.paid && links[one.key] != ForecastPreferences.NONE) -> CommitmentStatus.PAID
-                    candidates.isNotEmpty() -> CommitmentStatus.NEEDS_REVIEW
+                    pendingQuestion || candidates.isNotEmpty() -> CommitmentStatus.NEEDS_REVIEW
                     else -> CommitmentStatus.PLANNED
                 },
                 matched = row, candidates = if (row == null) candidates else emptyList(), amountKnown = settledAmount != null || one.amountKnown, dateKnown = one.dateKnown,
                 unlinked = links[one.key] == ForecastPreferences.NONE, moved = one.moved,
-                singleExactSuggestion = row == null && unique != null && unique.cents == one.cents,
+                singleExactSuggestion = !pendingQuestion && row == null && unique != null && unique.cents == one.cents,
                 originalDateKnown = one.originalDateKnown,
             )
         }
@@ -82,8 +99,8 @@ internal object ForecastReconciler {
 
     private fun Occurrence.reliable() = amountKnown && dateKnown
 
-    private fun Occurrence.accepts(row: StatementRow) = !row.startingBalance && row.cents != 0L && !(row.pending && row.cents > 0) &&
-        (if (source == CommitmentSource.SCHEDULE && !amountKnown) !row.pending && (row.cents < 0 || row.id in linkedRows)
+    private fun Occurrence.accepts(row: StatementRow) = !row.startingBalance && row.cents != 0L && !row.pending &&
+        (if (source == CommitmentSource.SCHEDULE && !amountKnown) row.cents < 0 || row.id in linkedRows
          else (row.cents < 0) == (cents < 0 || !amountKnown)) &&
         (source != CommitmentSource.SCHEDULE || accountId == null || accountId == row.accountId)
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_close_title">Cierre del mes</string>
+    <string name="g090_close_progress">En curso · hasta el %1$s</string>
+    <string name="g090_close_through">Mes finalizado · hasta el %1$s</string>
+    <string name="g090_close_future">Mes futuro: todavía no hay un resultado de cierre.</string>
+    <string name="g090_close_checklist">Lista de revisión</string>
+    <string name="g090_close_readonly">Esta revisión usa los registros actuales. No bloquea el mes ni confirma pagos.</string>
+    <string name="g090_close_checked">Sin acciones pendientes detectadas</string>
+    <string name="g090_close_bank_pending">Movimientos bancarios pendientes (no incluidos): %1$d</string>
+    <string name="g090_close_no_limits">No hay límites por categoría para este mes.</string>
+    <string name="g090_close_limit_pair">Gasto: %1$s · Límite: %2$s</string>
+    <string name="g090_close_reserve_flow">Aportes a reservas menos retiros</string>
+    <string name="g090_close_reserve_stock">Saldo registrado en las huchas vinculadas</string>
+    <string name="g090_close_debt_stock">Deuda registrada de los préstamos en seguimiento</string>
+    <string name="g090_close_stock_note">Los saldos corresponden solo a las cuentas en seguimiento a la fecha revisada. Un saldo no disponible no equivale a cero.</string>
+    <string name="g090_close_next">Preparar el próximo mes</string>
+    <string name="g090_close_plan">Revisa las próximas facturas y fija prioridades para %1$s.</string>
+    <string name="g090_close_next_budget">Abrir el presupuesto del próximo mes</string>
+    <string name="g090_close_current_bills">Abrir el calendario actual de facturas</string>
+</resources>

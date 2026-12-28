@@ -99,6 +99,7 @@ class BankPanelActions(
     val onLoanPayment: (paymentKey: String, rowId: String?) -> Unit = { _, _ -> },
     val onCategorize: (rowIds: List<String>, categoryId: String) -> Unit = { _, _ -> },
     val fetchCdi: suspend () -> CdiRate? = { null },
+    val paymentReview: (@Composable () -> Unit)? = null,
 )
 
 /** The institution's own panel: what the bank says, what the statement says, and where each figure comes from. */

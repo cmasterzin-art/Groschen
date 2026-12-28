@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">Visualização do Início</string>
+    <string name="g090_essential">Essencial</string>
+    <string name="g090_complete">Completo</string>
+    <string name="g090_essential_hint">O Início mostra só o essencial do dia. Todos os recursos continuam disponíveis. Volte ao modo Completo para ver sua organização anterior.</string>
+</resources>

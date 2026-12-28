@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">Lançamento sugerido</string>
+    <string name="g090_reconcile_ambiguous">Há mais de uma associação possível. Confira qual lançamento corresponde a este compromisso.</string>
+    <string name="g090_reconcile_more">Toque em “Associar a um lançamento” para ver todas as opções.</string>
+    <string name="g090_reconcile_entry">Lançamento do extrato</string>
+    <string name="g090_reconcile_title">Conferir associação</string>
+    <string name="g090_reconcile_expected">Compromisso previsto</string>
+    <string name="g090_reconcile_amount">Os valores coincidem.</string>
+    <string name="g090_reconcile_day">O lançamento ocorreu no dia do vencimento.</string>
+    <string name="g090_reconcile_account">Os dois são da mesma conta.</string>
+    <string name="g090_reconcile_destination">A transferência identifica a conta de destino.</string>
+    <string name="g090_reconcile_effect">Confirme só se este lançamento quitou o compromisso. Isso altera a previsão, não o extrato. Você pode desfazer a associação.</string>
+    <string name="g090_reconcile_confirm">Confirmar associação</string>
+    <string name="g090_reconcile_no_evidence">Não há um lançamento compensado que dê para identificar com segurança pelos dados da conta. Confira seu extrato.</string>
+    <string name="g090_reconcile_unhide">Exiba os saldos para comparar o pagamento e escolher um lançamento do extrato.</string>
+</resources>

@@ -48,7 +48,7 @@ internal fun millisToNextDay(now: ZonedDateTime): Long =
 /** Home's daily suggestion, loaded apart so Home never waits for it, and only while its section is shown. */
 @Composable
 internal fun rememberDailyForecast(repository: ActuaRepository, dataVersion: Int, today: LocalDate, nonWorkingDays: NonWorkingDays, shown: Boolean): DailyForecast? =
-    rememberLoaded(repository, dataVersion, today, nonWorkingDays, initial = null, enabled = shown) { repository.dailyForecast(today, nonWorkingDays) }
+    rememberHomeRead(repository, dataVersion, today to nonWorkingDays, shown) { repository.dailyForecast(today, nonWorkingDays) }
 
 private class ForecastLoad(val forecast: DailyForecast?)
 
@@ -69,15 +69,21 @@ internal fun ForecastRoute(
     onOpenLoans: () -> Unit,
     onBack: () -> Unit,
     mutate: (label: Int, action: () -> Boolean) -> Unit,
+    initialFocusKey: String? = null,
 ) {
     var fromCalculation by rememberSaveable { mutableStateOf(false) }
-    var focusKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var focusKey by rememberSaveable(initialFocusKey) { mutableStateOf(initialFocusKey) }
     val load = rememberLoaded<ForecastLoad?>(repository, dataVersion, today, nonWorkingDays, initial = null) { ForecastLoad(repository.dailyForecast(today, nonWorkingDays)) } ?: return
+    val budgetId = repository.activeMetadata?.id ?: return
     val save = R.string.panel_saving
     val actions = ForecastActions(
         onMargin = { mutate(save) { repository.saveForecastMargin(it) } },
-        onLink = { key, id -> mutate(save) { repository.linkForecast(key, id) } },
-        onForgetLink = { mutate(save) { repository.forgetForecastLink(it) } },
+        onReviewedLink = { item, row -> mutate(save) {
+            LocalDate.now() == today && repository.linkReviewedForecast(budgetId, item, row, today, nonWorkingDays)
+        } },
+        onReviewedForget = { item -> mutate(save) {
+            LocalDate.now() == today && repository.forgetReviewedForecastLink(budgetId, item, today, nonWorkingDays)
+        } },
         onOverride = { key, override -> mutate(save) { repository.overrideForecast(key, override) } },
         onResolve = { doubt -> resolve(doubt, { focusKey = doubt.commitmentKey; fromCalculation = !calendar }, onOpenBank, onOpenCards, onOpenLoans) },
     )

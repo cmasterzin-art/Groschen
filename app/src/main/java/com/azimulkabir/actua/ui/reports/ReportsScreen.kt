@@ -249,6 +249,7 @@ fun ReportsScreen(
     onExportReportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
     onExportDashboard: ((String, android.net.Uri) -> Unit)? = null,
     onImportDashboard: ((android.net.Uri) -> Unit)? = null,
+    onMonthlyClose: (() -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     var exportPageId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -405,6 +406,11 @@ fun ReportsScreen(
                         )
                     }
                 }
+            }
+        }
+        if (onMonthlyClose != null) item {
+            TextButton(onClick = onMonthlyClose, modifier = Modifier.testTag("reportsMonthlyClose")) {
+                Text(stringResource(R.string.g090_close_title))
             }
         }
         if (isLoading && selected == null) {

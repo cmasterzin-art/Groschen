@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">Предлагаемая операция</string>
+    <string name="g090_reconcile_ambiguous">Возможны разные совпадения. Проверьте, какая операция соответствует этому обязательству.</string>
+    <string name="g090_reconcile_more">Все варианты доступны при ручной привязке операции.</string>
+    <string name="g090_reconcile_entry">Операция в выписке</string>
+    <string name="g090_reconcile_title">Проверить привязку</string>
+    <string name="g090_reconcile_expected">Ожидаемое обязательство</string>
+    <string name="g090_reconcile_amount">Суммы совпадают.</string>
+    <string name="g090_reconcile_day">Дата операции совпадает со сроком платежа.</string>
+    <string name="g090_reconcile_account">Обе записи относятся к одному счёту.</string>
+    <string name="g090_reconcile_destination">В переводе указан счёт получателя.</string>
+    <string name="g090_reconcile_effect">Подтверждайте, только если операция погашает обязательство. Изменится прогноз, но не выписка. Привязку можно отменить.</string>
+    <string name="g090_reconcile_confirm">Подтвердить привязку</string>
+    <string name="g090_reconcile_no_evidence">По данным счёта нельзя надёжно определить проведённую операцию. Проверьте выписку.</string>
+    <string name="g090_reconcile_unhide">Покажите балансы, чтобы сравнить платёж и выбрать операцию из выписки.</string>
+</resources>

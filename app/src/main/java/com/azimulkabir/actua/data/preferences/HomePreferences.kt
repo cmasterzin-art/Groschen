@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.preferences
 
 import android.content.Context
+import com.azimulkabir.actua.data.home.HomeDisplayMode
 import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeLayoutCodec
 import com.azimulkabir.actua.data.home.HomeSection
@@ -22,16 +23,26 @@ class HomePreferences(context: Context) {
         preferences.edit().putString(LAYOUT, HomeLayoutCodec.encode(layout)).apply()
     }
 
+    /** This switch does not rewrite the original layout, collapsed headers, or any budget. */
+    fun displayMode(): HomeDisplayMode = HomeDisplayMode.fromStoredName(preferences.getString(DISPLAY_MODE, null))
+
+    fun setDisplayMode(mode: HomeDisplayMode) {
+        preferences.edit().putString(DISPLAY_MODE, mode.name).apply()
+    }
+
+    private fun collapsedKey(mode: HomeDisplayMode): String =
+        if (mode == HomeDisplayMode.ESSENTIAL) ESSENTIAL_COLLAPSED else COLLAPSED
+
     /** The sections the user has collapsed down to their header; none until they collapse one. */
-    fun collapsed(): Set<HomeSection> =
-        preferences.getStringSet(COLLAPSED, emptySet()).orEmpty()
+    fun collapsed(mode: HomeDisplayMode = HomeDisplayMode.COMPLETE): Set<HomeSection> =
+        preferences.getStringSet(collapsedKey(mode), emptySet()).orEmpty()
             .mapNotNull { name -> HomeSection.entries.firstOrNull { it.name == name } }.toSet()
 
-    fun setCollapsed(section: HomeSection, collapsed: Boolean) {
-        val names = preferences.getStringSet(COLLAPSED, emptySet()).orEmpty().toMutableSet()
+    fun setCollapsed(section: HomeSection, collapsed: Boolean, mode: HomeDisplayMode = HomeDisplayMode.COMPLETE) {
+        val names = preferences.getStringSet(collapsedKey(mode), emptySet()).orEmpty().toMutableSet()
         if (collapsed) names += section.name else names -= section.name
         // getStringSet's result must not be modified in place, so a copy is stored.
-        preferences.edit().putStringSet(COLLAPSED, names.toSet()).apply()
+        preferences.edit().putStringSet(collapsedKey(mode), names.toSet()).apply()
     }
 
     fun restoreDefaults(tracking: Boolean): HomeLayout = HomeLayout.default(tracking).also { save(it) }
@@ -85,6 +96,8 @@ class HomePreferences(context: Context) {
     private fun holidaysKey(budgetId: String) = "$HOLIDAYS:$budgetId"
 
     private companion object {
+        const val DISPLAY_MODE = "display_mode"
+        const val ESSENTIAL_COLLAPSED = "essential_collapsed_sections"
         const val LAYOUT = "layout"
         const val COLLAPSED = "collapsed_sections"
         const val SUMMARY_START_DAY = "summary_start_day"

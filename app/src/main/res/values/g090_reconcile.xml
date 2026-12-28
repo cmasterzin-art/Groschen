@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g090_reconcile_suggestion">Suggested entry</string>
+    <string name="g090_reconcile_ambiguous">More than one match is possible. Check which entry belongs to this commitment.</string>
+    <string name="g090_reconcile_more">Use “Link to a transaction” to see all options.</string>
+    <string name="g090_reconcile_entry">Statement entry</string>
+    <string name="g090_reconcile_title">Review this link</string>
+    <string name="g090_reconcile_expected">Expected commitment</string>
+    <string name="g090_reconcile_amount">The amounts match.</string>
+    <string name="g090_reconcile_day">The entry is on the due date.</string>
+    <string name="g090_reconcile_account">Both are on the same account.</string>
+    <string name="g090_reconcile_destination">The transfer names the destination account.</string>
+    <string name="g090_reconcile_effect">Confirm only if this entry settles the commitment. This changes the forecast, not the statement. You can undo the link.</string>
+    <string name="g090_reconcile_confirm">Confirm link</string>
+    <string name="g090_reconcile_no_evidence">No posted entry can be safely identified from the available account details. Check your statement.</string>
+    <string name="g090_reconcile_unhide">Show balances to compare the payment and choose a statement entry.</string>
+</resources>

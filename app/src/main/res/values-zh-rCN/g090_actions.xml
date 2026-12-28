@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_actions_title">待办中心</string>
+    <string name="g090_actions_private">余额隐藏时，待办事项也会隐藏。</string>
+    <string name="g090_actions_clear">今日检查未发现待办事项。</string>
+    <string name="g090_actions_partial">以下项目尚未完成检查：%1$s。</string>
+    <string name="g090_actions_less">收起</string>
+    <string name="g090_actions_more">查看更多（%1$d）</string>
+    <string name="g090_actions_source_forecast">预测</string>
+    <string name="g090_actions_source_banks">银行</string>
+    <string name="g090_actions_overdue">需要核对的逾期付款</string>
+    <string name="g090_actions_due">即将到期的付款</string>
+    <string name="g090_actions_bills">即将到期的信用卡账单</string>
+    <string name="g090_actions_commitments">需要核对的收付款计划</string>
+    <string name="g090_actions_connection">需要更新的银行账户</string>
+    <string name="g090_actions_divergence">余额有差异的账户</string>
+    <string name="g090_actions_uncategorized">未分类的交易</string>
+    <string name="g090_actions_budget">超出限额的类别</string>
+    <string name="g090_actions_forecast">需要核对的预测项目</string>
+    <string name="g090_actions_count">%1$s：%2$d</string>
+    <string name="g090_actions_earliest">最早到期日：%1$s · %2$s</string>
+    <string name="g090_actions_risk_date">首个风险日期：%1$s · %2$s</string>
+</resources>

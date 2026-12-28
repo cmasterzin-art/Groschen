@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">Vista de Inicio</string>
+    <string name="g090_essential">Esencial</string>
+    <string name="g090_complete">Completa</string>
+    <string name="g090_essential_hint">Inicio muestra solo lo esencial del día. Todas las funciones siguen disponibles. Vuelve a la vista completa para ver tu distribución guardada.</string>
+</resources>

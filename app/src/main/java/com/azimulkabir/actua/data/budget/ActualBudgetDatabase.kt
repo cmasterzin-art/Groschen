@@ -1831,6 +1831,15 @@ class ActualBudgetDatabase private constructor(
         return rows
     }
 
+    /** A split parent's bank authorization applies to all its legs until it actually posts.
+     * Read together with the report rows in the monthly close's single ledger transaction. */
+    @Synchronized
+    internal fun unpostedSplitParentIdsForMonthlyClose(): Set<String> = database.rawQuery(
+        """SELECT id FROM transactions WHERE isParent = 1 AND pending = 1
+           AND COALESCE(cleared, 0) = 0 AND COALESCE(tombstone, 0) = 0""",
+        null,
+    ).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
+
     /** Report rows matching iOS fetchTransactionsForReports: no split parents or orphan children. */
     @Synchronized
     fun fetchTransactionsForReports(): List<ActualTransaction> {

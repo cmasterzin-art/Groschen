@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">Confronta i pagamenti</string>
+    <string name="g090_bank_review_source">Confronta i movimenti salvati per questo conto con i pagamenti previsti. Una corrispondenza locale non è una conferma della banca.</string>
+    <string name="g090_bank_review_old">I dati della banca non sono aggiornati. Aggiornali prima del confronto.</string>
+    <string name="g090_bank_review_partial">La banca ha inviato un aggiornamento parziale. Aggiorna i dati prima del confronto.</string>
+    <string name="g090_bank_review_unknown">Non è possibile confermare la fonte o la data dei dati bancari. Il calendario del bilancio resta disponibile.</string>
+    <string name="g090_bank_review_none">Nessun confronto disponibile per questo conto. Non significa che sia stato pagato tutto.</string>
+    <string name="g090_bank_review_check">Cerca un pagamento da confrontare</string>
+    <string name="g090_bank_review_next">Verifica la prossima possibile corrispondenza</string>
+    <string name="g090_bank_review_calendar">Apri il calendario di tutti i conti</string>
+</resources>

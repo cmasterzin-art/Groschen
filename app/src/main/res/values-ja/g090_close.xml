@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_close_title">月の振り返り</string>
+    <string name="g090_close_progress">進行中 · %1$sまで</string>
+    <string name="g090_close_through">終了した月 · %1$sまで</string>
+    <string name="g090_close_future">将来の月のため、まだ集計結果はありません。</string>
+    <string name="g090_close_checklist">確認リスト</string>
+    <string name="g090_close_readonly">現在の記録を確認するための画面です。月のロックや支払いの確定は行いません。</string>
+    <string name="g090_close_checked">要対応の項目なし</string>
+    <string name="g090_close_bank_pending">保留中の銀行取引（集計対象外）：%1$d件</string>
+    <string name="g090_close_no_limits">今月はカテゴリ別の上限が設定されていません。</string>
+    <string name="g090_close_limit_pair">支出：%1$s · 上限：%2$s</string>
+    <string name="g090_close_reserve_flow">積立への入金から引き出しを差し引いた額</string>
+    <string name="g090_close_reserve_stock">連携した貯蓄口座の帳簿残高</string>
+    <string name="g090_close_debt_stock">管理中のローンの帳簿上の負債</string>
+    <string name="g090_close_stock_note">残高は基準日時点で管理している口座のみが対象です。不明な残高をゼロとはみなしません。</string>
+    <string name="g090_close_next">翌月の準備</string>
+    <string name="g090_close_plan">今後の請求を確認し、%1$sの優先事項を決めましょう。</string>
+    <string name="g090_close_next_budget">翌月の予算を開く</string>
+    <string name="g090_close_current_bills">現在の請求カレンダーを開く</string>
+</resources>

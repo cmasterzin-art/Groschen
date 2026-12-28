@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_close_title">月度回顾</string>
+    <string name="g090_close_progress">进行中 · 截至 %1$s</string>
+    <string name="g090_close_through">该月已结束 · 截至 %1$s</string>
+    <string name="g090_close_future">未来月份暂无月度结果。</string>
+    <string name="g090_close_checklist">核对清单</string>
+    <string name="g090_close_readonly">回顾基于现有记录，不会锁定月份或确认付款。</string>
+    <string name="g090_close_checked">未发现待处理事项</string>
+    <string name="g090_close_bank_pending">银行待入账交易（未计入）：%1$d 笔</string>
+    <string name="g090_close_no_limits">本月未设置分类限额。</string>
+    <string name="g090_close_limit_pair">支出：%1$s · 限额：%2$s</string>
+    <string name="g090_close_reserve_flow">储备金存入减去取出</string>
+    <string name="g090_close_reserve_stock">已关联储蓄罐的账面余额</string>
+    <string name="g090_close_debt_stock">已跟踪贷款的账面欠款</string>
+    <string name="g090_close_stock_note">余额仅涵盖截至核对日期已跟踪的账户。余额未知不等于零。</string>
+    <string name="g090_close_next">准备下个月</string>
+    <string name="g090_close_plan">查看即将到期的账单，为 %1$s 安排优先事项。</string>
+    <string name="g090_close_next_budget">打开下个月的预算</string>
+    <string name="g090_close_current_bills">打开当前账单日历</string>
+</resources>

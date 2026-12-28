@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">Vue de l’accueil</string>
+    <string name="g090_essential">Essentielle</string>
+    <string name="g090_complete">Complète</string>
+    <string name="g090_essential_hint">L’accueil affiche seulement l’essentiel du quotidien. Toutes les fonctionnalités restent disponibles. Repassez à la vue complète pour retrouver votre disposition.</string>
+</resources>

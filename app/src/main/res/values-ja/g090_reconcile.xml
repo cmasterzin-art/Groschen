@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_reconcile_suggestion">候補の明細</string>
+    <string name="g090_reconcile_ambiguous">複数の組み合わせが考えられます。この予定に該当する明細を確認してください。</string>
+    <string name="g090_reconcile_more">すべての候補は、取引を関連付ける操作から確認できます。</string>
+    <string name="g090_reconcile_entry">口座明細の取引</string>
+    <string name="g090_reconcile_title">関連付けを確認</string>
+    <string name="g090_reconcile_expected">予定されている取引</string>
+    <string name="g090_reconcile_amount">金額が一致しています。</string>
+    <string name="g090_reconcile_day">取引日と期日が一致しています。</string>
+    <string name="g090_reconcile_account">どちらも同じ口座の取引です。</string>
+    <string name="g090_reconcile_destination">振込先の口座が特定されています。</string>
+    <string name="g090_reconcile_effect">この明細で予定の取引が決済された場合のみ確定してください。変更されるのは予測だけで、口座明細は変わりません。関連付けは取り消せます。</string>
+    <string name="g090_reconcile_confirm">関連付けを確定</string>
+    <string name="g090_reconcile_no_evidence">口座の情報だけでは、該当する確定済み取引を特定できません。明細を確認してください。</string>
+    <string name="g090_reconcile_unhide">支払いを比較して取引明細を選ぶには、残高を表示してください。</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">Сверить платежи</string>
+    <string name="g090_bank_review_source">Сравните сохранённые операции по этому счёту с запланированными платежами. Совпадение в журнале не является подтверждением банка.</string>
+    <string name="g090_bank_review_old">Банковские данные устарели. Обновите их перед сравнением.</string>
+    <string name="g090_bank_review_partial">Банк обновил данные лишь частично. Обновите их перед сравнением.</string>
+    <string name="g090_bank_review_unknown">Источник или дата банковских данных не подтверждены. Календарь бюджета по-прежнему доступен.</string>
+    <string name="g090_bank_review_none">Для этого счёта нет подходящих вариантов сравнения. Это не значит, что всё оплачено.</string>
+    <string name="g090_bank_review_check">Найти платёж для сравнения</string>
+    <string name="g090_bank_review_next">Проверить следующее возможное совпадение</string>
+    <string name="g090_bank_review_calendar">Открыть календарь всех счетов</string>
+</resources>

@@ -91,6 +91,80 @@ class DailyForecastRepositoryTest {
         assertEquals(schema, dump("SELECT type, name, sql FROM sqlite_master ORDER BY name"))
     }
 
+    @Test fun reviewedManualPostingRejectsChangesEvenWithTheSameIdAndCommitment() {
+        val day = LocalDate.of(2026, 4, 19)
+        execute("INSERT INTO transactions (id, acct, date, amount, cleared, tombstone, isParent, isChild) VALUES ('manual', 'mp', 20260404, -300, 1, 0, 0, 0)")
+        execute("INSERT INTO payees (id, name, transfer_acct, tombstone) VALUES ('to-card', 'Transfer', 'card', 0)")
+        val forecast = load(day)
+        val item = forecast.rent()
+        val selected = forecast.statement.single { it.id == "manual" }
+        assertTrue(item.candidates.none { it.id == selected.id })
+        val originalLog = dump("SELECT COUNT(*) FROM messages_crdt")
+        val reset = "UPDATE transactions SET acct='mp', date=20260404, amount=-300, cleared=1, pending=0, schedule=NULL, description=NULL, starting_balance_flag=0, tombstone=0 WHERE id='manual'"
+        listOf("amount=-299", "date=20260403", "acct='card'", "pending=1, cleared=0", "schedule='other'",
+            "description='to-card'", "starting_balance_flag=1", "tombstone=1").forEach { change ->
+            execute(reset, "UPDATE transactions SET $change WHERE id='manual'")
+            assertFalse(change, repository.linkReviewedForecast(budget.id, item, selected, day))
+            assertEquals(originalLog, dump("SELECT COUNT(*) FROM messages_crdt"))
+        }
+        execute(reset)
+        assertTrue(repository.linkReviewedForecast(budget.id, item, selected, day))
+        assertEquals("manual", load(day).rent().matched?.id)
+    }
+
+    @Test fun reviewedConfirmAndUndoRefuseAnotherBudgetAndASupersededMatch() {
+        val day = LocalDate.of(2026, 4, 19)
+        val item = load(day).rent()
+        val selected = item.candidates.single()
+        val transactions = dump("SELECT * FROM transactions ORDER BY id")
+        assertFalse(repository.linkReviewedForecast("other", item, selected, day))
+        ActiveBudgetStore(context).budgetId = "other"
+        try {
+            assertFalse(repository.linkReviewedForecast(budget.id, item, selected, day))
+        } finally { ActiveBudgetStore(context).budgetId = budget.id }
+        assertTrue(repository.linkReviewedForecast(budget.id, item, selected, day))
+        assertFalse(repository.linkReviewedForecast(budget.id, item, selected, day)) // replay of the dialog
+        val paid = load(day).rent()
+        assertEquals("pix", paid.matched?.id)
+        assertTrue(repository.linkReviewedForecast(budget.id, paid, null, day))
+        assertFalse(repository.linkReviewedForecast(budget.id, paid, null, day))
+        assertTrue(load(day).rent().unlinked)
+        assertEquals(transactions, dump("SELECT * FROM transactions ORDER BY id"))
+    }
+
+    @Test fun searchingAgainCannotEraseANewerMatchOrClearAnotherBudget() {
+        val day = LocalDate.of(2026, 4, 19)
+        val key = load(day).rent().key
+        assertTrue(repository.linkForecast(key, null))
+        val rejected = load(day).rent()
+        assertTrue(rejected.unlinked)
+        ActiveBudgetStore(context).budgetId = "other"
+        try {
+            assertFalse(repository.forgetReviewedForecastLink(budget.id, rejected, day))
+        } finally { ActiveBudgetStore(context).budgetId = budget.id }
+        assertTrue(repository.linkForecast(key, "pix"))
+        val log = dump("SELECT COUNT(*) FROM messages_crdt")
+        assertFalse(repository.forgetReviewedForecastLink(budget.id, rejected, day))
+        assertEquals(log, dump("SELECT COUNT(*) FROM messages_crdt"))
+        assertEquals("pix", load(day).rent().matched?.id)
+        assertTrue(repository.linkForecast(key, null))
+        assertTrue(repository.forgetReviewedForecastLink(budget.id, load(day).rent(), day))
+        assertFalse(repository.forgetReviewedForecastLink(budget.id, rejected, day))
+        assertEquals(CommitmentStatus.NEEDS_REVIEW, load(day).rent().status)
+    }
+
+    @Test fun aChangedCommitmentRejectsConfirmationEvenIfThePostingStillExists() {
+        val day = LocalDate.of(2026, 4, 19)
+        val item = load(day).rent()
+        val selected = item.candidates.single()
+        repository.overrideForecast(item.key, ForecastOverride(day.plusDays(5)))
+        assertFalse(repository.linkReviewedForecast(budget.id, item, selected, day))
+        assertNull(load(day).rent().matched)
+        repository.overrideForecast(item.key, ForecastOverride(dismissed = true))
+        assertFalse(repository.linkReviewedForecast(budget.id, item, selected, day))
+        assertNull(load(day).dismissed.single { it.key == item.key }.matched)
+    }
+
     @Test fun beforeItLeavesTheDebitOfThe18thIsStillToCome() {
         val forecast = load(today)
         assertEquals(190_000L, forecast.availableCents)

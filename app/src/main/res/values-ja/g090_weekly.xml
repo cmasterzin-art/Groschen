@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_weekly_title">支出プラン</string>
+    <string name="g090_weekly_limit">使える金額 · %1$s ～ %2$s</string>
+    <string name="g090_weekly_expand">プランを確認して購入を試算</string>
+    <string name="g090_weekly_collapse">詳細を閉じる</string>
+    <string name="g090_weekly_hidden">プランを見るには残高を表示してください。</string>
+    <string name="g090_weekly_unresolved">プランは一時停止中です。購入を試算する前に予測の未確認項目を確認してください。</string>
+    <string name="g090_weekly_unavailable">この金額では信頼できる試算ができません。</string>
+    <string name="g090_weekly_income">次の入金予定：%1$s · %2$s。入金までは使えるお金に含めません。</string>
+    <string name="g090_weekly_no_income">今月は日付と金額が確定した入金予定がありません。</string>
+    <string name="g090_weekly_until_income">次の入金予定日までのプランを見る</string>
+    <string name="g090_weekly_week">7日間のプランに戻る</string>
+    <string name="g090_weekly_basis">今あるお金から請求額と予備費を確保し、残りを今月の残り日数で配分します。プランは月末までです。</string>
+    <string name="g090_weekly_what_if">購入するとどうなる？</string>
+    <string name="g090_weekly_preview">試算のみです。取引は登録されません。</string>
+    <string name="g090_weekly_amount">購入額（%1$s）</string>
+    <string name="g090_weekly_invalid">桁区切りを付けずに、0より大きい金額を入力してください。</string>
+    <string name="g090_weekly_purchase_date">購入日：%1$s</string>
+    <string name="g090_weekly_fits">この購入は期間内の予算に収まります。</string>
+    <string name="g090_weekly_over">期間内の予算は超えますが、今月の請求額と予備費は確保できます。</string>
+    <string name="g090_weekly_short">購入すると今月の請求額と予備費に必要なお金が足りなくなります。</string>
+    <string name="g090_weekly_left">期間内にあと使える金額</string>
+    <string name="g090_weekly_end_day">選択した日の終了時の残高（他の支出を除く）</string>
+    <string name="g090_weekly_month_gap">月末に請求額と予備費に対して不足する金額</string>
+    <string name="g090_weekly_before">購入前：%1$s</string>
+    <string name="g090_weekly_after">購入後：%1$s</string>
+    <string name="g090_weekly_clear">購入の試算をクリア</string>
+</resources>

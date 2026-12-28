@@ -183,6 +183,9 @@ import com.azimulkabir.actua.data.rules.TransactionRulePreview
 import com.azimulkabir.actua.data.forecast.DailyForecast
 import com.azimulkabir.actua.data.forecast.ForecastBuilder
 import com.azimulkabir.actua.data.forecast.ForecastCard
+import com.azimulkabir.actua.data.forecast.ForecastCommitment
+import com.azimulkabir.actua.data.forecast.CommitmentStatus
+import com.azimulkabir.actua.data.forecast.ReconciliationReview
 import com.azimulkabir.actua.data.forecast.ForecastOverride
 import com.azimulkabir.actua.data.forecast.ForecastPreferences
 import com.azimulkabir.actua.data.forecast.ForecastSchedule
@@ -1523,6 +1526,7 @@ class ActuaRepository(context: Context) {
         val payees = db.fetchPayees().associate { it.id to it.transferAccountId }
         // What the bank, or the user correcting it, says each row is.
         val kinds = panels.flatMap { it.rows }.associate { it.id to it.reading.kind }
+        val accountNames = accounts.associate { it.id to com.azimulkabir.actua.util.PrivacyText.mask(it.name) }
         return ForecastBuilder.build(ForecastSource(
             today = today, now = now, accounts = accounts, panels = panels,
             schedules = schedules(day, nonWorkingDays).map { ForecastSchedule(it, it.schedule.payeeId?.let(payees::get)) },
@@ -1533,7 +1537,7 @@ class ActuaRepository(context: Context) {
                 StatementRow(row.id, row.accountId, com.azimulkabir.actua.data.bank.institution.day(row.date), row.amountCents,
                     com.azimulkabir.actua.util.PrivacyText.title(text, row.notes), row.scheduleId, row.transferAccountId, row.startingBalance,
                     com.azimulkabir.actua.data.finance.MoneyClassifier.onlyMoved(row.categoryId, kinds[row.id]),
-                    pending = row.pending && !row.cleared)
+                    pending = row.pending && !row.cleared, accountName = accountNames[row.accountId])
             },
             marginCents = ForecastPreferences.margin(db.fetchPreferences(listOf(ForecastPreferences.MARGIN))[ForecastPreferences.MARGIN]),
             links = links,
@@ -1568,6 +1572,58 @@ class ActuaRepository(context: Context) {
         return savePreferences(mapOf(ForecastPreferences.LINK_PREFIX + commitmentKey to value))
     }
 
+    /**
+     * Compare the exact evidence shown by the dialog (or by Undo) with the current projection.
+     * Check and preference write share one SQLite transaction: a bank update cannot replace a
+     * posting between them. Neither confirmation nor Undo edits the posting itself.
+     */
+    @Synchronized
+    fun linkReviewedForecast(
+        budgetId: String, expected: ForecastCommitment, selected: StatementRow?,
+        today: java.time.LocalDate = java.time.LocalDate.now(),
+        nonWorkingDays: com.azimulkabir.actua.data.home.NonWorkingDays = com.azimulkabir.actua.data.home.NonWorkingDays(),
+    ): Boolean {
+        val db = actualDatabase ?: return false
+        fun sameBudget() = !closeRequested && activeMetadata?.id == budgetId && ActiveBudgetStore(appContext).budgetId == budgetId
+        if (!sameBudget()) return false
+        return deferringSync {
+            db.atomically {
+                val forecast = dailyForecast(today, nonWorkingDays) ?: return@atomically false
+                val current = (forecast.commitments + forecast.postponed).singleOrNull { it.key == expected.key }
+                    ?: return@atomically false
+                // Includes status, due date, amount, account, exact candidate evidence and former match.
+                if (current != expected) return@atomically false
+                if (selected != null) {
+                    val offered = ReconciliationReview.forCommitment(forecast, current).any { it.row == selected } ||
+                        selected in ReconciliationReview.forManualSelection(forecast, current)
+                    if (!offered) return@atomically false
+                } else if (current.status != CommitmentStatus.NEEDS_REVIEW &&
+                    !(current.status == CommitmentStatus.PAID && current.matched != null)) return@atomically false
+                sameBudget() && linkForecast(current.key, selected?.id)
+            }
+        }
+    }
+
+    /** Reopen the exact rejected association the user saw; never erase a subsequent synced match. */
+    @Synchronized
+    fun forgetReviewedForecastLink(
+        budgetId: String, expected: ForecastCommitment, today: java.time.LocalDate,
+        nonWorkingDays: com.azimulkabir.actua.data.home.NonWorkingDays = com.azimulkabir.actua.data.home.NonWorkingDays(),
+    ): Boolean {
+        val db = actualDatabase ?: return false
+        fun sameBudget() = !closeRequested && activeMetadata?.id == budgetId && ActiveBudgetStore(appContext).budgetId == budgetId
+        if (!expected.unlinked || !sameBudget()) return false
+        val key = ForecastPreferences.LINK_PREFIX + expected.key
+        return deferringSync {
+            db.atomically {
+                if (db.fetchPreferences(listOf(key))[key] != ForecastPreferences.NONE) return@atomically false
+                val forecast = dailyForecast(today, nonWorkingDays) ?: return@atomically false
+                val current = (forecast.commitments + forecast.postponed).singleOrNull { it.key == expected.key }
+                current == expected && sameBudget() && forgetForecastLink(expected.key)
+            }
+        }
+    }
+
     /** Forgets the user's answer, so the statement is searched again. */
     fun forgetForecastLink(commitmentKey: String): Boolean = savePreferences(mapOf(ForecastPreferences.LINK_PREFIX + commitmentKey to null))
 
@@ -1582,9 +1638,8 @@ class ActuaRepository(context: Context) {
     }
 
     /** Groschen only: what Home shows of the linked banks, or null when none has cofrinhos or contracts. */
-    fun homeBank(today: java.time.LocalDate = java.time.LocalDate.now()): HomeBank? {
+    fun homeBank(today: java.time.LocalDate = java.time.LocalDate.now(), panels: List<BankPanel> = bankPanels(today)): HomeBank? {
         val db = actualDatabase ?: return null
-        val panels = bankPanels(today)
         val cards = db.fetchCreditCardConfigs().keys
         return HomeBank.of(panels, db.fetchAccounts().filter { !it.closed }.map {
             HomeBank.Ledger(it.id, it.balanceCents, card = it.id in cards || it.type == com.azimulkabir.actua.data.budget.model.ActualAccountType.CREDIT,
@@ -2283,8 +2338,9 @@ class ActuaRepository(context: Context) {
         .filter { it.source == "pluggyai" && !it.closed && !it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) }
         .mapTo(HashSet()) { it.id }
 
-    private fun bankKinds(db: ActualBudgetDatabase): com.azimulkabir.actua.data.bank.BankKinds {
-        val snapshots = bankSnapshots()
+    private fun bankKinds(
+        db: ActualBudgetDatabase, snapshots: Map<String, BankAccountSnapshot> = bankSnapshots(),
+    ): com.azimulkabir.actua.data.bank.BankKinds {
         return com.azimulkabir.actua.data.bank.BankKinds.of(
             db, institutionOf = { institutionOf(it, snapshots[it.id]) },
             isCard = { link, type -> accountKind(link, snapshots[link.id], type) == SnapshotKind.CARD },
@@ -2714,6 +2770,36 @@ class ActuaRepository(context: Context) {
     internal fun reportDataForWidgets(): com.azimulkabir.actua.data.reports.ReportDataSnapshot? {
         val db = actualDatabase ?: return null
         return com.azimulkabir.actua.data.reports.SharedReportData.get(activeMetadata?.id, db) { withBankKinds(db, it) }
+    }
+
+    /** Close-specific projection; do not change raw flags, the ledger or other reports' semantics.
+     * Read parents and legs in one snapshot, including bank hints from this exact budget. */
+    internal fun monthlyCloseData(): com.azimulkabir.actua.data.reports.MonthlyCloseLedger? {
+        val (db, metadata) = openedBudget ?: return null
+        val selected = ActiveBudgetStore(appContext)
+        if (selected.budgetId != metadata.id) return null
+        val hints = BankSnapshotStore(appContext).read(metadata.id)
+        return db.atomically {
+            val unpostedParents = db.unpostedSplitParentIdsForMonthlyClose()
+            val kinds = bankKinds(db, hints)
+            val rows = db.fetchTransactionsForReports().map { row ->
+                val kind = kinds.of(row)
+                when {
+                    row.parentId in unpostedParents -> row.copy(pending = true, cleared = false, bankKind = kind)
+                    kind != null -> row.copy(bankKind = kind)
+                    else -> row
+                }
+            }
+            val accounts = db.fetchAccounts()
+            val pots = db.fetchBankSyncAccounts().filter {
+                it.source == "pluggyai" && it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX)
+            }.mapTo(mutableSetOf()) { it.id }
+            val openIds = accounts.filterNot { it.closed }.mapTo(mutableSetOf()) { it.id }
+            com.azimulkabir.actua.data.reports.MonthlyCloseLedger(
+                com.azimulkabir.actua.data.reports.ReportDataSnapshot(accounts, db.fetchCategoryGroups(), rows),
+                pots, pots.intersect(openIds), db.fetchLoanConfigs().keys.intersect(openIds),
+            )
+        }.takeIf { selected.budgetId == metadata.id }
     }
 
     /** The dashboard cards the Report card home-screen widget can show, in dashboard order. */

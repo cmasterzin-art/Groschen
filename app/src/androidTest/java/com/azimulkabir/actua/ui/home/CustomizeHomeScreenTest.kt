@@ -2,6 +2,12 @@ package com.azimulkabir.actua.ui.home
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
+import com.azimulkabir.actua.data.home.HomeDisplayMode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -60,7 +66,9 @@ class CustomizeHomeScreenTest {
             }
         }
 
-        compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.UPCOMING))).performClick()
+        val showUpcoming = label(R.string.home_show_section, sectionTitle(HomeSection.UPCOMING))
+        compose.onNodeWithTag("customizeHomeList").performScrollToNode(hasAnyDescendant(hasContentDescription(showUpcoming)))
+        compose.onNodeWithContentDescription(showUpcoming).performClick()
 
         assertTrue(HomeSection.UPCOMING in requireNotNull(latest).hidden)
         compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.UPCOMING))).assertExists()
@@ -119,5 +127,24 @@ class CustomizeHomeScreenTest {
         compose.onNodeWithText(sectionTitle(HomeSection.READY_TO_BUDGET)).assertDoesNotExist()
         compose.onNodeWithText(label(R.string.home_required)).assertDoesNotExist()
         compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.OVERALL_BALANCE))).assertExists()
+    }
+
+    @Test fun switchingOnlyChangesThePresentationAndRestoresCompleteControls() {
+        val saved = HomeLayout.default(tracking = true)
+        val mode = mutableStateOf(HomeDisplayMode.COMPLETE)
+        var layoutWrites = 0
+        compose.setContent {
+            MaterialTheme {
+                CustomizeHomeScreen(layout = saved, onBack = {}, onLayoutChange = { layoutWrites++ },
+                    tracking = true, displayMode = mode.value, onDisplayModeChange = { mode.value = it })
+            }
+        }
+        compose.onNodeWithText(label(R.string.g090_essential)).performClick()
+        compose.onNodeWithText(label(R.string.g090_essential_hint)).assertExists()
+        compose.onNodeWithText(sectionTitle(HomeSection.ACTION_CENTER)).assertExists()
+        compose.onNodeWithContentDescription(label(R.string.home_restore_layout)).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.g090_complete)).performClick()
+        compose.onNodeWithContentDescription(label(R.string.home_restore_layout)).assertExists()
+        compose.runOnIdle { assertEquals(0, layoutWrites) }
     }
 }

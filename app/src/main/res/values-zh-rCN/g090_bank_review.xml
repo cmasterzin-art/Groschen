@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">核对付款</string>
+    <string name="g090_bank_review_source">将此账户保存的流水与计划付款进行比较。账本中的匹配不代表银行已确认付款。</string>
+    <string name="g090_bank_review_old">银行数据已过期，请先刷新再比较。</string>
+    <string name="g090_bank_review_partial">银行数据仅部分更新，请先刷新再比较。</string>
+    <string name="g090_bank_review_unknown">无法确认银行数据的来源或日期。你仍可打开预算日历。</string>
+    <string name="g090_bank_review_none">此账户没有可供比较的匹配项，但这不代表所有款项都已支付。</string>
+    <string name="g090_bank_review_check">查找可比较的付款</string>
+    <string name="g090_bank_review_next">查看下一个可能的匹配项</string>
+    <string name="g090_bank_review_calendar">打开所有账户的日历</string>
+</resources>

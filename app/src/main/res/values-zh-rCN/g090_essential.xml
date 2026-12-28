@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">首页视图</string>
+    <string name="g090_essential">精简</string>
+    <string name="g090_complete">完整</string>
+    <string name="g090_essential_hint">首页仅显示日常所需的信息。所有功能仍可使用。切换回完整视图即可查看已保存的布局。</string>
+</resources>

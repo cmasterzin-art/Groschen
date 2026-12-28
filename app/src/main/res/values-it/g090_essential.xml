@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_home_mode">Vista Home</string>
+    <string name="g090_essential">Essenziale</string>
+    <string name="g090_complete">Completa</string>
+    <string name="g090_essential_hint">La Home mostra solo ciò che serve ogni giorno. Tutte le funzioni restano disponibili. Torna alla vista completa per ritrovare la tua disposizione.</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_close_title">Bilan du mois</string>
+    <string name="g090_close_progress">En cours · jusqu’au %1$s</string>
+    <string name="g090_close_through">Mois écoulé · jusqu’au %1$s</string>
+    <string name="g090_close_future">Mois à venir : aucun bilan disponible.</string>
+    <string name="g090_close_checklist">Points à vérifier</string>
+    <string name="g090_close_readonly">Ce bilan utilise les écritures actuelles. Il ne verrouille pas le mois et ne confirme aucun paiement.</string>
+    <string name="g090_close_checked">Aucune action signalée</string>
+    <string name="g090_close_bank_pending">Écritures bancaires en attente (exclues) : %1$d</string>
+    <string name="g090_close_no_limits">Aucun plafond par catégorie défini pour ce mois.</string>
+    <string name="g090_close_limit_pair">Dépenses : %1$s · Plafond : %2$s</string>
+    <string name="g090_close_reserve_flow">Versements dans les réserves moins les retraits</string>
+    <string name="g090_close_reserve_stock">Solde comptable des cagnottes liées</string>
+    <string name="g090_close_debt_stock">Dette comptable des prêts suivis</string>
+    <string name="g090_close_stock_note">Les soldes concernent uniquement les comptes suivis à la date du bilan. Un solde indisponible n’est pas un solde nul.</string>
+    <string name="g090_close_next">Préparer le mois suivant</string>
+    <string name="g090_close_plan">Vérifiez les prochaines échéances et fixez vos priorités pour %1$s.</string>
+    <string name="g090_close_next_budget">Ouvrir le budget du mois suivant</string>
+    <string name="g090_close_current_bills">Ouvrir le calendrier actuel des factures</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_close_title">Monatsabschluss</string>
+    <string name="g090_close_progress">Laufender Monat · bis %1$s</string>
+    <string name="g090_close_through">Monat abgelaufen · bis %1$s</string>
+    <string name="g090_close_future">Zukünftiger Monat: Noch kein Abschlussergebnis.</string>
+    <string name="g090_close_checklist">Prüfliste</string>
+    <string name="g090_close_readonly">Diese Übersicht nutzt die aktuellen Buchungen. Sie sperrt den Monat nicht und bestätigt keine Zahlungen.</string>
+    <string name="g090_close_checked">Kein Handlungsbedarf erkannt</string>
+    <string name="g090_close_bank_pending">Vorgemerkte Bankbuchungen (nicht eingerechnet): %1$d</string>
+    <string name="g090_close_no_limits">Für diesen Monat sind keine Kategorielimits festgelegt.</string>
+    <string name="g090_close_limit_pair">Ausgaben: %1$s · Limit: %2$s</string>
+    <string name="g090_close_reserve_flow">Einzahlungen in Rücklagen abzüglich Entnahmen</string>
+    <string name="g090_close_reserve_stock">Buchsaldo verknüpfter Spartöpfe</string>
+    <string name="g090_close_debt_stock">Buchschuld erfasster Darlehen</string>
+    <string name="g090_close_stock_note">Die Salden betreffen nur erfasste Konten am Stichtag. Ein fehlender Saldo ist unbekannt, nicht null.</string>
+    <string name="g090_close_next">Nächsten Monat vorbereiten</string>
+    <string name="g090_close_plan">Prüfe anstehende Rechnungen und setze Prioritäten für %1$s.</string>
+    <string name="g090_close_next_budget">Budget des nächsten Monats öffnen</string>
+    <string name="g090_close_current_bills">Aktuellen Rechnungskalender öffnen</string>
+</resources>

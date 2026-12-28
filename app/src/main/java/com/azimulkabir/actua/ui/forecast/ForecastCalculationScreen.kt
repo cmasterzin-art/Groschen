@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,6 +65,8 @@ fun ForecastCalculationScreen(
             ForecastNoAccount()
             return@Column
         }
+        // Keep the temporary simulator while the row is scrolled off-screen, not in the saved budget.
+        val weeklyDraft = remember(forecast, BalanceVisibility.hidden) { WeeklyPlanDraft() }
         LazyColumn(
             Modifier.fillMaxSize().testTag("forecastCalculation"),
             contentPadding = PaddingValues(bottom = floatingBarClearance() + Spacing.xl),
@@ -74,6 +77,7 @@ fun ForecastCalculationScreen(
             item(key = "calendar") {
                 TextButton(onClick = onOpenCalendar, modifier = Modifier.padding(horizontal = Spacing.sm)) { Text(stringResource(R.string.forecast_open_calendar)) }
             }
+            item(key = "weeklyPlan") { WeeklyPlanCard(forecast, hideDecimals, weeklyDraft) }
             item(key = "included") { Label(R.string.forecast_included) }
             if (forecast.openOutflows.isEmpty()) item(key = "none") { Note(stringResource(R.string.forecast_included_none)) }
             items(forecast.openOutflows, key = { it.key }) { CommitmentCard(it, forecast, hideDecimals, actions) }

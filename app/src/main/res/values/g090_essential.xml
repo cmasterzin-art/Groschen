@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g090_home_mode">Home view</string>
+    <string name="g090_essential">Essential</string>
+    <string name="g090_complete">Complete</string>
+    <string name="g090_essential_hint">Only the daily essentials are shown on Home. All features stay available. Switch back to Complete to see your saved layout.</string>
+</resources>

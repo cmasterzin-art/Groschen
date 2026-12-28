@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_weekly_title">Ausgabenplan</string>
+    <string name="g090_weekly_limit">Zum Ausgeben verfügbar · %1$s bis %2$s</string>
+    <string name="g090_weekly_expand">Plan ansehen und Kauf simulieren</string>
+    <string name="g090_weekly_collapse">Details ausblenden</string>
+    <string name="g090_weekly_hidden">Blende die Beträge ein, um deinen Plan zu sehen.</string>
+    <string name="g090_weekly_unresolved">Der Plan ist pausiert. Kläre offene Fragen in der Prognose, bevor du einen Kauf simulierst.</string>
+    <string name="g090_weekly_unavailable">Für diese Beträge ist keine verlässliche Schätzung möglich.</string>
+    <string name="g090_weekly_income">Nächster erwarteter Geldeingang: %1$s · %2$s. Das Geld ist noch nicht verfügbar.</string>
+    <string name="g090_weekly_no_income">Für diesen Monat ist kein Geldeingang mit bestätigtem Datum und Betrag bekannt.</string>
+    <string name="g090_weekly_until_income">Bis zum nächsten erwarteten Geldeingang planen</string>
+    <string name="g090_weekly_week">Zurück zum Siebentageplan</string>
+    <string name="g090_weekly_basis">Der Plan verteilt das bereits verfügbare Geld auf die verbleibenden Monatstage, nachdem Rechnungen und Sicherheitspuffer abgezogen wurden. Er endet spätestens am Monatsende.</string>
+    <string name="g090_weekly_what_if">Was wäre, wenn ich etwas kaufe?</string>
+    <string name="g090_weekly_preview">Nur eine Vorschau. Es wird keine Buchung erstellt.</string>
+    <string name="g090_weekly_amount">Kaufbetrag (%1$s)</string>
+    <string name="g090_weekly_invalid">Gib einen positiven Betrag ohne Tausendertrennzeichen ein.</string>
+    <string name="g090_weekly_purchase_date">Kaufdatum: %1$s</string>
+    <string name="g090_weekly_fits">Der Kauf passt in den verfügbaren Betrag für diesen Zeitraum.</string>
+    <string name="g090_weekly_over">Der Kauf übersteigt den Betrag für diesen Zeitraum. Monatsrechnungen und Sicherheitspuffer bleiben gedeckt.</string>
+    <string name="g090_weekly_short">Nach dem Kauf reicht das Geld nicht für alle Monatsrechnungen und den Sicherheitspuffer.</string>
+    <string name="g090_weekly_left">Für diesen Zeitraum noch verfügbar</string>
+    <string name="g090_weekly_end_day">Guthaben am Ende des gewählten Tages vor weiteren Ausgaben</string>
+    <string name="g090_weekly_month_gap">Fehlbetrag am Monatsende für Rechnungen und Puffer</string>
+    <string name="g090_weekly_before">Vorher: %1$s</string>
+    <string name="g090_weekly_after">Nachher: %1$s</string>
+    <string name="g090_weekly_clear">Kaufsimulation löschen</string>
+</resources>

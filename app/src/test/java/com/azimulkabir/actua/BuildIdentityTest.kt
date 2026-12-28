@@ -11,9 +11,9 @@ class BuildIdentityTest {
     }
 
     @Test
-    fun versionIsGroschen080() {
-        // The 0.8.0 candidate must upgrade 0.7.0 (code 9), not install as a downgrade.
-        assertEquals("0.8.0", BuildConfig.VERSION_NAME)
-        assertEquals(10, BuildConfig.VERSION_CODE)
+    fun versionIsGroschen090() {
+        // The 0.9.0 candidate must upgrade 0.8.0 (code 10), not install as a downgrade.
+        assertEquals("0.9.0", BuildConfig.VERSION_NAME)
+        assertEquals(11, BuildConfig.VERSION_CODE)
     }
 }

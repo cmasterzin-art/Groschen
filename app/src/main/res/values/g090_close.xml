@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g090_close_title">Monthly close</string>
+    <string name="g090_close_progress">In progress · through %1$s</string>
+    <string name="g090_close_through">Month ended · through %1$s</string>
+    <string name="g090_close_future">Future month: no closing result yet.</string>
+    <string name="g090_close_checklist">Review checklist</string>
+    <string name="g090_close_readonly">This review follows the current records. It does not lock the month or confirm payments.</string>
+    <string name="g090_close_checked">No action flagged</string>
+    <string name="g090_close_bank_pending">Bank entries still pending (excluded): %1$d</string>
+    <string name="g090_close_no_limits">No category limits set for this month.</string>
+    <string name="g090_close_limit_pair">Spent: %1$s · Limit: %2$s</string>
+    <string name="g090_close_reserve_flow">Net reserve deposits less withdrawals</string>
+    <string name="g090_close_reserve_stock">Book balance of linked savings pots</string>
+    <string name="g090_close_debt_stock">Book debt on tracked loans</string>
+    <string name="g090_close_stock_note">Balances refer only to tracked accounts as of the review date. A missing balance is unknown, not zero.</string>
+    <string name="g090_close_next">Prepare for next month</string>
+    <string name="g090_close_plan">Review upcoming bills and set priorities for %1$s.</string>
+    <string name="g090_close_next_budget">Open next month’s budget</string>
+    <string name="g090_close_current_bills">Open the current bills calendar</string>
+</resources>

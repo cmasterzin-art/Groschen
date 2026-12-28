@@ -71,6 +71,7 @@ internal fun LazyListScope.overview(
         val account = panel.accounts.first { it.id == accountId }
         item("divergence-$accountId") { DivergenceCard(account, divergence, hideDecimals, actions) }
     }
+    actions.paymentReview?.let { review -> item("payment-review") { review() } }
     if (panel.worth.reservedCents != 0L || panel.worth.unknownPots > 0 || panel.worth.investmentCents != 0L) item("worth") { WorthCard(panel, hideDecimals, actions) }
     item("places") { PlacesSheet(panel, hideDecimals, today, onSection) }
     if (panel.rows.isNotEmpty() || panel.yields.month.totalCents != 0L) item("month") {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="g090_bank_review_title">Reconcile payments</string>
+    <string name="g090_bank_review_source">Compare entries saved for this account with your planned payments. A match in the ledger is not confirmation from the bank.</string>
+    <string name="g090_bank_review_old">The bank data is out of date. Refresh before comparing.</string>
+    <string name="g090_bank_review_partial">The bank sent a partial update. Refresh before comparing.</string>
+    <string name="g090_bank_review_unknown">The source or date of this bank update is unconfirmed. You can still open the budget calendar.</string>
+    <string name="g090_bank_review_none">No eligible comparison for this account. This does not mean everything was paid.</string>
+    <string name="g090_bank_review_check">Find a payment to compare</string>
+    <string name="g090_bank_review_next">Review the next possible match</string>
+    <string name="g090_bank_review_calendar">Open calendar for all accounts</string>
+</resources>

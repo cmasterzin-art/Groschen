@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_weekly_title">Plan de gastos</string>
+    <string name="g090_weekly_limit">Disponible para gastar · del %1$s al %2$s</string>
+    <string name="g090_weekly_expand">Ver el plan y simular una compra</string>
+    <string name="g090_weekly_collapse">Ocultar detalles</string>
+    <string name="g090_weekly_hidden">Desactiva la ocultación de saldos para ver el plan.</string>
+    <string name="g090_weekly_unresolved">Plan en pausa. Revisa los datos pendientes de la previsión antes de simular una compra.</string>
+    <string name="g090_weekly_unavailable">No hay una estimación fiable para estos importes.</string>
+    <string name="g090_weekly_income">Próximo ingreso previsto: %1$s · %2$s. Aún no está disponible para gastar.</string>
+    <string name="g090_weekly_no_income">No hay ingresos previstos con fecha e importe confirmados este mes.</string>
+    <string name="g090_weekly_until_income">Planificar hasta el próximo ingreso previsto</string>
+    <string name="g090_weekly_week">Volver al plan de siete días</string>
+    <string name="g090_weekly_basis">El plan reparte el dinero ya disponible entre los días que quedan del mes, tras reservar las facturas y el margen de seguridad. No supera el fin de mes.</string>
+    <string name="g090_weekly_what_if">¿Y si hago una compra?</string>
+    <string name="g090_weekly_preview">Solo es una simulación. No se añadirá ninguna transacción.</string>
+    <string name="g090_weekly_amount">Importe de la compra (%1$s)</string>
+    <string name="g090_weekly_invalid">Introduce un importe positivo sin separadores de miles.</string>
+    <string name="g090_weekly_purchase_date">Fecha de la compra: %1$s</string>
+    <string name="g090_weekly_fits">La compra cabe en el importe disponible del período.</string>
+    <string name="g090_weekly_over">Supera el importe disponible del período, pero se siguen cubriendo las facturas del mes y el margen de seguridad.</string>
+    <string name="g090_weekly_short">Con la compra, faltará dinero para cubrir las facturas del mes y el margen de seguridad.</string>
+    <string name="g090_weekly_left">Disponible para el resto del período</string>
+    <string name="g090_weekly_end_day">Saldo al final del día seleccionado, antes de otros gastos</string>
+    <string name="g090_weekly_month_gap">Déficit al cierre del mes para cubrir facturas y margen</string>
+    <string name="g090_weekly_before">Antes: %1$s</string>
+    <string name="g090_weekly_after">Después: %1$s</string>
+    <string name="g090_weekly_clear">Borrar simulación</string>
+</resources>

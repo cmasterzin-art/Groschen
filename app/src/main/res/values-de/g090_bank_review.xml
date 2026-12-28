@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g090_bank_review_title">Zahlungen abgleichen</string>
+    <string name="g090_bank_review_source">Vergleiche gespeicherte Buchungen dieses Kontos mit geplanten Zahlungen. Eine Übereinstimmung ist keine Bestätigung der Bank.</string>
+    <string name="g090_bank_review_old">Die Bankdaten sind veraltet. Aktualisiere sie vor dem Vergleich.</string>
+    <string name="g090_bank_review_partial">Die Bankdaten wurden nur teilweise aktualisiert. Aktualisiere sie vor dem Vergleich.</string>
+    <string name="g090_bank_review_unknown">Herkunft oder Stand der Bankdaten ist unklar. Der Budgetkalender bleibt verfügbar.</string>
+    <string name="g090_bank_review_none">Für dieses Konto ist kein Vergleich möglich. Das bedeutet nicht, dass alles bezahlt ist.</string>
+    <string name="g090_bank_review_check">Zahlung zum Vergleichen suchen</string>
+    <string name="g090_bank_review_next">Nächste mögliche Zuordnung prüfen</string>
+    <string name="g090_bank_review_calendar">Kalender aller Konten öffnen</string>
+</resources>

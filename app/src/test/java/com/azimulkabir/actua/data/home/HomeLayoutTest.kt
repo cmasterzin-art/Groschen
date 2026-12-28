@@ -9,7 +9,7 @@ import org.junit.Test
 class HomeLayoutTest {
     /** Groschen's tracking-mode sections, in their default order. */
     private val groschen = listOf(
-        HomeSection.DAILY_FORECAST, HomeSection.OVERALL_BALANCE, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.ACCOUNTS, HomeSection.MY_COFRINHOS,
+        HomeSection.DAILY_FORECAST, HomeSection.ACTION_CENTER, HomeSection.OVERALL_BALANCE, HomeSection.MONTH_INCOME_EXPENSES, HomeSection.ACCOUNTS, HomeSection.MY_COFRINHOS,
         HomeSection.CARDS, HomeSection.COMMITMENTS, HomeSection.SPENDING_LIMITS, HomeSection.NET_WORTH,
     )
 
@@ -204,12 +204,12 @@ class HomeLayoutTest {
         assertEquals(withoutGreeting.drop(1).reversed().filterNot { it == HomeSection.READY_TO_BUDGET }, decoded.order.drop(2).take(withoutGreeting.size - 1))
     }
 
-    private val beforeTheForecast = HomeLayout(HomeSection.GROSCHEN - HomeSection.DAILY_FORECAST + actua, actua.toSet())
+    private val beforeTheForecast = HomeLayout(HomeSection.GROSCHEN - HomeSection.DAILY_FORECAST - HomeSection.ACTION_CENTER + actua, actua.toSet())
 
     @Test fun aTrackingLayoutSavedBeforeTheForecastShowsItAboveGroschensSections() {
         val saved = beforeTheForecast.copy(order = listOf(HomeSection.REPORTS) + (beforeTheForecast.order - HomeSection.REPORTS))
         val decoded = HomeLayoutCodec.decode(HomeLayoutCodec.encode(saved), tracking = true)
-        assertEquals(listOf(HomeSection.REPORTS, HomeSection.DAILY_FORECAST, HomeSection.OVERALL_BALANCE), decoded.order.take(3))
+        assertEquals(listOf(HomeSection.REPORTS, HomeSection.DAILY_FORECAST, HomeSection.ACTION_CENTER, HomeSection.OVERALL_BALANCE), decoded.order.take(4))
         assertTrue(HomeSection.DAILY_FORECAST in decoded.visibleSections)
         assertEquals(saved.hidden, decoded.hidden)
     }
@@ -221,6 +221,25 @@ class HomeLayoutTest {
         val shown = HomeLayoutPlanner.setHidden(decoded, HomeSection.DAILY_FORECAST, false, tracking = false)
         assertEquals(shown, HomeLayoutCodec.decode(HomeLayoutCodec.encode(shown), tracking = false))
         assertTrue(HomeSection.DAILY_FORECAST in shown.visibleSections)
+    }
+
+    @Test fun oldTrackingLayoutInsertsActionCenterWithoutReorderingExistingSections() {
+        val order = HomeLayout.default(tracking = true).order.reversed() - HomeSection.ACTION_CENTER
+        val hidden = setOf(HomeSection.READY_TO_BUDGET, HomeSection.MY_COFRINHOS)
+        val migrated = HomeLayoutCodec.decode(HomeLayoutCodec.encode(HomeLayout(order, hidden)), tracking = true)
+        assertEquals(order, migrated.order - HomeSection.ACTION_CENTER)
+        assertEquals(migrated.order.indexOf(HomeSection.DAILY_FORECAST) + 1, migrated.order.indexOf(HomeSection.ACTION_CENTER))
+        assertEquals(hidden, migrated.hidden)
+        assertEquals(migrated, HomeLayoutCodec.decode(HomeLayoutCodec.encode(migrated), tracking = true))
+    }
+
+    @Test fun oldLayoutWithHiddenDailySignalsDoesNotForceThemBackOn() {
+        val old = HomeLayout.default(tracking = true).let { it.copy(
+            order = it.order - HomeSection.ACTION_CENTER, hidden = it.hidden + HomeSection.DAILY_FORECAST,
+        ) }
+        val migrated = HomeLayoutCodec.decode(HomeLayoutCodec.encode(old), tracking = true)
+        assertFalse(HomeSection.ACTION_CENTER in migrated.visibleSections)
+        assertTrue(HomeSection.ACTION_CENTER in HomeLayoutPlanner.offered(tracking = true))
     }
 
     @Test fun the_greeting_is_offered_to_everyone() {
