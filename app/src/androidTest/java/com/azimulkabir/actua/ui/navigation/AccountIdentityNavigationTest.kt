@@ -69,6 +69,7 @@ class AccountIdentityNavigationTest {
         val layout = tabs.layout()
         val page = display.startPage
         val regular = display.useRegularBottomBar
+        val hideTabBar = display.hideTabBarOnScroll
         val summary = display.showAccountsMonthlySummary
         val detail = display.showCurrentBalanceSummary
         val types = display.showAccountTypeLabels
@@ -80,6 +81,7 @@ class AccountIdentityNavigationTest {
             display.startPage = "Accounts"
             tabs.save(TabBarLayout.localStart())
             display.useRegularBottomBar = true
+            display.hideTabBarOnScroll = false
             display.showAccountsMonthlySummary = false
             display.showCurrentBalanceSummary = false
             display.showAccountTypeLabels = true
@@ -122,9 +124,19 @@ class AccountIdentityNavigationTest {
             assertOnlySelected()
             compose.onNodeWithContentDescription(context.getString(R.string.g080_tx_close_search)).performClick()
 
-            compose.onNodeWithContentDescription(context.getString(R.string.navigation_home), true).performClick()
-            waitFor(hasContentDescription(context.getString(R.string.home_customize)))
-            compose.onNodeWithContentDescription(context.getString(R.string.navigation_accounts), true).performClick()
+            // Material's regular tab bar merges the icon into a selectable parent. Use the
+            // actual icon in the unmerged tree, just as NavigationKeepsPlaceTest does.
+            compose.onNodeWithContentDescription(
+                context.getString(R.string.navigation_home), useUnmergedTree = true,
+            ).performClick()
+            compose.waitUntil(20_000) {
+                compose.onAllNodesWithContentDescription(
+                    context.getString(R.string.home_customize), useUnmergedTree = true,
+                ).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription(
+                context.getString(R.string.navigation_accounts), useUnmergedTree = true,
+            ).performClick()
             assertOnlySelected()
 
             restoration.emulateSavedInstanceStateRestore()
@@ -135,7 +147,8 @@ class AccountIdentityNavigationTest {
             compose.runOnIdle { showing.value = false }
             compose.waitForIdle()
             active.budgetId = previous; tabs.save(layout); display.startPage = page
-            display.useRegularBottomBar = regular; display.showAccountsMonthlySummary = summary
+            display.useRegularBottomBar = regular; display.hideTabBarOnScroll = hideTabBar
+            display.showAccountsMonthlySummary = summary
             display.showCurrentBalanceSummary = detail; display.showAccountTypeLabels = types
             files.deleteBudget(budget.id)
         }
