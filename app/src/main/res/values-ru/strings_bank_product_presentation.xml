@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">Резервы</string>
+    <string name="panel_products_not_returned">Через это подключение не получены сведения об идентифицируемых резервах или инвестициях. Проверьте в приложении банка, для каких продуктов разрешён доступ. Это не означает нулевой баланс.</string>
+    <string name="panel_card_open_not_shared">Банк не передал сумму по текущей выписке. Использованный кредитный лимит не равен сумме выписки.</string>
+    <string name="panel_unnamed_reserve">Резерв</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">Riserve</string>
+    <string name="panel_products_not_returned">Questa connessione non ha restituito riserve o investimenti identificabili. Controlla nell’app della banca quali prodotti hai autorizzato. Questo non significa che il saldo sia zero.</string>
+    <string name="panel_card_open_not_shared">La connessione non ha fornito il totale dell’estratto conto in corso. Il credito utilizzato non corrisponde al totale dell’estratto conto.</string>
+    <string name="panel_unnamed_reserve">Riserva</string>
+</resources>

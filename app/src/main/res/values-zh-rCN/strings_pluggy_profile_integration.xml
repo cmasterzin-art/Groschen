@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_device_already_linked">此 Pluggy 账户已关联到该预算中的另一个未关闭账户。</string>
+    <string name="pluggy_connection_missing_private">在 Pluggy 中找不到已配置的连接。请检查其 Item ID。</string>
+    <string name="pluggy_device_invalid_response">Groschen 无法读取 Pluggy 的响应。</string>
+</resources>

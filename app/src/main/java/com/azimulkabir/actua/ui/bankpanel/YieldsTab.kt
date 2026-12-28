@@ -114,7 +114,7 @@ internal fun LazyListScope.yields(panel: BankPanel, hideDecimals: Boolean, actio
             }
         }
     }
-    item("projection") { ProjectionCard(panel.earningCents, hideDecimals, actions) }
+    panel.confirmedEarningCents?.let { cents -> item("projection") { ProjectionCard(cents, hideDecimals, actions) } }
 }
 
 @Composable

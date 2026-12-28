@@ -36,6 +36,7 @@ import com.azimulkabir.actua.data.bank.LearnedRow
 import com.azimulkabir.actua.data.bank.BankSyncAccountSettings
 import com.azimulkabir.actua.data.bank.BankSyncFlag
 import com.azimulkabir.actua.data.bank.BankSyncMappings
+import com.azimulkabir.actua.data.bank.BankSyncLock
 import com.azimulkabir.actua.data.bank.BankSyncOnOpen
 import com.azimulkabir.actua.data.bank.BankSyncResult
 import com.azimulkabir.actua.data.bank.BankSyncService
@@ -66,6 +67,8 @@ import com.azimulkabir.actua.data.bank.institution.HomeBank
 import com.azimulkabir.actua.data.bank.institution.BankPanels
 import com.azimulkabir.actua.data.bank.institution.BankSnapshotStore
 import com.azimulkabir.actua.data.bank.institution.BankSyncProgress
+import com.azimulkabir.actua.data.bank.institution.ConnectionReport
+import com.azimulkabir.actua.data.bank.institution.DataState
 import com.azimulkabir.actua.data.bank.institution.DiagnosticsReport
 import com.azimulkabir.actua.data.bank.institution.Institution
 import com.azimulkabir.actua.data.bank.institution.Institutions
@@ -86,7 +89,12 @@ import com.azimulkabir.actua.data.bank.institution.SyncRunAccount
 import com.azimulkabir.actua.data.bank.institution.SyncTrigger
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyMessages
+import com.azimulkabir.actua.data.bank.pluggy.DevicePluggyProfilesSource
 import com.azimulkabir.actua.data.bank.pluggy.DevicePluggySource
+import com.azimulkabir.actua.data.bank.pluggy.PluggyHttpException
+import com.azimulkabir.actua.data.bank.pluggy.PluggyOrigins
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileIds
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
 import com.azimulkabir.actua.data.bank.pluggy.PluggyApiClient
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialStore
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialsRejected
@@ -1234,21 +1242,25 @@ class ActuaRepository(context: Context) {
         // Local budgets sync Pluggy directly, regardless of other saved server sessions.
         val client = serverBankSyncClientOrNull()
         val result = runCatching {
-            BankSyncService(
-                database, requireNotNull(actualWriter), requireNotNull(actualEntities), client?.server,
-                cloudFileId = serverBudgetFileId(),
-                pluggy = if (pluggyOnDevice()) devicePluggySource(liveBalances) else null,
-                noServerMessage = appContext.getString(R.string.bank_sync_needs_server),
-                missingPluggyCredentials = appContext.getString(R.string.pluggy_device_not_saved),
-                pluggyMessages = DevicePluggyMessages(
-                    rejected = appContext.getString(R.string.pluggy_credentials_rejected),
-                    accountMissing = appContext.getString(R.string.pluggy_account_missing),
-                    unreachable = appContext.getString(R.string.pluggy_unreachable),
-                    refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
-                ),
-                yieldPayee = appContext.getString(R.string.investment_yield_payee),
-                onProgress = { done, total, name -> BankSyncProgress.report(SyncProgress(done, total, name)) },
-            ).sync(client?.serverUrl, client?.token, accountId, onlyAccountIds)
+            BankSyncLock.withLock {
+                BankSyncService(
+                    database, requireNotNull(actualWriter), requireNotNull(actualEntities), client?.server,
+                    cloudFileId = serverBudgetFileId(),
+                    pluggy = if (pluggyOnDevice()) devicePluggySource(liveBalances) else null,
+                    pluggyOrigin = ::pluggyOrigin,
+                    noServerMessage = appContext.getString(R.string.bank_sync_needs_server),
+                    missingPluggyCredentials = appContext.getString(R.string.pluggy_device_not_saved),
+                    pluggyMessages = DevicePluggyMessages(
+                        rejected = appContext.getString(R.string.pluggy_credentials_rejected),
+                        accountMissing = appContext.getString(R.string.pluggy_account_missing),
+                        unreachable = appContext.getString(R.string.pluggy_unreachable),
+                        refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
+                        invalidResponse = appContext.getString(R.string.pluggy_device_invalid_response),
+                    ),
+                    yieldPayee = appContext.getString(R.string.investment_yield_payee),
+                    onProgress = { done, total, name -> BankSyncProgress.report(SyncProgress(done, total, name)) },
+                ).sync(client?.serverUrl, client?.token, accountId, onlyAccountIds)
+            }
         }.also { BankSyncProgress.report(null) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.getOrThrow()
         linkInvestmentTransfers(database, result.added, result.mapped)
         linkOwnMoves(database, result)
@@ -1277,7 +1289,50 @@ class ActuaRepository(context: Context) {
      */
     private fun linkInvestmentTransfers(database: ActualBudgetDatabase, added: Map<String, List<String>>, mapped: Set<String> = emptySet()) {
         val pluggyAccounts = database.fetchBankSyncAccounts().filter { it.source == "pluggyai" && !it.closed }
-        val (investments, others) = pluggyAccounts.partition { it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) }
+        pluggyAccounts.groupBy(::pluggyScope).values.forEach { links ->
+            linkProfileInvestmentTransfers(database, added, mapped, links)
+        }
+    }
+
+    // A match on amount and date (or on a generic transfer label) does not establish shared ownership.
+    private fun pluggyScope(link: ActualBudgetDatabase.BankSyncAccount): String =
+        pluggyOrigin(link).takeUnless { it == PluggyOrigins.UNKNOWN } ?: "unverified-link:${link.id}"
+
+    private fun pluggyOrigin(link: ActualBudgetDatabase.BankSyncAccount): String {
+        val key = PluggyOrigins.key(link.id)
+        val bound = actualDatabase?.fetchPreferences(listOf(key))?.get(key)
+        val baseline = if (bound != null || PluggyProfileIds.embeddedTag(link.externalId) != null) PluggyOrigins.UNKNOWN
+            else PluggyCredentialStore(appContext).legacyPrimary()
+        return PluggyOrigins.resolve(link.externalId, bound, baseline, isServerBacked)
+    }
+
+    private fun currentPluggySlot(link: ActualBudgetDatabase.BankSyncAccount): PluggyProfileSlot? {
+        val tag = pluggyOrigin(link)
+        if (!PluggyOrigins.app(tag)) return null
+        return PluggyCredentialStore(appContext).loadProfiles().entries.singleOrNull {
+            PluggyProfileIds.applicationTag(it.value.clientId) == tag
+        }?.key
+    }
+
+    /** Pin legacy records while the original settings and budget route still exist. No ledger rows are changed. */
+    private fun preserveOpenBudgetPluggyOrigins() {
+        val db = actualDatabase ?: return
+        val writer = actualEntities ?: return
+        db.batchLocalWrite {
+            for (link in db.fetchBankSyncAccounts().filter { it.source == "pluggyai" }) {
+                val key = PluggyOrigins.key(link.id)
+                if (db.fetchPreferences(listOf(key))[key] == null) {
+                    writer.setPreference(key, PluggyOrigins.encoded(pluggyOrigin(link), link.externalId))
+                }
+            }
+        }
+    }
+
+    private fun linkProfileInvestmentTransfers(
+        database: ActualBudgetDatabase, added: Map<String, List<String>>, mapped: Set<String>,
+        accounts: List<ActualBudgetDatabase.BankSyncAccount>,
+    ) {
+        val (investments, others) = accounts.partition { it.externalId.startsWith(PluggyInvestmentFeed.INVESTMENT_PREFIX) }
         fun ActualTransaction.candidate() = TransferCandidate(id, accountId, date, amountCents)
         val newRows = investments.flatMap { account -> added[account.id].orEmpty() }
             .mapNotNull(database::fetchTransactionRow)
@@ -1313,15 +1368,17 @@ class ActuaRepository(context: Context) {
         if (links.size < 2) return
         val dates = newIds.mapNotNull(database::fetchTransactionRow).map { it.date }.ifEmpty { return }
         val accounts = database.fetchAccounts().associateBy { it.id }
-        val rows = links.flatMap { link ->
+        fun candidateRows(link: ActualBudgetDatabase.BankSyncAccount): List<OwnMove> {
             val card = accountKind(link, snapshots[link.id], accounts[link.id]?.type) == SnapshotKind.CARD
             val institution = institutionOf(link, snapshots[link.id])
-            database.fetchTransactions(accountId = link.id, limit = Int.MAX_VALUE,
+            return database.fetchTransactions(accountId = link.id, limit = Int.MAX_VALUE,
                 startDate = InvestmentSync.shiftDays(dates.min(), -3), endDate = InvestmentSync.shiftDays(dates.max(), 3))
                 .filter { it.transferId == null && !it.isParent && it.parentId == null }
                 .map { OwnMove(it.id, it.accountId, com.azimulkabir.actua.data.bank.institution.day(it.date), it.amountCents, card, BankPanels.read(it, card, institution).kind) }
         }
-        val linked = OwnMoves.pairs(rows, newIds).filter { (from, to) ->
+        val linked = links.groupBy(::pluggyScope).values.filter { it.size >= 2 }.flatMap { group ->
+            OwnMoves.pairs(group.flatMap(::candidateRows), newIds)
+        }.filter { (from, to) ->
             runCatching { linkAsTransfer(from, to) }.onFailure { DiagnosticsLog.bankSyncFailed(it) }.isSuccess
         }
         val toClear = linked.flatMap { listOf(it.first, it.second) }.filter { it in result.mapped }
@@ -1350,7 +1407,9 @@ class ActuaRepository(context: Context) {
         val snapshots = bankSnapshots()
         val opened = links.firstOrNull { it.id == accountId } ?: return null
         val institution = institutionOf(opened, snapshots[opened.id])?.takeIf { it.hasPanel } ?: return null
-        return buildPanel(db, institution, links.filter { institutionOf(it, snapshots[it.id])?.id == institution.id }, snapshots, accountId, today, now)
+        val scope = pluggyScope(opened)
+        val members = links.filter { pluggyScope(it) == scope && institutionOf(it, snapshots[it.id])?.id == institution.id }
+        return buildPanel(db, institution, members, snapshots, accountId, today, now)
     }
 
     /**
@@ -1361,8 +1420,9 @@ class ActuaRepository(context: Context) {
         val db = actualDatabase ?: return emptyList()
         val snapshots = bankSnapshots()
         return db.fetchBankSyncAccounts().filter { it.source == "pluggyai" && !it.closed }.groupBy { link ->
-            institutionOf(link, snapshots[link.id]) ?: Institution("account:${link.id}", snapshots[link.id]?.connectorName ?: link.name)
-        }.map { (institution, links) -> buildPanel(db, institution, links, snapshots, links.first().id, today, now) }
+            val institution = institutionOf(link, snapshots[link.id]) ?: Institution("account:${link.id}", snapshots[link.id]?.connectorName ?: link.name)
+            institution to pluggyScope(link)
+        }.map { (group, links) -> buildPanel(db, group.first, links, snapshots, links.first().id, today, now) }
     }
 
     private fun buildPanel(
@@ -1376,6 +1436,10 @@ class ActuaRepository(context: Context) {
             val kind = accountKind(link, snapshots[link.id], account.type).let { if (snapshots[link.id] == null && link.id in cardConfigs) SnapshotKind.CARD else it }
             PanelAccount(link.id, account.name, kind, account.balanceCents, account.clearedCents, account.balanceCurrentCents, snapshots[link.id], link.lastSync?.toLongOrNull())
         }
+        val memberIds = members.mapTo(HashSet()) { it.id }
+        val history = syncHistory().mapNotNull { run ->
+            run.accounts.filter { it.accountId in memberIds }.takeIf { it.isNotEmpty() }?.let { run.copy(accounts = it) }
+        }
         fun stripped(prefix: String) = db.fetchPreferencesWithPrefix(prefix).mapKeys { it.key.removePrefix(prefix) }
         return BankPanels.build(PanelInput(
             institution = institution, accounts = members, openedAccountId = accountId,
@@ -1384,12 +1448,12 @@ class ActuaRepository(context: Context) {
             potRules = stripped(PotRules.PREFERENCE_PREFIX).mapNotNull { (id, value) -> PotRules.parse(value)?.let { id to it } }.toMap(),
             defaultWords = cofrinhoKeywords(db), potAnswers = stripped(PotAssignments.PREFERENCE_PREFIX),
             refundAnswers = stripped(RefundMatcher.PREFERENCE_PREFIX),
-            history = syncHistory(), investedChoice = investedRelation(db, accountId), now = now, today = today,
+            history = history, investedChoice = investedRelation(db, accountId), now = now, today = today,
             reservedChoices = members.mapNotNull { member -> reservedRelation(db, member.id)?.let { member.id to it } }.toMap(),
             potRecords = stripped(PotRecord.PREFERENCE_PREFIX).mapNotNull { (key, value) -> PotRecord.parse(value)?.let { key to it } }.toMap(),
             potHistory = PotHistory.parse(db.fetchPreferencesWithPrefix(PotHistory.PREFERENCE_PREFIX)),
             operationAnswers = stripped(OperationAnswers.PREFERENCE_PREFIX), loanAnswers = stripped(LoanPayments.PREFERENCE_PREFIX),
-        ))
+        )).copy(profileNumber = links.firstOrNull { it.id == accountId }?.let(::currentPluggySlot)?.let { it.ordinal + 1 })
     }
 
     private fun reservedRelation(db: ActualBudgetDatabase, accountId: String): ReservedRelation? =
@@ -1437,8 +1501,15 @@ class ActuaRepository(context: Context) {
         val cards = accounts.filter { !it.closed && (it.id in configs || it.id in bankCards || it.type == com.azimulkabir.actua.data.budget.model.ActualAccountType.CREDIT) }
         val from = DayDate(today.year, today.monthValue, 1).addingMonths(-1).yyyymmdd
         val recent = db.fetchTransactions(limit = Int.MAX_VALUE, startDate = from).filter { it.parentId == null && !it.tombstone }
-        val future = recent.filter { it.date > day.yyyymmdd }.groupBy { it.accountId }.mapValues { (_, rows) -> rows.sumOf { it.amountCents } }
-        fun balanceToday(account: com.azimulkabir.actua.data.budget.model.ActualAccount) = account.balanceCents - (future[account.id] ?: 0L)
+        // The ledger includes old pending rows too. Read those beyond the recent statement window
+        // without pulling the entire settled transaction history into each forecast.
+        val olderPending = db.fetchTransactions(limit = Int.MAX_VALUE, unclearedOnly = true,
+            endDate = DayDate.fromYyyymmdd(from)!!.addingDays(-1).yyyymmdd)
+            .filter { it.parentId == null && !it.tombstone && it.pending && it.amountCents > 0 }
+        val forecastRows = recent + olderPending
+        val notYetAvailable = forecastRows.filter { it.date > day.yyyymmdd || (it.pending && !it.cleared && it.amountCents > 0) }
+            .groupBy { it.accountId }.mapValues { (_, rows) -> rows.sumOf { it.amountCents } }
+        fun balanceToday(account: com.azimulkabir.actua.data.budget.model.ActualAccount) = account.balanceCents - (notYetAvailable[account.id] ?: 0L)
         val dues = db.fetchCreditCardStatementDues(cards.flatMap { account ->
             val cycle = configs[account.id]?.let { CreditCardCycle(it.statementDay, it.paymentDue) } ?: return@flatMap emptyList()
             // The open statement goes last: it may still close and fall due this month.
@@ -1446,9 +1517,9 @@ class ActuaRepository(context: Context) {
             (cycle.statementDueCycles(day).map { it.end to it.dueDate } + (open to cycle.dueDate(open))).map { (end, due) ->
                 ActualBudgetDatabase.StatementDueRequest(account.id, end, due, balanceToday(account))
             }
-        }, through = day)
+        }, through = day, ignorePendingCredits = true)
         val links = strippedPreferences(db, ForecastPreferences.LINK_PREFIX)
-        val linked = links.values.mapNotNull(ForecastPreferences::transactionId).toSet() - recent.mapTo(HashSet()) { it.id }
+        val linked = links.values.mapNotNull(ForecastPreferences::transactionId).toSet() - forecastRows.mapTo(HashSet()) { it.id }
         val payees = db.fetchPayees().associate { it.id to it.transferAccountId }
         // What the bank, or the user correcting it, says each row is.
         val kinds = panels.flatMap { it.rows }.associate { it.id to it.reading.kind }
@@ -1456,12 +1527,13 @@ class ActuaRepository(context: Context) {
             today = today, now = now, accounts = accounts, panels = panels,
             schedules = schedules(day, nonWorkingDays).map { ForecastSchedule(it, it.schedule.payeeId?.let(payees::get)) },
             cards = cards.map { ForecastCard(it.id, it.name, balanceToday(it), dues[it.id]) },
-            loans = loans().map { it.copy(balanceCents = it.balanceCents - (future[it.accountId] ?: 0L)) },
-            rows = (recent + db.fetchTransactionsByIds(linked.toList())).map { row ->
+            loans = loans().map { it.copy(balanceCents = it.balanceCents - (notYetAvailable[it.accountId] ?: 0L)) },
+            rows = (forecastRows + db.fetchTransactionsByIds(linked.toList())).map { row ->
                 val text = row.payeeName ?: row.importedPayee ?: row.notes.orEmpty()
                 StatementRow(row.id, row.accountId, com.azimulkabir.actua.data.bank.institution.day(row.date), row.amountCents,
                     com.azimulkabir.actua.util.PrivacyText.title(text, row.notes), row.scheduleId, row.transferAccountId, row.startingBalance,
-                    com.azimulkabir.actua.data.finance.MoneyClassifier.onlyMoved(row.categoryId, kinds[row.id]))
+                    com.azimulkabir.actua.data.finance.MoneyClassifier.onlyMoved(row.categoryId, kinds[row.id]),
+                    pending = row.pending && !row.cleared)
             },
             marginCents = ForecastPreferences.margin(db.fetchPreferences(listOf(ForecastPreferences.MARGIN))[ForecastPreferences.MARGIN]),
             links = links,
@@ -1616,9 +1688,31 @@ class ActuaRepository(context: Context) {
         return true
     }
 
-    /** Asks Pluggy what each saved connection delivers. Read only; null without credentials on this device. */
-    fun bankDiagnostics(): DiagnosticsReport? = PluggyCredentialStore(appContext).load()?.let {
-        BankDiagnostics(PluggyApiClient(it.clientId, it.clientSecret)).run(it.itemIds)
+    /** Device-only diagnostics: one expired login or a network failure cannot suppress the other profile. */
+    fun bankDiagnostics(): DiagnosticsReport? {
+        val store = PluggyCredentialStore(appContext)
+        val slots = store.configuredSlots
+        if (slots.isEmpty()) return null
+        val profiles = store.loadProfiles()
+        val at = java.time.Instant.now()
+        fun failed(slot: PluggyProfileSlot) =
+            ConnectionReport(null, null, null, DataState.ERROR, null, null, null, null, null,
+                emptyList(), emptyList(), emptyMap(), emptyList(), profileNumber = slot.ordinal + 1)
+        val connections = slots.flatMap { slot ->
+            val credentials = profiles[slot] ?: return@flatMap listOf(failed(slot))
+            val diagnostics = BankDiagnostics(PluggyApiClient(credentials.clientId, credentials.clientSecret)) { at }
+            credentials.itemIds.flatMap { item ->
+                try {
+                    diagnostics.run(listOf(item)).connections.map { it.copy(profileNumber = slot.ordinal + 1) }
+                } catch (error: Exception) {
+                    if (error is java.util.concurrent.CancellationException || error is InterruptedException ||
+                        (error is java.io.InterruptedIOException && Thread.currentThread().isInterrupted)) throw error
+                    // The visible report never includes a raw exception, client/item ID or response body.
+                    listOf(failed(slot))
+                }
+            }
+        }
+        return DiagnosticsReport(at, connections)
     }
 
     /** Linked accounts whose last bank sync is older than the app-open cooldown (see [BankSyncOnOpen]). */
@@ -1665,30 +1759,65 @@ class ActuaRepository(context: Context) {
         serverConnected = serverBankSyncClientOrNull() != null,
     )
 
-    private fun devicePluggySource(liveBalances: Boolean = false): DevicePluggySource? = PluggyCredentialStore(appContext).load()?.let {
+    /** Never hands a secret to the UI or to the Actual server. */
+    fun devicePluggyProfileSlots(): Set<PluggyProfileSlot> = PluggyCredentialStore(appContext).configuredSlots
+
+    private fun devicePluggySource(
+        liveBalances: Boolean = false,
+        only: PluggyProfileSlot? = null,
+    ): DevicePluggyProfilesSource? {
+        val store = PluggyCredentialStore(appContext)
+        val slots = store.configuredSlots.filterTo(mutableSetOf()) { only == null || only == it }
+        if (slots.isEmpty()) return null
+        // A present but unreadable local record must not silently switch a download to the Actual server.
+        val profiles = store.loadProfiles().filterKeys { it in slots }
         val relations = actualDatabase?.let { db ->
             db.fetchBankSyncAccounts().filter { link -> link.source == "pluggyai" }
-                .mapNotNull { link -> investedRelation(db, link.id)?.let { relation -> link.externalId to relation } }.toMap()
+                .mapNotNull { link -> investedRelation(db, link.id)?.let { relation ->
+                    (pluggyOrigin(link) to PluggyProfileIds.providerId(link.externalId)) to relation
+                } }.toMap()
         }.orEmpty()
-        DevicePluggySource(
-            PluggyApiClient(it.clientId, it.clientSecret), it.itemIds,
-            renewMessage = { bank -> appContext.getString(R.string.pluggy_renew_connection, bank) },
-            unknownBank = appContext.getString(R.string.pluggy_unknown_bank),
-            itemNotFound = { id -> appContext.getString(R.string.pluggy_item_not_found, id) },
-            outdatedMessage = { bank -> appContext.getString(R.string.pluggy_outdated, bank) },
-            refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
-            noInvestments = { bank -> appContext.getString(R.string.pluggy_no_investments, bank) },
-            investmentsFailed = { bank, status -> appContext.getString(R.string.pluggy_investments_failed, bank, status) },
-            partialMessage = { bank -> appContext.getString(R.string.pluggy_partial_update, bank) },
-            investedRelation = relations::get,
-            liveBalances = liveBalances,
-        )
+        return DevicePluggyProfilesSource(
+            profiles,
+            profileLabel = { slot -> appContext.getString(R.string.pluggy_profile_number, slot.ordinal + 1) },
+            failureMessage = ::pluggyDiscoveryFailure,
+            unreadableSlots = slots - profiles.keys,
+            legacyLoanOrigin = store.legacyPrimary(),
+        ) { _, credentials ->
+            val appTag = PluggyProfileIds.applicationTag(credentials.clientId)
+            DevicePluggySource(
+                PluggyApiClient(credentials.clientId, credentials.clientSecret), credentials.itemIds,
+                renewMessage = { bank -> appContext.getString(R.string.pluggy_renew_connection, bank) },
+                unknownBank = appContext.getString(R.string.pluggy_unknown_bank),
+                itemNotFound = { appContext.getString(R.string.pluggy_connection_missing_private) },
+                outdatedMessage = { bank -> appContext.getString(R.string.pluggy_outdated, bank) },
+                refused = { status -> appContext.getString(R.string.pluggy_refused, status) },
+                noInvestments = { bank -> appContext.getString(R.string.pluggy_no_investments, bank) },
+                investmentsFailed = { bank, status -> appContext.getString(R.string.pluggy_investments_failed, bank, status) },
+                partialMessage = { bank -> appContext.getString(R.string.pluggy_partial_update, bank) },
+                investedRelation = { raw -> relations[appTag to raw] },
+                liveBalances = liveBalances,
+            )
+        }
     }
 
-    /** Forgets the Pluggy credentials saved on this device. */
-    fun removeDevicePluggyCredentials() {
-        PluggyCredentialStore(appContext).clear()
-        PluggyDailySync.cancel(appContext)
+    /** Forget only this slot. Removing the first must not disable the other one's existing schedule. */
+    fun removeDevicePluggyCredentials(slot: PluggyProfileSlot = PluggyProfileSlot.PRIMARY) = BankSyncLock.withLock {
+        val store = PluggyCredentialStore(appContext)
+        preserveOpenBudgetPluggyOrigins()
+        store.clear(slot)
+        if (!store.configured) PluggyDailySync.cancel(appContext)
+    }
+
+    /** Explicitly local, regardless of which budget or route is active when the form is saved. */
+    fun setDevicePluggyProfile(slot: PluggyProfileSlot, clientId: String, clientSecret: String, itemIds: String) = BankSyncLock.withLock {
+        val ids = PluggyItemIds.parse(itemIds)
+        require(clientId.isNotBlank() && clientSecret.isNotBlank() && ids.isNotEmpty()) {
+            appContext.getString(R.string.pluggy_device_not_saved)
+        }
+        preserveOpenBudgetPluggyOrigins()
+        PluggyCredentialStore(appContext).save(clientId, clientSecret, ids, slot)
+        PluggyDailySync.schedule(appContext)
     }
 
     /** `simpleFin` or `goCardless` — whether the server has that provider's credentials configured. */
@@ -1722,12 +1851,7 @@ class ActuaRepository(context: Context) {
      */
     fun setPluggyAiCredentials(clientId: String, clientSecret: String, itemIds: String, perBudget: Boolean = false) {
         if (pluggyOnDevice()) {
-            val ids = PluggyItemIds.parse(itemIds)
-            require(clientId.isNotBlank() && clientSecret.isNotBlank() && ids.isNotEmpty()) {
-                appContext.getString(R.string.pluggy_device_not_saved)
-            }
-            PluggyCredentialStore(appContext).save(clientId, clientSecret, ids)
-            PluggyDailySync.schedule(appContext)
+            setDevicePluggyProfile(PluggyProfileSlot.PRIMARY, clientId, clientSecret, itemIds)
             return
         }
         val (server, serverUrl, token) = bankSyncClient()
@@ -1745,20 +1869,29 @@ class ActuaRepository(context: Context) {
         server.setSecret(serverUrl, token, "akahu_appToken", appToken)
     }
 
+    private fun pluggyDiscoveryFailure(error: Throwable): String = when (error) {
+        is PluggyCredentialsRejected -> appContext.getString(R.string.pluggy_credentials_rejected)
+        is PluggyHttpException -> appContext.getString(R.string.pluggy_refused, error.status)
+        is java.io.IOException -> appContext.getString(R.string.pluggy_unreachable)
+        else -> appContext.getString(R.string.pluggy_device_invalid_response)
+    }
+
+    /** Discover locally, using only the selected profile; never substitutes another profile/server. */
+    fun discoverDevicePluggyAccounts(slot: PluggyProfileSlot): ProviderAccountsResult = discoverLocalPluggy(slot)
+
+    private fun discoverLocalPluggy(only: PluggyProfileSlot? = null): ProviderAccountsResult {
+        val source = devicePluggySource(only = only)
+            ?: return ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_device_not_saved))
+        return source.accounts()
+    }
+
     fun discoverPluggyAiAccounts(): ProviderAccountsResult {
-        if (pluggyOnDevice()) {
-            val source = devicePluggySource()
-                ?: return ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_device_not_saved))
-            return try {
-                source.accounts()
-            } catch (rejected: PluggyCredentialsRejected) {
-                ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_credentials_rejected))
-            } catch (_: java.io.IOException) {
-                ProviderAccountsResult.Error(appContext.getString(R.string.pluggy_unreachable))
-            }
-        }
+        if (pluggyOnDevice()) return discoverLocalPluggy()
         val (server, serverUrl, token) = bankSyncClient()
-        return server.pluggyAiAccounts(serverUrl, token, serverBudgetFileId())
+        return when (val result = server.pluggyAiAccounts(serverUrl, token, serverBudgetFileId())) {
+            is ProviderAccountsResult.Error -> result
+            is ProviderAccountsResult.Available -> result.copy(accounts = result.accounts.map { it.copy(pluggyOrigin = PluggyOrigins.SERVER) })
+        }
     }
 
     fun discoverAkahuAccounts(): ProviderAccountsResult {
@@ -1832,14 +1965,40 @@ class ActuaRepository(context: Context) {
         return true
     }
 
-    /** Links an existing Actual account to a discovered provider account. */
+    /** Links the discovered identity and its non-secret origin as a single synced budget transaction. */
     fun linkBankAccount(
         accountId: String, externalAccountId: String, source: String, requisitionId: String? = null,
-        bankName: String? = null,
-    ): Boolean {
-        val entities = actualEntities ?: return false
-        entities.linkBankAccount(accountId, externalAccountId, source, requisitionId, bankName, createBank = createsBankRow(source, requisitionId))
-        return true
+        bankName: String? = null, pluggyOrigin: String? = null,
+    ): Boolean = BankSyncLock.withLock {
+        val db = actualDatabase ?: return@withLock false
+        val entities = actualEntities ?: return@withLock false
+        val origin = checkedPluggyLink(source, externalAccountId, pluggyOrigin, accountId)
+        db.batchLocalWrite {
+            entities.linkBankAccount(accountId, externalAccountId, source, requisitionId, bankName, createBank = createsBankRow(source, requisitionId))
+            if (origin != null) entities.setPreference(PluggyOrigins.key(accountId), PluggyOrigins.encoded(origin, externalAccountId))
+        }
+        true
+    }
+
+    private fun checkedPluggyLink(source: String, externalId: String, captured: String?, current: String?): String? {
+        if (source != "pluggyai") return null
+        require(PluggyProfileIds.providerId(externalId) != null) { PluggyOrigins.RELINK_MESSAGE }
+        val tag = PluggyProfileIds.embeddedTag(externalId)
+        val origin = captured ?: tag ?: PluggyOrigins.UNKNOWN
+        require((PluggyOrigins.app(origin) || origin == PluggyOrigins.SERVER || origin == PluggyOrigins.UNKNOWN) &&
+            (tag == null || tag == origin)) { PluggyOrigins.RELINK_MESSAGE }
+        val links = actualDatabase?.fetchBankSyncAccounts().orEmpty().filter { it.source == source }
+        // Never append an unrelated provider's rows to an already linked local ledger. Intentional
+        // reassignment requires unlink first; same-origin and unverified same-raw explicit relinks are OK.
+        links.firstOrNull { it.id == current }?.let { existing ->
+            val old = pluggyOrigin(existing)
+            require(PluggyProfileIds.providerId(existing.externalId) == PluggyProfileIds.providerId(externalId) &&
+                (old == origin || old == PluggyOrigins.UNKNOWN)) { PluggyOrigins.RELINK_MESSAGE }
+        }
+        require(links.none { it.id != current && PluggyOrigins.conflicts(externalId, origin, it.externalId, pluggyOrigin(it)) }) {
+            appContext.getString(R.string.pluggy_device_already_linked)
+        }
+        return origin
     }
 
     /** Actual's link handlers all call `findOrCreateBank`; SimpleFIN does so even without an org id. */
@@ -1847,7 +2006,14 @@ class ActuaRepository(context: Context) {
 
     fun unlinkBankAccount(accountId: String): Boolean {
         val entities = actualEntities ?: return false
-        val requisitionId = entities.unlinkBankAccount(accountId)
+        val db = actualDatabase ?: return false
+        val requisitionId = BankSyncLock.withLock {
+            db.batchLocalWrite {
+                val key = PluggyOrigins.key(accountId)
+                if (db.fetchPreferences(listOf(key))[key] != null) entities.setPreference(key, null)
+                entities.unlinkBankAccount(accountId)
+            }
+        }
         // Best effort, as in Actual: the unlink stands even if the server can't be reached.
         if (requisitionId != null) runCatching {
             val (server, serverUrl, token) = bankSyncClient()
@@ -1859,12 +2025,30 @@ class ActuaRepository(context: Context) {
     /** Creates a new local Actual account and immediately links it to a discovered provider account. */
     fun createLinkedAccount(
         name: String, offBudget: Boolean, externalAccountId: String, source: String, requisitionId: String? = null,
-        bankName: String? = null,
-    ): Boolean {
-        val entities = actualEntities ?: return false
-        val accountId = entities.createAccount(name, offBudget, 0L, ActualAccountType.CHECKING.name.lowercase())
-        entities.linkBankAccount(accountId, externalAccountId, source, requisitionId, bankName, createBank = createsBankRow(source, requisitionId))
-        return true
+        bankName: String? = null, pluggyOrigin: String? = null,
+    ): Boolean = BankSyncLock.withLock {
+        val db = actualDatabase ?: return@withLock false
+        val entities = actualEntities ?: return@withLock false
+        val origin = checkedPluggyLink(source, externalAccountId, pluggyOrigin, null)
+        db.batchLocalWrite {
+            // Separate Pluggy applications may both return the same display name. Keep the
+            // original institution/bankName and identity; disambiguate only the local account label.
+            // Numeric suffixes are not slot numbers (a user may move an application between slots).
+            val label = if (source == "pluggyai") distinctLinkedAccountName(db, name) else name
+            val accountId = entities.createAccount(label, offBudget, 0L, ActualAccountType.CHECKING.name.lowercase())
+            entities.linkBankAccount(accountId, externalAccountId, source, requisitionId, bankName, createBank = createsBankRow(source, requisitionId))
+            if (origin != null) entities.setPreference(PluggyOrigins.key(accountId), PluggyOrigins.encoded(origin, externalAccountId))
+        }
+        true
+    }
+
+    private fun distinctLinkedAccountName(db: ActualBudgetDatabase, name: String): String {
+        val base = name.trim()
+        if (base.isEmpty()) return name // Let the writer enforce its usual non-empty-name rule.
+        val existing = db.fetchAccounts().map { it.name }
+        fun used(label: String) = existing.any { it.equals(label, ignoreCase = true) }
+        return if (!used(base)) base else generateSequence(2) { it + 1 }
+            .map { "$base ($it)" }.first { !used(it) }
     }
 
     fun creditCards(includeClosed: Boolean = false): List<CreditCardStatus> {

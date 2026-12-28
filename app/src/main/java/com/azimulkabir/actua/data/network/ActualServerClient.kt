@@ -90,6 +90,8 @@ sealed class EnableBankingAuthResult {
  */
 data class ProviderAccount(
     val id: String, val name: String, val institution: String?, val bankId: String?, val balance: Double?,
+    /** Local, non-secret binding captured at discovery; never supplied to a provider. */
+    val pluggyOrigin: String? = null,
 )
 
 /** Discovered Pluggy.ai or Akahu accounts, or why none could be listed. */

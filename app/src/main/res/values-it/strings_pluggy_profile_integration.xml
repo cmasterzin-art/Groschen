@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_device_already_linked">Questo conto Pluggy è già collegato a un altro conto aperto in questo budget.</string>
+    <string name="pluggy_connection_missing_private">Una connessione configurata non è stata trovata in Pluggy. Controlla il relativo Item ID.</string>
+    <string name="pluggy_device_invalid_response">Groschen non è riuscito a leggere la risposta di Pluggy.</string>
+</resources>

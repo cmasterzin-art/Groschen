@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pluggy_device_already_linked">Этот счёт Pluggy уже привязан к другому открытому счёту в этом бюджете.</string>
+    <string name="pluggy_connection_missing_private">Настроенное подключение не найдено в Pluggy. Проверьте его Item ID.</string>
+    <string name="pluggy_device_invalid_response">Groschen не удалось прочитать ответ Pluggy.</string>
+</resources>

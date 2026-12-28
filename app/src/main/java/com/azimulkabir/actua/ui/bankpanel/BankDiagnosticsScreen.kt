@@ -160,7 +160,9 @@ private fun side(value: Pair<DataState, Int?>?): String =
 @Composable
 private fun ConnectionCard(connection: ConnectionReport) {
     PanelCard {
-        PanelTitle(connection.connectorName ?: stringResource(R.string.pluggy_unknown_bank))
+        val connector = connection.connectorName ?: stringResource(R.string.pluggy_unknown_bank)
+        val profile = connection.profileNumber?.let { stringResource(R.string.pluggy_profile_number, it) }
+        PanelTitle(listOfNotNull(profile, connector).joinToString(" · "))
         TextLine(stringResource(R.string.panel_sync_state), stringResource(connection.state.label()))
         PanelNote(connection.bankUpdatedAt?.let { stringResource(R.string.panel_bank_updated, formatMoment(it.toEpochMilli())) } ?: stringResource(R.string.panel_bank_updated_unknown))
         connection.nextUpdateAt?.let { PanelNote(stringResource(R.string.diag_next_update, formatMoment(it.toEpochMilli()))) }

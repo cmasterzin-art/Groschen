@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_panel_investment_overlap">Itaú の利用可能残高には自動投資分がすでに含まれています。連携データからは、その資金が投資一覧にも含まれているか分かりません。金額は別々に表示され、確定した合計額はありません。</string>
+</resources>

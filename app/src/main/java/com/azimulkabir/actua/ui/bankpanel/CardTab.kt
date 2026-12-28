@@ -46,7 +46,7 @@ internal fun LazyListScope.cards(panel: BankPanel, hideDecimals: Boolean, today:
             PanelCard {
                 PanelTitle(stringResource(R.string.panel_card_open_bill))
                 MoneyLine(stringResource(R.string.panel_card_open_sum), card.openBillCents, hideDecimals, bold = true)
-                PanelNote(stringResource(R.string.panel_card_open_note))
+                PanelNote(stringResource(if (panel.institution.pendingBillEstimate && card.openBillCents != null) R.string.panel_card_open_note else R.string.panel_card_open_not_shared))
                 card.figures?.dueDay?.let { TextLine(stringResource(R.string.panel_card_due), formatDay(it)) }
                 card.figures?.closeDay?.let { TextLine(stringResource(R.string.panel_card_close), formatDay(it)) }
             }

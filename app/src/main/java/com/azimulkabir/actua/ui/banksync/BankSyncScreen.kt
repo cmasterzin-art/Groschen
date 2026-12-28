@@ -27,6 +27,12 @@ import androidx.compose.material3.Button
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import com.azimulkabir.actua.data.bank.pluggy.PluggyItemIds
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -76,6 +82,7 @@ import kotlinx.coroutines.withContext
 data class DiscoveredBankAccount(
     val id: String, val label: String, val subtitle: String? = null,
     val bankId: String? = null, val bankName: String? = null,
+    val pluggyOrigin: String? = null,
 )
 
 /** A cofrinho is money set aside, not this month's money, so its new account starts off budget. */
@@ -99,6 +106,23 @@ sealed class DiscoveryState {
     data class Pending(val message: String) : DiscoveryState()
     data class Error(val message: String) : DiscoveryState()
 }
+
+/** Only non-sensitive UI state. Draft credentials never enter this object or saved instance state. */
+data class DevicePluggyUiState(
+    val routeReady: Boolean = true,
+    val routeReadFailed: Boolean = false,
+    val configured: Set<PluggyProfileSlot> = emptySet(),
+    val discovery: Map<PluggyProfileSlot, DiscoveryState> = emptyMap(),
+    val changing: Set<PluggyProfileSlot> = emptySet(),
+    val revision: Map<PluggyProfileSlot, Int> = emptyMap(),
+)
+
+data class DevicePluggyUiActions(
+    val retry: () -> Unit = {},
+    val save: (PluggyProfileSlot, String, String, String) -> Unit = { _, _, _, _ -> },
+    val remove: (PluggyProfileSlot) -> Unit = {},
+    val discover: (PluggyProfileSlot) -> Unit = {},
+)
 
 data class GoCardlessInstitutionUi(val id: String, val name: String)
 
@@ -170,7 +194,8 @@ fun BankSyncScreen(
     /** Pluggy credentials live on this device (no server, or already saved here). */
     pluggyAiOnDevice: Boolean = false,
     localBudget: Boolean = false,
-    onRemovePluggyAiFromDevice: () -> Unit = {},
+    devicePluggy: DevicePluggyUiState = DevicePluggyUiState(),
+    devicePluggyActions: DevicePluggyUiActions = DevicePluggyUiActions(),
     onLinkExisting: (DiscoveredBankAccount, Account, source: String) -> Unit,
     onCreateAndLink: (DiscoveredBankAccount, name: String, offBudget: Boolean, source: String) -> Unit,
     onUnlink: (Account) -> Unit,
@@ -192,7 +217,7 @@ fun BankSyncScreen(
                     )
                 }
             }
-            if (pluggyAiOnDevice && pluggyAiConfigured) {
+            if (devicePluggy.configured.isNotEmpty()) {
                 ActuaSectionCard(Modifier.padding(vertical = Spacing.sm)) {
                     ActuaListRow(
                         title = { Text(stringResource(R.string.diag_title)) },
@@ -252,20 +277,30 @@ fun BankSyncScreen(
                     ActuaCardDivider(inset = Spacing.screenHorizontal)
                 }
                 ProviderRow(
-                    name = stringResource(R.string.fs_provider_pluggyai), configured = pluggyAiConfigured,
+                    name = stringResource(R.string.fs_provider_pluggyai),
+                    configured = if (localBudget || pluggyAiOnDevice) devicePluggy.configured.isNotEmpty() else pluggyAiConfigured,
                     expanded = expanded == "pluggyai",
                     onClick = { expanded = if (expanded == "pluggyai") null else "pluggyai" },
                 ) {
-                    PluggyAiSetup(
-                        configured = pluggyAiConfigured,
-                        canStorePerBudget = canStorePerBudgetCredentials && !pluggyAiOnDevice && !localBudget,
-                        onDevice = localBudget || pluggyAiOnDevice,
-                        onRemoveFromDevice = onRemovePluggyAiFromDevice,
-                        onSaveCredentials = onSavePluggyAiCredentials,
-                        discovery = pluggyAiDiscovery,
-                        onDiscover = onDiscoverPluggyAi,
-                        onLink = { linkingSource = it to "pluggyai" },
-                    )
+                    if (!devicePluggy.routeReady) {
+                        if (devicePluggy.routeReadFailed) {
+                            Text(stringResource(R.string.pluggy_profiles_unavailable), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = devicePluggyActions.retry) { Text(stringResource(R.string.disconnect_try_again)) }
+                        } else {
+                            DiscoveryResults(DiscoveryState.Loading) {}
+                        }
+                    } else if (localBudget || pluggyAiOnDevice) {
+                        DevicePluggyProfiles(devicePluggy, devicePluggyActions) { linkingSource = it to "pluggyai" }
+                    } else {
+                        PluggyAiSetup(
+                            configured = pluggyAiConfigured,
+                            canStorePerBudget = canStorePerBudgetCredentials,
+                            onSaveCredentials = onSavePluggyAiCredentials,
+                            discovery = pluggyAiDiscovery,
+                            onDiscover = onDiscoverPluggyAi,
+                            onLink = { linkingSource = it to "pluggyai" },
+                        )
+                    }
                 }
                 if (!localBudget) {
                     ActuaCardDivider(inset = Spacing.screenHorizontal)
@@ -329,6 +364,9 @@ fun BankSyncScreen(
     linkingSource?.let { (discovered, source) ->
         LinkAccountSheet(
             discovered = discovered,
+            profile = if (source == "pluggyai" && (localBudget || pluggyAiOnDevice)) {
+                stringResource(R.string.pluggy_profile_number, com.azimulkabir.actua.data.bank.pluggy.PluggyProfileIds.slot(discovered.id).ordinal + 1)
+            } else null,
             candidates = linkableAccounts,
             onDismiss = { linkingSource = null },
             onLinkExisting = { account -> onLinkExisting(discovered, account, source); linkingSource = null },
@@ -478,20 +516,64 @@ private fun GoCardlessSetup(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DevicePluggyProfiles(
+    state: DevicePluggyUiState,
+    actions: DevicePluggyUiActions,
+    onLink: (DiscoveredBankAccount) -> Unit,
+) {
+    var selected by rememberSaveable { mutableStateOf<PluggyProfileSlot?>(null) }
+    val slot = selected ?: state.configured.singleOrNull() ?: PluggyProfileSlot.PRIMARY
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            PluggyProfileSlot.entries.forEachIndexed { index, choice ->
+                SegmentedButton(
+                    selected = slot == choice,
+                    onClick = { selected = choice },
+                    shape = SegmentedButtonDefaults.itemShape(index, PluggyProfileSlot.entries.size),
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.pluggy_profile_number, index + 1))
+                        Text(
+                            stringResource(if (choice in state.configured) R.string.fs_provider_configured else R.string.fs_provider_not_configured),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.pluggy_profiles_help), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // A different profile gets a fresh form: neither drafts nor destructive confirmations cross slots.
+        key(slot, state.revision[slot]) {
+            PluggyAiSetup(
+                configured = slot in state.configured, canStorePerBudget = false, deviceSlot = slot,
+                changing = slot in state.changing, onRemoveFromDevice = { actions.remove(slot) },
+                onSaveCredentials = { id, secret, items, _ -> actions.save(slot, id, secret, items) },
+                discovery = state.discovery[slot] ?: DiscoveryState.Idle,
+                onDiscover = { actions.discover(slot) }, onLink = onLink,
+            )
+        }
+    }
+}
+
 @Composable
 private fun PluggyAiSetup(
     configured: Boolean,
     canStorePerBudget: Boolean,
-    onDevice: Boolean,
-    onRemoveFromDevice: () -> Unit,
+    deviceSlot: PluggyProfileSlot? = null,
+    changing: Boolean = false,
+    onRemoveFromDevice: () -> Unit = {},
     onSaveCredentials: (clientId: String, clientSecret: String, itemIds: String, perBudget: Boolean) -> Unit,
     discovery: DiscoveryState,
     onDiscover: () -> Unit,
     onLink: (DiscoveredBankAccount) -> Unit,
 ) {
+    val onDevice = deviceSlot != null
     var editing by remember(configured, onDevice) { mutableStateOf(false) }
     var confirmRemoval by remember { mutableStateOf(false) }
-    val busy = discovery == DiscoveryState.Loading
+    val busy = changing || discovery == DiscoveryState.Loading
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         if (onDevice) {
             Text(stringResource(R.string.pluggy_device_note),
@@ -514,19 +596,20 @@ private fun PluggyAiSetup(
             }
         } else {
             if (onDevice) PluggyInstructions()
-            PluggyCredentialForm(onDevice, canStorePerBudget) { id, secret, items, scope ->
+            PluggyCredentialForm(onDevice, canStorePerBudget, changing) { id, secret, items, scope ->
                 onSaveCredentials(id, secret, items, scope)
-                editing = false
+                // In device mode the form is dismissed only after the credential store confirms the save.
+                if (!onDevice) editing = false
             }
             if (configured) {
-                TextButton(onClick = { editing = false }) { Text(stringResource(R.string.fs_cancel)) }
+                TextButton(onClick = { editing = false }, enabled = !changing) { Text(stringResource(R.string.fs_cancel)) }
             }
         }
     }
-    if (confirmRemoval && configured && onDevice) {
+    if (confirmRemoval && configured && deviceSlot != null) {
         AlertDialog(
             onDismissRequest = { confirmRemoval = false },
-            title = { Text(stringResource(R.string.pluggy_device_remove)) },
+            title = { Text(stringResource(R.string.pluggy_profile_remove_title, deviceSlot.ordinal + 1)) },
             text = { Text(stringResource(R.string.pluggy_remove_warning)) },
             confirmButton = {
                 TextButton(onClick = { confirmRemoval = false; onRemoveFromDevice() }) {
@@ -550,6 +633,8 @@ private fun PluggyInstructions() {
         }
     }
     Text(stringResource(R.string.pluggy_instructions), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(R.string.pluggy_bank_consent_help), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
     TextButton(onClick = { open("https://dashboard.pluggy.ai/") }) { Text("dashboard.pluggy.ai") }
     TextButton(onClick = { open(MEU_PLUGGY_GUIDE) }) { Text(stringResource(R.string.pluggy_device_help)) }
     unavailable?.let { androidx.compose.foundation.text.selection.SelectionContainer { Text(it) } }
@@ -559,6 +644,7 @@ private fun PluggyInstructions() {
 private fun PluggyCredentialForm(
     onDevice: Boolean,
     canStorePerBudget: Boolean,
+    saving: Boolean,
     onSaveCredentials: (String, String, String, Boolean) -> Unit,
 ) {
     // Credentials deliberately stay out of saved instance state.
@@ -568,15 +654,15 @@ private fun PluggyCredentialForm(
     var perBudget by remember { mutableStateOf(false) }
     val ids = remember(itemIds) { PluggyItemIds.parse(itemIds) }
     Column {
-        OutlinedTextField(clientId, { clientId = it }, label = { Text(stringResource(R.string.fs_pluggyai_client_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(clientId, { clientId = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_client_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(
-            clientSecret, { clientSecret = it }, label = { Text(stringResource(R.string.fs_pluggyai_client_secret)) },
+            clientSecret, { clientSecret = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_client_secret)) },
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(Spacing.xs))
-        OutlinedTextField(itemIds, { itemIds = it }, label = { Text(stringResource(R.string.fs_pluggyai_item_ids)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(itemIds, { itemIds = it }, enabled = !saving, label = { Text(stringResource(R.string.fs_pluggyai_item_ids)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         if (canStorePerBudget) {
             Row(Modifier.fillMaxWidth().clickable { perBudget = !perBudget }, verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = perBudget, onCheckedChange = null)
@@ -594,9 +680,9 @@ private fun PluggyCredentialForm(
         Button(shape = actuaButtonShape(),
             onClick = {
                 onSaveCredentials(clientId.trim(), clientSecret.trim(), if (onDevice) ids.joinToString(",") else itemIds.trim(), perBudget && canStorePerBudget)
-                clientId = ""; clientSecret = ""; itemIds = ""
+                if (!onDevice) { clientId = ""; clientSecret = ""; itemIds = "" }
             },
-            enabled = clientId.isNotBlank() && clientSecret.isNotBlank() && ids.isNotEmpty(),
+            enabled = !saving && clientId.isNotBlank() && clientSecret.isNotBlank() && ids.isNotEmpty(),
         ) { Text(stringResource(R.string.fs_save)) }
     }
 }
@@ -770,6 +856,7 @@ private fun DiscoveryResults(discovery: DiscoveryState, onLink: (DiscoveredBankA
 @Composable
 private fun LinkAccountSheet(
     discovered: DiscoveredBankAccount,
+    profile: String?,
     candidates: List<Account>,
     onDismiss: () -> Unit,
     onLinkExisting: (Account) -> Unit,
@@ -779,7 +866,7 @@ private fun LinkAccountSheet(
     var name by remember { mutableStateOf(discovered.label) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
-            ActuaSheetTitle(stringResource(R.string.fs_link_account_title, discovered.label))
+            ActuaSheetTitle(listOfNotNull(profile, stringResource(R.string.fs_link_account_title, discovered.label)).joinToString(" · "))
             if (!creatingNew) {
                 ActuaSheetCard {
                     candidates.forEachIndexed { index, account ->

@@ -3,6 +3,7 @@ package com.azimulkabir.actua.data.bank.pluggy
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import org.json.JSONException
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -113,6 +114,66 @@ class PluggyApiClientTest {
         repeat(server.requestCount) { assertFalse(server.takeRequest().requestUrl.toString().contains(secret)) }
     }
 
+    @Test fun grantDoesNotFollowRedirects() {
+        server.enqueue(MockResponse().setResponseCode(307).setHeader("Location", "/other"))
+        server.enqueue(json("{}", 400))
+        assertEquals(307, assertThrows(PluggyHttpException::class.java) { client.accounts("i") }.status)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test fun dataDoesNotFollowRedirects() {
+        server.enqueue(auth())
+        server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "/other"))
+        server.enqueue(json("{}", 400))
+        assertEquals(302, assertThrows(PluggyHttpException::class.java) { client.account("a") }.status)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test fun forbiddenDataDoesNotRefreshOrSwitchCredentials() {
+        server.enqueue(auth())
+        server.enqueue(json("{}", 403))
+        server.enqueue(json("{}", 401))
+        assertEquals(403, assertThrows(PluggyHttpException::class.java) { client.account("a") }.status)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test fun repeatedCursorIsAnErrorNotAPartialResult() {
+        server.enqueue(auth())
+        repeat(2) { server.enqueue(json("""{"results":[{"id":"t"}],"next":"?after=same"}""")) }
+        server.enqueue(json("""{"results":[],"next":null}"""))
+        assertThrows(JSONException::class.java) { client.transactions("a", "2026-01-01") }
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test fun nextWithoutASingleCursorDoesNotSignalCompletion() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"results":[],"next":"?page=2"}"""))
+        assertThrows(JSONException::class.java) { client.transactions("a", "2026-01-01") }
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test fun oversizedOrMalformedPagesDoNotProduceAPartialBalance() {
+        server.enqueue(auth())
+        server.enqueue(json("""{"page":1,"totalPages":101,"results":[{"id":"i"}]}"""))
+        server.enqueue(json("""{"page":1,"totalPages":1,"results":[null]}"""))
+        assertThrows(JSONException::class.java) { client.investments("i") }
+        assertThrows(JSONException::class.java) { client.investments("i") }
+    }
+
+    @Test fun invalidPayloadTextIsNotInTheError() {
+        server.enqueue(auth())
+        server.enqueue(json("synthetic-private-payload"))
+        val error = assertThrows(JSONException::class.java) { client.account("a") }
+        assertEquals("Invalid response from Pluggy", error.message)
+    }
+
+    @Test fun malformedGrantIsSanitized() {
+        server.enqueue(json("""{"apiKey":{"value":"synthetic-private-payload"}}"""))
+        val error = assertThrows(JSONException::class.java) { client.account("a") }
+        assertEquals("Invalid response from Pluggy", error.message)
+        assertEquals(1, server.requestCount)
+    }
+
     private val waits = mutableListOf<Long>()
     private val patient = PluggyApiClient("client-id", secret, OkHttpClient(), server.url("/"), sleep = { waits += it })
 
@@ -137,6 +198,15 @@ class PluggyApiClientTest {
         server.enqueue(json("{}", 429).setHeader("Retry-After", "600"))
         assertEquals(429, assertThrows(PluggyHttpException::class.java) { patient.account("a1") }.status)
         assertEquals(emptyList<Long>(), waits)
+    }
+
+    @Test fun veryLargeLimitDoesNotOverflowIntoAnImmediateRetry() {
+        server.enqueue(auth())
+        server.enqueue(json("{}", 429).setHeader("Retry-After", Long.MAX_VALUE))
+        server.enqueue(json("{}"))
+        assertEquals(429, assertThrows(PluggyHttpException::class.java) { patient.account("a") }.status)
+        assertEquals(emptyList<Long>(), waits)
+        assertEquals(2, server.requestCount)
     }
 
     @Test fun aRefusalIsNotRepeated() {

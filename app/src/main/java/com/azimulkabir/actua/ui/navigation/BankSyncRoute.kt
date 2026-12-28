@@ -6,6 +6,7 @@ import com.azimulkabir.actua.ui.components.Text
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.theme.Spacing
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.azimulkabir.actua.R
@@ -35,6 +36,8 @@ internal fun BankSyncRoute(
         }
         return
     }
+    // Load on entry, including restored destinations that did not run a navigation click handler.
+    LaunchedEffect(repository) { actions.loadBankSyncProviderStatus() }
     val enableBankingFlow = actions.enableBankingFlow
     BankSyncScreen(
         modifier = modifier,
@@ -85,7 +88,8 @@ internal fun BankSyncRoute(
         canStorePerBudgetCredentials = repository.canStorePerBudgetCredentials(),
         localBudget = !repository.isServerBacked,
         pluggyAiOnDevice = !repository.isServerBacked || state.pluggyAiOnDevice.value,
-        onRemovePluggyAiFromDevice = actions.removePluggyAiFromDevice,
+        devicePluggy = state.devicePluggy.value,
+        devicePluggyActions = actions.devicePluggy,
         onLinkExisting = { discovered, account, source -> actions.linkBankAccount(discovered, account, source) },
         onCreateAndLink = { discovered, name, offBudget, source -> actions.createAndLinkBankAccount(discovered, name, offBudget, source) },
         onUnlink = actions.unlinkBankAccount,

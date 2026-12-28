@@ -687,6 +687,7 @@ class ActualBudgetDatabase private constructor(
     fun fetchCreditCardStatementDues(
         requests: List<StatementDueRequest>,
         through: DayDate? = null,
+        ignorePendingCredits: Boolean = false,
     ): Map<String, List<CreditCardCycle.StatementDue>> {
         val result = linkedMapOf<String, MutableList<CreditCardCycle.StatementDue>>()
         for (request in requests) {
@@ -699,12 +700,15 @@ class ActualBudgetDatabase private constructor(
                     FROM transactions t
                     LEFT JOIN transactions p ON p.id = t.parent_id
                     WHERE t.acct = ? AND t.date IS NOT NULL AND t.date <= ?
+                      AND (? = '0' OR t.amount <= 0 OR
+                           (NOT (COALESCE(t.pending, 0) = 1 AND COALESCE(t.cleared, 0) = 0)
+                            AND NOT (COALESCE(p.pending, 0) = 1 AND COALESCE(p.cleared, 0) = 0)))
                       AND (t.tombstone = 0 OR t.tombstone IS NULL)
                       AND (t.isChild = 0 OR t.isChild IS NULL OR
                            (p.id IS NOT NULL AND (p.tombstone = 0 OR p.tombstone IS NULL)))
                       AND (t.isParent = 0 OR t.isParent IS NULL)
                 """.trimIndent(),
-                arrayOf(statementDate, statementDate, request.accountId, (through?.yyyymmdd ?: Int.MAX_VALUE).toString()),
+                arrayOf(statementDate, statementDate, request.accountId, (through?.yyyymmdd ?: Int.MAX_VALUE).toString(), if (ignorePendingCredits) "1" else "0"),
             ).use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) to cursor.getLong(1) else 0L to 0L }
             result.getOrPut(request.accountId) { mutableListOf() } += CreditCardCycle.calculateStatementDue(
                 statementRawBalance, paymentsSince, request.liveBalanceCents, request.dueDate,

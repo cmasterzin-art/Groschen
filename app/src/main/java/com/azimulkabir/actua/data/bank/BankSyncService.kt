@@ -12,6 +12,10 @@ import com.azimulkabir.actua.data.bank.pluggy.PluggyAiSource
 import com.azimulkabir.actua.data.bank.pluggy.PluggyInvestmentFeed
 import com.azimulkabir.actua.data.bank.pluggy.PluggyCredentialsRejected
 import com.azimulkabir.actua.data.bank.pluggy.PluggyHttpException
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileIds
+import com.azimulkabir.actua.data.bank.pluggy.PluggyOrigins
+import com.azimulkabir.actua.data.bank.pluggy.OriginBoundPluggySource
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.schedules.formatIsoDay
 import com.azimulkabir.actua.data.budget.ActualEntityWriter
@@ -94,6 +98,8 @@ class BankSyncService(
     private val yieldPayee: String = "Yield",
     /** Groschen only: called before each account is downloaded, with how many are done and the total. */
     private val onProgress: (done: Int, total: Int, accountName: String) -> Unit = { _, _, _ -> },
+    /** Groschen resolves the saved origin of *each* account, independently of the other links. */
+    private val pluggyOrigin: ((ActualBudgetDatabase.BankSyncAccount) -> String)? = null,
 ) {
     fun sync(serverUrl: String?, token: String?, accountId: String? = null, onlyAccountIds: Set<String>? = null): BankSyncResult =
         BankSyncLock.withLock { syncLocked(serverUrl, token, accountId, onlyAccountIds) }
@@ -169,15 +175,33 @@ class BankSyncService(
                         )
                     }
                 }.recoverCatching { throw failureOf(it) }
-                "pluggyai" -> pluggy?.let { device ->
-                    runCatching { device.download(account.externalId, startDateFor(account.id)) }
-                        .recoverCatching { throw devicePluggyFailure(it, pluggyMessages) }
-                } ?: runCatching {
-                    if (server == null) throw BankSyncFailure(missingPluggyCredentials, status = null)
-                    withServer { client, url, key ->
-                        client.downloadPluggyAiTransactions(url, key, account.externalId, startDateFor(account.id), cloudFileId)
+                "pluggyai" -> {
+                    val origin = pluggyOrigin?.invoke(account)
+                    val local = if (origin == PluggyOrigins.SERVER) null else pluggy
+                    when {
+                        origin != null && origin != PluggyOrigins.SERVER &&
+                            (local !is OriginBoundPluggySource || !local.canDownloadForOrigin(account.externalId, origin)) ->
+                            Result.failure(BankSyncFailure(PluggyOrigins.RELINK_MESSAGE, status = "attention-required"))
+                        local != null -> try {
+                            val start = startDateFor(account.id)
+                            val download = if (origin == null) local.download(account.externalId, start)
+                            else (local as OriginBoundPluggySource).downloadForOrigin(account.externalId, start, origin)
+                            Result.success(download)
+                        } catch (error: Exception) {
+                            if (error is java.util.concurrent.CancellationException || error is InterruptedException ||
+                                (error is java.io.InterruptedIOException && Thread.currentThread().isInterrupted)) throw error
+                            Result.failure(devicePluggyFailure(error, pluggyMessages))
+                        }
+                        else -> runCatching {
+                            if (server == null || PluggyProfileIds.slot(account.externalId) == PluggyProfileSlot.SECONDARY) {
+                                throw BankSyncFailure(missingPluggyCredentials, status = null)
+                            }
+                            withServer { client, url, key ->
+                                client.downloadPluggyAiTransactions(url, key, account.externalId, startDateFor(account.id), cloudFileId)
+                            }
+                        }.recoverCatching { throw failureOf(it) }
                     }
-                }.recoverCatching { throw failureOf(it) }
+                }
                 "akahu" -> runCatching {
                     withServer { client, url, key ->
                         client.downloadAkahuTransactions(url, key, account.externalId, startDateFor(account.id))
@@ -623,7 +647,8 @@ class BankSyncService(
             is PluggyHttpException if error.status == 429 || error.status >= 500 -> BankSyncFailure(messages.unreachable, status = null)
             is PluggyHttpException -> BankSyncFailure(messages.refused(error.status), status = "failed")
             is IOException -> BankSyncFailure(messages.unreachable, status = null)
-            else -> error as? BankSyncFailure ?: downloadFailure(error)
+            // Parse failures may carry a JSON fragment with financial data; never retain their message.
+            else -> error as? BankSyncFailure ?: BankSyncFailure(messages.invalidResponse, status = null)
         }
 
         /**

@@ -165,8 +165,16 @@ class DailyForecastUiTest {
         assertEquals(listOf("resolve AMBIGUOUS_MATCH", "link $rentKey b"), events)
     }
 
+    @Test fun calendarOffersEvenASingleCoincidenceForConfirmation() {
+        show("previsao-possivel") { ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20)), false, actions, {}) }
+        compose.onNodeWithTag("forecastCalendar").performScrollToNode(hasTestTag("commitment_$rentKey"))
+        text("A conferir").assertExists()
+        compose.onNodeWithTag("row_a").performClick()
+        assertEquals(listOf("link $rentKey a"), events)
+    }
+
     @Test fun calendarUndoesAPayment() {
-        show("previsao-pago", dark = true) { ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20)), false, actions, {}) }
+        show("previsao-pago", dark = true) { ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20), links = mapOf(rentKey to "tx:a")), false, actions, {}) }
         compose.onNodeWithTag("forecastCalendar").performScrollToNode(hasTestTag("commitment_$rentKey"))
         text("Pago").assertExists()
         compose.onNodeWithText("Desfazer associação").performClick()
@@ -194,7 +202,7 @@ class DailyForecastUiTest {
     @Test fun calendarMasksTheStatementAndBalance() {
         BalanceVisibility.hidden = true
         show("previsao-calendario-oculto", dark = true) {
-            ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20)), false, actions, {})
+            ForecastCalendarScreen(forecast(rows = ambiguous.take(1), today = LocalDate.of(2026, 4, 20), links = mapOf(rentKey to "tx:a")), false, actions, {})
         }
         compose.onNodeWithTag("forecastCalendar").performScrollToNode(hasTestTag("commitment_$rentKey"))
         text("Pix Ana").assertExists()

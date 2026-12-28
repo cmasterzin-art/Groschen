@@ -32,8 +32,8 @@ class BankPanelsTest {
     )
 
     private fun panel(accounts: List<PanelAccount>, rows: List<ActualTransaction>, pots: List<PotSettings> = emptyList(), rules: Map<String, PotRules> = emptyMap(),
-        answers: Map<String, String> = emptyMap(), opened: String = accounts.first().id) = BankPanels.build(PanelInput(
-        Institutions.MERCADO_PAGO, accounts, opened, rows, pots, rules, listOf("cofrinho", "reserva"), answers, emptyMap(), emptyList(), null, now, LocalDate.of(2026, 12, 20)))
+        answers: Map<String, String> = emptyMap(), opened: String = accounts.first().id, institution: Institution = Institutions.MERCADO_PAGO) = BankPanels.build(PanelInput(
+        institution, accounts, opened, rows, pots, rules, listOf("cofrinho", "reserva"), answers, emptyMap(), emptyList(), null, now, LocalDate.of(2026, 12, 20)))
 
     private val checking = account("conta", SnapshotKind.BANK, 10_000, snapshot = snapshot(SnapshotKind.BANK, BankBalance(10_000, null, 10_000, BalanceConfidence.CONFIRMED)))
 
@@ -48,6 +48,65 @@ class BankPanelsTest {
         // Without the card linked its bill is the only trace of that spending.
         assertEquals(9_000L + 2_000, panel(listOf(checking), listOf(
             tx("2", "conta", 20261206, -2_000, "Compra no débito"), tx("4", "conta", 20261208, -9_000, "Pagamento de fatura do cartão"))).month.outCents)
+    }
+
+    @Test fun openFinanceCardsDoNotInventInvoicesAndLimitCreditsAreNotIncome() {
+        val card = account("card", SnapshotKind.CARD, -35_000, snapshot = snapshot(SnapshotKind.CARD,
+            card = CardFigures(100_000, 65_000, 35_000, null, null, null, null, null, null)))
+        for (bank in listOf(Institutions.NUBANK, Institutions.ITAU)) {
+            val view = panel(listOf(checking, card), listOf(
+                tx("income", "conta", 20261202, 20_000, "Pix recebido"),
+                tx("pending-debit", "conta", 20261203, -5_000, raw = arrayOf("status" to "PENDING")),
+                tx("future", "conta", 20261229, 80_000, "salário"),
+                tx("buy", "card", 20261202, -8_000, "Mercado"),
+                tx("refund", "card", 20261203, 2_000, "Estorno", raw = arrayOf("operationType" to "ESTORNO")),
+                tx("next", "card", 20261210, -6_000, raw = arrayOf("status" to "PENDING"))
+            ), institution = bank)
+            assertEquals(MonthFlow(20_000, 8_000), view.month)
+            assertEquals(35_000L, view.cards.single().figures!!.usedCents)
+            assertNull(view.cards.single().openBillCents)
+            assertNull(view.cards.single().nextBill(LocalDate.of(2026, 12, 20)))
+            assertTrue(view.rows.any { it.id == "refund" && it.reading.kind == OperationKind.REFUND })
+        }
+    }
+
+    @Test fun itauAutomaticInvestmentDoesNotInflatePanelOrHome() {
+        val itau = Institutions.ITAU
+        val checkingItau = checking.copy(snapshot = checking.snapshot!!.copy(balance = BankBalance.resolve(10_000, 7_000, itau, null)))
+        val fund = account("inv", SnapshotKind.INVESTMENT, 7_000, snapshot = snapshot(SnapshotKind.INVESTMENT,
+            pots = listOf(ReservedPot("fund", "Aplicação", 7_000))))
+        val without = panel(listOf(checkingItau), emptyList(), institution = itau)
+        assertEquals(10_000L, without.worth.confirmedCents)
+        val ambiguous = panel(listOf(checkingItau, fund), emptyList(), institution = itau)
+        assertEquals(10_000L, ambiguous.worth.accountCents)
+        assertEquals(7_000L, ambiguous.worth.investmentCents)
+        assertNull(ambiguous.worth.confirmedCents)
+        assertNull(ambiguous.confirmedEarningCents)
+        assertTrue(ambiguous.worth.investmentOverlapPossible)
+        val home = HomeBank.of(listOf(ambiguous), listOf(HomeBank.Ledger("conta", 10_000, false, false),
+            HomeBank.Ledger("inv", 7_000, false, false)), LocalDate.of(2026, 12, 20))!!
+        assertNull(home.totalCents)
+        assertTrue(HomeDoubt.BALANCE in home.doubts)
+        val separate = panel(listOf(checking, fund), emptyList(), institution = itau)
+        assertEquals(17_000L, separate.worth.confirmedCents)
+    }
+
+    @Test fun unavailableInvestmentIsNotAReportedZero() {
+        for (status in listOf(PotAmount.MISSING, PotAmount.OTHER_CURRENCY)) {
+            val position = account("inv", SnapshotKind.INVESTMENT, 0, snapshot = snapshot(SnapshotKind.INVESTMENT,
+                pots = listOf(ReservedPot("fund", "Investment", 0, amount = status))))
+            val unpriced = panel(listOf(checking, position), emptyList(), institution = Institutions.NUBANK)
+            assertFalse(unpriced.pots.single().counts)
+            assertNull(unpriced.worth.confirmedCents)
+            assertNull(unpriced.confirmedEarningCents)
+            assertEquals(1, unpriced.worth.unknownPots)
+            assertTrue(WorthDoubt.UNKNOWN_AMOUNT in unpriced.worth.doubts)
+        }
+        val zero = account("inv", SnapshotKind.INVESTMENT, 0, snapshot = snapshot(SnapshotKind.INVESTMENT,
+            pots = listOf(ReservedPot("fund", "Investment", 0))))
+        val reported = panel(listOf(checking, zero), emptyList(), institution = Institutions.NUBANK)
+        assertTrue(reported.pots.single().counts)
+        assertEquals(10_000L, reported.worth.confirmedCents)
     }
 
     @Test fun listedCofrinhosAreCountedOnce() {

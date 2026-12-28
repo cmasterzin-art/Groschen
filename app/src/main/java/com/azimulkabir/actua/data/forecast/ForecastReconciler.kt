@@ -29,7 +29,8 @@ internal data class Occurrence(
 
 /**
  * Finds the statement row that pays each commitment. Nothing is written: the answers are the user's, Actual's
- * own schedule link, or a single row that fits a single commitment. A row pays one commitment at most.
+ * own schedule link, or the balance explicitly settled at the source. Date and amount only suggest candidates;
+ * they never prove what a transaction paid. A row pays one commitment at most.
  */
 internal object ForecastReconciler {
     private const val MAX_DAYS = 3L
@@ -58,8 +59,8 @@ internal object ForecastReconciler {
         val wanted = options.values.flatten().groupingBy { it.id }.eachCount()
         return occurrences.map { one ->
             val candidates = options[one.key].orEmpty()
-            val sure = candidates.singleOrNull()?.takeIf { (it.id in one.linkedRows || it.cents == one.cents) && wanted[it.id] == 1 }
-            val row = matched[one.key] ?: sure
+            val unique = candidates.singleOrNull()?.takeIf { wanted[it.id] == 1 }
+            val row = matched[one.key] ?: unique?.takeIf { it.id in one.linkedRows }
             ForecastCommitment(
                 key = one.key, source = one.source, name = one.name, accountId = one.accountId, cents = one.cents, originalDate = one.originalDate, dueDate = one.dueDate,
                 status = when {
@@ -69,13 +70,14 @@ internal object ForecastReconciler {
                 },
                 matched = row, candidates = if (row == null) candidates else emptyList(), amountKnown = one.amountKnown, dateKnown = one.dateKnown,
                 unlinked = links[one.key] == ForecastPreferences.NONE, moved = one.moved,
+                singleExactSuggestion = row == null && unique != null && unique.cents == one.cents,
             )
         }
     }
 
     private fun Occurrence.reliable() = amountKnown && dateKnown
 
-    private fun Occurrence.accepts(row: StatementRow) = !row.startingBalance && row.cents != 0L &&
+    private fun Occurrence.accepts(row: StatementRow) = !row.startingBalance && row.cents != 0L && !(row.pending && row.cents > 0) &&
         (row.cents < 0) == (cents < 0 || !amountKnown) &&
         (source != CommitmentSource.SCHEDULE || accountId == null || accountId == row.accountId)
 

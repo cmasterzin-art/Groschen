@@ -102,7 +102,7 @@ data class HomeBank(
                 if (WorthDoubt.INVESTED_RELATION in worthDoubts || worths.any { WorthDoubt.NO_BALANCE in it.doubts && it.reservedCents != 0L }) add(HomeDoubt.BALANCE)
                 if (WorthDoubt.RESERVED_RELATION in worthDoubts || WorthDoubt.CONTRADICTION in worthDoubts) add(HomeDoubt.RESERVED_RELATION)
                 if (WorthDoubt.ABSENT_POT in worthDoubts) add(HomeDoubt.ABSENT_POT)
-                if (WorthDoubt.UNKNOWN_AMOUNT in worthDoubts) add(HomeDoubt.UNKNOWN_AMOUNT)
+                if (WorthDoubt.UNKNOWN_AMOUNT in worthDoubts || listed.any { it.source == PotSource.INVESTMENT && !it.counts }) add(HomeDoubt.UNKNOWN_AMOUNT)
                 if (loans.withoutOutstanding > 0 || loans.unknown.isNotEmpty() || panels.any { it.loansState == DataState.ERROR }) add(HomeDoubt.LOANS)
                 // The user may already keep the same debt as an account.
                 if (loans.outstandingCents > 0 && accounts.any { it.debt && it.balanceCents < 0 }) add(HomeDoubt.DEBT_TWICE)

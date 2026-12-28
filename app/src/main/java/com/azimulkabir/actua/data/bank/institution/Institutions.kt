@@ -45,6 +45,9 @@ data class Institution(
     val hasPanel: Boolean = false,
     /** Reads the bank's own statement wording; null leaves only the generic reading. */
     val statementHints: StatementHints? = null,
+    /** Legacy panel that explicitly presents the sum of pending purchases as an estimate. In
+     * Open Finance in general, PENDING does not identify a complete, currently open invoice. */
+    val pendingBillEstimate: Boolean = false,
 )
 
 /** The institutions Groschen knows. Anything else keeps the generic behavior. */
@@ -60,14 +63,21 @@ object Institutions {
         investedRelation = null,
         hasPanel = true,
         statementHints = MercadoPagoStatementHints,
+        pendingBillEstimate = true,
     )
 
-    /** Banks whose Pluggy `balance` is documented to hold the automatically invested money already. */
+    // Open Finance PF and PJ connector ids: https://docs.pluggy.ai/en/docs/open-finance/investments
+    val NUBANK = Institution(
+        id = "nubank", displayName = "Nubank", connectorIds = setOf(612, 664), compeCodes = setOf("260"),
+        names = listOf("nubank", "nu pagamentos"), hasPanel = true,
+    )
+    val ITAU = Institution(
+        id = "itau", displayName = "Itaú", connectorIds = setOf(601, 618), compeCodes = setOf("341"),
+        names = listOf("itau"), investedRelation = InvestedRelation.INCLUDED_IN_BALANCE, hasPanel = true,
+    )
+
+    /** Other banks whose Pluggy `balance` already includes the automatically invested money. */
     private val balanceIncludesInvested = listOf(
-        Institution(
-            "itau", "Itaú", connectorIds = setOf(601, 618), compeCodes = setOf("341"), names = listOf("itau"),
-            investedRelation = InvestedRelation.INCLUDED_IN_BALANCE,
-        ),
         Institution(
             "banco-do-brasil", "Banco do Brasil", connectorIds = setOf(611, 662), compeCodes = setOf("001"), names = listOf("banco do brasil"),
             investedRelation = InvestedRelation.INCLUDED_IN_BALANCE,
@@ -78,7 +88,7 @@ object Institutions {
         ),
     )
 
-    val all: List<Institution> = listOf(MERCADO_PAGO) + balanceIncludesInvested
+    val all: List<Institution> = listOf(MERCADO_PAGO, NUBANK, ITAU) + balanceIncludesInvested
 
     fun byId(id: String?): Institution? = all.firstOrNull { it.id == id }
 

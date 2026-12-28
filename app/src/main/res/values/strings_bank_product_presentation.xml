@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="panel_tab_reserves">Reserves</string>
+    <string name="panel_products_not_returned">This connection did not return identifiable reserves or investments. Check which products you authorized in your bank app. This is not a zero balance.</string>
+    <string name="panel_card_open_not_shared">The connection did not report the current bill. The credit limit used is not the amount of the bill.</string>
+    <string name="panel_unnamed_reserve">Reserve</string>
+</resources>

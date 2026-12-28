@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onRoot
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.accounts.AccountsScreen
+import com.azimulkabir.actua.data.bank.pluggy.PluggyProfileSlot
+import com.azimulkabir.actua.ui.banksync.DevicePluggyUiState
 import com.azimulkabir.actua.ui.banksync.BankSyncScreen
 import com.azimulkabir.actua.ui.banksync.DiscoveryState
 import com.azimulkabir.actua.ui.home.CofrinhosSummary
@@ -261,6 +263,7 @@ class GroschenScreenshots {
         goCardlessInstitutionsLoading = false, onLoadGoCardlessInstitutions = {},
         onStartGoCardlessAuthorization = {}, goCardlessDiscovery = DiscoveryState.Idle,
         onCheckGoCardlessAccounts = {}, pluggyAiOnDevice = true, localBudget = true,
+        devicePluggy = DevicePluggyUiState(configured = setOf(PluggyProfileSlot.PRIMARY)),
         onLinkExisting = { _, _, _ -> }, onCreateAndLink = { _, _, _, _ -> }, onUnlink = {},
     )
 

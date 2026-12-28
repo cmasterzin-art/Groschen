@@ -5,6 +5,7 @@ import com.azimulkabir.actua.data.bank.institution.BankPanels
 import com.azimulkabir.actua.data.bank.institution.BillStatus
 import com.azimulkabir.actua.data.bank.institution.CardPanel
 import com.azimulkabir.actua.data.bank.institution.DataState
+import com.azimulkabir.actua.data.bank.institution.Institutions
 import com.azimulkabir.actua.data.bank.institution.LoanContract
 import com.azimulkabir.actua.data.bank.institution.LoanStatus as ContractStatus
 import com.azimulkabir.actua.data.bank.institution.ReservedRelation
@@ -78,7 +79,8 @@ object ForecastBuilder {
         private val spendableIds = spendable.mapTo(HashSet()) { it.id }
 
         /** What entered or left the spendable accounts; moving money between two of them changes nothing. */
-        private val rows = source.rows.filter { it.accountId in spendableIds && it.transferAccountId !in spendableIds }
+        private val rows = source.rows.filter { it.accountId in spendableIds && it.transferAccountId !in spendableIds &&
+            !(it.pending && it.cents > 0) }
         private val past = rows.filter { it.date <= today }
         private val future = rows.filter { it.date > today }
 
@@ -92,7 +94,11 @@ object ForecastBuilder {
             // What is still open from before this month is owed now; what was paid then is history.
             val commitments = resolved.filter { it.dueDate <= end && (it.dueDate >= start || it.isOpen) }.sortedWith(order)
 
-            val accountsCents = spendable.sumOf { it.balanceCents } - source.rows.filter { it.accountId in spendableIds && it.date > today }.sumOf { it.cents }
+            // Pending debits still reduce the ledger's cash; an unposted credit cannot increase it.
+            // Future pending credits are removed once, not once for each of the two reasons.
+            val accountsCents = spendable.sumOf { it.balanceCents } - source.rows.filter {
+                it.accountId in spendableIds && (it.date > today || (it.pending && it.cents > 0))
+            }.sumOf { it.cents }
             val worths = source.panels.flatMap { it.worths.entries }.filter { it.key in spendableIds }.associate { it.key to it.value }
             val reserved = worths.values.filter { it.relation == ReservedRelation.INCLUDED }.sumOf { it.reservedCents }
             val doubts = bankDoubts() + commitments.filter { it.isOpen }.mapNotNull(::doubt)
@@ -137,7 +143,7 @@ object ForecastBuilder {
         private fun doubt(one: ForecastCommitment): ForecastDoubt? = when {
             !one.reliable -> ForecastDoubt(if (one.source == CommitmentSource.CARD_BILL) ForecastDoubtKind.CARD_UNRELIABLE else ForecastDoubtKind.LOAN_UNRELIABLE, one.name, one.accountId, one.key)
             // An income in doubt is never counted, so it cannot raise the suggestion.
-            one.status == CommitmentStatus.NEEDS_REVIEW && one.isOutflow -> ForecastDoubt(ForecastDoubtKind.AMBIGUOUS_MATCH, one.name, one.accountId, one.key)
+            one.status == CommitmentStatus.NEEDS_REVIEW && one.isOutflow && !one.singleExactSuggestion -> ForecastDoubt(ForecastDoubtKind.AMBIGUOUS_MATCH, one.name, one.accountId, one.key)
             else -> null
         }
 
@@ -153,7 +159,7 @@ object ForecastBuilder {
             val linked = rows.filter { it.scheduleId != null }.groupBy { it.scheduleId }
             return source.schedules.flatMap { (item, transfer) ->
                 val schedule = item.schedule
-                if ((schedule.accountId != null && schedule.accountId !in spendableIds) || transfer in spendableIds || transfer in cardsPaid || schedule.postAmount == 0L) return@flatMap emptyList()
+                if ((schedule.accountId != null && schedule.accountId !in spendableIds) || transfer in spendableIds || schedule.postAmount == 0L) return@flatMap emptyList()
                 // A corrected date can bring a neighbouring month's occurrence into this one.
                 val months = listOf(month.minusMonths(1), month, month.plusMonths(1))
                 val prefix = "sched:${schedule.accountId ?: "any"}:${schedule.id}:"
@@ -179,6 +185,9 @@ object ForecastBuilder {
                 }
                 dates.mapNotNull { stored ->
                     val date = stored.localDate
+                    if (transfer != null && schedule.postAmount < 0 && cardBills[transfer].orEmpty().any {
+                            it.amountKnown && it.dateKnown && sameCardCycle(it.originalDate, date)
+                        }) return@mapNotNull null
                     val key = prefix + stored.yyyymmdd
                     val mine = assigned[stored].orEmpty()
                     // Already in the ledger with a date to come: that row is the commitment.
@@ -212,11 +221,13 @@ object ForecastBuilder {
 
         /** Cards whose own bill is known, so a schedule that pays them would count the same money again. */
         private val cardBills = source.cards.associate { it.accountId to bills(it) }
-        private val cardsPaid = cardBills.filterValues { bills -> bills.isNotEmpty() && bills.all { it.dateKnown } }.keys
+        private fun sameCardCycle(a: LocalDate, b: LocalDate) = YearMonth.from(a) == YearMonth.from(b) || near(a, b)
 
         private fun cards(scheduled: List<Occurrence>) = cardBills.flatMap { (id, bills) ->
-            if (scheduled.any { it.transferAccountId == id && it.dueDate <= end && it.cents < 0 }) emptyList()
-            else afterTransfers(id, bills)
+            // A dated schedule may stand in for an undated local estimate. It is not evidence
+            // of the total of an unreported issuer bill: keep that uncertainty visible.
+            val hasPayment = scheduled.any { it.transferAccountId == id && it.dueDate <= end && it.cents < 0 }
+            afterTransfers(id, bills.filterNot { hasPayment && it.amountKnown && !it.dateKnown })
         }
 
         // Future transfers already appear as dated outflows. Allocate them once, oldest debt first,
@@ -224,7 +235,7 @@ object ForecastBuilder {
         private fun afterTransfers(id: String, payments: List<Occurrence>): List<Occurrence> {
             var covered = future.filter { it.transferAccountId == id && it.date <= end && it.cents < 0 }.sumOf { -it.cents }
             return payments.sortedBy { it.dueDate }.mapNotNull { payment ->
-                if (covered == 0L || payment.paid || payment.dueDate > end) return@mapNotNull payment
+                if (covered == 0L || !payment.amountKnown || payment.paid || payment.dueDate > end) return@mapNotNull payment
                 val applied = minOf(covered, -payment.cents)
                 covered -= applied
                 val remaining = payment.cents + applied
@@ -232,60 +243,73 @@ object ForecastBuilder {
             }
         }
 
-        /** What each statement adds to the one before: a statement left unpaid is inside the next one's balance. */
+        /** Calculated local cycles may include prior balances; imported bills use their own settlement evidence. */
         private fun bills(card: ForecastCard): List<Occurrence> {
-            val credits = source.rows.filter { it.accountId == card.accountId && it.cents > 0 && it.date <= today && !it.startingBalance }
-            // The card already shows these payments, so its remaining balance is without them.
+            val credits = source.rows.filter { it.accountId == card.accountId && it.cents > 0 && it.date <= today && !it.startingBalance && !it.pending }
+            // Local cycles already include card credits. Do not suggest their apparent debit legs again.
             val excluded = past.filter { row -> credits.any { it.cents == -row.cents && near(it.date, row.date) } }.mapTo(HashSet()) { it.id }
-            fun bill(date: LocalDate?, cents: Long, paid: Boolean = false) = occurrence(
-                "card:${card.accountId}:" + (date?.format(DateTimeFormatter.BASIC_ISO_DATE) ?: monthKey()), CommitmentSource.CARD_BILL, card.name, card.accountId, -cents, date,
-            ).copy(paid = paid, excludedRows = excluded)
+            fun bill(date: LocalDate?, cents: Long?, paid: Boolean = false, accountedRows: Set<String> = excluded) = occurrence(
+                "card:${card.accountId}:" + (date?.format(DateTimeFormatter.BASIC_ISO_DATE) ?: monthKey()), CommitmentSource.CARD_BILL, card.name, card.accountId, cents?.let { -it }, date,
+            ).copy(paid = paid, excludedRows = accountedRows)
 
+            val bank = source.panels.firstOrNull { panel -> panel.cards.any { it.account.id == card.accountId } }
+            val panel = bank?.cards?.firstOrNull { it.account.id == card.accountId }
+            val usedLimitNotInvoice = bank?.institution?.id in setOf(Institutions.NUBANK.id, Institutions.ITAU.id)
+            val reportedDates = panel?.bills.orEmpty().map { day(it.bill.dueDay) }
+            val reported = bankBills(panel).map { (date, cents, paid) -> bill(date, cents, paid, accountedRows = emptySet()) }
             val dues = card.dues
             if (!dues.isNullOrEmpty() && dues.any { it.statementBalance > 0 }) {
                 val left = dues.map { it.remainingDue }.toMutableList()
                 for (index in left.size - 2 downTo 0) left[index] = minOf(left[index], left[index + 1])
-                return dues.mapIndexedNotNull { index, due ->
+                return reported + dues.mapIndexedNotNull { index, due ->
+                    val date = due.dueDate.localDate
+                    // A local cycle sums all later credits (including refunds). It cannot settle or
+                    // replace the issuer's invoice. Tolerate due dates moved across a month boundary.
+                    if (reportedDates.any { sameCardCycle(it, date) }) return@mapIndexedNotNull null
+                    // Compute the increment against the previous local cycle even when that cycle
+                    // was replaced. Its carried balance must not be added to the next invoice twice.
                     val added = left[index] - (if (index == 0) 0 else left[index - 1])
                     when {
-                        added > 0 -> bill(due.dueDate.localDate, added)
-                        due.isPaid -> bill(due.dueDate.localDate, due.statementBalance, paid = true)
+                        // A configured cycle on these imported accounts can be seeded by total credit
+                        // used (including future instalments), or credited by a refund. Without an issuer
+                        // bill neither that balance nor the apparent local settlement proves the amount.
+                        usedLimitNotInvoice && (added > 0 || (due.isPaid && date >= start)) -> bill(date, null)
+                        added > 0 -> bill(date, added)
+                        due.isPaid -> bill(date, due.statementBalance, paid = true)
                         else -> null
                     }
                 }
             }
             val owed = maxOf(0, -card.balanceCents)
-            val panel = source.panels.firstNotNullOfOrNull { panel -> panel.cards.firstOrNull { it.account.id == card.accountId } }
-            val known = bankBills(panel, credits, owed)
             val next = panel?.figures?.dueDay?.let(::day)
             return when {
-                known.isNotEmpty() -> known.map { (date, cents, paid) -> bill(date, cents, paid) }
+                reported.isNotEmpty() || reportedDates.any { it in start..end } -> reported
+                usedLimitNotInvoice && (owed > 0L || panel?.figures?.usedCents != 0L) -> listOf(bill(next?.takeIf { it >= start }, null))
                 owed == 0L -> emptyList()
                 else -> listOf(bill(next?.takeIf { it >= start }, owed))
             }
         }
 
-        /** The bank's own bills due from this month on: date, what is left (or was paid) and whether nothing is left. */
-        private fun bankBills(panel: CardPanel?, credits: List<StatementRow>, owed: Long): List<Triple<LocalDate, Long, Boolean>> =
-            panel?.bills.orEmpty().distinctBy { it.bill.id }.filter { it.bill.totalCents > 0 &&
-                (day(it.bill.dueDay) >= start || it.status == BillStatus.UNPAID || it.status == BillStatus.PARTIAL)
-            }.sortedBy { it.bill.dueDay }.map { view ->
+        /**
+         * Only the bank's bill-specific payment evidence settles an imported bill. A credit posted to the
+         * card (including a refund) or its aggregate ledger balance cannot identify which invoice was paid.
+         * An explicit user allocation is handled by ForecastReconciler and can be used only once.
+         */
+        private fun bankBills(panel: CardPanel?): List<Triple<LocalDate, Long, Boolean>> {
+            val bills = panel?.bills.orEmpty().distinctBy { it.bill.id }.sortedBy { it.bill.dueDay }
+            return bills.mapIndexedNotNull { index, view ->
+                val total = view.bill.totalCents
                 val date = day(view.bill.dueDay)
-                val closed = view.bill.closeDay?.let(::day) ?: date.minusDays(15)
-                val paid = maxOf(view.paidCents ?: 0, credits.filter { it.date > closed && it.date <= today }.sumOf { it.cents })
-                // An empty local card ledger is not evidence of payment of a bank-reported bill.
-                val left = if (view.status == BillStatus.PAID) 0 else maxOf(0, view.bill.totalCents - paid)
-                Triple(date, if (left == 0L) view.bill.totalCents else left, left == 0L)
-            }.let { bills ->
-                // A carried balance can appear on more than one statement.
-                var remaining = owed.takeIf { it > 0 } ?: Long.MAX_VALUE
-                bills.mapNotNull { (date, amount, paid) ->
-                    if (paid) return@mapNotNull Triple(date, amount, true)
-                    val reserved = minOf(remaining, amount)
-                    remaining -= reserved
-                    if (reserved > 0) Triple(date, reserved, false) else null
-                }
+                if (total <= 0 || (date < start && view.status == BillStatus.PAID)) return@mapIndexedNotNull null
+                if (view.status == BillStatus.PAID) return@mapIndexedNotNull Triple(date, total, true)
+                // CardBills views attribute the next statement's payments to this one, after its charges.
+                val charges = bills.getOrNull(index + 1)?.bill?.chargesCents?.coerceAtLeast(0) ?: 0
+                val principalPaid = if (view.status == BillStatus.PARTIAL) {
+                    ((view.paidCents ?: 0).coerceAtLeast(0) - charges).coerceIn(0, total)
+                } else 0
+                Triple(date, total - principalPaid, false)
             }
+        }
 
         private fun monthKey() = month.format(DateTimeFormatter.ofPattern("yyyyMM", java.util.Locale.ROOT))
 
@@ -315,7 +339,7 @@ object ForecastBuilder {
 
         private fun trackedLoans(scheduled: List<Occurrence>): List<Occurrence> = source.loans.filter { !it.closed && !it.isPaidOff }.flatMap { loan ->
             val transfers = scheduled.filter { it.transferAccountId == loan.accountId && it.dueDate <= end && it.cents < 0 }.toMutableList()
-            val credits = source.rows.filter { it.accountId == loan.accountId && it.cents > 0 && it.date <= today && !it.startingBalance }
+            val credits = source.rows.filter { it.accountId == loan.accountId && it.cents > 0 && it.date <= today && !it.startingBalance && !it.pending }
             val cents = -loan.config.minimumPaymentCents
             fun payment(date: LocalDate?) = occurrence("tracked-loan:${loan.accountId}:" + (date?.format(DateTimeFormatter.BASIC_ISO_DATE) ?: monthKey()),
                 CommitmentSource.LOAN, loan.accountName, loan.accountId, cents, date).copy(transferAccountId = loan.accountId)

@@ -24,28 +24,33 @@ Para proteger um orçamento local em caso de perda do aparelho, faça backups pe
 
 Veja a [análise de usabilidade e o roteiro de validação](docs/EXPERIENCIA_LOCAL.md).
 
-## Conectar seu banco (Pluggy, grátis)
+## Conectar seu banco: um ou dois perfis do Pluggy
 
-O Groschen baixa os lançamentos das suas contas e cartões direto da API do [Pluggy](https://pluggy.ai), pelo **Meu Pluggy** (uso pessoal, grátis, até 5 conexões). Não precisa de servidor Actual nem de computador ligado.
+Para buscar dados bancários em um orçamento local, você precisa de uma aplicação no [Pluggy](https://dashboard.pluggy.ai), mas não de um servidor Actual nem de um computador ligado. **Use um perfil por aplicação Pluggy, não por banco.** Se Nubank e Itaú estiverem na mesma aplicação, basta um perfil com os dois Item IDs. Use dois perfis só se tiver dois pares diferentes de Client ID e Client Secret.
 
-1. Crie uma conta grátis em [dashboard.pluggy.ai](https://dashboard.pluggy.ai).
-2. No painel, crie uma aplicação e copie o **Client ID** e o **Client Secret**.
-3. Conecte cada banco pelo conector **Meu Pluggy** (o [guia do Pluggy](https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-personal-use) mostra o caminho) e copie o **Item ID** de cada conexão.
-4. No orçamento local, escolha **Conectar pelo Meu Pluggy** no Início se for sua primeira conta ou em **Contas → +**. Cole o Client ID, o Client Secret e os Item IDs separados por vírgulas e salve.
-5. Toque em "Descobrir contas" e vincule cada conta do banco a uma conta do Groschen.
+1. No painel do Pluggy, localize o **Client ID** e o **Client Secret** da aplicação. Conecte o banco pelo [Meu Pluggy](https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-personal-use), autorize o que quer compartilhar no fluxo do banco e copie o **Item ID**. Não digite a senha do banco no Groschen.
+2. No Groschen, abra **Contas → +** (ou **Conectar pelo Meu Pluggy** no primeiro uso). No **Perfil 1**, salve o par da aplicação e os Item IDs dela, separados por vírgulas. Ao atualizar da 0.6.0, as credenciais já salvas ficam no Perfil 1. Um vínculo antigo só volta a importar automaticamente se for possível identificar a aplicação de origem. Se um orçamento também usava servidor Actual e a origem estiver incerta, descubra a conta pelo perfil correto e vincule-a à **conta já existente**. Não crie uma cópia: os lançamentos antigos continuam lá.
+3. Se tiver uma segunda aplicação, selecione **Perfil 2** e repita com **as credenciais e os Item IDs dessa aplicação**. Não repita o mesmo Client ID ou Item ID nos dois perfis. Trocar o perfil na tela apenas escolhe qual configuração editar. Os vínculos verificados acompanham a aplicação, mesmo que ela mude de perfil. Uma aplicação diferente não assume seus vínculos antigos.
+4. Toque em **Descobrir contas** e confira o banco e o perfil antes de vincular cada conta ao orçamento. Para atualizar todas as contas vinculadas, puxe a lista de **Contas** para baixo. Se ativada, a atualização automática também usa os dois perfis. Uma renovação de consentimento ou falha em um perfil não exige remover o outro.
 
-Para buscar os lançamentos, puxe a lista de **Contas** para baixo. O app também tenta sincronizar ao abrir (se ativado) e diariamente em segundo plano com internet.
+**Onde ficam os dados?** As credenciais são protegidas pelo Android Keystore e não entram no backup do orçamento. Remover um perfil no aparelho interrompe as importações desse perfil para todos os orçamentos locais que o usam; o outro perfil e os lançamentos já importados permanecem. Em outro aparelho, configure novamente os perfis para retomar as importações. O segundo perfil é um recurso do Groschen: suas contas vinculadas não são buscadas pelo servidor Actual nem com a chave do primeiro perfil. Esse modo local é destinado ao uso pessoal com suas próprias credenciais; não distribua um APK com chaves incorporadas. A [orientação de segurança da Pluggy](https://docs.pluggy.ai/pt/docs/security/credentials) recomenda manter segredos de aplicações de produção em um backend protegido. O modo separado com servidor Actual tem seu próprio fluxo de credenciais.
 
-- No modo local, o Groschen criptografa as credenciais com uma chave do Android Keystore e as envia diretamente ao Pluggy para autenticação. Elas ficam fora dos backups. **Remover do aparelho** apaga as credenciais compartilhadas pelos orçamentos deste dispositivo e cancela a importação diária. Os lançamentos importados permanecem.
-- Quando o banco pedir para renovar o consentimento, a conta mostra "Renove a conexão com <banco> no Meu Pluggy"; os outros bancos continuam sincronizando.
-- Orçamentos locais nunca usam uma sessão do Actual para conectar bancos. Em um orçamento sincronizado com o Actual, as credenciais do aparelho têm prioridade. Sem elas, o app pode usar as credenciais do servidor conectado.
+### O que aparece no Nubank e no Itaú
 
-### Quanto posso gastar hoje? (0.5.0)
+Abra a conta vinculada para ver o painel do banco. O conector, o tipo de conta e o consentimento determinam quais saldos, lançamentos, faturas e investimentos podem aparecer. Uma informação ausente é **desconhecida**, não zero. Se faltar um dado, confira o que foi autorizado no Meu Pluggy antes de criar um ajuste manual.
 
-- **Sugestão de gasto diário no Início:** calcula quanto você pode gastar por dia até o fim do mês considerando apenas o dinheiro já disponível, os compromissos em aberto e a margem de segurança escolhida, sempre arredondando para baixo em centavos.
-- **Ver cálculo:** mostra saldo disponível, pagamentos reservados, margem de segurança editável e a projeção dia a dia (sem a entrada vs com a entrada prevista). Permite corrigir vencimentos ou remover previsões duplicadas com efeito imediato.
-- **Calendário de previsão e conciliação:** acompanha cada compromisso nos estados **Previsto**, **A conferir** e **Pago**. Em caso de ambiguidade ou dúvida sobre saldo/cofrinhos/crédito, o app suspende a sugestão e exibe o motivo. Desfazer uma associação preserva o lançamento original no extrato.
-- **100% local e compatível com o Actual:** preferências, vínculos e ajustes ficam apenas em `preferences` (`groschen-forecast-*`), sem alterar o esquema do banco nem criar lançamentos fictícios.
+- **Nubank:** o limite usado do cartão não é a fatura a pagar. Se o banco não enviar uma fatura com valor e vencimento, não use o limite usado como substituto. Um investimento identificado apenas como RDB ou CDB também não comprova que exista uma Caixinha específica com aquele saldo.
+- **Itaú:** o saldo informado da conta já inclui o valor em aplicação automática. Por exemplo, R$ 1.000 de saldo com R$ 300 aplicados automaticamente continuam sendo R$ 1.000, não R$ 1.300. Se um investimento separado puder representar o mesmo valor, o painel sinaliza a dúvida em vez de somar duas vezes.
+
+### Quanto posso gastar hoje?
+
+O Início divide o dinheiro já disponível pelos dias restantes, depois de descontar compromissos em aberto e sua margem de segurança; uma receita futura ou um crédito bancário ainda pendente não aumenta a sugestão de hoje. Em **Ver cálculo**, você pode conferir os valores, corrigir datas ou remover previsões duplicadas.
+
+**Mesmo valor e data próxima não comprovam pagamento.** Se um débito coincidir com um compromisso, abra o calendário e confira antes de associar. Uma coincidência exata e isolada continua **A conferir** e o compromisso continua reservado; se houver vários candidatos, a sugestão diária pode ficar suspensa. Desfazer a associação devolve a reserva sem apagar o lançamento do extrato. Para uma fatura informada pelo banco, um estorno, um crédito em outra fatura ou uma queda no saldo geral do cartão não quitam a fatura: é preciso pagamento atribuído àquela fatura ou uma associação que você confirmou.
+
+### Atualizar da 0.6.0 sem perder o orçamento
+
+Faça um backup em **Configurações → Backups** e guarde uma cópia privada fora do aplicativo. Instale o APK da 0.7.0 **sobre** a instalação existente. Se o Android informar conflito de assinatura, não desinstale a versão atual e não apague os dados: confira se baixou o APK correto da mesma linha de releases. O backup não inclui as chaves do Pluggy.
 
 ### Orçamento que mostra o mês (0.4.2)
 

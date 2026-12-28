@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.bank.pluggy
 
 import com.azimulkabir.actua.data.bank.institution.BankBalance
+import com.azimulkabir.actua.data.bank.institution.centsOf
 import com.azimulkabir.actua.data.bank.institution.Institution
 import com.azimulkabir.actua.data.bank.institution.InvestedRelation
 import org.json.JSONArray
@@ -26,22 +27,21 @@ internal object PluggyFeed {
         JSONObject().put("status", "ok").put("data", JSONObject().put("accounts", JSONArray(accounts)))
 
     /** A card's balance in cents, negated as in Actual. */
-    private fun cardTotalCents(account: JSONObject): Long =
-        -roundHalfUp((account.optDouble("balance", 0.0).takeIf { it.isFinite() } ?: 0.0) * 100)
+    private fun cardTotalCents(account: JSONObject): Long? =
+        centsOf(account.opt("balance"))?.takeUnless { it == Long.MIN_VALUE }?.let { -it }
 
     /**
      * A bank account's figures. `balance` is the available amount and
      * `bankData.automaticallyInvestedBalance` (Mercado Pago's "rendendo") may or may not repeat it;
      * [BankBalance.resolve] decides the total without adding money of unknown relation.
      */
-    fun bankBalance(account: JSONObject, institution: Institution? = null, userChoice: InvestedRelation? = null): BankBalance =
-        BankBalance.resolve(
-            roundHalfUp((account.optDouble("balance", 0.0).takeIf { it.isFinite() } ?: 0.0) * 100),
-            investedCents(account), institution, userChoice,
-        )
+    fun bankBalance(account: JSONObject, institution: Institution? = null, userChoice: InvestedRelation? = null): BankBalance? =
+        centsOf(account.opt("balance"))?.let { reported ->
+            BankBalance.resolve(reported, investedCents(account), institution, userChoice)
+        }
 
-    fun accountTotalCents(account: JSONObject, institution: Institution? = null, userChoice: InvestedRelation? = null): Long =
-        if (account.optString("type") == "CREDIT") cardTotalCents(account) else bankBalance(account, institution, userChoice).totalCents
+    fun accountTotalCents(account: JSONObject, institution: Institution? = null, userChoice: InvestedRelation? = null): Long? =
+        if (account.optString("type") == "CREDIT") cardTotalCents(account) else bankBalance(account, institution, userChoice)?.totalCents
 
     /**
      * The bank's "rendendo" figure (`bankData.automaticallyInvestedBalance`) in cents, as the bank
@@ -60,7 +60,7 @@ internal object PluggyFeed {
         account: JSONObject,
         transactions: List<JSONObject>,
         startDate: String,
-        totalCents: Long = accountTotalCents(account),
+        totalCents: Long? = accountTotalCents(account),
     ): JSONObject {
         val credit = account.optString("type") == "CREDIT"
         val updatedAt = account.optInstant("updatedAt")
@@ -70,12 +70,12 @@ internal object PluggyFeed {
         val start = LocalDate.parse(startDate)
 
         val startingBalance = totalCents
-        val balances = JSONArray().put(
-            JSONObject()
+        val balances = JSONArray().apply {
+            if (startingBalance != null) put(JSONObject()
                 .put("balanceAmount", JSONObject().put("amount", startingBalance).put("currency", account.opt("currencyCode")))
                 .put("balanceType", "expected")
-                .put("referenceDate", utcDay(updatedAt).toString()),
-        )
+                .put("referenceDate", utcDay(updatedAt).toString()))
+        }
 
         val rows = transactions.mapNotNull { trans ->
             val date = trans.optInstant("date") ?: return@mapNotNull null
@@ -106,7 +106,7 @@ internal object PluggyFeed {
             .put("pending", JSONArray(rows.filterNot { it.getBoolean("booked") }))
         return JSONObject().put("status", "ok").put(
             "data",
-            JSONObject().put("balances", balances).put("startingBalance", startingBalance).put("transactions", transactionsJson),
+            JSONObject().put("balances", balances).apply { startingBalance?.let { put("startingBalance", it) } }.put("transactions", transactionsJson),
         )
     }
 

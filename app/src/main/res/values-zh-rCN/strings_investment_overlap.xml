@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bank_panel_investment_overlap">Itaú 的可用余额已包含自动投资资金。连接返回的数据并未说明这笔资金是否也包含在投资列表中。金额将分别显示，暂时无法确认总额。</string>
+</resources>

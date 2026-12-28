@@ -41,9 +41,9 @@ internal fun LazyListScope.loans(panel: BankPanel, hideDecimals: Boolean, today:
             }
             if (panel.loansState == DataState.ERROR) PanelNote(stringResource(R.string.loan_error), MaterialTheme.colorScheme.error)
             if (summary.active.isNotEmpty()) {
-                MoneyLine(stringResource(R.string.loan_outstanding), summary.outstandingCents.takeIf { summary.withoutOutstanding < summary.active.size }, hideDecimals, bold = true)
+                MoneyLine(stringResource(R.string.loan_outstanding), summary.outstandingCents.takeIf { summary.withoutOutstanding == 0 && summary.unknown.isEmpty() }, hideDecimals, bold = true)
                 if (summary.withoutOutstanding > 0) PanelNote(stringResource(R.string.loan_without_debt, summary.withoutOutstanding))
-                if (summary.withoutMonthly < summary.active.size) MoneyLine(stringResource(R.string.loan_monthly), summary.monthlyCents, hideDecimals)
+                MoneyLine(stringResource(R.string.loan_monthly), summary.monthlyCents.takeIf { summary.withoutMonthly == 0 && summary.unknown.isEmpty() }, hideDecimals)
                 summary.next?.let { (_, due) -> DueLine(stringResource(R.string.loan_next), due, hideDecimals) }
                 if (summary.pastDue > 0) PanelNote(stringResource(R.string.loan_past_due, summary.pastDue), MaterialTheme.colorScheme.error)
             }
@@ -93,7 +93,9 @@ private fun LoanDetails(loan: LoanContract, upcoming: List<LoanDue>, panel: Bank
     loan.dueDay?.let { TextLine(stringResource(R.string.loan_end), formatDay(it)) }
     loan.installments?.let { total ->
         TextLine(stringResource(R.string.loan_installments), total.toString())
-        PanelNote(stringResource(R.string.loan_counts, loan.paid ?: 0, loan.due ?: 0, loan.pastDue ?: 0))
+        if (loan.paid != null && loan.due != null && loan.pastDue != null) {
+            PanelNote(stringResource(R.string.loan_counts, loan.paid, loan.due, loan.pastDue))
+        }
     }
     loan.installmentCents?.let { MoneyLine(stringResource(R.string.loan_installment_value), it, hideDecimals) }
     loan.rates.forEach { rate ->

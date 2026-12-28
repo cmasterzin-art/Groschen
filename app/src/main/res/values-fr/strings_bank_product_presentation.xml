@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">Réserves</string>
+    <string name="panel_products_not_returned">Cette connexion n’a transmis aucune réserve ni aucun placement identifiable. Vérifiez les produits autorisés dans votre application bancaire. Cela ne signifie pas que le solde est nul.</string>
+    <string name="panel_card_open_not_shared">La connexion n’a pas transmis le montant du relevé en cours. Le crédit utilisé ne correspond pas au montant du relevé.</string>
+    <string name="panel_unnamed_reserve">Réserve</string>
+</resources>

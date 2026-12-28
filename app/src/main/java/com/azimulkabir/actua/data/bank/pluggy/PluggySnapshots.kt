@@ -109,6 +109,15 @@ internal object PluggySnapshots {
 
     fun investment(investment: JSONObject, item: PluggyItem?, now: Long): BankAccountSnapshot {
         val rate = PotRate(investment.nonBlank("rateType"), investment.number("rate"), investment.number("fixedAnnualRate"))
+        val cents = centsOf(investment.opt("balance"))
+        val currency = investment.nonBlank("currencyCode")
+        // The BRL panel cannot price an unknown or foreign-currency position. Never turn
+        // a missing field into a reported zero, or an issuer into the custodian.
+        val amount = when {
+            currency != null && !currency.equals("BRL", ignoreCase = true) -> PotAmount.OTHER_CURRENCY
+            cents == null || currency == null -> PotAmount.MISSING
+            else -> PotAmount.KNOWN
+        }
         return BankAccountSnapshot(
             kind = SnapshotKind.INVESTMENT,
             fetchedAt = now,
@@ -120,8 +129,8 @@ internal object PluggySnapshots {
             consentExpiresAt = item?.consentExpiresAt?.toEpochMilli(),
             staleProducts = item?.staleProducts.orEmpty(),
             pots = listOf(ReservedPot(
-                investment.optString("id"), investment.nonBlank("name"), centsOf(investment.opt("balance")) ?: 0,
-                rate.takeIf { it.indexer != null || it.fixedPercent != null }, investment.nonBlank("currencyCode"),
+                investment.optString("id"), investment.nonBlank("name"), if (amount == PotAmount.KNOWN) cents ?: 0L else 0L,
+                rate.takeIf { it.indexer != null || it.fixedPercent != null }, currency, amount,
             )),
         )
     }

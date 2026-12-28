@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_tab_reserves">Reservas</string>
+    <string name="panel_products_not_returned">Esta conexión no envió reservas ni inversiones identificables. Revisa en la app del banco qué productos autorizaste. Esto no significa que el saldo sea cero.</string>
+    <string name="panel_card_open_not_shared">La conexión no facilitó el importe del extracto actual. El crédito usado no es el importe del extracto.</string>
+    <string name="panel_unnamed_reserve">Reserva</string>
+</resources>

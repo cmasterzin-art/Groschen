@@ -58,6 +58,7 @@ import com.azimulkabir.actua.data.bank.institution.PotAssignments
 import com.azimulkabir.actua.data.bank.institution.PotMovement
 import com.azimulkabir.actua.data.bank.institution.PotRules
 import com.azimulkabir.actua.data.bank.institution.PotSettings
+import com.azimulkabir.actua.data.bank.institution.DataState
 import com.azimulkabir.actua.data.bank.institution.PotSource
 import com.azimulkabir.actua.data.bank.institution.PotView
 import com.azimulkabir.actua.data.bank.institution.SnapshotKind
@@ -93,9 +94,15 @@ internal fun LazyListScope.pots(panel: BankPanel, rules: PanelPotRules, hideDeci
     val banks = panel.accounts.filter { it.kind == SnapshotKind.BANK }
     item("pots-total") {
         PanelCard {
-            val listed = panel.pots.any { it.source != PotSource.LOCAL }
-            if (listed) MoneyLine(stringResource(R.string.panel_pots_bank_total), panel.listedPotsCents, hideDecimals, bold = true)
-            else PanelNote(stringResource(R.string.panel_pots_not_listed))
+            if (panel.state == DataState.CONSENT_EXPIRED || panel.state == DataState.STALE || panel.state == DataState.ERROR) {
+                PanelNote(stringResource(panel.state.label()))
+            }
+            val listed = listedFundGroups(panel.pots)
+            if (listed.isEmpty()) {
+                PanelNote(stringResource(if (panel.institution.fundsTabLabel() == R.string.panel_tab_pots)
+                    R.string.panel_pots_not_listed else R.string.panel_products_not_returned))
+            }
+            listed.forEach { group -> MoneyLine(stringResource(group.label), group.total, hideDecimals, bold = true) }
             if (panel.pots.any { it.source == PotSource.LOCAL }) {
                 MoneyLine(stringResource(R.string.panel_pots_statement_total), panel.statementPotsCents, hideDecimals)
                 PanelNote(stringResource(R.string.panel_pots_statement_note))
@@ -122,7 +129,7 @@ internal fun LazyListScope.pots(panel: BankPanel, rules: PanelPotRules, hideDeci
             PanelTitle(stringResource(R.string.pot_other_reserves))
             PanelNote(stringResource(R.string.pot_other_reserves_note))
             panel.otherReserves.forEach { pot ->
-                MoneyLine(pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }, pot.balanceCents.takeIf { pot.counts }, hideDecimals)
+                MoneyLine(pot.name.ifBlank { stringResource(pot.fallbackLabel()) }, pot.balanceCents.takeIf { pot.counts }, hideDecimals)
                 SheetAction(onClick = { actions.onSavePot(pot.settings.copy(notPot = false)) }) { Text(stringResource(R.string.pot_restore)) }
             }
         }
@@ -137,7 +144,7 @@ internal fun PotCard(pot: PotView, hideDecimals: Boolean, extra: @Composable () 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             PotIcon(pot.settings)
             Column(Modifier.weight(1f)) {
-                Text(pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }, style = MaterialTheme.typography.titleMedium)
+                Text(pot.name.ifBlank { stringResource(pot.fallbackLabel()) }, style = MaterialTheme.typography.titleMedium)
                 // Being reserved at the bank is the normal case and goes without saying; the exceptions are named.
                 val origin = if (pot.source == PotSource.RESERVED) null else stringResource(pot.source.label())
                 listOfNotNull(origin, pot.rateText(), note, if (pot.amount != PotAmount.KNOWN) stringResource(pot.amount.label()) else null)
@@ -235,7 +242,7 @@ private fun UnassignedCard(panel: BankPanel, rows: List<PotMovement>, hideDecima
                     val pots = panel.pots.filter { it.source != PotSource.INVESTMENT && !it.missing && it.accountId == row.accountId }
                     if (pots.isEmpty()) PanelNote(stringResource(R.string.panel_assign_create_first))
                     pots.forEach { pot ->
-                        SheetAction(onClick = { choosing = null; actions.onAssignRow(row.transactionId, pot.key, row.text, remember) }) { Text(pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }) }
+                        SheetAction(onClick = { choosing = null; actions.onAssignRow(row.transactionId, pot.key, row.text, remember) }) { Text(pot.name.ifBlank { stringResource(pot.fallbackLabel()) }) }
                     }
                     if (pots.isNotEmpty()) Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(remember, role = Role.Checkbox) { remember = it },

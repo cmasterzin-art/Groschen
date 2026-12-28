@@ -67,7 +67,7 @@ fun PotDetailScreen(
     var editing by rememberSaveable { mutableStateOf(false) }
     var joining by rememberSaveable { mutableStateOf(false) }
     var shown by rememberSaveable { mutableIntStateOf(PAGE) }
-    val name = pot.name.ifBlank { stringResource(R.string.panel_pot_unnamed) }
+    val name = pot.name.ifBlank { stringResource(pot.fallbackLabel()) }
     Column(modifier.fillMaxSize().testTag(POT_DETAIL_TAG)) {
         ActuaScreenHeader(title = name, onBack = onBack)
         LazyColumn(
@@ -160,7 +160,8 @@ fun PotDetailScreen(
                     SheetAction(onClick = {
                         joining = false
                         actions.onSavePot(pot.settings.continuing(old))
-                    }) { Text(old.name.ifBlank { stringResource(R.string.panel_pot_unnamed) } + " · " + formatMoneyCents(old.balanceCents, hideDecimals)) }
+                    }) { Text(old.name.ifBlank { stringResource(old.fallbackLabel()) } + " · " +
+                        if (old.amount == PotAmount.KNOWN) formatMoneyCents(old.balanceCents, hideDecimals) else stringResource(old.amount.label())) }
                 }
             }
         },
@@ -184,7 +185,12 @@ internal fun PotTags(pot: PotView) {
 @Composable
 internal fun GoalLines(pot: PotView, hideDecimals: Boolean, remaining: Boolean = true) {
     val goal = pot.goalCents ?: return
-    val percent = pot.goalPercent ?: 0
+    if (!pot.counts || goal <= 0) {
+        MoneyLine(stringResource(R.string.panel_pot_goal), goal.takeIf { it > 0 }, hideDecimals)
+        if (remaining) MoneyLine(stringResource(R.string.panel_goal_remaining), null, hideDecimals)
+        return
+    }
+    val percent = pot.goalPercent ?: return
     val text = stringResource(R.string.panel_goal_progress, percent, formatMoneyCents(goal, hideDecimals))
     LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = text })
     PanelNote(text)

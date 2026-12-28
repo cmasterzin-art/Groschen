@@ -71,7 +71,8 @@ private fun WorthLines(panel: BankPanel, worth: NetWorth, hideDecimals: Boolean)
     else TextLine(stringResource(R.string.worth_total), stringResource(R.string.worth_pending), bold = true)
     if (worth.relation != null) PanelNote(stringResource(R.string.panel_origin_user) + ": " + stringResource(worth.relation.label()))
     if (WorthDoubt.CONTRADICTION in worth.doubts) PanelNote(stringResource(R.string.worth_contradiction), MaterialTheme.colorScheme.error)
-    if (WorthDoubt.INVESTED_RELATION in worth.doubts) PanelNote(stringResource(R.string.panel_invested_question))
+    if (worth.investmentOverlapPossible) PanelNote(stringResource(R.string.bank_panel_investment_overlap))
+    else if (WorthDoubt.INVESTED_RELATION in worth.doubts) PanelNote(stringResource(R.string.panel_invested_question))
     panel.main?.snapshot?.bankUpdatedAt?.let { PanelNote(stringResource(R.string.panel_bank_updated, formatMoment(it))) }
 }
 
