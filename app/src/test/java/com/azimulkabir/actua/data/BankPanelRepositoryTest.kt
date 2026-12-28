@@ -81,11 +81,15 @@ class BankPanelRepositoryTest {
     }
 
     @Test fun twoProfilesAtTheSameBankKeepTheirMembersRowsAndHistorySeparate() {
-        // Model a confirmed existing local origin; an old unverified raw ID is *not* silently cloned.
-        assertTrue(repository.linkBankAccount("mp", "acc-1", "pluggyai", pluggyOrigin = PluggyProfileIds.applicationTag("fixture-first")))
-        val other = PluggyProfileIds.external(PluggyProfileSlot.SECONDARY, "fixture-client", "acc-1")
-        assertTrue(repository.createLinkedAccount("Mercado Pago", false, other, "pluggyai"))
-        val secondId = repository.accounts().single { it.name == "Mercado Pago" && it.id != "mp" }.id
+        // Confirm the legacy ledger's origin before allowing the same raw ID from a different app.
+        val a = PluggyProfileIds.applicationTag("fixture-client-a")
+        assertTrue(repository.linkBankAccount("mp", "acc-1", "pluggyai", bankName = "Mercado Pago", pluggyOrigin = a))
+        val other = PluggyProfileIds.external(PluggyProfileSlot.SECONDARY, "fixture-client-b", "acc-1")
+        assertTrue(repository.createLinkedAccount("Mercado Pago", false, other, "pluggyai", bankName = "Mercado Pago"))
+        val second = repository.accounts().single { it.name == "Mercado Pago (2)" }
+        assertEquals("mercado-pago", second.institutionId)
+        assertTrue(repository.accounts().any { it.id == "mp" && it.name == "Mercado Pago" })
+        val secondId = second.id
         fun entry(id: String) = SyncRunAccount(id, 1, 0, 0, null, true)
         SyncHistoryStore(context).record(budget.id, SyncRun(1, SyncTrigger.MANUAL, listOf(entry("mp"), entry(secondId))))
 
@@ -100,6 +104,13 @@ class BankPanelRepositoryTest {
         assertTrue(original.rows.isNotEmpty())
         assertTrue(secondary.rows.isEmpty())
         assertEquals(2, repository.bankPanels().count { it.institution.id == "mercado-pago" })
+    }
+
+    @Test fun repeatedProviderDisplayNamesSkipTakenSuffixesWithoutRenamingExistingAccounts() {
+        assertTrue(repository.createLinkedAccount("Mercado Pago (2)", false, "acc-3", "pluggyai"))
+        assertTrue(repository.createLinkedAccount("  Mercado Pago  ", false, "acc-4", "pluggyai"))
+        assertEquals(setOf("Mercado Pago", "Mercado Pago (2)", "Mercado Pago (3)"),
+            repository.accounts().filter { it.institutionId == "mercado-pago" }.mapTo(mutableSetOf()) { it.name })
     }
 
     @Test fun duplicatePluggyLinkIsRejectedBeforeCreatingAnEmptyAccount() {

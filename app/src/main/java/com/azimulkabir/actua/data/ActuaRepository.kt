@@ -2031,11 +2031,24 @@ class ActuaRepository(context: Context) {
         val entities = actualEntities ?: return@withLock false
         val origin = checkedPluggyLink(source, externalAccountId, pluggyOrigin, null)
         db.batchLocalWrite {
-            val accountId = entities.createAccount(name, offBudget, 0L, ActualAccountType.CHECKING.name.lowercase())
+            // Separate Pluggy applications may both return the same display name. Keep the
+            // original institution/bankName and identity; disambiguate only the local account label.
+            // Numeric suffixes are not slot numbers (a user may move an application between slots).
+            val label = if (source == "pluggyai") distinctLinkedAccountName(db, name) else name
+            val accountId = entities.createAccount(label, offBudget, 0L, ActualAccountType.CHECKING.name.lowercase())
             entities.linkBankAccount(accountId, externalAccountId, source, requisitionId, bankName, createBank = createsBankRow(source, requisitionId))
             if (origin != null) entities.setPreference(PluggyOrigins.key(accountId), PluggyOrigins.encoded(origin, externalAccountId))
         }
         true
+    }
+
+    private fun distinctLinkedAccountName(db: ActualBudgetDatabase, name: String): String {
+        val base = name.trim()
+        if (base.isEmpty()) return name // Let the writer enforce its usual non-empty-name rule.
+        val existing = db.fetchAccounts().map { it.name }
+        fun used(label: String) = existing.any { it.equals(label, ignoreCase = true) }
+        return if (!used(base)) base else generateSequence(2) { it + 1 }
+            .map { "$base ($it)" }.first { !used(it) }
     }
 
     fun creditCards(includeClosed: Boolean = false): List<CreditCardStatus> {
