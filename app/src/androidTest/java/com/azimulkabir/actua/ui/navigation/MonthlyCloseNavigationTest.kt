@@ -35,6 +35,8 @@ class MonthlyCloseNavigationTest {
         val tabs = TabBarPreferences(context)
         val previous = active.budgetId
         val page = display.startPage
+        val regularBar = display.useRegularBottomBar
+        val oldPrivacy = display.privacyMode
         val layout = tabs.layout()
         val files = BudgetFileManager(context)
         val budget = files.createBudget("Synthetic monthly review")
@@ -42,7 +44,10 @@ class MonthlyCloseNavigationTest {
         val old = YearMonth.now().minusMonths(1)
         try {
             active.budgetId = budget.id
-            display.startPage = "Reports"
+            // "Reports" is deliberately migrated to "Home" by DisplayPreferences; enter the actual tab.
+            display.startPage = "Budget"
+            display.useRegularBottomBar = true
+            display.privacyMode = com.azimulkabir.actua.data.preferences.EffectiveDisplayFormats.SHOW
             tabs.save(TabBarLayout.default())
             val repo = ActuaRepository(context)
             try {
@@ -57,6 +62,9 @@ class MonthlyCloseNavigationTest {
 
             val restoration = StateRestorationTester(compose)
             restoration.setContent { if (showing.value) MaterialTheme { AppNavigation() } }
+            val reportTab = hasContentDescription(context.getString(R.string.navigation_reports))
+            compose.waitUntil(30_000) { compose.onAllNodes(reportTab, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
+            compose.onNode(reportTab, useUnmergedTree = true).performClick()
             waitFor(hasTestTag("reportsMonthlyClose"))
             compose.onNodeWithTag("reportsMonthlyClose").performScrollTo().performClick()
             val previousMonth = hasContentDescription(context.getString(R.string.budget_previous_month))
@@ -78,7 +86,8 @@ class MonthlyCloseNavigationTest {
         } finally {
             compose.runOnIdle { showing.value = false }
             compose.waitForIdle()
-            active.budgetId = previous; display.startPage = page; tabs.save(layout)
+            active.budgetId = previous; display.startPage = page
+            display.useRegularBottomBar = regularBar; display.privacyMode = oldPrivacy; tabs.save(layout)
             files.deleteBudget(budget.id)
         }
     }

@@ -97,19 +97,35 @@ class ActionCenterCardTest {
         compose.onNodeWithTag("actionCenterExpand").assertDoesNotExist()
     }
 
-    @Test fun selectedPastMonthNeverSuppliesTodaysActionCount() {
+    @Test fun selectedPastMonthUsesOnlyTheIndependentlyLoadedCurrentMonthCount() {
         val month = mutableStateOf(YearMonth.from(today).minusMonths(1))
+        val currentCount = mutableStateOf<Int?>(null)
         var visits = 0
         compose.setContent { MaterialTheme {
             HomeScreen(projection = HomeDashboardProjection.empty().copy(budgetMonth = month.value),
                 sections = listOf(HomeSection.ACTION_CENTER), actionToday = today, forecast = forecast(),
-                actionBankPanels = emptyList(), actionUncategorizedCount = 4, actionOverLimitCount = 0,
-                onUncategorizedClick = { visits++ })
+                actionBankPanels = emptyList(), actionUncategorizedCount = currentCount.value, actionOverLimitCount = 0,
+                onUncategorizedClick = { error("The historical review must not open from the action center") },
+                onActionCategories = { visits++ })
         } }
-        compose.onNodeWithTag("actionCenterRow_UNCATEGORIZED").assertDoesNotExist()
+        val row = compose.onNodeWithTag("actionCenterRow_UNCATEGORIZED")
+        row.assertDoesNotExist()
         compose.onNodeWithTag("actionCenterPartial").assertExists()
-        compose.runOnIdle { month.value = YearMonth.from(today) }
-        compose.onNodeWithTag("actionCenterRow_UNCATEGORIZED").performClick()
-        compose.runOnIdle { assertEquals(1, visits) }
+        compose.onNodeWithTag("actionCenterClear").assertDoesNotExist()
+        // The independent current-month read completes while the selected budget remains historical.
+        compose.runOnIdle { currentCount.value = 4 }
+        val count = compose.onNodeWithText(text(R.string.g090_actions_count, text(R.string.g090_actions_uncategorized), 4),
+            useUnmergedTree = true)
+        count.assertExists()
+        row.performClick()
+        compose.runOnIdle {
+            assertEquals(1, visits)
+            assertEquals(YearMonth.from(today).minusMonths(1), month.value)
+            month.value = YearMonth.from(today)
+        }
+        count.assertExists() // Switching the displayed budget month does not change today's count.
+        compose.runOnIdle { currentCount.value = 0 }
+        row.assertDoesNotExist()
+        compose.onNodeWithTag("actionCenterClear").assertExists()
     }
 }
